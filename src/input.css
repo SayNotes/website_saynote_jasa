@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+
+@font-face {
+    font-family: "Poppins_Regular";
+    src: url("font/Poppins-Regular.ttf") format("truetype");
+}
+@font-face {
+    font-family: "Poppins_Semibold";
+    src: url("font/Poppins-SemiBold.ttf") format("truetype");
+}
+
+@layer components {
+    .btn-category {
+        @apply p-3 font-poppinsregular text-xs whitespace-nowrap bg-violet-200 text-violet-800 rounded-md hover:bg-violet-300
+    }
+    .card-item {
+        @apply w-full bg-gradient-to-b from-violet-50 to-violet-200 rounded-lg font-poppinsregular
+    }
+}

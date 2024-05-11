@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"></html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>Jasa Joki SayNote</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="../src/output.css">
+    </head>
+    <nav id="nav" class=" w-full h-max p-4 flex justify-center items-center bg-violet-800">
+        <ul class="w-11/12 flex justify-between items-center">
+            <img class="h-7" src="images/nav/logo.png">
+            <li class="hidden text-slate-100">
+                <a href="" class="hover-navbar">home</a>
+                <a href="" class="hover-navbar">Product</a>
+                <a href="" class="hover-navbar">Testimoni</a>
+                <a href="" class="hover-navbar">About</a>
+            </li>
+            <a class="nav-bag" href="info.html">
+                <img class="h-6" src="images/nav/round_shopping_cart_white_24dp.png" alt="bag logo" class="img-logo">
+            </a>
+        </ul>
+    </nav>
+
+    <section id="banner" class="w-full justify-center items-center flex mt-4">
+        <div class="w-11/12">
+            <div class="picture w-full aspect-video flex overflow-hidden-x">
+                <img src="images/banner/banner-price.png" alt="" class="object-cover rounded-md">
+                <img src="images/banner/image.png" alt="" class="object-cover rounded-md">
+            </div>
+        </div>
+    </section>
+
+    <section id="category" class="w-full justify-center items-center flex mt-4">
+        <div class="w-11/12">
+            <h1 class="text-lg capitalize font-poppinssemibold">Kategori</h1>
+            <div class="list-category relative gap-2 overflow-hidden flex items-center w-full mt-3 font-poppinsregular">
+                <button type="button" class="select-category btn-category btn-category-highlight">Rawat Akun</button>
+                <button type="button" class="select-category btn-category">Event</button>
+                <button type="button" class="select-category btn-category">Fishing</button>
+                <button type="button" class="select-category btn-category">Material Ascend</button>
+                <button type="button" class="select-category btn-category">Material Monster</button>
+                <button type="button" class="select-category btn-category">Quest</button>
+                <button type="button" class="select-category btn-category">Spam Resin</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="search" class="w-full justify-center items-center flex mt-4">
+        <div class="w-11/12">
+            <div class="flex justify-center items-center w-full gap-3">
+                <!-- <h1 class="text-sm font-poppinssemibold">Search</h1> -->
+                <input type="text" id="searchInput"
+                    class="w-full px-4 py-2 border text-sm bg-violet-50 rounded-lg focus:outline-none focus:border focus:border-violet-500 focus:bg-slate-50"
+                    placeholder="Cari disini...">
+            </div>
+        </div>
+    </section>
+
+    <section id="item-page" class="w-full flex justify-center items-center">
+        <div class="flex flex-col w-11/12 mt-4 pb-4">
+            <div class="text-gray-800 font-poppinssemibold">
+
+                <div class="w-full">
+                    <h1 class="text-lg capitalize">rawat bulanan</h1>
+                    <div class="w-full grid-cols-2 gap-4 mt-3 grid">
+                        <div class="card-item">
+                            <div class="picture-card w-full aspest-square p-3">
+                                <img src="images/product/image.png" class="object-cover rounded-lg" alt="">
+                                <h1 class="text-sm capitalize mt-1.5">Celestial Charm</h1>
+                                <div class="flex items-center gap-1">
+                                    <h1 class="text-xs p-1 bg-sky-200 rounded-lg">Rp</h1>
+                                    <h1 class="text-sm price-item">1000000000</h1>
+                                </div>
+                                <button class="gap-2 rounded-lg flex justify-center items-center w-full p-1 mt-1.5 bg-slate-50 hover:bg-violet-300">
+                                    <img src="images/product/march_bag.webp" class="h-6" alt="">
+                                    <h1 class="text-xs text-violet-900">Masukkan</h1>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-item">
+                            <div class="picture-card w-full aspest-square p-3">
+                                <img src="images/product/image.png" class="object-cover rounded-lg" alt="">
+                                <h1 class="text-sm capitalize mt-1.5">Celestial Charm</h1>
+                                <div class="flex items-center gap-1">
+                                    <h1 class="text-xs p-1 bg-sky-200 rounded-lg">Rp</h1>
+                                    <h1 class="text-sm price-item">7000000000</h1>
+                                </div>
+                                <button class="gap-2 rounded-lg flex justify-center items-center w-full p-1 mt-1.5 bg-slate-50 hover:bg-violet-300">
+                                    <img src="images/product/march_bag.webp" class="h-6" alt="">
+                                    <h1 class="text-xs text-violet-900">Masukkan</h1>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <script src="module/index.js"></script>
+    </body>
+
+    </html>
