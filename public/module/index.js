@@ -54,5 +54,40 @@ Array.from(priceItems).forEach(function(item) {
     item.textContent = formattedValue;
 });
 
+const prevButton = document.querySelector('[data-carousel-prev]');
+const nextButton = document.querySelector('[data-carousel-next]');
 
+let isButtonDisabled = false;
 
+function disableButton(button) {
+    isButtonDisabled = true;
+    button.setAttribute('disabled', 'true');
+    setTimeout(() => {
+        isButtonDisabled = false;
+        button.removeAttribute('disabled');
+    }, 1000);
+}
+
+prevButton.addEventListener('click', () => {
+    if (isButtonDisabled) return;
+    disableButton(prevButton);
+});
+
+nextButton.addEventListener('click', () => {
+    if (isButtonDisabled) return;
+    disableButton(nextButton);
+});
+
+const imgCarousel = document.getElementsByClassName('carousel');
+const dotCarousel = document.getElementById('dot-carousel');
+
+for (let i = 0; i < imgCarousel.length; i++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "dot-carousel";
+    button.setAttribute("aria-current", "false");
+    button.setAttribute("aria-label", `Slide ${i + 1}`);
+    button.setAttribute("data-carousel-slide-to", i.toString());
+    button.style.pointerEvent = 'none';
+    dotCarousel.appendChild(button);
+}
