@@ -14,8 +14,11 @@
 }
 
 @layer components {
-    .btn-category {
-        @apply p-3 font-poppinsregular text-xs whitespace-nowrap bg-violet-200 text-violet-800 rounded-md hover:bg-violet-300
+    .btn-off {
+        @apply p-3 font-poppinsregular text-xs whitespace-nowrap bg-violet-200 text-violet-800 rounded-md
+    }
+    .btn-on {
+        @apply p-3 font-poppinsregular text-xs whitespace-nowrap bg-yellow-100 text-yellow-800 rounded-md
     }
     .card-item {
         @apply w-full bg-gradient-to-b from-violet-50 to-violet-200 rounded-lg font-poppinsregular

@@ -1,3 +1,15 @@
+window.addEventListener("DOMContentLoaded", function() {
+    const navbarHeight = document.getElementById("nav").offsetHeight;
+    document.getElementById("banner").style.paddingTop = navbarHeight + "px";
+});
+
+document.getElementById("hambuger-menu").addEventListener("click", function() {
+    const dropdown = document.getElementById("dropdown");
+    dropdown.classList.toggle("hidden");
+});
+
+
+
 class DragScrollX {
     constructor(elementClass) {
         this.listCategory = document.getElementsByClassName(elementClass);
@@ -91,3 +103,11 @@ for (let i = 0; i < imgCarousel.length; i++) {
     button.style.pointerEvent = 'none';
     dotCarousel.appendChild(button);
 }
+
+const btnArray = Array.from(document.getElementsByClassName('select-category'));
+
+btnArray.forEach(btn => {
+    btn.addEventListener("click", function() {
+        this.classList.toggle("btn-on");
+    });
+});
