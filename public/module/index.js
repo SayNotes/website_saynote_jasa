@@ -8,8 +8,6 @@ document.getElementById("hambuger-menu").addEventListener("click", function() {
     dropdown.classList.toggle("hidden");
 });
 
-
-
 class DragScrollX {
     constructor(elementClass) {
         this.listCategory = document.getElementsByClassName(elementClass);
@@ -49,22 +47,29 @@ class DragScrollX {
     }
 }
 
+class Formatter {
+    constructor(elementClass) {
+        this.priceList = document.getElementsByClassName(elementClass);
+
+        const formatCurrency = (number) => {
+            const formattedNumber = number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return formattedNumber;
+        };
+
+        Array.from(this.priceList).forEach((item) => {
+            let rawIntegerValue = item.textContent.trim();
+            let integerValue = parseInt(rawIntegerValue);
+            let formattedValue = formatCurrency(integerValue);
+            item.textContent = formattedValue;
+        });
+    }
+}
+
 const DragScrollXCategory = new DragScrollX("list-category");
 const DragScrollXCart = new DragScrollX("list-card");
+const formatPrice = new Formatter('price-item');
 
-const priceItems = document.getElementsByClassName('price-item');
 
-const formatCurrency = (number) => {
-    const formattedNumber = number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return formattedNumber;
-};
-
-Array.from(priceItems).forEach(function(item) {
-    const rawIntegerValue = item.textContent.trim();
-    const integerValue = parseInt(rawIntegerValue);
-    const formattedValue = formatCurrency(integerValue);
-    item.textContent = formattedValue;
-});
 
 const prevButton = document.querySelector('[data-carousel-prev]');
 const nextButton = document.querySelector('[data-carousel-next]');
@@ -80,15 +85,15 @@ function disableButton(button) {
     }, 1000);
 }
 
-prevButton.addEventListener('click', () => {
-    if (isButtonDisabled) return;
-    disableButton(prevButton);
-});
+function handleClick(button) {
+    if (!isButtonDisabled) {
+        disableButton(button);
+    }
+}
 
-nextButton.addEventListener('click', () => {
-    if (isButtonDisabled) return;
-    disableButton(nextButton);
-});
+prevButton.addEventListener('click', () => handleClick(prevButton));
+nextButton.addEventListener('click', () => handleClick(nextButton));
+
 
 const imgCarousel = document.getElementsByClassName('carousel');
 const dotCarousel = document.getElementById('dot-carousel');
@@ -104,10 +109,14 @@ for (let i = 0; i < imgCarousel.length; i++) {
     dotCarousel.appendChild(button);
 }
 
-const btnArray = Array.from(document.getElementsByClassName('select-category'));
+const btnArray = Array.from(document.getElementsByClassName('option-category'));
 
 btnArray.forEach(btn => {
     btn.addEventListener("click", function() {
         this.classList.toggle("btn-on");
+        this.classList.toggle("btn-off");
     });
 });
+
+
+

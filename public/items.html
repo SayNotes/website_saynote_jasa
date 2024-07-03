@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jasa Joki</title>
+    <link rel="stylesheet" href="../src/output.css">
+</head>
+
+<body>
+
+    <header>
+        <nav id="nav" class=" w-full p-4 flex justify-center items-center bg-violet-800 fixed z-50 top-0 flex-col">
+            <ul class="w-11/12 flex justify-between items-center">
+                <button>
+                    <img class="h-4 hover:scale-125 duration-300" src="images/nav/hambuger.png" alt=""
+                        id="hambuger-menu">
+                </button>
+
+                <img class="h-5 animate-drop" src="images/nav/logo.png">
+
+                <li class="hidden text-slate-100">
+                    <a href="" class="hover-navbar">Product</a>
+                    <a href="" class="hover-navbar">Testimoni</a>
+                    <a href="" class="hover-navbar">About</a>
+                </li>
+
+                <a class="nav-bag" href="index.html">
+                    <img class="h-6" src="images/nav/log-out.png" alt="bag logo" class="img-logo">
+                </a>
+
+            </ul>
+            <div id="dropdown" class="hidden bg-violet-800 top-10 z-50 pt-4 w-full">
+                <li class=" text-slate-100 flex flex-col gap-2 text-sm">
+                    <a href="" class="hover-navbar p-3 bg-violet-700">Login Akun</a>
+                    <a href="" class="hover-navbar p-3 bg-violet-700">Daftar Akun</a>
+                    <a href="" class="hover-navbar p-3 bg-violet-700">Riwayat Pelanggan</a>
+                </li>
+            </div>
+        </nav>
+    </header>
+
+    <section id="product-checkout" class="w-full justify-center items-center flex mt-4 pt-14">
+        <div class="w-11/12">
+            <div class="card-item p-3">
+                <div class="flex flex-row justify-between h-20">
+                    <div class="flex gap-3">
+                        <img src="images/product/image.png" class="object-cover rounded-lg h-full" alt="">
+                        <div class="flex flex-col">
+                            <h1 class="text-sm capitalize mt-1.5">Celestial Charm</h1>
+                            <div class="flex items-center gap-1">
+                                <h1 class="text-xs p-1 bg-sky-200 rounded-lg">Rp</h1>
+                                <h1 class="text-sm price-item">1000000000</h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="py-1 px-3 mt-2 rounded-lg bg-violet-50 flex justify-between w-full border border-violet-900">
+                    <div class="flex items-center gap-1">
+                        <h1 class="text-sm bg">Jumlah Pesanan:</h1>
+                        <h1 class="text-xs py-1 px-2 bg-violet-700 text-slate-50 rounded-lg">5000</h1>
+                    </div>
+
+                    <div class="btn-quantity flex gap-1">
+                        <button
+                            class="btn-quantity-bag">
+                            <h1 class="text-xs text-violet-900">+</h1>
+                        </button>
+                        <button
+                            class="btn-quantity-bag">
+                            <h1 class="text-xs text-violet-900">-</h1>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="module/index.js"></script>
+    <script src="/node_modules/flowbite/dist/flowbite.js"></script>
+</body>
+
+</html>
