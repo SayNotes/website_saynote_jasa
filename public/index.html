@@ -12,10 +12,10 @@
     <link rel="stylesheet" href="../src/output.css">
 </head>
 
-<body class="bg-violet-950">
+<body>
 
-    <header class="fixed z-50 top-0 w-full">
-        <nav id="nav" class="w-full p-4 flex justify-center items-center bg-violet-800 flex-col">
+    <header>
+        <nav id="nav" class=" w-full p-4 flex justify-center items-center bg-violet-800 fixed z-50 top-0 flex-col">
             <ul class="w-11/12 flex justify-between items-center">
                 <button>
                     <img class="h-4 hover:scale-125 duration-300" src="images/nav/hambuger.png" alt=""
@@ -36,21 +36,15 @@
                 </a>
 
             </ul>
-            <div id="dropdown" class="hidden bg-violet-800 pt-4 w-full">
+            <div id="dropdown" class="hidden bg-violet-800 top-10 z-50 pt-4 w-full">
                 <li class=" text-slate-100 flex flex-col gap-2 text-sm">
-                    <a href="" class="hover-navbar p-3 bg-violet-900 rounded-lg">Login Akun</a>
-                    <a href="" class="hover-navbar p-3 bg-violet-900 rounded-lg">Daftar Akun</a>
-                    <a href="" class="hover-navbar p-3 bg-violet-900 rounded-lg">Riwayat Pelanggan</a>
+                    <a href="" class="hover-navbar p-3 bg-violet-700">Login Akun</a>
+                    <a href="" class="hover-navbar p-3 bg-violet-700">Daftar Akun</a>
+                    <a href="" class="hover-navbar p-3 bg-violet-700">Riwayat Pelanggan</a>
                 </li>
             </div>
         </nav>
-        <div id="notif-bag" class="hidden p-3 bg-violet-50 font-poppinsregular text-violet-900">
-            <h1 class="text-center text-sm"><span id="name-notif" class="bg-yellow-100">Pesanan Anda</span> telah
-                ditambahkan</h1>
-            <h1 class="text-center text-sm">Lihat <span class="bg-yellow-100">keranjang belanja</span> Anda</h1>
-        </div>
-
-        <div class="btn-on hidden animate-fadeOut"></div>
+        <div class="btn-on hidden"></div>
     </header>
 
     <main>
@@ -112,9 +106,8 @@
 
         <section id="category" class="w-full justify-center items-center flex mt-4">
             <div class="w-11/12">
-                <h1 class="title-product font-poppinssemibold">Kategori</h1>
-                <div
-                    class="list-category relative gap-2 overflow-hidden flex items-center w-full mt-3 font-poppinsregular">
+                <h1 class="text-lg capitalize font-poppinssemibold">Kategori</h1>
+                <div class="list-category relative gap-2 overflow-hidden flex items-center w-full mt-3 font-poppinsregular">
                     <button type="button" class="option-category btn-off">Rawat Akun</button>
                     <button type="button" class="option-category btn-off">Event</button>
                     <button type="button" class="option-category btn-off">Fishing</button>
@@ -123,7 +116,7 @@
                     <button type="button" class="option-category btn-off">Quest</button>
                     <button type="button" class="option-category btn-off">Spam Resin</button>
                 </div>
-
+                
             </div>
         </section>
 
@@ -137,73 +130,86 @@
                 </div>
             </div>
         </section>
-
         <section id="product" class="w-full flex justify-center items-center">
             <div class="flex flex-col w-11/12 my-4">
                 <div class="text-gray-800 font-poppinssemibold flex flex-col gap-4">
                     <div class="w-full" data-category="event">
                         <div class="flex justify-between items-center">
-                            <h1 class="title-product">event</h1>
+                            <h1 class="text-lg capitalize">event</h1>
                             <button type="button" class="option-category btn-off">Tampilkan Semua</button>
                         </div>
                         <div class="w-full grid-cols-2 gap-4 mt-3 grid">
                             <div class="card-item">
                                 <div class="picture-card w-full aspest-square p-3">
                                     <img src="images/product/image.png" class="object-cover rounded-lg" alt="">
-                                    <h1 class="name-card text-sm capitalize mt-1.5">Barang ke 1</h1>
+                                    <h1 class="text-sm capitalize mt-1.5">Celestial Charm</h1>
                                     <div class="flex items-center gap-1">
                                         <h1 class="text-xs p-1 bg-sky-200 rounded-lg">Rp</h1>
-                                        <h1 class="text-sm price-item">1000000</h1>
+                                        <h1 class="text-sm price-item">1000000000</h1>
                                     </div>
-                                    <div class="quantity flex gap-1 mt-2 h-8">
-                                        <input type="text" class="font-poppinsregular text-sm w-full rounded-lg bg-violet-100">
-                                        <button class="btn-quantity-card">
-                                            <h1>-</h1>
-                                        </button>
-                                        <button class="btn-quantity-card">
-                                            <h>+</h>
-                                        </button>
-                                    </div>
-                                    <div class="flex gap-1">
-                                        <button class="btn-add-bag">
-                                            <h1 class="text-xs">Masukkan</h1>
-                                        </button>
-                                    </div>
-                                    
-
+                                    <button
+                                        class="gap-2 rounded-lg flex justify-center items-center w-full p-1 mt-1.5 bg-slate-50 hover:bg-violet-300">
+                                        <img src="images/product/march_bag.webp" class="h-6" alt="">
+                                        <h1 class="text-xs text-violet-900">Masukkan</h1>
+                                    </button>
                                 </div>
                             </div>
                             <div class="card-item">
                                 <div class="picture-card w-full aspest-square p-3">
                                     <img src="images/product/image.png" class="object-cover rounded-lg" alt="">
-                                    <h1 class="name-card text-sm capitalize mt-1.5">Barang ke 1</h1>
+                                    <h1 class="text-sm capitalize mt-1.5">Celestial Charm</h1>
                                     <div class="flex items-center gap-1">
                                         <h1 class="text-xs p-1 bg-sky-200 rounded-lg">Rp</h1>
-                                        <h1 class="text-sm price-item">1000000</h1>
+                                        <h1 class="text-sm price-item">7000000000</h1>
                                     </div>
-                                    <div class="quantity flex gap-1 mt-2 h-8">
-                                        <input type="text" class="font-poppinsregular text-sm w-full rounded-lg bg-violet-100">
-                                        <button class="btn-quantity-card">
-                                            <h1>-</h1>
-                                        </button>
-                                        <button class="btn-quantity-card">
-                                            <h>+</h>
-                                        </button>
-                                    </div>
-                                    <div class="flex gap-1">
-                                        <button class="btn-add-bag">
-                                            <h1 class="text-xs">Masukkan</h1>
-                                        </button>
-                                    </div>
-                                    
-
+                                    <button
+                                        class="gap-2 rounded-lg flex justify-center items-center w-full p-1 mt-1.5 bg-slate-50 hover:bg-violet-300">
+                                        <img src="images/product/march_bag.webp" class="h-6" alt="">
+                                        <h1 class="text-xs text-violet-900">Masukkan</h1>
+                                    </button>
                                 </div>
                             </div>
-                            
                         </div>
                     </div>
 
-
+                    <div class="w-full" data-category="rawat-akun">
+                        <div class="flex justify-between items-center">
+                            <h1 class="text-lg capitalize">rawat bulanan</h1>
+                            <button type="button" class="option-category btn-off">Tampilkan Semua</button>
+                        </div>
+                        <div class="w-full grid-cols-2 gap-4 mt-3 grid">
+                            <div class="card-item">
+                                <div class="picture-card w-full aspest-square p-3">
+                                    <img src="images/product/image.png" class="object-cover rounded-lg" alt="">
+                                    <h1 class="text-sm capitalize mt-1.5">Celestial Charm</h1>
+                                    <div class="flex items-center gap-1">
+                                        <h1 class="text-xs p-1 bg-sky-200 rounded-lg">Rp</h1>
+                                        <h1 class="text-sm price-item">1000000000</h1>
+                                    </div>
+                                    <button
+                                        class="gap-2 rounded-lg flex justify-center items-center w-full p-1 mt-1.5 bg-slate-50 hover:bg-violet-300">
+                                        <img src="images/product/march_bag.webp" class="h-6" alt="">
+                                        <h1 class="text-xs text-violet-900">Masukkan</h1>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-item">
+                                <div class="picture-card w-full aspest-square p-3">
+                                    <img src="images/product/image.png" class="object-cover rounded-lg" alt="">
+                                    <h1 class="text-sm capitalize mt-1.5">Celestial Charm</h1>
+                                    <div class="flex items-center gap-1">
+                                        <h1 class="text-xs p-1 bg-sky-200 rounded-lg">Rp</h1>
+                                        <h1 class="text-sm price-item">7000000000</h1>
+                                    </div>
+                                    <button
+                                        class="gap-2 rounded-lg flex justify-center items-center w-full p-1 mt-1.5 bg-slate-50 hover:bg-violet-300">
+                                        <img src="images/product/march_bag.webp" class="h-6" alt="">
+                                        <h1 class="text-xs text-violet-900">Masukkan</h1>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                 </div>
             </div>
@@ -217,8 +223,8 @@
                     <div class="mb-6 md:mb-0 flex items-center justify-center">
                         <img class="h-5" src="images/nav/logo.png" alt="Logo Website" srcset="">
                     </div>
-                    <!-- <div class="grid grid-cols-2 gap-4 sm:gap-6 sm:grid-cols">
-                        <div class="flex flex-col items-start">
+                    <div class="grid grid-cols-2 gap-4 sm:gap-6 sm:grid-cols">
+                        <div class="flex flex-col justify-center">
                             <h1 class="mb-4 text-base font-poppinssemibold text-violet-100 uppercase">Testimoni
                             </h1>
                             <ul class="text-violet-300 font-poppinsregular gap-4 text-xs flex flex-col">
@@ -230,7 +236,7 @@
                                 </li>
                             </ul>
                         </div>
-                        <div class="flex flex-col items-end">
+                        <div>
                             <h1 class="mb-4 text-base font-poppinssemibold text-violet-100 uppercasee">Hubungi
                             </h1>
                             <ul class="text-violet-300 font-poppinsregular gap-4 text-xs flex flex-col">
@@ -242,10 +248,10 @@
                                 </li>
                             </ul>
                         </div>
-                    </div> -->
+                    </div>
                 </div>
-                <hr class="my-6 border-violet-200 sm:mx-auto lg:my-8" />
-                <div class="flex flex-col items-center sm:flex sm:items-center sm:justify-between">
+                <hr class="my-6 border-gray-200 sm:mx-auto dark:border-gray-700 lg:my-8" />
+                <div class="sm:flex sm:items-center sm:justify-between">
                     <span class="text-sm text-violet-400 sm:text-center dark:text-gray-400">© 2024 <a
                             href="https://flowbite.com/" class="hover:underline">SayNote™</a>. All Rights Reserved.
                     </span>
@@ -289,7 +295,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+
     </footer>
 
     <script src="module/index.js"></script>

@@ -119,25 +119,4 @@ btnArray.forEach(btn => {
 });
 
 
-    document.addEventListener('DOMContentLoaded', function() {
-        const btnAddBags = document.querySelectorAll('.btn-add-bag');
-        const notifBag = document.getElementById('notif-bag');
-        const nameCarts = document.getElementsByClassName('name-card');
-        const nameProduct = document.getElementById('name-notif');
-    
-        btnAddBags.forEach(function(btn, index) {
-            btn.addEventListener('click', function() {
-                nameProduct.textContent = nameCarts[index].textContent;
-                notifBag.classList.remove('hidden');
-                notifBag.classList.add('animate-fadeOut');
-    
-                setTimeout(function() {
-                    notifBag.classList.remove('animate-fadeOut');
-                    notifBag.classList.add('hidden');
-                }, 2000);
-            });
-        });
-    });
-    
-
 

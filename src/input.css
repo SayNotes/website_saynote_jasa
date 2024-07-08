@@ -14,20 +14,15 @@
 }
 
 @layer components {
-    .title-product {
-        @apply text-lg capitalize text-slate-100
-    }
     .btn-off {
-        @apply p-3 font-poppinsregular text-xs whitespace-nowrap text-violet-100 bg-violet-700 rounded-lg
+        @apply p-3 font-poppinsregular text-xs whitespace-nowrap bg-violet-200 text-violet-800 rounded-md
     }
     .btn-on {
-        @apply p-3 font-poppinsregular text-xs whitespace-nowrap text-violet-700 bg-violet-100 rounded-lg
+        @apply p-3 font-poppinsregular text-xs whitespace-nowrap bg-yellow-100 text-yellow-800 rounded-md
     }
-
     .card-item {
-        @apply w-full bg-slate-50 rounded-lg font-poppinsregular
+        @apply w-full bg-gradient-to-b from-violet-50 to-violet-200 rounded-lg font-poppinsregular
     }
-
     .dot-carousel {
         @apply w-2 h-2 rounded-full
     }
@@ -36,14 +31,8 @@
         dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-2 
         group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none
     }
+
     .btn-quantity-bag {
         @apply w-8 rounded-lg p-2 bg-slate-50 hover:bg-violet-100 border-2 border-violet-100 flex justify-center items-center
     }
-    .btn-quantity-card {
-        @apply bg-sky-200 w-20 rounded-lg font-poppinsregular text-lg
-    }
-    .btn-add-bag {
-        @apply rounded-lg flex justify-center items-center w-full py-2 mt-2 bg-violet-700 text-violet-100 hover:text-violet-700 hover:bg-violet-100
-    }
-
 }
