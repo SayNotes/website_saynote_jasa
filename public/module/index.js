@@ -1,14 +1,9 @@
-window.addEventListener("DOMContentLoaded", function() {
-    const navbarHeight = document.getElementById("nav").offsetHeight;
-    document.getElementById("banner").style.paddingTop = navbarHeight + "px";
-});
-
-document.getElementById("hambuger-menu").addEventListener("click", function() {
+document.getElementById("hambuger-menu").addEventListener("click", function () {
     const dropdown = document.getElementById("dropdown");
     dropdown.classList.toggle("hidden");
 });
 
-class DragScrollX {
+class ScrollX {
     constructor(elementClass) {
         this.listCategory = document.getElementsByClassName(elementClass);
         this.isDragging = false;
@@ -65,79 +60,77 @@ class Formatter {
     }
 }
 
-const DragScrollXCategory = new DragScrollX("list-category");
-const DragScrollXCart = new DragScrollX("list-card");
+const ScrollXCategory = new ScrollX("list-category");
+const ScrollXCart = new ScrollX("list-card");
 const formatPrice = new Formatter('price-item');
 
 
 
-const prevButton = document.querySelector('[data-carousel-prev]');
-const nextButton = document.querySelector('[data-carousel-next]');
+// const prevButton = document.querySelector('[data-carousel-prev]');
+// const nextButton = document.querySelector('[data-carousel-next]');
 
-let isButtonDisabled = false;
+// let isButtonDisabled = false;
 
-function disableButton(button) {
-    isButtonDisabled = true;
-    button.setAttribute('disabled', 'true');
-    setTimeout(() => {
-        isButtonDisabled = false;
-        button.removeAttribute('disabled');
-    }, 1000);
-}
+// function disableButton(button) {
+//     isButtonDisabled = true;
+//     button.setAttribute('disabled', 'true');
+//     setTimeout(() => {
+//         isButtonDisabled = false;
+//         button.removeAttribute('disabled');
+//     }, 1000);
+// }
 
-function handleClick(button) {
-    if (!isButtonDisabled) {
-        disableButton(button);
-    }
-}
+// function handleClick(button) {
+//     if (!isButtonDisabled) {
+//         disableButton(button);
+//     }
+// }
 
-prevButton.addEventListener('click', () => handleClick(prevButton));
-nextButton.addEventListener('click', () => handleClick(nextButton));
+// prevButton.addEventListener('click', () => handleClick(prevButton));
+// nextButton.addEventListener('click', () => handleClick(nextButton));
 
 
-const imgCarousel = document.getElementsByClassName('carousel');
-const dotCarousel = document.getElementById('dot-carousel');
+// const imgCarousel = document.getElementsByClassName('carousel');
+// const dotCarousel = document.getElementById('dot-carousel');
 
-for (let i = 0; i < imgCarousel.length; i++) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "dot-carousel";
-    button.setAttribute("aria-current", "false");
-    button.setAttribute("aria-label", `Slide ${i + 1}`);
-    button.setAttribute("data-carousel-slide-to", i.toString());
-    button.style.pointerEvent = 'none';
-    dotCarousel.appendChild(button);
-}
+// for (let i = 0; i < imgCarousel.length; i++) {
+//     const button = document.createElement("button");
+//     button.type = "button";
+//     button.className = "dot-carousel";
+//     button.setAttribute("aria-current", "false");
+//     button.setAttribute("aria-label", `Slide ${i + 1}`);
+//     button.setAttribute("data-carousel-slide-to", i.toString());
+//     button.style.pointerEvent = 'none';
+//     dotCarousel.appendChild(button);
+// }
 
 const btnArray = Array.from(document.getElementsByClassName('option-category'));
 
 btnArray.forEach(btn => {
-    btn.addEventListener("click", function() {
+    btn.addEventListener("click", function () {
         this.classList.toggle("btn-on");
         this.classList.toggle("btn-off");
     });
 });
 
 
-    document.addEventListener('DOMContentLoaded', function() {
-        const btnAddBags = document.querySelectorAll('.btn-add-bag');
-        const notifBag = document.getElementById('notif-bag');
-        const nameCarts = document.getElementsByClassName('name-card');
-        const nameProduct = document.getElementById('name-notif');
-    
-        btnAddBags.forEach(function(btn, index) {
-            btn.addEventListener('click', function() {
-                nameProduct.textContent = nameCarts[index].textContent;
-                notifBag.classList.remove('hidden');
-                notifBag.classList.add('animate-fadeOut');
-    
-                setTimeout(function() {
-                    notifBag.classList.remove('animate-fadeOut');
-                    notifBag.classList.add('hidden');
-                }, 2000);
-            });
+document.addEventListener('DOMContentLoaded', function () {
+    const btnAddBags = document.querySelectorAll('.btn-add-bag');
+    const notifBag = document.getElementById('notif-bag');
+    const nameCarts = document.getElementsByClassName('name-card');
+    const nameProduct = document.getElementById('name-notif');
+
+    btnAddBags.forEach(function (btn, index) {
+        btn.addEventListener('click', function () {
+            nameProduct.textContent = nameCarts[index].textContent;
+            notifBag.classList.remove('hidden');
+            notifBag.classList.add('animate-fadeOut');
+
+            setTimeout(function () {
+                notifBag.classList.remove('animate-fadeOut');
+                notifBag.classList.add('hidden');
+            }, 2000);
         });
     });
-    
-
+});
 

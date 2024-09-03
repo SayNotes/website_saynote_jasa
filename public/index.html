@@ -10,6 +10,7 @@
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="../src/output.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 </head>
 
 <body class="bg-violet-950">
@@ -18,11 +19,11 @@
         <nav id="nav" class="w-full p-4 flex justify-center items-center bg-violet-800 flex-col">
             <ul class="w-11/12 flex justify-between items-center">
                 <button>
-                    <img class="h-4 hover:scale-125 duration-300" src="images/nav/hambuger.png" alt=""
+                    <img class="h-4 hover:scale-125 duration-300" src="images/icons/hambuger.png" alt=""
                         id="hambuger-menu">
                 </button>
 
-                <img class="h-5 animate-drop" src="images/nav/logo.png">
+                <img class="h-5 animate-drop" src="images/icons/logo.png">
 
                 <li class="hidden text-slate-100">
                     <a href="" class="hover-navbar">Product</a>
@@ -31,8 +32,7 @@
                 </li>
 
                 <a class="nav-bag" href="items.html">
-                    <img class="h-6" src="images/nav/round_shopping_cart_white_24dp.png" alt="bag logo"
-                        class="img-logo">
+                    <img class="h-6" src="images/icons/cart_shop_white.png" alt="bag logo" class="img-logo">
                 </a>
 
             </ul>
@@ -54,59 +54,35 @@
     </header>
 
     <main>
-        <section id="banner" class="w-full justify-center items-center flex mt-4">
-            <div class="w-11/12">
-                <div id="default-carousel" class="relative w-full" data-carousel="slide">
-                    <!-- Carousel wrapper -->
-                    <div class="relative w-full overflow-hidden rounded-lg aspect-video">
-
-                        <div class="carousel hidden duration-700 ease-in-out" data-carousel-item>
-                            <img src="images/banner/Explore Penacony.webp"
-                                class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
-                                alt="...">
+        <section id="banner" class="w-full justify-center items-center flex pt-16">
+            <div class="w-11/12 mt-2">
+                <!-- Slider main container -->
+                <!-- Slider main container -->
+                <div class="swiper rounded-lg">
+                    <!-- Additional required wrapper -->
+                    <div class="swiper-wrapper">
+                        <!-- Slides -->
+                        <div class="swiper-slide">
+                            <img src="/public/images/banner/pixel1.webp" alt="" srcset="">
                         </div>
-
-                        <div class="carousel hidden duration-700 ease-in-out" data-carousel-item>
-                            <img src="images/banner/Explore Jarilo.webp"
-                                class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
-                                alt="...">
+                        <div class="swiper-slide">
+                            <img src="/public/images/banner/pixel2.webp" alt="" srcset="">
                         </div>
-
-                        <div class="carousel hidden duration-700 ease-in-out" data-carousel-item>
-                            <img src="images/banner/Explore Loufu.webp"
-                                class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
-                                alt="...">
+                        <div class="swiper-slide">
+                            <img src="/public/images/banner/pixel3.webp" alt="" srcset="">
                         </div>
-
+                        ...
                     </div>
-                    <!-- Slider indicators -->
-                    <div id="dot-carousel"
-                        class="absolute z-30 flex -translate-x-1/2 bottom-5 left-1/2 space-x-3 rtl:space-x-reverse">
-                    </div>
-                    <!-- Slider controls -->
-                    <button type="button"
-                        class="absolute top-0 start-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none"
-                        data-carousel-prev>
-                        <span class="btn-carousel">
-                            <svg class="w-4 h-4 text-white dark:text-gray-800 rtl:rotate-180" aria-hidden="true"
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                    stroke-width="2" d="M5 1 1 5l4 4" />
-                            </svg>
-                        </span>
-                    </button>
-                    <button type="button"
-                        class="absolute top-0 end-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none"
-                        data-carousel-next>
-                        <span class="btn-carousel">
-                            <svg class="w-4 h-4 text-white dark:text-gray-800 rtl:rotate-180" aria-hidden="true"
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                    stroke-width="2" d="m1 9 4-4-4-4" />
-                            </svg>
-                        </span>
-                    </button>
+                    <!-- If we need pagination -->
+                    <div class="swiper-pagination"></div>
+
+                    <!-- If we need navigation buttons -->
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-button-next"></div>
+
                 </div>
+
+
             </div>
         </section>
 
@@ -156,11 +132,12 @@
                                         <h1 class="text-sm price-item">1000000</h1>
                                     </div>
                                     <div class="quantity flex gap-1 mt-2 h-8">
-                                        <input type="text" class="font-poppinsregular text-sm w-full rounded-lg bg-violet-100">
-                                        <button class="btn-quantity-card">
+                                        <input type="text"
+                                            class="font-poppinsregular text-sm w-full rounded-lg bg-violet-100">
+                                        <button class="btn-quantity-bag">
                                             <h1>-</h1>
                                         </button>
-                                        <button class="btn-quantity-card">
+                                        <button class="btn-quantity-bag">
                                             <h>+</h>
                                         </button>
                                     </div>
@@ -169,37 +146,11 @@
                                             <h1 class="text-xs">Masukkan</h1>
                                         </button>
                                     </div>
-                                    
+
 
                                 </div>
                             </div>
-                            <div class="card-item">
-                                <div class="picture-card w-full aspest-square p-3">
-                                    <img src="images/product/image.png" class="object-cover rounded-lg" alt="">
-                                    <h1 class="name-card text-sm capitalize mt-1.5">Barang ke 1</h1>
-                                    <div class="flex items-center gap-1">
-                                        <h1 class="text-xs p-1 bg-sky-200 rounded-lg">Rp</h1>
-                                        <h1 class="text-sm price-item">1000000</h1>
-                                    </div>
-                                    <div class="quantity flex gap-1 mt-2 h-8">
-                                        <input type="text" class="font-poppinsregular text-sm w-full rounded-lg bg-violet-100">
-                                        <button class="btn-quantity-card">
-                                            <h1>-</h1>
-                                        </button>
-                                        <button class="btn-quantity-card">
-                                            <h>+</h>
-                                        </button>
-                                    </div>
-                                    <div class="flex gap-1">
-                                        <button class="btn-add-bag">
-                                            <h1 class="text-xs">Masukkan</h1>
-                                        </button>
-                                    </div>
-                                    
 
-                                </div>
-                            </div>
-                            
                         </div>
                     </div>
 
@@ -211,13 +162,13 @@
     </main>
 
     <footer class="w-full flex justify-center items-center bg-violet-800">
-        <div class="w-10/12 my-4">
+        <!-- <div class="w-10/12 my-4">
             <div class="mx-auto w-full max-w-screen-xl py-6 lg:py-8">
                 <div class="md:flex md:justify-between">
                     <div class="mb-6 md:mb-0 flex items-center justify-center">
                         <img class="h-5" src="images/nav/logo.png" alt="Logo Website" srcset="">
                     </div>
-                    <!-- <div class="grid grid-cols-2 gap-4 sm:gap-6 sm:grid-cols">
+                    <div class="grid grid-cols-2 gap-4 sm:gap-6 sm:grid-cols">
                         <div class="flex flex-col items-start">
                             <h1 class="mb-4 text-base font-poppinssemibold text-violet-100 uppercase">Testimoni
                             </h1>
@@ -242,7 +193,7 @@
                                 </li>
                             </ul>
                         </div>
-                    </div> -->
+                    </div>
                 </div>
                 <hr class="my-6 border-violet-200 sm:mx-auto lg:my-8" />
                 <div class="flex flex-col items-center sm:flex sm:items-center sm:justify-between">
@@ -289,11 +240,43 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
     </footer>
 
-    <script src="module/index.js"></script>
-    <script src="/node_modules/flowbite/dist/flowbite.js"></script>
+    <script type="module">
+        import { Formatter } from './components/formatter.mjs';
+        const formatter = new Formatter('price-item');
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        const swiper = new Swiper('.swiper', {
+            // Optional parameters
+            autoplay: {
+                delay: 2000,
+                waitForTransition: false,
+            },
+
+            freemode: {
+                enabled: true,
+            },
+
+            // If we need pagination
+            pagination: {
+                el: '.swiper-pagination',
+                loop: true
+                
+            },
+
+            // Navigation arrows
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+
+            // And if we need scrollbar
+        });
+
+    </script>
 
 </body>
 

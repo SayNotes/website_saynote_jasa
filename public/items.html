@@ -14,11 +14,11 @@
         <nav id="nav" class=" w-full p-4 flex justify-center items-center bg-violet-800 fixed z-50 top-0 flex-col">
             <ul class="w-11/12 flex justify-between items-center">
                 <button>
-                    <img class="h-4 hover:scale-125 duration-300" src="images/nav/hambuger.png" alt=""
+                    <img class="h-4 hover:scale-125 duration-300" src="images/icons/hambuger.png" alt=""
                         id="hambuger-menu">
                 </button>
 
-                <img class="h-5 animate-drop" src="images/nav/logo.png">
+                <img class="h-5 animate-drop" src="images/icons/logo.png">
 
                 <li class="hidden text-slate-100">
                     <a href="" class="hover-navbar">Product</a>
@@ -27,7 +27,7 @@
                 </li>
 
                 <a class="nav-bag" href="index.html">
-                    <img class="h-6" src="images/nav/log-out.png" alt="bag logo" class="img-logo">
+                    <img class="h-6" src="images/icons/exit.png" alt="bag logo" class="img-logo">
                 </a>
 
             </ul>
@@ -47,38 +47,46 @@
                 <div class="flex flex-row justify-between h-20">
                     <div class="flex gap-3">
                         <img src="images/product/image.png" class="object-cover rounded-lg h-full" alt="">
-                        <div class="flex flex-col">
-                            <h1 class="text-sm capitalize mt-1.5">Celestial Charm</h1>
-                            <div class="flex items-center gap-1">
-                                <h1 class="text-xs p-1 bg-sky-200 rounded-lg">Rp</h1>
-                                <h1 class="text-sm price-item">1000000000</h1>
+                        <div class="flex flex-col w-full">
+                            <div class="flex flex-row justify-between w-full">
+                                <div class="flex flex-col">
+                                    <h1 class="text-sm capitalize mt-1.5">Celestial Charm</h1>
+                                    <div class="flex items-center gap-1">
+                                        <h1 class="text-xs p-1 bg-sky-200 rounded-lg">Rp</h1>
+                                        <h1 class="text-sm price-item">1000000000</h1>
+                                    </div>
+                                    
+                                </div>
+                                <button class="bg-red-500 h-8 rounded-lg font-poppinsregular text-lg aspect-square flex justify-center items-center">
+                                    <img src="images/icons/trash.png" alt="" sizes="" srcset="" class="h-4">
+                                </button>
+                            </div>
+                            <div class="py-1 px-2 mt-2 rounded-lg bg-violet-50 flex justify-between w-full border border-violet-900">
+                                <div class="flex items-center gap-1 mr-1">
+                                    <h1 class="text-xs bg">Jumlah:</h1>
+                                    <input type="number" class="appearance-none p-1 font-poppinsregular text-center text-xs w-full rounded-lg bg-violet-100">
+                                </div>
+                                <div class="btn-quantity flex gap-1">
+                                    <button
+                                        class="btn-quantity-bag">
+                                        <h1 class="text-lg">+</h1>
+                                    </button>
+                                    <button
+                                        class="btn-quantity-bag">
+                                        <h1 class="text-lg">-</h1>
+                                    </button>
+                                </div>
                             </div>
                         </div>
+                        
                     </div>
                 </div>
-                <div class="py-1 px-3 mt-2 rounded-lg bg-violet-50 flex justify-between w-full border border-violet-900">
-                    <div class="flex items-center gap-1">
-                        <h1 class="text-sm bg">Jumlah Pesanan :</h1>
-                        <h1 class="text-xs p-1 bg-yellow-100 rounded-lg ml-2 border border-violet-900">5000</h1>
-                    </div>
-
-                    <div class="btn-quantity flex gap-1">
-                        <button
-                            class="btn-quantity-bag">
-                            <h1 class="text-xs text-violet-900">+</h1>
-                        </button>
-                        <button
-                            class="btn-quantity-bag">
-                            <h1 class="text-xs text-violet-900">-</h1>
-                        </button>
-                    </div>
-                </div>
+                
             </div>
         </div>
     </section>
 
     <script src="module/index.js"></script>
-    <script src="/node_modules/flowbite/dist/flowbite.js"></script>
 </body>
 
 </html>

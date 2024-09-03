@@ -3,7 +3,6 @@
 module.exports = {
   content: [
     "./public/*.{html,js}",
-    "./node_modules/flowbite/**/*.js"
   ],
   theme: {
     extend: {
@@ -32,6 +31,5 @@ module.exports = {
     },
   },
   plugins: [
-    require('flowbite/plugin')
   ],
 };
