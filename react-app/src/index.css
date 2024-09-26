@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@font-face {
+    font-family: "Poppins_Regular";
+    src: url("font/Poppins-Regular.ttf") format("truetype");
+}
+@font-face {
+    font-family: "Poppins_Semibold";
+    src: url("font/Poppins-SemiBold.ttf") format("truetype");
+}
+
+@layer components {
+    .title-product {
+        @apply text-lg capitalize text-slate-100
+    }
+    .btn-off {
+        @apply p-3 font-poppinsregular text-xs whitespace-nowrap text-violet-100 bg-violet-700 rounded-lg
+    }
+    .btn-on {
+        @apply p-3 font-poppinsregular text-xs whitespace-nowrap text-violet-700 bg-violet-100 rounded-lg
+    }
+
+    .card-item {
+        @apply w-full bg-slate-50 rounded-lg font-poppinsregular
+    }
+
+    .dot-carousel {
+        @apply w-2 h-2 rounded-full
+    }
+    .btn-carousel {
+        @apply inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/30 
+        dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-2 
+        group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none
+    }
+    .btn-quantity-bag {
+        @apply h-8 rounded-lg aspect-square bg-sky-200 flex justify-center items-center
+    }
+    .btn-add-bag {
+        @apply h-8 rounded-lg flex justify-center items-center w-full py-2 mt-2 bg-violet-700 text-violet-100 hover:text-violet-700 hover:bg-violet-100
+    }
+    .swiper {
+        @apply w-full aspect-video bg-slate-100
+    }
+
+}
