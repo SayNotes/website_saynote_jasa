@@ -7,8 +7,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        poppinsregular: ['Poppins_Regular', 'sans-serif'],
-        poppinssemibold: ['Poppins_Semibold', 'sans-serif'],
+        'poppins-regular': ['poppins-regular', 'sans-serif'],
+        'poppins-semi': ['poppins-semi', 'sans-serif'],
+        'poppins-medium': ['poppins-medium', 'sans-serif'],
       },
 
       keyframes: {

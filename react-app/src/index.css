@@ -2,29 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
-
 @font-face {
-    font-family: "Poppins_Regular";
-    src: url("font/Poppins-Regular.ttf") format("truetype");
+    font-family: "poppins-regular";
+    src: url("./assets/font/Poppins-Regular.ttf") format("truetype");
 }
 @font-face {
-    font-family: "Poppins_Semibold";
-    src: url("font/Poppins-SemiBold.ttf") format("truetype");
+    font-family: "poppins-semi";
+    src: url("./assets/font/Poppins-Semibold.ttf") format("truetype");
+}
+@font-face {
+    font-family: "poppins-medium";
+    src: url("./assets/font/Poppins-Medium.ttf") format("truetype");
 }
 
 @layer components {
     .title-product {
-        @apply text-lg capitalize text-slate-100
+        @apply text-sm text-teal-700 ml-2 text-left
     }
     .btn-off {
-        @apply p-3 font-poppinsregular text-xs whitespace-nowrap text-violet-100 bg-violet-700 rounded-lg
+        @apply px-4 py-2 text-xs whitespace-nowrap bg-teal-100 text-teal-700 rounded-md
     }
     .btn-on {
-        @apply p-3 font-poppinsregular text-xs whitespace-nowrap text-violet-700 bg-violet-100 rounded-lg
+        @apply px-4 py-2 text-xs whitespace-nowrap text-violet-700 bg-violet-100 rounded-md
     }
 
     .card-item {
-        @apply w-full bg-slate-50 rounded-lg font-poppinsregular
+        @apply w-full bg-slate-50 rounded-lg
     }
 
     .dot-carousel {
