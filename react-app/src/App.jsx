@@ -6,7 +6,7 @@ import './App.css'
 import Header from './components/Header'
 import Banner from './components/Banner'
 import Category from './components/Category'
-
+import ListItem from './components/Blocks/ListItem'
 
 function App() {
 
@@ -16,6 +16,7 @@ function App() {
       <Header />
       <Banner />
       <Category />
+      <ListItem />
     </div>
   )
 
