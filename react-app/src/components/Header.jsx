@@ -4,7 +4,7 @@ export default function Header() {
             id="nav"
             className="fixed w-full p-4 flex justify-center items-center bg-teal-700 flex-col"
         >
-            <ul className="w-11/12 flex justify-between items-center gap-8">
+            <ul className="w-11/12 flex justify-between items-center gap-8 ">
                 <a className="nav-logo" href="#">
                     <img
                         className="h-5 img-logo"

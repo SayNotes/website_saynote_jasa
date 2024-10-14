@@ -9,9 +9,9 @@ export default function Banner() {
 
                     <ChevronLeftIcon className="h-8 fill-teal-700 bg-teal-100 p-2" />
 
-                    <div className="flex gap-2 items-center bg-teal-100 w-full justify-center">
+                    <div className="flex gap-2 items-center bg-teal-100 w-full justify-center px-3">
                         <PhotoIcon className="h-4 fill-teal-700 bg-teal-100 " />
-                        <h1 className="text-xs">Lorem ipsum dolor sit.</h1>
+                        <p className="text-xs">Lorem ipsum dolor sit amet</p>
                     </div>
 
                     <ChevronRightIcon className="h-8 fill-teal-700 bg-teal-100 p-2" />
