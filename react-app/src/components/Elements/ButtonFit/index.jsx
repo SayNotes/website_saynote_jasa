@@ -1,4 +1,4 @@
-const Button = ({ children, classname, variants}) => {
+const ButtonFit = ({ children, classname, variants}) => {
 
     // Mapping all Tailwind CSS colors
     const variantClasses = {
@@ -13,5 +13,4 @@ const Button = ({ children, classname, variants}) => {
             {children}
         </button>
     );
-};
-export default Button
+};export default Button
