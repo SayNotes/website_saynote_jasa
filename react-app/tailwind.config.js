@@ -17,17 +17,17 @@ export default {
           '0%': { transform: 'translateY(-200%)' },
           '100%': { transform: 'translateY(0))' },
         },
-        fadeOut: {
+        fadeRepeat: {
           '0%': { opacity: '1' },
-          '50%': { opacity: '1' },
-          '100%': { opacity: '0' },
+          '50%': { opacity: '.5' },
+          '100%': { opacity: '1' },
         },
 
       },
 
       animation: {
         drop: 'drop 500ms ease-in',
-        fadeOut: 'fadeOut 2000ms ease-out',
+        fadeRepeat: 'fadeRepeat 2000ms ease-out infinite',
       }
     },
   },

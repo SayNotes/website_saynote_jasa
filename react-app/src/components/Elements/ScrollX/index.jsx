@@ -58,4 +58,5 @@ const ScrollX = ({ children, scrollXOn, classname}) => {
         </div>
     );
 };
+
 export default ScrollX;
