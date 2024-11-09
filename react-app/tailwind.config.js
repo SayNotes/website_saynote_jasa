@@ -18,16 +18,16 @@ export default {
           '100%': { transform: 'translateY(0))' },
         },
         fadeRepeat: {
-          '0%': { opacity: '1' },
-          '50%': { opacity: '.5' },
-          '100%': { opacity: '1' },
+          '0%': { transform: 'translateY(-5%)' },
+          '50%': { transform: 'translateY(0)' },
+          '100%': { transform: 'translateY(-5%)' },
         },
 
       },
 
       animation: {
         drop: 'drop 500ms ease-in',
-        fadeRepeat: 'fadeRepeat 2000ms ease-out infinite',
+        fadeRepeat: 'fadeRepeat 1000ms ease-in-out infinite',
       }
     },
   },
