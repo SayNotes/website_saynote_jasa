@@ -21,8 +21,11 @@ const Quantity = ({ initialQuantity = 0 }) => {
     };
 
     return (
-        <div className="quantity flex gap-1 mt-2 h-8">
-            <button onClick={handleDecrement} className="btn-quantity-bag">
+        <div className="quantity flex items-center gap-1 p-3 w-full max-w-xs">
+            <button
+                onClick={handleDecrement}
+                className="w-8 h-8 bg-teal-700 text-white text-lg font-bold flex items-center justify-center rounded-lg font-poppins-regular"
+            >
                 -
             </button>
             <input
@@ -30,15 +33,23 @@ const Quantity = ({ initialQuantity = 0 }) => {
                 type="number"
                 value={quantity || ""}
                 onChange={handleChange}
-                className="appearance-none p-1 font-poppinsregular text-center text-xs w-full rounded-lg bg-violet-100"
+                className="w-10 h-8 text-center text-xs bg-slate-200 text-gray-900 
+                   appearance-none placeholder-gray-500 rounded-lg
+                   focus:outline-none focus:ring-2 focus:ring-teal-700"
+                style={{
+                    WebkitAppearance: "none",
+                    MozAppearance: "textfield",
+                    appearance: "textfield",
+                }}
             />
-            <button onClick={handleIncrement} className="btn-quantity-bag">
+            <button
+                onClick={handleIncrement}
+                className="w-8 h-8 bg-teal-700 text-white text-lg font-bold flex items-center justify-center rounded-lg font-poppins-regular"
+            >
                 +
             </button>
         </div>
     );
 };
 
-
 export default Quantity;
-

@@ -25,23 +25,30 @@
     .card-item {
         @apply w-full bg-slate-50 rounded-lg
     }
-
     .dot-carousel {
         @apply w-2 h-2 rounded-full
-    }
+    }   
     .btn-carousel {
         @apply inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/30 
         dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-2 
         group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none
     }
     .btn-quantity-bag {
-        @apply h-8 rounded-lg aspect-square bg-sky-200 flex justify-center items-center
+        @apply p-2 rounded-lg aspect-square bg-sky-200 flex justify-center items-center text-lg font-bold font-poppins-regular
     }
     .btn-add-bag {
         @apply h-8 rounded-lg flex justify-center items-center w-full py-2 mt-2
     }
     .swiper {
         @apply w-full aspect-video bg-blue-100
+    }
+
+    .bg-primary {
+        @apply bg-sky-900 text-sky-100
+    }
+
+    .bg-primary-reverse {
+        @apply bg-sky-100 text-sky-900
     }
 
 }

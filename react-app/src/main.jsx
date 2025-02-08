@@ -1,31 +1,31 @@
-import React, { StrictMode } from 'react'
+import React from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './App.css'
-import {createBrowserRouter, RouterProvider} from "react-router-dom";
-import ItemsPage from "./components/Layouts/ItemsLayout.jsx";
-import ErrorPage from "./components/pages/error.jsx";
-// import { useState } from 'react'
-// import reactLogo from './assets/react.svg'
-// import viteLogo from '/vite.svg'
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import ErrorPage from "./components/pages/ErrorPage.jsx";
+import HomePage from './components/pages/HomePage.jsx';
+import CartPage from './components/pages/CartPage.jsx';
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <ItemsPage/>,
+    element: <HomePage />,
     errorElement: <ErrorPage />,
   },
   {
     path: "/home",
-    element: <ItemsPage/>
+    element: <HomePage />
   },
+  {
+    path: "/cart",
+    element: <CartPage />
+  }
 ]);
 
 createRoot(document.getElementById('root')).render(
-  // <StrictMode>    
-  //   <App />
-  // </StrictMode>,
   <React.StrictMode>
     <RouterProvider router={router} />
   </React.StrictMode>
 )
+

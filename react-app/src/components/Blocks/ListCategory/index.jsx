@@ -1,7 +1,7 @@
 import Title from "../../Elements/Title";
 import Category from "./Category";
 
-const ListItem = () => {
+const ListCategory = () => {
     return (
         <div className="flex flex-col items-center w-full mt-3">
             <div className="w-11/12">
@@ -12,4 +12,4 @@ const ListItem = () => {
     );
 }
 
-export default ListItem;
+export default ListCategory;

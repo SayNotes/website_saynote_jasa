@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 
-const ScrollX = ({ children, scrollXOn, classname}) => {
+const ScrollX = ({ children, scrollXOn, classname }) => {
     const listRef = useRef(null);
     const [isDragging, setIsDragging] = useState(false);
     const [startX, setStartX] = useState(0);

@@ -1,11 +1,6 @@
 import ButtonFit from "../../Elements/ButtonFit";
 import ScrollX from "../../Elements/ScrollX";
 
-
-const toggle = () => {
-    this.setState({ open: !this.state.open });
-    this.variants = "gray";
-};
 const Category = () => {
     return (
         <ScrollX classname="gap-2 overflow-hidden flex items-center w-full mt-2 font-poppins-regular">

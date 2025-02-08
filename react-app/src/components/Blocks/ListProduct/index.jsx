@@ -29,28 +29,6 @@ const ListProduct = () => {
                     </Product>
                 </ScrollX>
 
-                <ProductLabel source="/aasdasd">Name</ProductLabel>
-                <ScrollX classname="gap-2 overflow-hidden flex items-center w-full font-poppins-regular">
-                    <Product image="../../../../public/test.jpg" price={10000}>
-                    Lorem.
-                    </Product>
-                    <Product image="../../../../public/test.jpg" price={10000}>
-                    Lorem.
-                    </Product>
-                    <Product image="../../../../public/test.jpg" price={10000}>
-                    Lorem.
-                    </Product>
-                    <Product image="../../../../public/test.jpg" price={10000}>
-                    Lorem.
-                    </Product>
-                    <Product image="../../../../public/test.jpg" price={10000}>
-                    Lorem.
-                    </Product>
-                    <Product image="../../../../public/test.jpg" price={10000}>
-                    Lorem.
-                    </Product>
-                </ScrollX>
-
             </div>
         </div>
     );

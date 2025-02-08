@@ -2,6 +2,7 @@ import ImageCart from "../../Elements/ImageCart";
 import LabelName from "../../Elements/LabelName";
 import LabelPrice from "../../Elements/LabelPrice";
 import ButtonFit from "../../Elements/ButtonFit";
+import ProductPrice from "./ProductPrice";
 
 const Product = ({ children, image, price }) => {
     return (
@@ -10,9 +11,7 @@ const Product = ({ children, image, price }) => {
             <LabelName size="xs">
                 {children}
             </LabelName>
-            <LabelPrice>
-                {price}
-            </LabelPrice>
+            <ProductPrice>{price}</ProductPrice>
             <ButtonFit classname={"btn-category mt-1"} variants={"teal"}>Tambahkan</ButtonFit>
         </div>
     );
