@@ -8,7 +8,6 @@ const ItemCheckout = () => {
         <div className="w-11/12 bg-teal-100 text-white shadow-md p-4 mb-4 flex justify-between items-center rounded-lg">
             <ItemPrice title="Total">1000000</ItemPrice>
             <div className="flex gap-4">
-                <button className="bg-teal-700 text-white px-4 py-2 rounded-lg text-sm">Payment</button>
                 <a href="#" onClick={() => setShowModal(true)} className="bg-teal-700 text-white px-4 py-2 rounded-lg text-sm">WhatsApp</a>
             </div>
             {showModal && (

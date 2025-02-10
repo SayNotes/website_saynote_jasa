@@ -21,30 +21,31 @@ const Quantity = ({ initialQuantity = 0 }) => {
     };
 
     return (
-        <div className="quantity flex items-center gap-1 p-3 w-full max-w-xs">
+        <div className="flex items-center gap-1 p-1 bg-white shadow-sm rounded-lg border border-gray-300">
             <button
                 onClick={handleDecrement}
-                className="w-8 h-8 bg-teal-700 text-white text-lg font-bold flex items-center justify-center rounded-lg font-poppins-regular"
+                className="w-7 h-7 bg-teal-600 text-white text-sm rounded-lg font-poppins-medium
+                flex items-center justify-center transition-all duration-150 hover:bg-teal-700 active:scale-90"
             >
-                -
+                −
             </button>
             <input
-                placeholder="Jumlah"
                 type="number"
                 value={quantity || ""}
+                placeholder="0"
                 onChange={handleChange}
-                className="w-10 h-8 text-center text-xs bg-slate-200 text-gray-900 
-                   appearance-none placeholder-gray-500 rounded-lg
-                   focus:outline-none focus:ring-2 focus:ring-teal-700"
                 style={{
                     WebkitAppearance: "none",
                     MozAppearance: "textfield",
                     appearance: "textfield",
-                }}
+                }} 
+                className="w-10 h-7 text-sm text-center font-medium bg-gray-100 text-gray-900 rounded-lg
+                border border-gray-300 focus:border-teal-600 focus:ring-1 focus:ring-teal-500 outline-none"
             />
             <button
                 onClick={handleIncrement}
-                className="w-8 h-8 bg-teal-700 text-white text-lg font-bold flex items-center justify-center rounded-lg font-poppins-regular"
+                className="w-7 h-7 bg-teal-600 text-white text-sm rounded-lg font-poppins-medium 
+                flex items-center justify-center transition-all duration-150 hover:bg-teal-700 active:scale-90"
             >
                 +
             </button>

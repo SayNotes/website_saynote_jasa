@@ -5,14 +5,16 @@ const ErrorPage = () => {
     const error = useRouteError();
     return (
         <>
-            <HeaderReap />
-            <div className="flex flex-col items-center justify-center h-screen font-poppins-regular">
-                <img className="max-w-28 animate-fadeRepeat" src="../../../public/stiker/sticker_1.png" alt="picture" />
-                <h1 className="text-lg font-poppins-semi text-red-600 mt-1">Oops!?</h1>
-                <p className="text-sm text-center w-3/4 mt-1 text-slate-500">Mohon maaf, terjadi kesalahan yang tidak terduga.</p>
-                <p className="text-center text-slate-500 text-xs mt-2">
-                    Halaman yang anda cari : <i className="text-red-600">{error.statusText || error.message}</i>
-                </p>
+            {/* <HeaderReap /> */}
+            <div className="flex flex-col items-center justify-center h-screen font-poppins-regular ">
+                <img className="h-80 sm:h-full absolute -z-10" style={{ maskImage: "linear-gradient(to top, rgba(0,0,0,0) 8%, rgba(0,0,0,1) 70%)" }} src="../../../public/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png" alt="picture" />
+                <div className="flex flex-col w-10/12 bg-white rounded-lg shadow-lg justify-center items-center px-2 py-4 mt-4 gap-3 animate-fadeRepeat">
+                    <h1 className="text-sm bg-gradient-to-r from-red-100 via-red-500 to-red-100 rounded-full px-8 font-poppins-semi text-white mt-1">Oops!?</h1>
+                    <p className="text-xs">Wah, ada yang tidak beres nih. Maaf ya!</p>
+                    <p className="text-xs">
+                        Halaman yang anda cari : <span className="text-red-600 font-poppins-semi">{error.statusText || error.message}</span>
+                    </p>
+                </div>
             </div>
         </>
     );

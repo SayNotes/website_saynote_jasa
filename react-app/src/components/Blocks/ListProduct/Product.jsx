@@ -1,6 +1,5 @@
 import ImageCart from "../../Elements/ImageCart";
 import LabelName from "../../Elements/LabelName";
-import LabelPrice from "../../Elements/LabelPrice";
 import ButtonFit from "../../Elements/ButtonFit";
 import ProductPrice from "./ProductPrice";
 
