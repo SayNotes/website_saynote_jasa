@@ -1,10 +1,10 @@
 import LabelPrice from "../../Elements/LabelPrice";
 
-const ItemPrice = ({ children, title }) => {
+const ItemPrice = ({ children }) => {
     return (
         <div className="flex items-center gap-1">
-            <h1 className=" bg-slate-800 px-1 rounded-lg text-white text-xs">{title}</h1>
-            <LabelPrice size="sm">{children}</LabelPrice>
+            <h1 className=" bg-amber-100 rounded-sm px-1 text-amber-600 text-xs ">Rp</h1>
+            <LabelPrice size="xs">{children}</LabelPrice>
         </div>
     );
 }

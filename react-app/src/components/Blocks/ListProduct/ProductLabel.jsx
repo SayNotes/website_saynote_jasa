@@ -1,10 +1,10 @@
 const ProductLabel = ({ children, source }) => {
     return (
-        <div className="w-full flex justify-between relative font-poppins-regular items-center text-teal-700 bg-teal-100 my-2  rounded-lg">
-            <p className="text-xs px-2 rounded-lg p-1 ml-2">{children}</p>
+        <div className="w-full flex items-center justify-between relative font-poppins-regular text-teal-700 bg-teal-100 rounded-lg px-3 py-1 mb-3">
+            <p className="text-xs font-medium">{children}</p>
             <a
                 href={source}
-                className="text-xs px-2 bg-slate-50 text-nowrap p-1 hover:text-teal-100"
+                className="text-xs px-2 py-1 bg-white text-teal-700 whitespace-nowrap rounded-md hover:bg-teal-600 hover:text-white transition"
             >
                 Show All
             </a>

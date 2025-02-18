@@ -17,10 +17,10 @@
 
 @layer components {
     .title-product {
-        @apply text-sm text-teal-700 ml-2 text-left
+        @apply text-sm text-teal-700 font-poppins-semi
     }
     .btn-category {
-        @apply px-4 py-2 text-xs whitespace-nowrap rounded-md 
+        @apply px-4 text-xs whitespace-nowrap rounded-md h-10
     }
     .card-item {
         @apply w-full bg-slate-50 rounded-lg
@@ -37,18 +37,14 @@
         @apply p-2 rounded-lg aspect-square bg-sky-200 flex justify-center items-center text-lg font-bold font-poppins-regular
     }
     .btn-add-bag {
-        @apply h-8 rounded-lg flex justify-center items-center w-full py-2 mt-2
+        @apply h-12 rounded-lg flex justify-center items-center w-full py-2 mt-2
     }
     .swiper {
         @apply w-full aspect-video bg-blue-100
     }
-
-    .bg-primary {
-        @apply bg-sky-900 text-sky-100
+    .gap-section {
+        @apply pb-6
     }
 
-    .bg-primary-reverse {
-        @apply bg-sky-100 text-sky-900
-    }
 
 }

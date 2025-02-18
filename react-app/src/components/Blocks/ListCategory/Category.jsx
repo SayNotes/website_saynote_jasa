@@ -3,7 +3,7 @@ import ScrollX from "../../Elements/ScrollX";
 
 const Category = () => {
     return (
-        <ScrollX classname="gap-2 overflow-hidden flex items-center w-full mt-2 font-poppins-regular">
+        <ScrollX classname="gap-3 overflow-hidden flex items-center w-full font-poppins-regular mb-3">
             <ButtonFit classname="btn-category" toolgle variants="teal">
                 Category 1
             </ButtonFit>

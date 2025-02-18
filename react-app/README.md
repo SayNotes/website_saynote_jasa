@@ -8,25 +8,67 @@ Currently, two official plugins are available:
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
 
-TODO Market Website Jasa Joki
+Market Website Jasa Joki (TODO)
 
-## UI (User Interface)
-[ ] Buat kelas untuk warna yang dapat digunakan kembali di seluruh antarmuka.
-[ ] Perbaiki desain untuk meningkatkan tampilan visual dan fungsi.
-[ ] Pastikan desain situs web responsif di semua perangkat.
+## 📌 UI (User Interface)
 
-## FE (Front-End)
-[ ] Animation when item is added to the cart.
-[ ] Integrate WhatsApp for checkout.
-[ ] Grouping colors use@apply
-[ ] Add Dark Mode.
+### Essentials
+- [ ] Clean, professional design
+- [ ] Hamburger Menu
+- [ ] Hover effect
 
+### Responsive design
+- [X] Mobile-first layout
+- [ ] Tablet/desktop optimization
 
-## BE (Back-End)
-Dashboard & Manajemen Data:
-    [ ] CRUD System  Update
-    [ ] Manajemen Testimoni
-    [ ] Riwayat Pembelian 
-[ ]User Authentication Dashboard
-[ ]SEO Optimization: Optimalkan situs agar mudah ditemukan di mesin pencari.
-    
+## 📌 FE (Front-End)
+
+### Core Features
+- [X] New Joki Banner on carousel
+- [ ] Basic add-to-cart system (include Banner)
+- [ ] Simple notifications
+- [ ] WhatsApp checkout integration
+- [ ] Validation item in cart (before checkout)
+
+### Technical
+- [ ] Dark/Light mode
+
+## 📌 BE (Back-End)
+
+### Admin Dashboard
+- [ ] Basic CRUD for services
+- [ ] Add categories (for banner)
+- [ ] Add product in banner
+- [ ] Simple category management
+- [ ] Basic order tracking
+
+### Security
+- [ ] Admin login
+- [ ] Secure dashboard
+
+## 📌 Basic SEO
+
+### Essential SEO
+- [ ] Meta tags
+- [ ] Basic image optimization
+- [ ] Simple URL structure
+
+### 📌 Can Add Later:
+
+- Advanced UI/UX:
+	+ Complex animations
+	+ Advanced transitions
+	+ Lazy loading
+	+ Advanced card effects
+
+- Advanced Features:
+	+ Advanced analytics
+	+ Social media cards
+	+ Complex SEO strategies
+	+ Rate limiting
+
+- Extra Content:
+	+ Terms of service
+	+ Privacy policy
+	+ Detailed analytics
+

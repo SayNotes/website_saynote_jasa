@@ -19,7 +19,9 @@ export default {
         },
         fadeRepeat: {
           '0%': { transform: 'translateY(-5%)' },
+          '49%': { borderColor: 'red' },
           '50%': { transform: 'translateY(0)' },
+          '99%': { borderColor: 'transparent' },
           '100%': { transform: 'translateY(-5%)' },
         },
 
@@ -27,7 +29,7 @@ export default {
 
       animation: {
         drop: 'drop 500ms ease-in',
-        fadeRepeat: 'fadeRepeat 1000ms ease-in-out infinite',
+        fadeRepeat: 'fadeRepeat 2000ms ease-in-out infinite',
       }
     },
   },
