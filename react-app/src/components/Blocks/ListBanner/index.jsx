@@ -153,13 +153,13 @@ const ListBanner = () => {
             <>
                 <button
                     onClick={prevSlide}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 hover:scale-125 rounded-full shadow-lg transition-all duration-100"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/70 hover:bg-white hover:scale-125 duration-100 shadow-lg shadow-teal-700/40 rounded-full p-2"
                 >
                     <PlayIcon className="h-4 rotate-180 text-teal-700" />
                 </button>
                 <button
                     onClick={nextSlide}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 hover:scale-125 rounded-full shadow-lg transition-all duration-100"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/70 hover:bg-white hover:scale-125 duration-100 shadow-lg shadow-teal-700/40 rounded-full p-2"
                 >
                     <PlayIcon className="h-4 text-teal-700" />
                 </button>
@@ -187,7 +187,7 @@ const ListBanner = () => {
     return (
         <div className="flex justify-center pt-20 gap-section">
             <div className="relative w-11/12">
-                <div className="relative w-full aspect-video overflow-hidden rounded-lg">
+                <div className="relative w-full md:h-96 aspect-video overflow-hidden rounded-lg">
                     <div
                         className="flex h-full will-change-transform"
                         style={{
@@ -201,8 +201,7 @@ const ListBanner = () => {
                         {extendedImages.map((image) => (
                             <div
                                 key={image.id}
-                                className="flex-shrink-0 w-full h-full relative"
-                            >
+                                className="flex-shrink-0 w-full h-full relative">
                                 <img
                                     src={image.url}
                                     alt={image.alt}
@@ -219,7 +218,7 @@ const ListBanner = () => {
                         
                     <button
                         onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-                        className="absolute bottom-4 right-4 bg-white/80 hover:bg-white rounded-full p-1 shadow-lg transition-colors"
+                        className="absolute bottom-4 right-4 bg-white/70 hover:bg-white rounded-full p-2 shadow-lg"
                         aria-label="Toggle autoplay"
                     >
                         {isAutoPlaying ? (

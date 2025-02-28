@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from "react";
+import { PlayIcon } from "@heroicons/react/24/solid";
 
-const ScrollX = ({ children, scrollXOn, classname }) => {
+const ScrollX = ({ children, classname }) => {
     const listRef = useRef(null);
     const [isDragging, setIsDragging] = useState(false);
     const [startX, setStartX] = useState(0);
@@ -20,14 +21,14 @@ const ScrollX = ({ children, scrollXOn, classname }) => {
     // Handle scroll buttons
     const handleScrollLeft = () => {
         if (listRef.current) {
-            const scrollAmount = listRef.current.clientWidth * 0.8; // Scroll 80% of the visible width
+            const scrollAmount = listRef.current.clientWidth * 0.5;
             listRef.current.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
         }
     };
 
     const handleScrollRight = () => {
         if (listRef.current) {
-            const scrollAmount = listRef.current.clientWidth * 0.8; // Scroll 80% of the visible width
+            const scrollAmount = listRef.current.clientWidth * 0.5;
             listRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
         }
     };
@@ -111,24 +112,20 @@ const ScrollX = ({ children, scrollXOn, classname }) => {
                     {canScrollLeft && (
                         <button 
                             onClick={handleScrollLeft}
-                            className="absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white bg-opacity-80 hover:bg-opacity-100 rounded-full shadow-md p-2 transition"
+                            className="absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white/70 hover:bg-white hover:scale-125 duration-100 shadow-lg shadow-teal-700/40 rounded-full p-2"
                             aria-label="Scroll left"
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M15 18l-6-6 6-6" />
-                            </svg>
+                            <PlayIcon className="h-4 text-teal-700 rotate-180" />
                         </button>
                     )}
                     
                     {canScrollRight && (
                         <button 
                             onClick={handleScrollRight}
-                            className="absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white bg-opacity-80 hover:bg-opacity-100 rounded-full shadow-md p-2 transition"
+                            className="absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white/70 hover:bg-white hover:scale-125 duration-100 shadow-lg shadow-teal-700/40 rounded-full p-2"
                             aria-label="Scroll right"
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M9 18l6-6-6-6" />
-                            </svg>
+                            <PlayIcon className="h-4 text-teal-700" />
                         </button>
                     )}
                 </>
@@ -136,7 +133,7 @@ const ScrollX = ({ children, scrollXOn, classname }) => {
             
             <div 
                 ref={listRef} 
-                className={`${classname} ${scrollXOn}`} 
+                className={`${classname}`} 
                 onScroll={checkScrollability}
             >
                 {children}

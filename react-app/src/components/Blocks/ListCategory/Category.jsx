@@ -25,6 +25,18 @@ const Category = () => {
             <ButtonFit classname="btn-category">
                 Category 4
             </ButtonFit>
+            <ButtonFit classname="btn-category">
+                Category 4
+            </ButtonFit>
+            <ButtonFit classname="btn-category">
+                Category 2
+            </ButtonFit>
+            <ButtonFit classname="btn-category">
+                Category 3
+            </ButtonFit>
+            <ButtonFit classname="btn-category">
+                Category 4
+            </ButtonFit>
         </ScrollX>
     );
 };
