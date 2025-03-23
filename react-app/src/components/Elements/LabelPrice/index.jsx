@@ -1,4 +1,4 @@
-const LabelPrice = ({ children, size }) => {
+const LabelPrice = ({ children, size, classname }) => {
     const numberFormatter = new Intl.NumberFormat('id-ID', {
         currency: 'IDR',
         minimumFractionDigits: 0,
@@ -6,7 +6,7 @@ const LabelPrice = ({ children, size }) => {
     });
 
     return (
-        <h1 className={`text-${size} text-slate-700`}>
+        <h1 className={`text-${size} ${classname}`}>
             {numberFormatter.format(children)}
         </h1>
     );

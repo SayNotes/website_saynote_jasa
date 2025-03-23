@@ -19,6 +19,9 @@
     .title-product {
         @apply text-sm text-teal-700 font-poppins-semi
     }
+    .btn-primary {
+        @apply px-4 text-xs h-10 whitespace-nowrap bg-indigo-700 text-slate-50 hover:bg-indigo-600 rounded-md
+    }
     .btn-category {
         @apply px-4 text-xs whitespace-nowrap rounded-md h-10
     }
@@ -45,6 +48,5 @@
     .gap-section {
         @apply pb-6
     }
-
 
 }

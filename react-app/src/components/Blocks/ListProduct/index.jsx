@@ -10,7 +10,7 @@ const ListProduct = () => {
                 <ProductLabel source="/aasdasd">Name</ProductLabel>
                 <ScrollX classname="gap-2 overflow-hidden flex items-center w-full font-poppins-regular">
                     {[...Array(15)].map((_, index) => (
-                        <Product key={index} image={`../../../../public/test.jpg`} price={10000 + index * 1000}>
+                        <Product key={index} image={`../../../../public/test`} price={10000 + index * 1000}>
                             Lorem {index + 1}.
                         </Product>
                     ))}

@@ -14,16 +14,15 @@ const icons = {
 export default function Header({ linked = "/", iconName = "cart" }) {
     const [searchQuery, setSearchQuery] = useState("");
     const [isSearchOpen, setIsSearchOpen] = useState(false);
-    const location = useLocation();
 
     const handleSearchChange = (event) => setSearchQuery(event.target.value);
     const toggleSearch = () => setIsSearchOpen(!isSearchOpen);
 
-    // Ambil ikon dari mapping berdasarkan `iconName`, default ke ShoppingCartIcon
+
     const IconComponent = icons[iconName] || ShoppingCartIcon;
 
     return (
-        <nav className="fixed top-0 z-50 w-full bg-teal-100 p-4 shadow-md">
+        <nav className="fixed top-0 z-50 w-full bg-teal-700 p-4 shadow-md">
             <div className="flex justify-between items-center w-11/12 mx-auto">
                 {/* Logo */}
                 <Link to="/home" className="nav-logo">
@@ -41,7 +40,7 @@ export default function Header({ linked = "/", iconName = "cart" }) {
                     />
                     <MagnifyingGlassIcon className="h-5 absolute right-3 top-1/2 -translate-y-1/2 text-gray-500" />
                 </div>
-
+                
                 {/* Search & Cart (Mobile) */}
                 <div className="flex items-center gap-4">
                     <button onClick={toggleSearch} className="sm:hidden text-white">

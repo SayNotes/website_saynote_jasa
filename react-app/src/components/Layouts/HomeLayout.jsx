@@ -14,7 +14,6 @@ const ItemsLayout = () => {
             <ListCategory />
             <ListProduct />
             <ListProduct />
-            <ListMedia />
         </>
     );
 };

@@ -5,13 +5,13 @@ import ProductPrice from "./ProductPrice";
 
 const Product = ({ children, image, price }) => {
     return (
-        <div className="flex flex-col bg-white p-2 rounded-lg border-slate-300 border-b-2 md:min-w-40 min-w-32 gap-0.5">
+        <div className="flex flex-col bg-slate-800 p-2 rounded-md md:min-w-40 min-w-32 gap-0.5">
             <ImageCart images={image}/>
             <LabelName size="xs">
                 {children}
             </LabelName>
             <ProductPrice>{price}</ProductPrice>
-            <ButtonFit classname={"btn-category mt-1"} variants={"teal"}>Tambahkan</ButtonFit>
+            <ButtonFit classname={"btn-primary mt-2"}>Tambahkan</ButtonFit>
         </div>
     );
 }

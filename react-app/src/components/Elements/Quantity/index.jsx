@@ -11,7 +11,7 @@ const Quantity = ({ initialQuantity = 0 }) => {
     };
 
     const handleIncrement = () => {
-        setQuantity(quantity + 1);
+        setQuantity(quantity + 1)
     };
 
     const handleDecrement = () => {
