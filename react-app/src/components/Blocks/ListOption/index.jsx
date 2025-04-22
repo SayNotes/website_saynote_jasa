@@ -15,13 +15,13 @@ const ListOption = () => {
     return (
         <div className="flex w-full justify-center items-center gap-section">
             {/* Container untuk daftar kategori */}
-            <ul className="gap-3 w-11/12 flex flex-row justify-between font-poppins-semi">
+            <ul className="gap-3 w-11/12 flex flex-row justify-between font-poppins-regular">
                 {/* Looping dua kategori menggunakan map */}
                 {["Genshin Impact", "Honkai Star Rail"].map((category, index) => (
-                    <li key={index} className="flex-grow">
+                    <li key={index} className="flex-grow flex justify-between">
                         <button
-                            className={`btn-category flex items-center w-full transition duration-300
-                                    ${selected === category ? "bg-amber-100 text-amber-700" : "bg-teal-100 text-teal-700"}`}
+                            className={`btn-category px-3 h-10 flex items-center w-full transition duration-300
+                                    ${selected === category ? "bg-indigo-700 text-indigo-100"  : "bg-indigo-950 text-indigo-100" }`}
                             onClick={() => handleClick(category)} // Saat tombol diklik, panggil handleClick
                         >
                             {/* Menampilkan gambar kategori berdasarkan index */}

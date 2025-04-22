@@ -22,7 +22,7 @@ export default function Header({ linked = "/", iconName = "cart" }) {
     const IconComponent = icons[iconName] || ShoppingCartIcon;
 
     return (
-        <nav className="fixed top-0 z-50 w-full bg-teal-700 p-4 shadow-md">
+        <nav className="fixed top-0 z-50 w-full bg-indigo-700 p-4 shadow-md">
             <div className="flex justify-between items-center w-11/12 mx-auto">
                 {/* Logo */}
                 <Link to="/home" className="nav-logo">

@@ -4,7 +4,7 @@ const ProductLabel = ({ children, source }) => {
             <p className="text-xs font-medium ml-2">{children}</p>
             <a
                 href={source}
-                className="text-xs py-2 px-2 text-slate-50 bg-indigo-700 whitespace-nowrap rounded-r-md hover:bg-indigo-600 hover:text-white transition"
+                className="text-xs py-2 px-4 text-slate-50 bg-indigo-700 whitespace-nowrap rounded-r-md hover:bg-indigo-600 hover:text-white transition"
             >
                 Show All
             </a>
