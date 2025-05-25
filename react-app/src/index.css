@@ -26,7 +26,7 @@
         @apply px-4 text-xs whitespace-nowrap rounded-md h-10
     }
     .card-item {
-        @apply w-full bg-slate-50 rounded-lg
+        @apply w-full bg-slate-50 rounded-lg 
     }
     .dot-carousel {
         @apply w-2 h-2 rounded-full
