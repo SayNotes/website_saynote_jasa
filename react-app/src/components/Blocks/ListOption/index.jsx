@@ -14,19 +14,16 @@ const ListOption = () => {
 
     return (
         <div className="flex w-full justify-center items-center gap-section">
-            {/* Container untuk daftar kategori */}
             <ul className="gap-3 w-11/12 flex flex-row justify-between font-poppins-regular">
-                {/* Looping dua kategori menggunakan map */}
                 {["Genshin Impact", "Honkai Star Rail"].map((category, index) => (
                     <li key={index} className="flex-grow flex justify-between">
                         <button
                             className={`btn-category px-3 h-10 flex items-center w-full transition duration-300
                                     ${selected === category ? "bg-indigo-700 text-indigo-100"  : "bg-indigo-950 text-indigo-100" }`}
-                            onClick={() => handleClick(category)} // Saat tombol diklik, panggil handleClick
+                            onClick={() => handleClick(category)}
                         >
-                            {/* Menampilkan gambar kategori berdasarkan index */}
                             <img
-                                className={`h-6 w-6 rounded-lg mr-2 transform transition-transform transform-3d duration-300 
+            l                    className={`h-6 w-6 rounded-lg mr-2 transform transition-transform transform-3d duration-300 
                                     ${selected === category ? 
                                     "-translate-y-1 scale-110 rotate-x-180" : "translate-y-0 scale-100 rotate-x-0"}`}
                                 src={`../../../../public/images/${index === 0 ? pic1 : pic2}`}
