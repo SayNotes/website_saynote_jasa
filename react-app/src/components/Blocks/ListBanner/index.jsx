@@ -185,7 +185,7 @@ const ListBanner = () => {
     );
 
     return (
-        <div className="flex justify-center pt-20 gap-section">
+        <div className="flex justify-center pt-20 sm:pt-24 gap-section w-full">
             <div className="relative w-11/12">
                 <div className="relative w-full md:h-96 aspect-video overflow-hidden rounded-lg">
                     <div

@@ -11,15 +11,15 @@ const ItemCheckout = ({ subTotal = 0, discount = 0, waNumber }) => {
     }
 
     return (
-        <div className="w-11/12 bg-white shadow-md p-4 mb-9 flex flex-col gap-3 items-center rounded-lg">
+        <div className="w-11/12 bg-slate-0 shadow-md p-4 mb-9 flex flex-col gap-3 items-center rounded-lg">
             <div className="flex flex-col w-full font-poppins-medium gap-2">
                 {[
                     { label: "Sub Total", value: subTotal },
                     { label: "Diskon", value: discount },
                     { label: "Total", value: total },
                 ].map((item, index) => (
-                    <div key={index} className="flex justify-between border-b border-teal-700">
-                        <h1 className="text-teal-700 text-xs">{item.label}</h1>
+                    <div key={index} className="flex justify-between border-b border-slate-700">
+                        <h1 className="text-slate-50 text-xs">{item.label}</h1>
                         <ItemPrice>{item.value}</ItemPrice>
                     </div>
                 ))}
