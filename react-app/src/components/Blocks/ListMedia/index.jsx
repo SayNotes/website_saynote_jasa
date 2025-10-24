@@ -15,7 +15,7 @@ export default function CarouselFade() {
   const [isAnimating, setIsAnimating] = useState(false);
   const [itemsPerRow, setItemsPerRow] = useState(5);
   const [direction, setDirection] = useState('next');
-  const newIndexRef = useRef(null); // Use a ref to track the next index that will appear
+  const newIndexRef = useRef(null)// Use a ref to track the next index that will appear
 
   // Create a circular array of images for infinite scrolling
   const getImagesForIndex = (index) => {

@@ -50,3 +50,18 @@
     }
 
 }
+
+
+
+/* Device Size Guide
+    ----------------
+    Mobile:
+    - Padding: p-2
+    - Icon: w-6 h-6
+    - Total size: ~40px
+
+    Desktop:
+    - Padding: p-1.5 / p-1
+    - Icon: w-5 h-5
+    - Total size: ~32-34px
+*/

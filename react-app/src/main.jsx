@@ -7,6 +7,8 @@ import ErrorPage from "./components/pages/ErrorPage.jsx";
 import HomePage from './components/pages/HomePage.jsx';
 import CartPage from './components/pages/CartPage.jsx';
 import HomeLayout from './components/Layouts/HomeLayout.jsx';
+import DashboardPage from './components/pages/DashboardPage.jsx';
+import LoginPage from './components/pages/LoginPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -21,7 +23,16 @@ const router = createBrowserRouter([
   {
     path: "/cart",
     element: <CartPage />,
-  }
+  },
+
+  {
+    path: "/dashboard",
+    element: <DashboardPage />,
+  },
+  {
+    path: "/login",
+    element: <LoginPage />,
+  },
 ]);
 
 

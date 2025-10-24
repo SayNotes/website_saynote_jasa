@@ -1,14 +1,14 @@
 import { Link, useLocation } from "react-router-dom";
-import { MagnifyingGlassIcon, XMarkIcon, ShoppingCartIcon, HomeIcon } from "@heroicons/react/24/solid";
+import { MagnifyingGlassIcon, XMarkIcon, ShoppingCartIcon, HomeIcon, UserCircleIcon } from "@heroicons/react/24/solid";
 import { useState } from "react";
 import PropTypes from "prop-types";
 
-// Mapping ikon berdasarkan nama
 const icons = {
     search: MagnifyingGlassIcon,
     close: XMarkIcon,
     cart: ShoppingCartIcon,
     home: HomeIcon,
+    profile: UserCircleIcon,
 };
 
 export default function Header({ linked = "/", iconName = "cart" }) {
@@ -18,18 +18,21 @@ export default function Header({ linked = "/", iconName = "cart" }) {
     const handleSearchChange = (event) => setSearchQuery(event.target.value);
     const toggleSearch = () => setIsSearchOpen(!isSearchOpen);
 
-
     const IconComponent = icons[iconName] || ShoppingCartIcon;
 
     return (
         <nav className="fixed top-0 z-50 left-0 w-full bg-slate-800 p-4 shadow-md">
             <div className="flex justify-between items-center w-11/12 mx-auto">
-                {/* Logo */}
-                <Link to="/home" className="nav-logo">
-                    <img className="ml-1 h-4" src="/images/logo.png" alt="Logo" />
-                </Link>
 
-                {/* Search Bar (Desktop) */}
+                <div className="flex items-center gap-2">
+                    <Link to="/login" className="text-white">
+                        <UserCircleIcon className="h-7 w-7" />
+                    </Link>
+                    <Link to="/home" className="nav-logo">
+                        <img className="ml-1 h-4" src="/images/logo.png" alt="Logo" />
+                    </Link>
+                </div>
+
                 <div className="relative hidden w-1/3 sm:flex">
                     <input
                         type="text"
@@ -41,7 +44,7 @@ export default function Header({ linked = "/", iconName = "cart" }) {
                     <MagnifyingGlassIcon className="h-5 absolute right-3 top-1/2 -translate-y-1/2 text-gray-500" />
                 </div>
                 
-                {/* Search & Cart (Mobile) */}
+
                 <div className="flex items-center gap-4">
                     <button onClick={toggleSearch} className="sm:hidden text-white">
                         <MagnifyingGlassIcon className="h-6 w-6" />
@@ -52,7 +55,6 @@ export default function Header({ linked = "/", iconName = "cart" }) {
                 </div>
             </div>
 
-            {/* Search Overlay (Mobile) */}
             <div
                 className={`fixed top-0 left-0 w-full bg-white shadow-md transition-transform ${
                     isSearchOpen ? "translate-y-0" : "-translate-y-full"
