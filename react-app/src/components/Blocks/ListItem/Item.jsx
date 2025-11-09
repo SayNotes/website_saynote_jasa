@@ -6,33 +6,36 @@ import { TrashIcon } from "@heroicons/react/24/solid";
 
 const Item = () => {
     return (
-        <div className="w-full bg-slate-800 hover:bg-slate-900 transition-all duration-300 rounded-lg p-3 sm:p-4">
+        <div className="flex flex-col bg-slate-800 rounded-lg p-3 sm:p-4">
             {/* Mobile Layout */}
-            <div className="md:hidden">
+            <div className="md:hidden gap-2 flex flex-col">
                 {/* Row 1: Image + Info + Trash */}
-                <div className="flex items-center gap-3 mb-3">
+                <div className="flex gap-2 from-slate-700 to-slate-800 bg-gradient-to-r p-2 rounded-lg">
                     {/* Gambar */}
                     <div className="w-16 h-16 flex-shrink-0">
                         <ImageCart images="../../../../public/test.jpg" />
                     </div>
 
                     {/* Info Produk */}
-                    <div className="flex-1 min-w-0">
-                        <LabelName size="xs">Lorem ipsum dolor sit.</LabelName>
+                    <div className="flex-col flex">
+                        <LabelName size="xs">Barang Dari Database</LabelName>
                         <ItemPrice title="Rp">1000000</ItemPrice>
                     </div>
 
                     {/* Trash */}
-                    <button 
-                        className=" rounded-lg p-2 bg-slate-50 text-slate-800"
-                        aria-label="Hapus item"
-                    >
-                        <TrashIcon className="w-6 h-6" />
-                    </button>
+                    
                 </div>
 
                 {/* Row 2: Quantity (kiri bawah) */}
-                <Quantity initialQuantity={0} />
+                <div className="flex gap-4 justify-between">
+                    <Quantity initialQuantity={0} />
+                    <button 
+                        className="rounded-lg w-9 h-9 bg-slate-50 hover:bg-slate-200 text-slate-800 transition-colors duration-300 flex items-center justify-center"
+                        aria-label="Hapus item"
+                    >
+                        <TrashIcon className="w-5 h-5" />
+                    </button>
+                </div>
             </div>
 
             {/* Desktop/Tablet Layout */}
@@ -50,16 +53,18 @@ const Item = () => {
 
                 {/* Quantity */}
                 <div className="flex-shrink-0">
-                    <Quantity initialQuantity={0} />
+                    <Quantity initialQuantity={0} fullWidth={true} />
                 </div>
 
                 {/* Trash */}
-                <button 
-                    className="flex-shrink-0 p-1.5 rounded-lg bg-slate-50 text-slate-800"
-                    aria-label="Hapus item"
-                >
-                    <TrashIcon className="h-5 w-5" />
-                </button>
+                <div className="flex gap-4 justify-between">
+                    <button 
+                        className="rounded-lg w-9 h-9 bg-slate-50 hover:bg-slate-200 text-slate-800 transition-colors duration-300 flex items-center justify-center"
+                        aria-label="Hapus item"
+                    >
+                        <TrashIcon className="w-5 h-5" />
+                    </button>
+                </div>
             </div>
         </div>
     );
