@@ -13,8 +13,8 @@ const ListItem = () => {
                     <Item key={i} />
                 ))}
             </div>
-            <ShoppingBagIcon className="h-10 text-slate-100" />
-            <ItemCheckout subTotal="100000" discount="53249" waNumber="628986025862" />
+
+            <ItemCheckout subTotal="100000" discount="5000" waNumber="628986025862" />
 
         </div>
     );

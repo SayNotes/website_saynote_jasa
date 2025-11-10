@@ -4,6 +4,7 @@ import ItemPrice from "./ItemPrice";
 
 const ItemCheckout = ({ subTotal = 0, discount = 0, waNumber }) => {
     const [showModal, setShowModal] = useState(false);
+    const [showDetail, setShowDetail] = useState(false);
     const total = subTotal - discount < 0 ? 0 : subTotal - discount;
 
     if (isNaN(total)) {

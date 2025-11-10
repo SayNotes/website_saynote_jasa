@@ -10,7 +10,7 @@ const Item = () => {
             {/* Mobile Layout */}
             <div className="md:hidden gap-2 flex flex-col">
                 {/* Row 1: Image + Info + Trash */}
-                <div className="flex gap-2 from-slate-700 to-slate-800 bg-gradient-to-r p-2 rounded-lg">
+                <div className="flex gap-2 from-slate-700 to-slate-800 p-2 bg-gradient-to-r border border-slate-700 rounded-md">
                     {/* Gambar */}
                     <div className="w-16 h-16 flex-shrink-0">
                         <ImageCart images="../../../../public/test.jpg" />
@@ -18,11 +18,9 @@ const Item = () => {
 
                     {/* Info Produk */}
                     <div className="flex-col flex">
-                        <LabelName size="xs">Barang Dari Database</LabelName>
+                        <LabelName size="xs">Barang Dari Database </LabelName>
                         <ItemPrice title="Rp">1000000</ItemPrice>
                     </div>
-
-                    {/* Trash */}
                     
                 </div>
 
