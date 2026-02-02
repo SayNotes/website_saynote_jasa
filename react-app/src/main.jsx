@@ -1,44 +1,48 @@
-import React from 'react'
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './App.css'
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import ErrorPage from "./components/pages/ErrorPage.jsx";
-import HomePage from './components/pages/HomePage.jsx';
-import CartPage from './components/pages/CartPage.jsx';
-import HomeLayout from './components/Layouts/HomeLayout.jsx';
-import DashboardPage from './components/pages/DashboardPage.jsx';
-import LoginPage from './components/pages/LoginPage.jsx';
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { Provider } from 'react-redux'
+import { configureStore, createSlice } from '@reduxjs/toolkit'
 
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <HomeLayout />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/home",
-    element: <HomePage />,
-  },
-  {
-    path: "/cart",
-    element: <CartPage />,
-  },
+// Import pages
+import HomePage from './components/pages/HomePage.jsx'
+import CartPage from './components/pages/CartPage.jsx'
+import DashboardPage from './components/pages/DashboardPage.jsx'
+import LoginPage from './components/pages/LoginPage.jsx'
+import ErrorPage from './components/pages/ErrorPage.jsx'
 
-  {
-    path: "/dashboard",
-    element: <DashboardPage />,
-  },
-  {
-    path: "/login",
-    element: <LoginPage />,
-  },
-]);
 
+const appSlice = createSlice({
+  name: 'app',
+  initialState: { value: 0 },
+  reducers: {
+    increment: (state) => { state.value += 1 },
+    decrement: (state) => { state.value -= 1 },
+  },
+})
+
+// ✅ masukkan slice ke store
+const store = configureStore({
+  reducer: {
+    app: appSlice.reducer,
+  },
+})
 
 createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <RouterProvider router={router} />
-  </React.StrictMode>
+  <StrictMode>
+    <Provider store={store}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/home" element={<HomePage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="*" element={<ErrorPage />} />
+        </Routes>
+      </BrowserRouter>
+    </Provider>
+  </StrictMode>
 )
-
