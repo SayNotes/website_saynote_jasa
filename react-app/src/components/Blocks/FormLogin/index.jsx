@@ -1,8 +1,8 @@
 import { useState } from "react";
 import InputField from "../../Elements/InputField";
 import ButtonFit from "../../Elements/ButtonFit";
-
-
+import { Link } from "react-router-dom";
+import { UserCircleIcon, KeyIcon } from "@heroicons/react/24/solid";
 
 const FormLogin = () => {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -22,28 +22,56 @@ const FormLogin = () => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-slate-900 p-6 sm:p-8 rounded-xl shadow-md w-full max-w-md mx-auto"
+      className="bg-slate-900 p-8 rounded-xl shadow-md w-full max-w-md mx-auto"
     >
-      <div className="space-y-4">
-        <InputField
-          id="email"
-          label="Email"
-          type="email"
-          placeholder="Enter your email"
-          value={form.email}
-          onChange={handleChange}
-        />
-        <InputField
-          id="password"
-          label="Password"
-          type="password"
-          placeholder="Enter your password"
-          value={form.password}
-          onChange={handleChange}
-        />
+      <div className="gap-4 flex flex-col w-full">
+        <div className="flex gap-4 items-center">
+          <UserCircleIcon className="h-6 w-6 text-slate-600" />
+          <InputField
+            id="email"
+            type="email"
+            placeholder="Enter Email or Username"
+            value={form.email}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="flex gap-4 w-full items-center">
+          <KeyIcon className="h-6 w-6 text-slate-600" />
+          <InputField
+            id="password"
+            type="password"
+            placeholder="Enter Password"
+            value={form.password}
+            onChange={handleChange}
+          />
+        </div>
       </div>
-      <div className="mt-6">
-        <ButtonFit type="submit" className={"p-4 bg-lime-600"}>Login</ButtonFit>
+
+      <div className="mt-4 flex justify-end">
+        <Link
+          className="text-sm text-slate-600 hover:text-slate-400 font-poppins-semi"
+          to="/forgot-password"
+        >
+          Forgot Password?
+        </Link>
+      </div>
+
+      <div className="mt-12 flex justify-between gap-2">
+        <ButtonFit
+          type="submit"
+          classname="p-2 w-full text-sm bg-blue-800 text-slate-200 font-poppins-semi rounded"
+        >
+          Sign In
+        </ButtonFit>
+        <Link to="/register" className="w-full">
+          <ButtonFit
+            type="submit"
+            classname="p-2 w-full text-sm bg-slate-200 text-slate-900 font-poppins-semi rounded"
+          >
+            Sign Up
+          </ButtonFit>
+        </Link>
       </div>
     </form>
   );

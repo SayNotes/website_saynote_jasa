@@ -1,10 +1,9 @@
-import LabelText from "../../Elements/LabelText";
 
-const FormHeader = () => {
+const FormHeader = ({ title, description }) => {
   return (
-    <div className="text-center mb-6">
-      <LabelText>Welcome Back 👋</LabelText>
-      <p className="text-slate-400 text-sm mt-2">Login to continue to your account</p>
+    <div className="text-center mb-12">
+      <h2 className="text-xl font-poppins-semi text-blue-600 text-center">{title}</h2>
+      <p className="text-slate-200 font-poppins-reguler text-sm mt-2">{description}</p>
     </div>
   );
 };

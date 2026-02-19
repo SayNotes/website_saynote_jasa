@@ -12,6 +12,7 @@ import CartPage from './components/pages/CartPage.jsx'
 import DashboardPage from './components/pages/DashboardPage.jsx'
 import LoginPage from './components/pages/LoginPage.jsx'
 import ErrorPage from './components/pages/ErrorPage.jsx'
+import RegisterPage from './components/pages/RegisterPage.jsx'
 
 
 const appSlice = createSlice({
@@ -39,6 +40,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/home" element={<HomePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="*" element={<ErrorPage />} />
         </Routes>

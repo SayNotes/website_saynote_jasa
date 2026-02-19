@@ -20,7 +20,7 @@ const products = [
         name: "Product 3",
         price : 30000,
     },
-    // Add more products as needed
+    
 ];
 
 const ListProduct = () => {

@@ -2,7 +2,7 @@ import DashboardLayout from "../Layouts/DashboardLayout";
 
 const DashboardPage = () => {
     return (
-        <div className="max-h-screen bg-slate-900">
+        <div className="max-h-screen bg-slate-950">
             <DashboardLayout />
         </div>
     )
