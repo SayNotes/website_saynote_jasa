@@ -8,60 +8,49 @@
 }
 @font-face {
     font-family: "poppins-semi";
-    src: url("./assets/font/Poppins-Semibold.ttf") format("truetype");
+    src: url("./assets/font/Poppins-SemiBold.ttf") format("truetype");
 }
 @font-face {
     font-family: "poppins-medium";
     src: url("./assets/font/Poppins-Medium.ttf") format("truetype");
 }
 
-@layer components {
-    .title-product {
-        @apply text-sm text-slate-50 font-poppins-semi
+@layer base {
+    body {
+        @apply bg-[#09090b] text-zinc-100 font-poppins-regular antialiased selection:bg-blue-600 selection:text-white;
     }
-    .btn-primary {
-        @apply px-4 text-xs h-10 whitespace-nowrap bg-indigo-700 text-slate-50 hover:bg-indigo-600 rounded-md
-    }
-    .btn-category {
-        @apply px-4 text-xs whitespace-nowrap rounded-md h-10 bg-indigo-700 text-indigo-100
-    }
-    .card-item {
-        @apply w-full bg-slate-50 rounded-lg 
-    }
-    .dot-carousel {
-        @apply w-2 h-2 rounded-full
-    }   
-    .btn-carousel {
-        @apply inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/30 
-        dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-2 
-        group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none
-    }
-    .btn-quantity-bag {
-        @apply p-2 rounded-lg aspect-square bg-sky-200 flex justify-center items-center text-lg font-bold font-poppins-regular
-    }
-    .btn-add-bag {
-        @apply h-12 rounded-lg flex justify-center items-center w-full py-2 mt-2
-    }
-    .swiper {
-        @apply w-full aspect-video bg-blue-100
-    }
-    .gap-section {
-        @apply pb-6
-    }
-
 }
 
-
-
-/* Device Size Guide
-    ----------------
-    Mobile:
-    - Padding: p-2
-    - Icon: w-6 h-6
-    - Total size: ~40px
-
-    Desktop:
-    - Padding: p-1.5 / p-1
-    - Icon: w-5 h-5
-    - Total size: ~32-34px
-*/
+@layer components {
+    .title-product {
+        @apply text-base sm:text-lg text-zinc-100 font-poppins-semi tracking-tight;
+    }
+    .ui-card {
+        @apply bg-[#121215] border border-zinc-800 rounded-md;
+    }
+    .ui-btn-primary {
+        @apply px-4 h-9 sm:h-10 text-xs sm:text-sm whitespace-nowrap bg-blue-600 text-white border border-blue-500 font-poppins-medium rounded-md hover:bg-blue-500 active:scale-[0.99] transition-colors duration-150 flex items-center justify-center;
+    }
+    .ui-btn-secondary {
+        @apply px-4 h-9 sm:h-10 text-xs sm:text-sm whitespace-nowrap bg-zinc-900 text-zinc-200 border border-zinc-800 font-poppins-medium rounded-md hover:bg-zinc-800 hover:border-zinc-700 hover:text-white transition-colors duration-150 flex items-center justify-center;
+    }
+    .btn-primary {
+        @apply ui-btn-primary;
+    }
+    .btn-category {
+        @apply ui-btn-secondary;
+    }
+    .card-item {
+        @apply ui-card w-full;
+    }
+    .gap-section {
+        @apply pb-6 sm:pb-8;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+}
