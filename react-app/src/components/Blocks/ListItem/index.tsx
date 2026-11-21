@@ -1,55 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Item from "./Item";
 import ItemCheckout from "./ItemCheckout";
 import Title from "@/components/Elements/Title";
 import { ShoppingBag } from "lucide-react";
 import { InstantLink as Link } from "@/context/InstantNav";
-
-
-interface CartItem {
-  id: number;
-  name: string;
-  price: number;
-  qty: number;
-  image: string;
-}
+import {
+  useAppDispatch,
+  useAppSelector,
+  removeFromCart,
+  updateCartQty,
+} from "@/store/ReduxProvider";
 
 const ListItem: React.FC = () => {
-  const [items, setItems] = useState<CartItem[]>([
-    {
-      id: 1,
-      name: "Express Supply Pass (30 Hari)",
-      price: 75000,
-      qty: 1,
-      image: "/images/e52da5a31de788599378924f0e639557.webp",
-    },
-    {
-      id: 2,
-      name: "Talos-II Pioneer Pass (Arknights: Endfield)",
-      price: 79000,
-      qty: 1,
-      image: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
-    },
-    {
-      id: 3,
-      name: "1980 + 260 Oneiric Shard",
-      price: 450000,
-      qty: 1,
-      image: "/images/image.png",
-    },
-  ]);
-
-  const handleDelete = (id: number) => {
-    setItems((prev) => prev.filter((it) => it.id !== id));
-  };
-
-  const handleQtyChange = (id: number, newQty: number) => {
-    setItems((prev) =>
-      prev.map((it) => (it.id === id ? { ...it, qty: newQty } : it))
-    );
-  };
+  const dispatch = useAppDispatch();
+  const items = useAppSelector((s) => s.cart.items);
 
   const subTotal = items.reduce((acc, it) => acc + it.price * (it.qty || 0), 0);
   const discount = items.length > 0 ? 15000 : 0;
@@ -85,18 +51,21 @@ const ListItem: React.FC = () => {
               <Item
                 key={it.id}
                 id={it.id}
-                name={it.name}
+                name={`${it.name} (${it.game})`}
                 price={it.price}
                 image={it.image}
                 initialQuantity={it.qty}
-                onDelete={handleDelete}
-                onQuantityChange={(val) => handleQtyChange(it.id, val)}
+                onDelete={(id) => dispatch(removeFromCart(id))}
+                onQuantityChange={(val) =>
+                  dispatch(updateCartQty({ id: it.id, qty: val }))
+                }
               />
             ))}
           </div>
 
           <div className="lg:col-span-1 lg:sticky lg:top-24">
             <ItemCheckout
+              items={items}
               subTotal={subTotal}
               discount={discount}
               waNumber="628986025862"

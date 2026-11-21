@@ -1,6 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
+import {
+  useAppDispatch,
+  useAppSelector,
+  setSelectedGame,
+} from "@/store/ReduxProvider";
 
 interface GameOption {
   name: string;
@@ -10,7 +15,8 @@ interface GameOption {
 }
 
 const ListOption: React.FC = () => {
-  const [selected, setSelected] = useState<string>("Honkai Star Rail");
+  const dispatch = useAppDispatch();
+  const selected = useAppSelector((s) => s.filter.selectedGame);
 
   const pic1 = "54795ec619ebda94c86d00184861c96f.webp";
   const pic2 = "e52da5a31de788599378924f0e639557.webp";
@@ -51,7 +57,7 @@ const ListOption: React.FC = () => {
                     ? "bg-zinc-900 border-blue-500 text-white"
                     : "bg-[#121215] border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700"
                 }`}
-                onClick={() => setSelected(game.name)}
+                onClick={() => dispatch(setSelectedGame(game.name))}
               >
                 <img
                   className={`h-10 w-10 sm:h-11 sm:w-11 rounded-sm object-cover flex-shrink-0 border ${
@@ -76,7 +82,7 @@ const ListOption: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-[11px] text-zinc-500 truncate mt-0.5">
-                    {game.subtitle}
+                    {isSelected ? "Filter aktif (klik lagi untuk reset)" : game.subtitle}
                   </p>
                 </div>
               </button>

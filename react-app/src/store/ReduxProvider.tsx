@@ -1,31 +1,260 @@
 "use client";
 
-import React from "react";
-import { Provider } from "react-redux";
-import { configureStore, createSlice } from "@reduxjs/toolkit";
+import React, { useEffect } from "react";
+import { Provider, useDispatch, useSelector } from "react-redux";
+import { configureStore, createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-const appSlice = createSlice({
-  name: "app",
-  initialState: { value: 0 },
+export interface CartItemState {
+  id: number;
+  name: string;
+  game: string;
+  price: number;
+  qty: number;
+  image: string;
+}
+
+export interface AuthUser {
+  username: string;
+  email: string;
+  role: "Admin" | "User";
+}
+
+interface CartSliceState {
+  items: CartItemState[];
+}
+
+interface FilterSliceState {
+  selectedGame: string;
+  selectedCategory: string;
+  searchQuery: string;
+}
+
+interface AuthSliceState {
+  user: AuthUser | null;
+  registeredUsers: Array<{ username: string; email: string; password: string }>;
+}
+
+const defaultCartItems: CartItemState[] = [
+  {
+    id: 1,
+    name: "Express Supply Pass",
+    game: "Honkai Star Rail",
+    price: 75000,
+    qty: 1,
+    image: "/images/e52da5a31de788599378924f0e639557.webp",
+  },
+  {
+    id: 8,
+    name: "Talos-II Pioneer Pass",
+    game: "Arknights: Endfield",
+    price: 79000,
+    qty: 1,
+    image: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+  },
+];
+
+const cartSlice = createSlice({
+  name: "cart",
+  initialState: { items: defaultCartItems } as CartSliceState,
   reducers: {
-    increment: (state) => {
-      state.value += 1;
+    hydrateCart: (state, action: PayloadAction<CartItemState[]>) => {
+      state.items = action.payload;
     },
-    decrement: (state) => {
-      state.value -= 1;
+    addToCart: (
+      state,
+      action: PayloadAction<Omit<CartItemState, "qty">>
+    ) => {
+      const existing = state.items.find((i) => i.id === action.payload.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.items.push({ ...action.payload, qty: 1 });
+      }
+    },
+    updateCartQty: (
+      state,
+      action: PayloadAction<{ id: number; qty: number }>
+    ) => {
+      const item = state.items.find((i) => i.id === action.payload.id);
+      if (item && action.payload.qty >= 1) {
+        item.qty = action.payload.qty;
+      }
+    },
+    removeFromCart: (state, action: PayloadAction<number>) => {
+      state.items = state.items.filter((i) => i.id !== action.payload);
+    },
+    clearCart: (state) => {
+      state.items = [];
     },
   },
 });
 
+const filterSlice = createSlice({
+  name: "filter",
+  initialState: {
+    selectedGame: "Semua",
+    selectedCategory: "Semua Item",
+    searchQuery: "",
+  } as FilterSliceState,
+  reducers: {
+    setSelectedGame: (state, action: PayloadAction<string>) => {
+      state.selectedGame =
+        state.selectedGame === action.payload ? "Semua" : action.payload;
+    },
+    setSelectedCategory: (state, action: PayloadAction<string>) => {
+      state.selectedCategory = action.payload;
+    },
+    setSearchQuery: (state, action: PayloadAction<string>) => {
+      state.searchQuery = action.payload;
+    },
+    resetFilters: (state) => {
+      state.selectedGame = "Semua";
+      state.selectedCategory = "Semua Item";
+      state.searchQuery = "";
+    },
+  },
+});
+
+const authSlice = createSlice({
+  name: "auth",
+  initialState: {
+    user: null,
+    registeredUsers: [],
+  } as AuthSliceState,
+  reducers: {
+    hydrateAuth: (
+      state,
+      action: PayloadAction<{
+        user: AuthUser | null;
+        registeredUsers: Array<{
+          username: string;
+          email: string;
+          password: string;
+        }>;
+      }>
+    ) => {
+      state.user = action.payload.user;
+      state.registeredUsers = action.payload.registeredUsers;
+    },
+    loginUser: (state, action: PayloadAction<AuthUser>) => {
+      state.user = action.payload;
+    },
+    registerUser: (
+      state,
+      action: PayloadAction<{
+        username: string;
+        email: string;
+        password: string;
+      }>
+    ) => {
+      state.registeredUsers.push(action.payload);
+      state.user = {
+        username: action.payload.username,
+        email: action.payload.email,
+        role: "User",
+      };
+    },
+    logoutUser: (state) => {
+      state.user = null;
+    },
+  },
+});
+
+export const {
+  hydrateCart,
+  addToCart,
+  updateCartQty,
+  removeFromCart,
+  clearCart,
+} = cartSlice.actions;
+
+export const {
+  setSelectedGame,
+  setSelectedCategory,
+  setSearchQuery,
+  resetFilters,
+} = filterSlice.actions;
+
+export const { hydrateAuth, loginUser, registerUser, logoutUser } =
+  authSlice.actions;
+
 const store = configureStore({
   reducer: {
-    app: appSlice.reducer,
+    cart: cartSlice.reducer,
+    filter: filterSlice.reducer,
+    auth: authSlice.reducer,
   },
 });
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
+export const useAppDispatch = () => useDispatch<AppDispatch>();
+export const useAppSelector = <T,>(selector: (state: RootState) => T): T =>
+  useSelector(selector);
+
+function StorageSync() {
+  const dispatch = useAppDispatch();
+  const cartItems = useAppSelector((s) => s.cart.items);
+  const authUser = useAppSelector((s) => s.auth.user);
+  const registeredUsers = useAppSelector((s) => s.auth.registeredUsers);
+  const [hydrated, setHydrated] = React.useState(false);
+
+  useEffect(() => {
+    try {
+      const savedCart = localStorage.getItem("saynote_cart");
+      if (savedCart) {
+        dispatch(hydrateCart(JSON.parse(savedCart)));
+      }
+      const savedUser = localStorage.getItem("saynote_user");
+      const savedRegs = localStorage.getItem("saynote_registered_users");
+      dispatch(
+        hydrateAuth({
+          user: savedUser ? JSON.parse(savedUser) : null,
+          registeredUsers: savedRegs ? JSON.parse(savedRegs) : [],
+        })
+      );
+    } catch {
+      // ignore invalid storage
+    } finally {
+      setHydrated(true);
+    }
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem("saynote_cart", JSON.stringify(cartItems));
+    } catch {
+      // ignore quota errors
+    }
+  }, [cartItems, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      if (authUser) {
+        localStorage.setItem("saynote_user", JSON.stringify(authUser));
+      } else {
+        localStorage.removeItem("saynote_user");
+      }
+      localStorage.setItem(
+        "saynote_registered_users",
+        JSON.stringify(registeredUsers)
+      );
+    } catch {
+      // ignore quota errors
+    }
+  }, [authUser, registeredUsers, hydrated]);
+
+  return null;
+}
+
 export function ReduxProvider({ children }: { children: React.ReactNode }) {
-  return <Provider store={store}>{children}</Provider>;
+  return (
+    <Provider store={store}>
+      <StorageSync />
+      {children}
+    </Provider>
+  );
 }

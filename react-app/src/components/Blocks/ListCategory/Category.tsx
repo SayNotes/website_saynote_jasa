@@ -1,22 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import ScrollX from "@/components/Elements/ScrollX";
+import {
+  useAppDispatch,
+  useAppSelector,
+  setSelectedCategory,
+} from "@/store/ReduxProvider";
 
 const categories = [
   "Semua Item",
   "Stellar Jade",
   "Originium Prime",
   "Express Supply Pass",
-  "Light Cone",
   "Genesis Crystal",
   "Talos-II Pass",
   "Special Promo",
 ];
 
 const Category: React.FC = () => {
-  const [activeCategory, setActiveCategory] = useState<string>("Semua Item");
+  const dispatch = useAppDispatch();
+  const activeCategory = useAppSelector((s) => s.filter.selectedCategory);
 
   return (
     <ScrollX classname="gap-2 flex items-center w-full font-poppins-regular py-1">
@@ -25,7 +30,7 @@ const Category: React.FC = () => {
         return (
           <ButtonFit
             key={idx}
-            onClick={() => setActiveCategory(cat)}
+            onClick={() => dispatch(setSelectedCategory(cat))}
             classname={`px-3.5 h-9 text-xs sm:text-sm whitespace-nowrap rounded-md border font-poppins-medium transition-colors duration-150 flex items-center justify-center ${
               isActive
                 ? "bg-blue-600 text-white border-blue-500"

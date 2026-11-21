@@ -14,7 +14,11 @@ import {
   XCircle,
   Save,
   Gamepad2,
+  Lock,
 } from "lucide-react";
+import { useAppSelector } from "@/store/ReduxProvider";
+import { InstantLink as Link } from "@/context/InstantNav";
+
 
 interface OrderItem {
   id: string;
@@ -179,9 +183,11 @@ const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
 
 const DashboardLayout: React.FC = () => {
+  const authUser = useAppSelector((s) => s.auth.user);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
+
 
   const [orders, setOrders] = useState<OrderItem[]>(initialOrders);
   const [products, setProducts] = useState<CatalogProduct[]>(initialProducts);
@@ -321,7 +327,34 @@ const DashboardLayout: React.FC = () => {
     "Arknights: Endfield",
   ];
 
+  if (!authUser || authUser.role !== "Admin") {
+    return (
+      <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center px-4">
+        <div className="bg-[#121215] border border-zinc-800 rounded-md p-8 max-w-md w-full text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center text-blue-400">
+            <Lock className="w-6 h-6" />
+          </div>
+          <h2 className="text-lg font-poppins-semi text-white">
+            Akses Dashboard Terbatas
+          </h2>
+          <p className="text-xs sm:text-sm text-zinc-400">
+            Silakan login sebagai Admin terlebih dahulu untuk mengelola transaksi, produk, dan pengguna.
+          </p>
+          <div className="flex gap-3 pt-2">
+            <Link href="/home" className="ui-btn-secondary flex-1">
+              Ke Beranda
+            </Link>
+            <Link href="/login" className="ui-btn-primary flex-1">
+              Login Admin
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
+
     <div className="flex min-h-screen bg-[#09090b] text-zinc-100 relative">
       <DashboardSidebar
         isOpen={sidebarOpen}

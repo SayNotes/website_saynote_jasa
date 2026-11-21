@@ -2,8 +2,20 @@
 
 import React, { useState } from "react";
 import { InstantLink as Link } from "@/context/InstantNav";
-import { Search, X, ShoppingCart, Home, UserCircle, LucideIcon } from "lucide-react";
-
+import {
+  Search,
+  X,
+  ShoppingCart,
+  Home,
+  UserCircle,
+  LayoutDashboard,
+  LucideIcon,
+} from "lucide-react";
+import {
+  useAppDispatch,
+  useAppSelector,
+  setSearchQuery,
+} from "@/store/ReduxProvider";
 
 const icons: Record<string, LucideIcon> = {
   search: Search,
@@ -19,11 +31,16 @@ interface HeaderProps {
 }
 
 export default function Header({ linked = "/cart", iconName = "cart" }: HeaderProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+  const dispatch = useAppDispatch();
+  const searchQuery = useAppSelector((s) => s.filter.searchQuery);
+  const cartItems = useAppSelector((s) => s.cart.items);
+  const authUser = useAppSelector((s) => s.auth.user);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
+  const totalCartCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
+
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) =>
-    setSearchQuery(event.target.value);
+    dispatch(setSearchQuery(event.target.value));
   const toggleSearch = () => setIsSearchOpen(!isSearchOpen);
 
   const IconComponent = icons[iconName] || ShoppingCart;
@@ -33,27 +50,45 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
       <div className="flex justify-between items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18">
         <div className="flex items-center gap-3">
           <Link
-            href="/login"
-            className="p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors"
-            title="Account / Login"
+            href={authUser?.role === "Admin" ? "/dashboard" : "/login"}
+            className="p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors flex items-center gap-2"
+            title={authUser ? `Masuk sebagai ${authUser.username}` : "Account / Login"}
           >
-            <UserCircle className="h-5 w-5" />
+            {authUser?.role === "Admin" ? (
+              <LayoutDashboard className="h-5 w-5 text-blue-400" />
+            ) : (
+              <UserCircle className="h-5 w-5" />
+            )}
+            {authUser && (
+              <span className="hidden md:inline text-xs font-poppins-medium text-zinc-200 max-w-[90px] truncate">
+                {authUser.username}
+              </span>
+            )}
           </Link>
           <Link href="/home" className="nav-logo flex items-center">
             <img className="h-5 sm:h-6 object-contain" src="/images/logo.png" alt="Logo" />
           </Link>
         </div>
 
-
         <div className="relative hidden sm:flex w-1/2 max-w-md">
           <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
           <input
             type="text"
-            placeholder="Cari karakter, light cone, atau item..."
+            placeholder="Cari item, pass, shard, atau game..."
             value={searchQuery}
             onChange={handleSearchChange}
-            className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-blue-500 transition-colors"
+            className="w-full pl-10 pr-8 py-2 text-xs sm:text-sm bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-blue-500 transition-colors"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => dispatch(setSearchQuery(""))}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+              aria-label="Clear search"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -70,8 +105,12 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             className="relative p-2 rounded-md bg-blue-600 border border-blue-500 text-white hover:bg-blue-500 transition-colors"
           >
             <IconComponent className="h-5 w-5" />
+            {iconName === "cart" && totalCartCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 border border-[#09090b] text-[10px] font-poppins-semi text-zinc-950 flex items-center justify-center">
+                {totalCartCount}
+              </span>
+            )}
           </Link>
-
         </div>
       </div>
 

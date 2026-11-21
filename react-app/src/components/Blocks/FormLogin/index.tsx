@@ -5,22 +5,55 @@ import InputField from "@/components/Elements/InputField";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import { UserCircle, KeyRound } from "lucide-react";
+import {
+  useAppDispatch,
+  useAppSelector,
+  loginUser,
+} from "@/store/ReduxProvider";
 
 const FormLogin: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const registeredUsers = useAppSelector((s) => s.auth.registeredUsers);
   const { navigate } = useInstantNav();
   const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.id]: e.target.value });
+    if (error) setError("");
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (form.email === "sultan@gmail.com" && form.password === "12345") {
+      dispatch(
+        loginUser({
+          username: "Admin Sultan",
+          email: form.email,
+          role: "Admin",
+        })
+      );
       navigate("/dashboard");
+      return;
     }
-  };
 
+    const matched = registeredUsers.find(
+      (u) => u.email === form.email && u.password === form.password
+    );
+    if (matched) {
+      dispatch(
+        loginUser({
+          username: matched.username,
+          email: matched.email,
+          role: "User",
+        })
+      );
+      navigate("/home");
+      return;
+    }
+
+    setError("Email atau password salah. Gunakan sultan@gmail.com / 12345 untuk Admin.");
+  };
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
@@ -52,10 +85,14 @@ const FormLogin: React.FC = () => {
         </div>
       </div>
 
+      {error && (
+        <p className="mt-3 text-xs text-rose-400 font-poppins-medium">{error}</p>
+      )}
+
       <div className="mt-3 flex justify-between items-center text-xs">
-        <span className="text-zinc-500">Demo: sultan@gmail.com / 12345</span>
-        <Link className="text-blue-400 hover:text-blue-300" href="/login">
-          Lupa Password?
+        <span className="text-zinc-500">Admin: sultan@gmail.com / 12345</span>
+        <Link className="text-blue-400 hover:text-blue-300" href="/register">
+          Buat Akun Baru
         </Link>
       </div>
 

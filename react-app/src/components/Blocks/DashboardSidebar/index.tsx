@@ -9,9 +9,12 @@ import {
   Settings,
   X,
   LogOut,
+  Power,
   LucideIcon,
 } from "lucide-react";
-import { InstantLink as Link } from "@/context/InstantNav";
+import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
+import { useAppDispatch, logoutUser } from "@/store/ReduxProvider";
+
 
 
 interface NavItem {
@@ -41,7 +44,16 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   activeTab = "overview",
   onSelectTab,
 }) => {
+  const dispatch = useAppDispatch();
+  const { navigate } = useInstantNav();
+
+  const handleLogout = () => {
+    dispatch(logoutUser());
+    navigate("/login");
+  };
+
   return (
+
     <>
       {isOpen && (
         <div
@@ -126,8 +138,17 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             <LogOut className="h-4 w-4 text-zinc-400" />
             <span>Ke Halaman Toko</span>
           </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full h-9 px-3 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-xs sm:text-sm font-poppins-medium flex items-center gap-2.5 transition-colors"
+          >
+            <Power className="h-4 w-4" />
+            <span>Logout Admin</span>
+          </button>
         </div>
       </aside>
+
     </>
   );
 };

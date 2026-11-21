@@ -21,7 +21,7 @@ const ProductLabel: React.FC<ProductLabelProps> = ({ children, source = "/" }) =
         href={source}
         className="text-xs py-1.5 px-3 text-zinc-300 bg-zinc-900 border border-zinc-800 whitespace-nowrap rounded-sm hover:bg-zinc-800 hover:text-white hover:border-zinc-700 transition-colors flex items-center gap-1.5 font-poppins-medium"
       >
-        <span>Lihat Semua</span>
+        <span>Ke Keranjang</span>
         <ArrowRight className="w-3.5 h-3.5" />
       </Link>
     </div>

@@ -3,19 +3,35 @@
 import React, { useState } from "react";
 import InputField from "@/components/Elements/InputField";
 import ButtonFit from "@/components/Elements/ButtonFit";
-import { InstantLink as Link } from "@/context/InstantNav";
+import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import { UserCircle, KeyRound, Mail } from "lucide-react";
-
+import { useAppDispatch, registerUser } from "@/store/ReduxProvider";
 
 const FormRegister: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const { navigate } = useInstantNav();
   const [form, setForm] = useState({ username: "", email: "", password: "" });
+  const [error, setError] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.id]: e.target.value });
+    if (error) setError("");
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!form.username.trim() || !form.email.trim() || form.password.length < 4) {
+      setError("Lengkapi username, email, dan password minimal 4 karakter.");
+      return;
+    }
+    dispatch(
+      registerUser({
+        username: form.username.trim(),
+        email: form.email.trim(),
+        password: form.password,
+      })
+    );
+    navigate("/home");
   };
 
   return (
@@ -60,6 +76,10 @@ const FormRegister: React.FC = () => {
           />
         </div>
       </div>
+
+      {error && (
+        <p className="mt-3 text-xs text-rose-400 font-poppins-medium">{error}</p>
+      )}
 
       <div className="mt-7 flex flex-col sm:flex-row justify-between gap-2.5">
         <ButtonFit type="submit" classname="ui-btn-primary w-full">
