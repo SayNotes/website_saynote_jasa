@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///D:/projek%20react/WEBSITE_HSR/react-app/src/app/loading.tsx"],"sourcesContent":["export default function Loading() {\n  return (\n    <div className=\"fixed top-0 left-0 right-0 z-[100] h-0.5 bg-zinc-900 overflow-hidden\">\n      <div className=\"h-full w-1/2 bg-blue-500 animate-pulse\" />\n    </div>\n  );\n}\n"],"names":[],"mappings":";;;;;;AAAe,SAAS;IACtB,qBACE,8PAAC;QAAI,WAAU;kBACb,cAAA,8PAAC;YAAI,WAAU;;;;;;;;;;;AAGrB","debugId":null}}]
+}

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import { InstantLink as Link } from "@/context/InstantNav";
 import { Search, X, ShoppingCart, Home, UserCircle, LucideIcon } from "lucide-react";
+
 
 const icons: Record<string, LucideIcon> = {
   search: Search,
@@ -33,16 +34,17 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
         <div className="flex items-center gap-3">
           <Link
             href="/login"
+            prefetch={true}
             className="p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors"
             title="Account / Login"
           >
             <UserCircle className="h-5 w-5" />
           </Link>
-          <Link href="/home" className="nav-logo flex items-center">
+          <Link href="/home" prefetch={true} className="nav-logo flex items-center">
             <img className="h-5 sm:h-6 object-contain" src="/images/logo.png" alt="Logo" />
           </Link>
-
         </div>
+
 
         <div className="relative hidden sm:flex w-1/2 max-w-md">
           <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
@@ -66,10 +68,12 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
           </button>
           <Link
             href={linked}
+            prefetch={true}
             className="relative p-2 rounded-md bg-blue-600 border border-blue-500 text-white hover:bg-blue-500 transition-colors"
           >
             <IconComponent className="h-5 w-5" />
           </Link>
+
         </div>
       </div>
 

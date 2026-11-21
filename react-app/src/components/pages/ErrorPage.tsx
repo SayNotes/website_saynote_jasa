@@ -1,6 +1,7 @@
 import React from "react";
-import Link from "next/link";
+import { InstantLink as Link } from "@/context/InstantNav";
 import { AlertTriangle } from "lucide-react";
+
 
 const ErrorPage: React.FC = () => {
   return (

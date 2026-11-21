@@ -1,5 +1,5 @@
-import LoginPage from "@/components/pages/LoginPage";
+import AppShell from "@/components/Layouts/AppShell";
 
 export default function LoginRoute() {
-  return <LoginPage />;
+  return <AppShell initialView="login" />;
 }

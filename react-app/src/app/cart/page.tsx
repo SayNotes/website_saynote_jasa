@@ -1,5 +1,5 @@
-import CartPage from "@/components/pages/CartPage";
+import AppShell from "@/components/Layouts/AppShell";
 
 export default function CartRoute() {
-  return <CartPage />;
+  return <AppShell initialView="cart" />;
 }

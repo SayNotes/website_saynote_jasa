@@ -2,19 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-    font-family: "poppins-regular";
-    src: url("./assets/font/Poppins-Regular.ttf") format("truetype");
-}
-@font-face {
-    font-family: "poppins-semi";
-    src: url("./assets/font/Poppins-SemiBold.ttf") format("truetype");
-}
-@font-face {
-    font-family: "poppins-medium";
-    src: url("./assets/font/Poppins-Medium.ttf") format("truetype");
-}
-
 @layer base {
     body {
         @apply bg-[#09090b] text-zinc-100 font-poppins-regular antialiased selection:bg-blue-600 selection:text-white;

@@ -3,8 +3,9 @@
 import React, { useState } from "react";
 import InputField from "@/components/Elements/InputField";
 import ButtonFit from "@/components/Elements/ButtonFit";
-import Link from "next/link";
+import { InstantLink as Link } from "@/context/InstantNav";
 import { UserCircle, KeyRound, Mail } from "lucide-react";
+
 
 const FormRegister: React.FC = () => {
   const [form, setForm] = useState({ username: "", email: "", password: "" });

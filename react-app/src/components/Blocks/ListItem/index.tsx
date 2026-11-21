@@ -5,7 +5,8 @@ import Item from "./Item";
 import ItemCheckout from "./ItemCheckout";
 import Title from "@/components/Elements/Title";
 import { ShoppingBag } from "lucide-react";
-import Link from "next/link";
+import { InstantLink as Link } from "@/context/InstantNav";
+
 
 interface CartItem {
   id: number;

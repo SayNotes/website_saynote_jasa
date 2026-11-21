@@ -11,7 +11,8 @@ import {
   LogOut,
   LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
+import { InstantLink as Link } from "@/context/InstantNav";
+
 
 interface NavItem {
   id: string;

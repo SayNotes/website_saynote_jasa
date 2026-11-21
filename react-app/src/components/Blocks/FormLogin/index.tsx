@@ -3,12 +3,11 @@
 import React, { useState } from "react";
 import InputField from "@/components/Elements/InputField";
 import ButtonFit from "@/components/Elements/ButtonFit";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import { UserCircle, KeyRound } from "lucide-react";
 
 const FormLogin: React.FC = () => {
-  const router = useRouter();
+  const { navigate } = useInstantNav();
   const [form, setForm] = useState({ email: "", password: "" });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -18,9 +17,10 @@ const FormLogin: React.FC = () => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (form.email === "sultan@gmail.com" && form.password === "12345") {
-      router.push("/dashboard");
+      navigate("/dashboard");
     }
   };
+
 
   return (
     <form onSubmit={handleSubmit} className="w-full">

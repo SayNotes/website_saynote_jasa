@@ -1,5 +1,5 @@
-import DashboardPage from "@/components/pages/DashboardPage";
+import AppShell from "@/components/Layouts/AppShell";
 
 export default function DashboardRoute() {
-  return <DashboardPage />;
+  return <AppShell initialView="dashboard" />;
 }

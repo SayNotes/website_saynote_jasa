@@ -1,5 +1,5 @@
-import RegisterPage from "@/components/pages/RegisterPage";
+import AppShell from "@/components/Layouts/AppShell";
 
 export default function RegisterRoute() {
-  return <RegisterPage />;
+  return <AppShell initialView="register" />;
 }

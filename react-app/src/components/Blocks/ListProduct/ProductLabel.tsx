@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { InstantLink as Link } from "@/context/InstantNav";
+
 
 interface ProductLabelProps {
   children: React.ReactNode;

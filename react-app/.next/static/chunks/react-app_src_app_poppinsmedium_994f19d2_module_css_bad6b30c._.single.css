@@ -1,0 +1,25 @@
+/* [project]/react-app/src/app/poppinsmedium_994f19d2.module.css [app-client] (css) */
+@font-face {
+  font-family: poppinsMedium;
+  src: url("../media/Poppins_Medium-s.p.692047cf.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: poppinsMedium Fallback;
+  src: local(Arial);
+  ascent-override: 91.82%;
+  descent-override: 30.61%;
+  line-gap-override: 8.74%;
+  size-adjust: 114.36%;
+}
+
+.poppinsmedium_994f19d2-module__VYmkOq__className {
+  font-family: poppinsMedium, poppinsMedium Fallback;
+}
+
+.poppinsmedium_994f19d2-module__VYmkOq__variable {
+  --font-poppins-medium: "poppinsMedium", "poppinsMedium Fallback";
+}
+
+/*# sourceMappingURL=react-app_src_app_poppinsmedium_994f19d2_module_css_bad6b30c._.single.css.map*/

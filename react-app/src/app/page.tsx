@@ -1,5 +1,5 @@
-import HomePage from "@/components/pages/HomePage";
+import AppShell from "@/components/Layouts/AppShell";
 
 export default function Page() {
-  return <HomePage />;
+  return <AppShell initialView="home" />;
 }

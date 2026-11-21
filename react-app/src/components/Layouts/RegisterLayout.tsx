@@ -1,8 +1,9 @@
 import React from "react";
 import FormHeader from "@/components/Blocks/FormHeader";
 import FormRegister from "@/components/Blocks/FormRegister";
-import Link from "next/link";
+import { InstantLink as Link } from "@/context/InstantNav";
 import { ArrowLeft } from "lucide-react";
+
 
 const RegisterLayout: React.FC = () => {
   return (
