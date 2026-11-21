@@ -10,8 +10,18 @@ const HomeLayout: React.FC = () => {
   return (
     <>
       <Header linked="/cart" iconName="cart" />
-      <ListBanner />
-      <ListOption />
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 gap-section">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div className="lg:col-span-3 order-2 lg:order-1 relative">
+            <div className="lg:absolute lg:inset-0 flex flex-col">
+              <ListOption />
+            </div>
+          </div>
+          <div className="lg:col-span-9 order-1 lg:order-2">
+            <ListBanner />
+          </div>
+        </div>
+      </section>
       <ListCategory />
       <ListProduct title="Top Up & Bundle Populer" onlyPopular={true} />
       <ListProduct title="Semua Katalog Item" />

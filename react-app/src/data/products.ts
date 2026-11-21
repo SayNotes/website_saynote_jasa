@@ -8,6 +8,37 @@ export interface StoreProduct {
   popular?: boolean;
 }
 
+export const gameCategoriesMap: Record<string, string[]> = {
+  Semua: [
+    "Semua Item",
+    "Express Supply Pass",
+    "Stellar Jade",
+    "Genesis Crystal",
+    "Originium Prime",
+    "Talos-II Pass",
+    "Special Promo",
+  ],
+  "Honkai Star Rail": [
+    "Semua Item",
+    "Express Supply Pass",
+    "Stellar Jade",
+    "Special Promo",
+  ],
+  "Genshin Impact": [
+    "Semua Item",
+    "Express Supply Pass",
+    "Genesis Crystal",
+    "Special Promo",
+  ],
+  "Arknights: Endfield": [
+    "Semua Item",
+    "Talos-II Pass",
+    "Originium Prime",
+    "Special Promo",
+  ],
+};
+
+
 export const storeProducts: StoreProduct[] = [
   {
     id: 1,

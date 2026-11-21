@@ -1,55 +1,87 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { Play, Pause, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Play,
+  Pause,
+  ChevronLeft,
+  ChevronRight,
+  ShoppingCart,
+  Check,
+} from "lucide-react";
+import { useAppDispatch, addToCart } from "@/store/ReduxProvider";
 
-interface BannerSlide {
+interface FeaturedBannerProduct {
   id: number | string;
+  productId: number;
+  name: string;
+  game: string;
+  price: number;
   url: string;
-  alt: string;
+  productImage: string;
   tag: string;
 }
 
+const formatIDR = (num: number) =>
+  "Rp " + new Intl.NumberFormat("id-ID").format(num);
+
 const ListBanner: React.FC = () => {
+  const dispatch = useAppDispatch();
   const DelaySlide = 5000;
 
-  const images: BannerSlide[] = useMemo(
+  const slides: FeaturedBannerProduct[] = useMemo(
     () => [
       {
         id: 1,
+        productId: 101,
+        name: "Bundle Khusus Astral Express (6480 + Supply Pass)",
+        game: "Honkai Star Rail",
+        price: 1520000,
         url: "https://picsum.photos/1280/720?random=1",
-        alt: "Honkai: Star Rail Special Event",
-        tag: "Featured Event",
+        productImage: "/images/e52da5a31de788599378924f0e639557.webp",
+        tag: "Produk Khusus • HSR",
       },
       {
         id: 2,
+        productId: 102,
+        name: "Talos-II Founder Special Pack (3280 + Pioneer Pass)",
+        game: "Arknights: Endfield",
+        price: 799000,
         url: "https://picsum.photos/1280/720?random=3",
-        alt: "Arknights: Endfield Talos-II Launch",
-        tag: "New Game",
+        productImage: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+        tag: "Produk Khusus • Endfield",
       },
       {
         id: 3,
+        productId: 103,
+        name: "Teyvat Archon Bundle (3280 Crystal + Welkin)",
+        game: "Genshin Impact",
+        price: 795000,
         url: "https://picsum.photos/1280/720?random=7",
-        alt: "Genshin Impact Limited Banner",
-        tag: "Limited Offer",
+        productImage: "/images/54795ec619ebda94c86d00184861c96f.webp",
+        tag: "Produk Khusus • Genshin",
       },
       {
         id: 4,
+        productId: 104,
+        name: "VIP All-Pass Combo (HSR + Genshin + Endfield)",
+        game: "Honkai Star Rail",
+        price: 215000,
         url: "https://picsum.photos/1280/720?random=8",
-        alt: "Bonus Top-Up Double Crystal & Shard",
-        tag: "Top Up Promo",
+        productImage: "/images/image.png",
+        tag: "Promo Spesial",
       },
     ],
     []
   );
 
-  const extendedImages = useMemo(
+  const extendedSlides = useMemo(
     () => [
-      { ...images[images.length - 1], id: "last" },
-      ...images,
-      { ...images[0], id: "first" },
+      { ...slides[slides.length - 1], id: "last" },
+      ...slides,
+      { ...slides[0], id: "first" },
     ],
-    [images]
+    [slides]
   );
 
   const [currentIndex, setCurrentIndex] = useState(1);
@@ -57,20 +89,21 @@ const ListBanner: React.FC = () => {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [activeDotIndex, setActiveDotIndex] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [addedSlideId, setAddedSlideId] = useState<number | null>(null);
 
   const updateDotPosition = useCallback(
     (index: number) => {
       let dotIndex: number;
       if (index === 0) {
-        dotIndex = images.length - 1;
-      } else if (index === images.length + 1) {
+        dotIndex = slides.length - 1;
+      } else if (index === slides.length + 1) {
         dotIndex = 0;
       } else {
         dotIndex = index - 1;
       }
       setActiveDotIndex(dotIndex);
     },
-    [images.length]
+    [slides.length]
   );
 
   const handleSlideChange = useCallback(
@@ -87,11 +120,11 @@ const ListBanner: React.FC = () => {
 
     setIsTransitioning(false);
     if (currentIndex === 0) {
-      setCurrentIndex(images.length);
-    } else if (currentIndex === images.length + 1) {
+      setCurrentIndex(slides.length);
+    } else if (currentIndex === slides.length + 1) {
       setCurrentIndex(1);
     }
-  }, [currentIndex, isTransitioning, images.length]);
+  }, [currentIndex, isTransitioning, slides.length]);
 
   const nextSlide = useCallback(() => {
     if (!isTransitioning) {
@@ -113,6 +146,20 @@ const ListBanner: React.FC = () => {
     },
     [isTransitioning, handleSlideChange]
   );
+
+  const handleAddFeaturedToCart = (slide: FeaturedBannerProduct) => {
+    dispatch(
+      addToCart({
+        id: slide.productId,
+        name: slide.name,
+        game: slide.game,
+        price: slide.price,
+        image: slide.productImage,
+      })
+    );
+    setAddedSlideId(slide.productId);
+    setTimeout(() => setAddedSlideId(null), 1200);
+  };
 
   useEffect(() => {
     let progressInterval: ReturnType<typeof setInterval>;
@@ -141,8 +188,8 @@ const ListBanner: React.FC = () => {
   }, [isAutoPlaying, nextSlide]);
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 gap-section">
-      <div className="relative w-full h-48 sm:h-72 md:h-96 lg:h-[400px] overflow-hidden rounded-md border border-zinc-800 bg-zinc-900 group">
+    <div className="w-full">
+      <div className="relative w-full aspect-video overflow-hidden rounded-md border border-zinc-800 bg-zinc-900 group">
         <div
           className="flex h-full will-change-transform"
           style={{
@@ -153,28 +200,59 @@ const ListBanner: React.FC = () => {
           }}
           onTransitionEnd={handleTransitionEnd}
         >
-          {extendedImages.map((image) => (
-            <div
-              key={image.id}
-              className="flex-shrink-0 w-full h-full relative"
-            >
-              <img
-                src={image.url}
-                alt={image.alt}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/20 to-transparent" />
-              <div className="absolute bottom-6 left-4 sm:left-6 flex flex-col items-start gap-1">
-                <span className="px-2.5 py-0.5 rounded-sm text-[10px] sm:text-xs font-poppins-medium bg-blue-600 text-white">
-                  {image.tag}
-                </span>
-                <h2 className="text-sm sm:text-xl md:text-2xl font-poppins-semi text-white">
-                  {image.alt}
-                </h2>
+          {extendedSlides.map((slide) => {
+            const isAdded = addedSlideId === slide.productId;
+            return (
+              <div
+                key={slide.id}
+                className="flex-shrink-0 w-full h-full relative"
+              >
+                <img
+                  src={slide.url}
+                  alt={slide.name}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/45 to-transparent" />
+
+                <div className="absolute bottom-7 left-4 right-14 sm:left-6 sm:right-20 flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
+                  <div className="flex flex-col items-start gap-1 min-w-0">
+                    <span className="px-2 py-0.5 rounded-sm text-[10px] sm:text-xs font-poppins-medium bg-blue-600 text-white">
+                      {slide.tag}
+                    </span>
+                    <h2 className="text-xs sm:text-lg md:text-xl font-poppins-semi text-white truncate max-w-full">
+                      {slide.name}
+                    </h2>
+                    <span className="text-xs sm:text-sm font-poppins-semi text-blue-400">
+                      {formatIDR(slide.price)}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddFeaturedToCart(slide)}
+                    className={`px-3 sm:px-4 h-8 sm:h-9 rounded-md border text-[11px] sm:text-xs font-poppins-semi flex items-center gap-1.5 flex-shrink-0 w-fit transition-colors ${
+                      isAdded
+                        ? "bg-emerald-600 border-emerald-500 text-white"
+                        : "bg-blue-600 hover:bg-blue-500 border-blue-500 text-white"
+                    }`}
+                  >
+                    {isAdded ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Ditambahkan</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingCart className="w-3.5 h-3.5" />
+                        <span>+ Keranjang</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Prev & Next Buttons */}
@@ -196,8 +274,8 @@ const ListBanner: React.FC = () => {
         </button>
 
         {/* Navigation Dots */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 items-center">
-          {images.map((_, index) => (
+        <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5 items-center">
+          {slides.map((_, index) => (
             <button
               type="button"
               key={index}
@@ -239,7 +317,7 @@ const ListBanner: React.FC = () => {
           )}
         </button>
       </div>
-    </section>
+    </div>
   );
 };
 

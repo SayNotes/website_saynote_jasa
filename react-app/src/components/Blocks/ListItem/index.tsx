@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Item from "./Item";
 import ItemCheckout from "./ItemCheckout";
 import Title from "@/components/Elements/Title";
@@ -15,10 +15,19 @@ import {
 
 const ListItem: React.FC = () => {
   const dispatch = useAppDispatch();
-  const items = useAppSelector((s) => s.cart.items);
+  const reduxItems = useAppSelector((s) => s.cart.items);
+  const storeConfig = useAppSelector((s) => s.catalog.config);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const items = mounted ? reduxItems : [];
 
   const subTotal = items.reduce((acc, it) => acc + it.price * (it.qty || 0), 0);
-  const discount = items.length > 0 ? 15000 : 0;
+  const discount = items.length > 0 ? storeConfig.promoDiscount : 0;
+
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-22 sm:pt-26 pb-12">
@@ -68,7 +77,7 @@ const ListItem: React.FC = () => {
               items={items}
               subTotal={subTotal}
               discount={discount}
-              waNumber="628986025862"
+              waNumber={storeConfig.waNumber}
             />
           </div>
         </div>

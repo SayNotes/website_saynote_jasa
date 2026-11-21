@@ -7,6 +7,8 @@ import CartPage from "@/components/pages/CartPage";
 import LoginPage from "@/components/pages/LoginPage";
 import RegisterPage from "@/components/pages/RegisterPage";
 import DashboardPage from "@/components/pages/DashboardPage";
+import TestimoniPage from "@/components/pages/TestimoniPage";
+import RiwayatPage from "@/components/pages/RiwayatPage";
 
 function ActiveView() {
   const { view } = useInstantNav();
@@ -20,6 +22,10 @@ function ActiveView() {
       return <RegisterPage />;
     case "dashboard":
       return <DashboardPage />;
+    case "testimoni":
+      return <TestimoniPage />;
+    case "riwayat":
+      return <RiwayatPage />;
     case "home":
     default:
       return <HomePage />;

@@ -3,25 +3,20 @@
 import React from "react";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import ScrollX from "@/components/Elements/ScrollX";
+import { gameCategoriesMap } from "@/data/products";
 import {
   useAppDispatch,
   useAppSelector,
   setSelectedCategory,
 } from "@/store/ReduxProvider";
 
-const categories = [
-  "Semua Item",
-  "Stellar Jade",
-  "Originium Prime",
-  "Express Supply Pass",
-  "Genesis Crystal",
-  "Talos-II Pass",
-  "Special Promo",
-];
-
 const Category: React.FC = () => {
   const dispatch = useAppDispatch();
+  const selectedGame = useAppSelector((s) => s.filter.selectedGame);
   const activeCategory = useAppSelector((s) => s.filter.selectedCategory);
+
+  const categories =
+    gameCategoriesMap[selectedGame] || gameCategoriesMap["Semua"];
 
   return (
     <ScrollX classname="gap-2 flex items-center w-full font-poppins-regular py-1">

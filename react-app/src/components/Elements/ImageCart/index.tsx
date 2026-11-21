@@ -18,11 +18,11 @@ const ImageCart: React.FC<ImageCartProps> = ({ images }) => {
   };
 
   return (
-    <div className="w-full aspect-square overflow-hidden rounded-sm bg-zinc-950 border border-zinc-800 relative group">
+    <div className="w-full aspect-square overflow-hidden rounded-sm bg-zinc-950 border border-zinc-800 relative">
       <img
         src={imgSrc}
         alt="Product"
-        className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+        className={`w-full h-full object-cover ${
           hasError ? "opacity-40" : "opacity-100"
         }`}
         onError={handleError}

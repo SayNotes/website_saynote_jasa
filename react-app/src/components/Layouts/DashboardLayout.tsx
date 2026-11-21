@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DashboardSidebar from "@/components/Blocks/DashboardSidebar";
 import DashboardNavbar from "@/components/Blocks/DashboardNavbar";
 import DashboardStats from "@/components/Blocks/DashboardStats";
@@ -15,10 +15,22 @@ import {
   Save,
   Gamepad2,
   Lock,
+  Pencil,
+  Download,
+  Star,
 } from "lucide-react";
-import { useAppSelector } from "@/store/ReduxProvider";
+import {
+  useAppDispatch,
+  useAppSelector,
+  addProduct,
+  updateProduct,
+  deleteProduct,
+  updateStoreConfig,
+  ManagedProduct,
+  StoreConfigState,
+} from "@/store/ReduxProvider";
+import { gameCategoriesMap } from "@/data/products";
 import { InstantLink as Link } from "@/context/InstantNav";
-
 
 interface OrderItem {
   id: string;
@@ -29,15 +41,6 @@ interface OrderItem {
   amount: number;
   status: "Completed" | "Pending" | "Cancelled";
   date: string;
-}
-
-interface CatalogProduct {
-  id: number;
-  name: string;
-  game: string;
-  category: string;
-  price: number;
-  stock: number;
 }
 
 const initialOrders: OrderItem[] = [
@@ -76,7 +79,7 @@ const initialOrders: OrderItem[] = [
     customer: "Perlica Talos",
     uid: "550998123 (Global)",
     game: "Arknights: Endfield",
-    item: "Talos-II Pioneer Monthly Pass",
+    item: "Talos-II Pioneer Pass",
     amount: 79000,
     status: "Completed",
     date: "Kemarin, 21:15",
@@ -90,57 +93,6 @@ const initialOrders: OrderItem[] = [
     amount: 75000,
     status: "Cancelled",
     date: "Kemarin, 19:00",
-  },
-];
-
-const initialProducts: CatalogProduct[] = [
-  {
-    id: 1,
-    name: "Express Supply Pass",
-    game: "Honkai Star Rail",
-    category: "Pass",
-    price: 75000,
-    stock: 999,
-  },
-  {
-    id: 2,
-    name: "980 + 110 Oneiric Shard",
-    game: "Honkai Star Rail",
-    category: "Top Up",
-    price: 235000,
-    stock: 450,
-  },
-  {
-    id: 3,
-    name: "Blessing of the Welkin Moon",
-    game: "Genshin Impact",
-    category: "Pass",
-    price: 75000,
-    stock: 800,
-  },
-  {
-    id: 4,
-    name: "1980 + 260 Genesis Crystal",
-    game: "Genshin Impact",
-    category: "Top Up",
-    price: 450000,
-    stock: 320,
-  },
-  {
-    id: 5,
-    name: "Talos-II Pioneer Monthly Pass",
-    game: "Arknights: Endfield",
-    category: "Pass",
-    price: 79000,
-    stock: 500,
-  },
-  {
-    id: 6,
-    name: "Originium Supply Pack (3280)",
-    game: "Arknights: Endfield",
-    category: "Top Up",
-    price: 750000,
-    stock: 210,
   },
 ];
 
@@ -179,30 +131,61 @@ const initialUsers: DashboardUser[] = [
   },
 ];
 
+const imagePresets = [
+  {
+    label: "Honkai Star Rail",
+    url: "/images/e52da5a31de788599378924f0e639557.webp",
+  },
+  {
+    label: "Genshin Impact",
+    url: "/images/54795ec619ebda94c86d00184861c96f.webp",
+  },
+  {
+    label: "Arknights: Endfield",
+    url: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+  },
+  { label: "Default Item", url: "/images/image.png" },
+];
+
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
 
 const DashboardLayout: React.FC = () => {
+  const dispatch = useAppDispatch();
   const authUser = useAppSelector((s) => s.auth.user);
+  const products = useAppSelector((s) => s.catalog.products);
+  const globalConfig = useAppSelector((s) => s.catalog.config);
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
 
-
   const [orders, setOrders] = useState<OrderItem[]>(initialOrders);
-  const [products, setProducts] = useState<CatalogProduct[]>(initialProducts);
   const [users, setUsers] = useState<DashboardUser[]>(initialUsers);
 
   const [orderGameFilter, setOrderGameFilter] = useState("Semua");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("Semua");
   const [productGameFilter, setProductGameFilter] = useState("Semua");
 
-  const [showAddProductModal, setShowAddProductModal] = useState(false);
-  const [newProduct, setNewProduct] = useState({
+  // Modal Tambah / Edit Produk
+  const [showProductModal, setShowProductModal] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
+  const [productForm, setProductForm] = useState<{
+    name: string;
+    game: "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield";
+    category: string;
+    price: string;
+    stock: number;
+    image: string;
+    popular: boolean;
+  }>({
     name: "",
     game: "Arknights: Endfield",
-    category: "Top Up",
+    category: "Originium Prime",
     price: "",
     stock: 100,
+    image: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+    popular: false,
   });
 
   const [newUser, setNewUser] = useState({
@@ -212,15 +195,79 @@ const DashboardLayout: React.FC = () => {
     role: "User",
   });
 
-  const [storeConfig, setStoreConfig] = useState({
-    storeName: "SAYNOTE TOP-UP STORE",
-    waNumber: "628986025862",
-    promoDiscount: 15000,
-    announcement:
-      "Top-Up Arknights: Endfield, HSR & Genshin Impact Buka 24 Jam!",
-    maintenanceMode: false,
-  });
+  const [storeConfig, setStoreConfig] =
+    useState<StoreConfigState>(globalConfig);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    setStoreConfig(globalConfig);
+  }, [globalConfig]);
+
+  const availableCategoriesForGame = (
+    gameCategoriesMap[productForm.game] || []
+  ).filter((c) => c !== "Semua Item");
+
+  const openAddModal = () => {
+    setEditingProductId(null);
+    setProductForm({
+      name: "",
+      game: "Arknights: Endfield",
+      category: "Originium Prime",
+      price: "",
+      stock: 100,
+      image: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+      popular: false,
+    });
+    setShowProductModal(true);
+  };
+
+  const openEditModal = (prod: ManagedProduct) => {
+    setEditingProductId(prod.id);
+    setProductForm({
+      name: prod.name,
+      game: prod.game,
+      category: prod.category,
+      price: String(prod.price),
+      stock: prod.stock,
+      image: prod.image,
+      popular: Boolean(prod.popular),
+    });
+    setShowProductModal(true);
+  };
+
+  const handleSaveProduct = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!productForm.name.trim() || !productForm.price) return;
+
+    const payload: ManagedProduct = {
+      id: editingProductId ?? Date.now(),
+      name: productForm.name.trim(),
+      game: productForm.game,
+      category: productForm.category,
+      price: Number(productForm.price),
+      stock: Number(productForm.stock) || 0,
+      image: productForm.image,
+      popular: productForm.popular,
+    };
+
+    if (editingProductId !== null) {
+      dispatch(updateProduct(payload));
+    } else {
+      dispatch(addProduct(payload));
+    }
+
+    setShowProductModal(false);
+    setActiveTab("products");
+  };
+
+  const handleAdjustStock = (prod: ManagedProduct, delta: number) => {
+    const nextStock = Math.max(0, prod.stock + delta);
+    dispatch(updateProduct({ ...prod, stock: nextStock }));
+  };
+
+  const handleTogglePopular = (prod: ManagedProduct) => {
+    dispatch(updateProduct({ ...prod, popular: !prod.popular }));
+  };
 
   const handleToggleUserStatus = (id: number) => {
     setUsers((prev) =>
@@ -241,31 +288,21 @@ const DashboardLayout: React.FC = () => {
     );
   };
 
-  const handleAddProduct = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!newProduct.name || !newProduct.price) return;
-    const created: CatalogProduct = {
-      id: Date.now(),
-      name: newProduct.name,
-      game: newProduct.game,
-      category: newProduct.category,
-      price: Number(newProduct.price),
-      stock: Number(newProduct.stock) || 100,
-    };
-    setProducts((prev) => [created, ...prev]);
-    setNewProduct({
-      name: "",
-      game: "Arknights: Endfield",
-      category: "Top Up",
-      price: "",
-      stock: 100,
+  const handleExportCSV = () => {
+    const headers = ["ID,Customer,UID,Game,Item,Amount,Status,Date"];
+    const rows = filteredOrders.map(
+      (o) =>
+        `"${o.id}","${o.customer}","${o.uid}","${o.game}","${o.item}",${o.amount},"${o.status}","${o.date}"`
+    );
+    const blob = new Blob([headers.concat(rows).join("\n")], {
+      type: "text/csv;charset=utf-8;",
     });
-    setShowAddProductModal(false);
-    setActiveTab("products");
-  };
-
-  const handleDeleteProduct = (id: number) => {
-    setProducts((prev) => prev.filter((p) => p.id !== id));
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "transaksi-saynote.csv";
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleAddUser = (e: React.FormEvent<HTMLFormElement>) => {
@@ -293,6 +330,7 @@ const DashboardLayout: React.FC = () => {
 
   const handleSaveSettings = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    dispatch(updateStoreConfig(storeConfig));
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2500);
   };
@@ -304,11 +342,13 @@ const DashboardLayout: React.FC = () => {
   const filteredOrders = orders.filter((o) => {
     const matchGame =
       orderGameFilter === "Semua" || o.game === orderGameFilter;
+    const matchStatus =
+      orderStatusFilter === "Semua" || o.status === orderStatusFilter;
     const matchSearch =
       o.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
       o.item.toLowerCase().includes(searchQuery.toLowerCase()) ||
       o.id.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchGame && matchSearch;
+    return matchGame && matchStatus && matchSearch;
   });
 
   const filteredProducts = products.filter((p) => {
@@ -316,7 +356,8 @@ const DashboardLayout: React.FC = () => {
       productGameFilter === "Semua" || p.game === productGameFilter;
     const matchSearch =
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.game.toLowerCase().includes(searchQuery.toLowerCase());
+      p.game.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.category.toLowerCase().includes(searchQuery.toLowerCase());
     return matchGame && matchSearch;
   });
 
@@ -354,7 +395,6 @@ const DashboardLayout: React.FC = () => {
   }
 
   return (
-
     <div className="flex min-h-screen bg-[#09090b] text-zinc-100 relative">
       <DashboardSidebar
         isOpen={sidebarOpen}
@@ -369,7 +409,7 @@ const DashboardLayout: React.FC = () => {
           activeTab={activeTab}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onQuickAdd={() => setShowAddProductModal(true)}
+          onQuickAdd={openAddModal}
         />
 
         <main className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
@@ -382,6 +422,48 @@ const DashboardLayout: React.FC = () => {
                 totalRevenue={formatIDR(totalRevenueNum + 16061000)}
                 growth="+24.5%"
               />
+
+              {/* Ringkasan per Game */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {[
+                  "Honkai Star Rail",
+                  "Genshin Impact",
+                  "Arknights: Endfield",
+                ].map((gameName) => {
+                  const count = products.filter(
+                    (p) => p.game === gameName
+                  ).length;
+                  const totalStock = products
+                    .filter((p) => p.game === gameName)
+                    .reduce((s, p) => s + p.stock, 0);
+                  return (
+                    <div
+                      key={gameName}
+                      className="bg-[#121215] border border-zinc-800 rounded-md p-4 flex items-center justify-between"
+                    >
+                      <div>
+                        <p className="text-xs text-zinc-400">{gameName}</p>
+                        <p className="text-base font-poppins-semi text-zinc-100 mt-0.5">
+                          {count} Paket Aktif
+                        </p>
+                        <p className="text-[11px] text-zinc-500">
+                          Total Stok: {totalStock}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProductGameFilter(gameName);
+                          setActiveTab("products");
+                        }}
+                        className="ui-btn-secondary h-8 px-3 text-xs"
+                      >
+                        Atur
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <DashboardChart className="lg:col-span-2" />
@@ -469,17 +551,17 @@ const DashboardLayout: React.FC = () => {
           {/* TAB 2: ORDERS */}
           {activeTab === "orders" && (
             <section className="bg-[#121215] border border-zinc-800 rounded-md p-5 sm:p-6 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100">
                     Daftar Transaksi Top-Up ({filteredOrders.length})
                   </h2>
                   <p className="text-xs text-zinc-500">
-                    Ubah status pesanan secara langsung (Completed / Pending / Cancelled)
+                    Filter berdasarkan game atau status, ubah status, atau ekspor ke CSV
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   {gameList.map((g) => (
                     <button
                       key={g}
@@ -494,6 +576,24 @@ const DashboardLayout: React.FC = () => {
                       {g}
                     </button>
                   ))}
+                  <select
+                    value={orderStatusFilter}
+                    onChange={(e) => setOrderStatusFilter(e.target.value)}
+                    className="px-2.5 py-1.5 rounded-sm text-xs bg-zinc-950 border border-zinc-800 text-zinc-200 focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="Semua">Semua Status</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleExportCSV}
+                    className="ui-btn-secondary h-8 px-3 text-xs gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Export CSV</span>
+                  </button>
                 </div>
               </div>
 
@@ -593,10 +693,10 @@ const DashboardLayout: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100">
-                    Katalog Produk & Paket Game ({filteredProducts.length})
+                    Atur Katalog Produk & Game ({filteredProducts.length})
                   </h2>
                   <p className="text-xs text-zinc-500">
-                    Kelola paket top-up Genshin Impact, Honkai Star Rail, dan Arknights: Endfield
+                    Tambah, edit harga/stok, tandai populer, atau hapus produk (langsung sinkron ke Toko)
                   </p>
                 </div>
 
@@ -617,7 +717,7 @@ const DashboardLayout: React.FC = () => {
                   ))}
                   <button
                     type="button"
-                    onClick={() => setShowAddProductModal(true)}
+                    onClick={openAddModal}
                     className="ui-btn-primary h-8 px-3 text-xs gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -632,36 +732,87 @@ const DashboardLayout: React.FC = () => {
                     key={prod.id}
                     className="bg-zinc-950 border border-zinc-800 hover:border-zinc-700 rounded-md p-4 flex flex-col justify-between gap-3 transition-colors"
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-sm bg-blue-500/10 border border-blue-500/30 text-blue-400 font-poppins-medium">
-                          <Gamepad2 className="w-3 h-3" />
-                          {prod.game}
-                        </span>
-                        <span className="text-[11px] text-zinc-500">
-                          Stok: {prod.stock}
-                        </span>
+                    <div className="flex gap-3 items-start">
+                      <img
+                        src={prod.image}
+                        alt={prod.name}
+                        className="w-14 h-14 rounded-sm object-cover border border-zinc-800 flex-shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1.5 mb-1">
+                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-sm bg-blue-500/10 border border-blue-500/30 text-blue-400 font-poppins-medium truncate">
+                            <Gamepad2 className="w-3 h-3 flex-shrink-0" />
+                            {prod.game}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePopular(prod)}
+                            className={`p-1 rounded-sm border text-[10px] transition-colors ${
+                              prod.popular
+                                ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
+                                : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-amber-400"
+                            }`}
+                            title={
+                              prod.popular
+                                ? "Produk Populer (klik untuk lepas)"
+                                : "Tandai sebagai Populer"
+                            }
+                          >
+                            <Star className="w-3 h-3 fill-current" />
+                          </button>
+                        </div>
+                        <h3 className="text-sm font-poppins-semi text-zinc-100 truncate">
+                          {prod.name}
+                        </h3>
+                        <p className="text-xs text-zinc-500">
+                          Kategori: {prod.category}
+                        </p>
+                        <p className="text-sm font-poppins-semi text-blue-400 mt-1">
+                          {formatIDR(prod.price)}
+                        </p>
                       </div>
-                      <h3 className="text-sm sm:text-base font-poppins-semi text-zinc-100">
-                        {prod.name}
-                      </h3>
-                      <p className="text-sm font-poppins-semi text-blue-400 mt-1">
-                        {formatIDR(prod.price)}
-                      </p>
                     </div>
 
                     <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
-                      <span className="text-xs text-zinc-500">
-                        Kategori: {prod.category}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteProduct(prod.id)}
-                        className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-400 hover:text-white transition-colors"
-                        title="Hapus Produk"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-1.5 text-xs">
+                        <span className="text-zinc-500">Stok:</span>
+                        <button
+                          type="button"
+                          onClick={() => handleAdjustStock(prod, -10)}
+                          className="w-6 h-6 rounded-sm bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300"
+                        >
+                          -
+                        </button>
+                        <span className="w-10 text-center font-poppins-semi text-zinc-200">
+                          {prod.stock}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleAdjustStock(prod, 10)}
+                          className="w-6 h-6 rounded-sm bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(prod)}
+                          className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 hover:bg-blue-600 hover:border-blue-500 text-zinc-300 hover:text-white transition-colors"
+                          title="Edit Produk"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => dispatch(deleteProduct(prod.id))}
+                          className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-400 hover:text-white transition-colors"
+                          title="Hapus Produk"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -815,7 +966,7 @@ const DashboardLayout: React.FC = () => {
                 Pengaturan Konfigurasi Toko
               </h2>
               <p className="text-xs text-zinc-500 mb-5">
-                Atur nomor WhatsApp checkout, diskon promo, dan status operasional toko
+                Perubahan langsung diterapkan ke halaman Keranjang & Checkout WhatsApp
               </p>
 
               <form
@@ -918,7 +1069,7 @@ const DashboardLayout: React.FC = () => {
                   </button>
                   {savedNotice && (
                     <span className="text-xs text-emerald-400 font-poppins-medium">
-                      ✓ Pengaturan berhasil disimpan!
+                      ✓ Pengaturan tersimpan & aktif di Toko!
                     </span>
                   )}
                 </div>
@@ -928,33 +1079,69 @@ const DashboardLayout: React.FC = () => {
         </main>
       </div>
 
-      {/* Modal Tambah Produk */}
-      {showAddProductModal && (
+      {/* Modal Tambah / Edit Produk */}
+      {showProductModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-[#121215] border border-zinc-800 rounded-md p-6 max-w-md w-full shadow-2xl">
             <h3 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-4">
-              Tambah Paket Produk Baru
+              {editingProductId !== null
+                ? "Edit Paket Produk"
+                : "Tambah Paket Produk Baru"}
             </h3>
             <form
-              onSubmit={handleAddProduct}
+              onSubmit={handleSaveProduct}
               className="space-y-3.5 text-xs sm:text-sm"
             >
-              <div>
-                <label className="block text-zinc-400 mb-1">Pilih Game</label>
-                <select
-                  value={newProduct.game}
-                  onChange={(e) =>
-                    setNewProduct({ ...newProduct, game: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-                >
-                  <option value="Arknights: Endfield">
-                    Arknights: Endfield
-                  </option>
-                  <option value="Honkai Star Rail">Honkai Star Rail</option>
-                  <option value="Genshin Impact">Genshin Impact</option>
-                </select>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-zinc-400 mb-1">Pilih Game</label>
+                  <select
+                    value={productForm.game}
+                    onChange={(e) => {
+                      const nextGame = e.target.value as
+                        | "Honkai Star Rail"
+                        | "Genshin Impact"
+                        | "Arknights: Endfield";
+                      const validCats = (
+                        gameCategoriesMap[nextGame] || []
+                      ).filter((c) => c !== "Semua Item");
+                      setProductForm({
+                        ...productForm,
+                        game: nextGame,
+                        category: validCats[0] || "Special Promo",
+                      });
+                    }}
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="Arknights: Endfield">
+                      Arknights: Endfield
+                    </option>
+                    <option value="Honkai Star Rail">Honkai Star Rail</option>
+                    <option value="Genshin Impact">Genshin Impact</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-zinc-400 mb-1">Kategori</label>
+                  <select
+                    value={productForm.category}
+                    onChange={(e) =>
+                      setProductForm({
+                        ...productForm,
+                        category: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  >
+                    {availableCategoriesForGame.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
+
               <div>
                 <label className="block text-zinc-400 mb-1">
                   Nama Paket Item
@@ -963,13 +1150,14 @@ const DashboardLayout: React.FC = () => {
                   type="text"
                   required
                   placeholder="Contoh: 1980 Originium Prime"
-                  value={newProduct.name}
+                  value={productForm.name}
                   onChange={(e) =>
-                    setNewProduct({ ...newProduct, name: e.target.value })
+                    setProductForm({ ...productForm, name: e.target.value })
                   }
                   className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
                 />
               </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-zinc-400 mb-1">Harga (Rp)</label>
@@ -977,9 +1165,9 @@ const DashboardLayout: React.FC = () => {
                     type="number"
                     required
                     placeholder="150000"
-                    value={newProduct.price}
+                    value={productForm.price}
                     onChange={(e) =>
-                      setNewProduct({ ...newProduct, price: e.target.value })
+                      setProductForm({ ...productForm, price: e.target.value })
                     }
                     className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
                   />
@@ -989,10 +1177,10 @@ const DashboardLayout: React.FC = () => {
                   <input
                     type="number"
                     required
-                    value={newProduct.stock}
+                    value={productForm.stock}
                     onChange={(e) =>
-                      setNewProduct({
-                        ...newProduct,
+                      setProductForm({
+                        ...productForm,
                         stock: Number(e.target.value),
                       })
                     }
@@ -1001,16 +1189,50 @@ const DashboardLayout: React.FC = () => {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-zinc-400 mb-1">Gambar Produk</label>
+                <select
+                  value={productForm.image}
+                  onChange={(e) =>
+                    setProductForm({ ...productForm, image: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                >
+                  {imagePresets.map((preset) => (
+                    <option key={preset.url} value={preset.url}>
+                      {preset.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={productForm.popular}
+                  onChange={(e) =>
+                    setProductForm({
+                      ...productForm,
+                      popular: e.target.checked,
+                    })
+                  }
+                  className="w-4 h-4 accent-blue-600"
+                />
+                <span>Tampilkan di seksi Produk Populer</span>
+              </label>
+
               <div className="flex justify-end gap-2.5 pt-3">
                 <button
                   type="button"
-                  onClick={() => setShowAddProductModal(false)}
+                  onClick={() => setShowProductModal(false)}
                   className="ui-btn-secondary px-4"
                 >
                   Batal
                 </button>
                 <button type="submit" className="ui-btn-primary px-5">
-                  Simpan Produk
+                  {editingProductId !== null
+                    ? "Simpan Perubahan"
+                    : "Simpan Produk"}
                 </button>
               </div>
             </form>

@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { configureStore, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { storeProducts, StoreProduct } from "@/data/products";
 
 export interface CartItemState {
   id: number;
@@ -19,6 +20,18 @@ export interface AuthUser {
   role: "Admin" | "User";
 }
 
+export interface ManagedProduct extends StoreProduct {
+  stock: number;
+}
+
+export interface StoreConfigState {
+  storeName: string;
+  waNumber: string;
+  promoDiscount: number;
+  announcement: string;
+  maintenanceMode: boolean;
+}
+
 interface CartSliceState {
   items: CartItemState[];
 }
@@ -33,6 +46,24 @@ interface AuthSliceState {
   user: AuthUser | null;
   registeredUsers: Array<{ username: string; email: string; password: string }>;
 }
+
+interface CatalogSliceState {
+  products: ManagedProduct[];
+  config: StoreConfigState;
+}
+
+const defaultManagedProducts: ManagedProduct[] = storeProducts.map((p) => ({
+  ...p,
+  stock: p.popular ? 500 : 250,
+}));
+
+const defaultStoreConfig: StoreConfigState = {
+  storeName: "SAYNOTE TOP-UP STORE",
+  waNumber: "628986025862",
+  promoDiscount: 15000,
+  announcement: "Top-Up Arknights: Endfield, HSR & Genshin Impact Buka 24 Jam!",
+  maintenanceMode: false,
+};
 
 const defaultCartItems: CartItemState[] = [
   {
@@ -100,6 +131,7 @@ const filterSlice = createSlice({
     setSelectedGame: (state, action: PayloadAction<string>) => {
       state.selectedGame =
         state.selectedGame === action.payload ? "Semua" : action.payload;
+      state.selectedCategory = "Semua Item";
     },
     setSelectedCategory: (state, action: PayloadAction<string>) => {
       state.selectedCategory = action.payload;
@@ -111,6 +143,41 @@ const filterSlice = createSlice({
       state.selectedGame = "Semua";
       state.selectedCategory = "Semua Item";
       state.searchQuery = "";
+    },
+  },
+});
+
+const catalogSlice = createSlice({
+  name: "catalog",
+  initialState: {
+    products: defaultManagedProducts,
+    config: defaultStoreConfig,
+  } as CatalogSliceState,
+  reducers: {
+    hydrateCatalog: (
+      state,
+      action: PayloadAction<{
+        products?: ManagedProduct[];
+        config?: StoreConfigState;
+      }>
+    ) => {
+      if (action.payload.products) state.products = action.payload.products;
+      if (action.payload.config) state.config = action.payload.config;
+    },
+    addProduct: (state, action: PayloadAction<ManagedProduct>) => {
+      state.products.unshift(action.payload);
+    },
+    updateProduct: (state, action: PayloadAction<ManagedProduct>) => {
+      const idx = state.products.findIndex((p) => p.id === action.payload.id);
+      if (idx !== -1) {
+        state.products[idx] = action.payload;
+      }
+    },
+    deleteProduct: (state, action: PayloadAction<number>) => {
+      state.products = state.products.filter((p) => p.id !== action.payload);
+    },
+    updateStoreConfig: (state, action: PayloadAction<StoreConfigState>) => {
+      state.config = action.payload;
     },
   },
 });
@@ -175,6 +242,14 @@ export const {
   resetFilters,
 } = filterSlice.actions;
 
+export const {
+  hydrateCatalog,
+  addProduct,
+  updateProduct,
+  deleteProduct,
+  updateStoreConfig,
+} = catalogSlice.actions;
+
 export const { hydrateAuth, loginUser, registerUser, logoutUser } =
   authSlice.actions;
 
@@ -182,6 +257,7 @@ const store = configureStore({
   reducer: {
     cart: cartSlice.reducer,
     filter: filterSlice.reducer,
+    catalog: catalogSlice.reducer,
     auth: authSlice.reducer,
   },
 });
@@ -198,6 +274,8 @@ function StorageSync() {
   const cartItems = useAppSelector((s) => s.cart.items);
   const authUser = useAppSelector((s) => s.auth.user);
   const registeredUsers = useAppSelector((s) => s.auth.registeredUsers);
+  const products = useAppSelector((s) => s.catalog.products);
+  const storeConfig = useAppSelector((s) => s.catalog.config);
   const [hydrated, setHydrated] = React.useState(false);
 
   useEffect(() => {
@@ -205,6 +283,16 @@ function StorageSync() {
       const savedCart = localStorage.getItem("saynote_cart");
       if (savedCart) {
         dispatch(hydrateCart(JSON.parse(savedCart)));
+      }
+      const savedProducts = localStorage.getItem("saynote_products");
+      const savedConfig = localStorage.getItem("saynote_config");
+      if (savedProducts || savedConfig) {
+        dispatch(
+          hydrateCatalog({
+            products: savedProducts ? JSON.parse(savedProducts) : undefined,
+            config: savedConfig ? JSON.parse(savedConfig) : undefined,
+          })
+        );
       }
       const savedUser = localStorage.getItem("saynote_user");
       const savedRegs = localStorage.getItem("saynote_registered_users");
@@ -229,6 +317,16 @@ function StorageSync() {
       // ignore quota errors
     }
   }, [cartItems, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem("saynote_products", JSON.stringify(products));
+      localStorage.setItem("saynote_config", JSON.stringify(storeConfig));
+    } catch {
+      // ignore quota errors
+    }
+  }, [products, storeConfig, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;

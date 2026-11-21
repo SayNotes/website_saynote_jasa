@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Product from "./Product";
 import ScrollX from "@/components/Elements/ScrollX";
 import ProductLabel from "./ProductLabel";
@@ -21,11 +21,19 @@ const ListProduct: React.FC<ListProductProps> = ({
   onlyPopular = false,
 }) => {
   const dispatch = useAppDispatch();
+  const reduxProducts = useAppSelector((s) => s.catalog.products);
   const { selectedGame, selectedCategory, searchQuery } = useAppSelector(
     (s) => s.filter
   );
+  const [mounted, setMounted] = useState(false);
 
-  const filteredProducts = storeProducts.filter((p) => {
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const products = mounted ? reduxProducts : storeProducts;
+
+  const filteredProducts = products.filter((p) => {
     if (onlyPopular && !p.popular) return false;
     const matchGame =
       selectedGame === "Semua" || p.game === selectedGame;

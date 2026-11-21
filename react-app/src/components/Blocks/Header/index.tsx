@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { InstantLink as Link } from "@/context/InstantNav";
 import {
   Search,
@@ -36,8 +36,16 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
   const cartItems = useAppSelector((s) => s.cart.items);
   const authUser = useAppSelector((s) => s.auth.user);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  const totalCartCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const displayUser = mounted ? authUser : null;
+  const totalCartCount = mounted
+    ? cartItems.reduce((sum, item) => sum + item.qty, 0)
+    : 0;
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) =>
     dispatch(setSearchQuery(event.target.value));
@@ -50,18 +58,22 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
       <div className="flex justify-between items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18">
         <div className="flex items-center gap-3">
           <Link
-            href={authUser?.role === "Admin" ? "/dashboard" : "/login"}
+            href={displayUser?.role === "Admin" ? "/dashboard" : "/login"}
             className="p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors flex items-center gap-2"
-            title={authUser ? `Masuk sebagai ${authUser.username}` : "Account / Login"}
+            title={
+              displayUser
+                ? `Masuk sebagai ${displayUser.username}`
+                : "Account / Login"
+            }
           >
-            {authUser?.role === "Admin" ? (
+            {displayUser?.role === "Admin" ? (
               <LayoutDashboard className="h-5 w-5 text-blue-400" />
             ) : (
               <UserCircle className="h-5 w-5" />
             )}
-            {authUser && (
+            {displayUser && (
               <span className="hidden md:inline text-xs font-poppins-medium text-zinc-200 max-w-[90px] truncate">
-                {authUser.username}
+                {displayUser.username}
               </span>
             )}
           </Link>

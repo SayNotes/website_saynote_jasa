@@ -8,7 +8,14 @@ import React, {
   useCallback,
 } from "react";
 
-export type AppView = "home" | "cart" | "login" | "register" | "dashboard";
+export type AppView =
+  | "home"
+  | "cart"
+  | "login"
+  | "register"
+  | "dashboard"
+  | "testimoni"
+  | "riwayat";
 
 interface NavContextType {
   view: AppView;
@@ -28,6 +35,8 @@ function pathToView(pathname: string): AppView {
   if (clean === "/login") return "login";
   if (clean === "/register") return "register";
   if (clean === "/dashboard") return "dashboard";
+  if (clean === "/testimoni") return "testimoni";
+  if (clean === "/riwayat") return "riwayat";
   return "home";
 }
 
