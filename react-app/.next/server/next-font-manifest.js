@@ -1,1 +1,1 @@
-self.__NEXT_FONT_MANIFEST="{\n  \"app\": {\n    \"[project]/react-app/src/app/home/page\": [\n      \"static/media/Poppins_Regular-s.p.59d7d3d1.ttf\",\n      \"static/media/Poppins_Medium-s.p.692047cf.ttf\",\n      \"static/media/Poppins_SemiBold-s.p.5acf1f0e.ttf\"\n    ]\n  },\n  \"appUsingSizeAdjust\": true,\n  \"pages\": {},\n  \"pagesUsingSizeAdjust\": false\n}"
+self.__NEXT_FONT_MANIFEST="{\n  \"app\": {},\n  \"appUsingSizeAdjust\": false,\n  \"pages\": {},\n  \"pagesUsingSizeAdjust\": false\n}"
