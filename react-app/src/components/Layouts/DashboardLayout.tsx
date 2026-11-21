@@ -18,6 +18,7 @@ import {
   Pencil,
   Download,
   Star,
+  Upload,
 } from "lucide-react";
 import {
   useAppDispatch,
@@ -263,6 +264,18 @@ const DashboardLayout: React.FC = () => {
   const handleAdjustStock = (prod: ManagedProduct, delta: number) => {
     const nextStock = Math.max(0, prod.stock + delta);
     dispatch(updateProduct({ ...prod, stock: nextStock }));
+  };
+
+  const handleProductImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setProductForm((prev) => ({ ...prev, image: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleTogglePopular = (prod: ManagedProduct) => {
@@ -1190,20 +1203,71 @@ const DashboardLayout: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Gambar Produk</label>
-                <select
-                  value={productForm.image}
-                  onChange={(e) =>
-                    setProductForm({ ...productForm, image: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-                >
-                  {imagePresets.map((preset) => (
-                    <option key={preset.url} value={preset.url}>
-                      {preset.label}
-                    </option>
-                  ))}
-                </select>
+                <label className="block text-zinc-400 mb-1.5">
+                  Gambar Produk (Upload / URL / Preset)
+                </label>
+                <div className="flex items-start gap-3">
+                  <div className="w-16 h-16 rounded-sm overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+                    <img
+                      src={productForm.image || "/images/image.png"}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 space-y-2 min-w-0">
+                    <div className="flex gap-2">
+                      <label className="ui-btn-secondary h-8 px-3 text-xs gap-1.5 cursor-pointer flex-none">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Upload File</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleProductImageUpload}
+                          className="hidden"
+                        />
+                      </label>
+                      <select
+                        value={
+                          imagePresets.some((p) => p.url === productForm.image)
+                            ? productForm.image
+                            : ""
+                        }
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            setProductForm({
+                              ...productForm,
+                              image: e.target.value,
+                            });
+                          }
+                        }}
+                        className="flex-1 min-w-0 px-2.5 h-8 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-blue-500"
+                      >
+                        <option value="">Pilih Preset...</option>
+                        {imagePresets.map((preset) => (
+                          <option key={preset.url} value={preset.url}>
+                            {preset.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Atau tempel URL gambar (https://...)"
+                      value={
+                        productForm.image.startsWith("data:")
+                          ? ""
+                          : productForm.image
+                      }
+                      onChange={(e) =>
+                        setProductForm({
+                          ...productForm,
+                          image: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                </div>
               </div>
 
               <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">
