@@ -88,7 +88,7 @@ function InstantRouterProvider(param) {
         columnNumber: 5
     }, this);
 }
-_s1(InstantRouterProvider, "Cb4MPvRq//GLRTPSP/2T+yTKoC4=");
+_s1(InstantRouterProvider, "kPT436rCbLMvIsOKM3Cm9U3QNXQ=");
 _c = InstantRouterProvider;
 const InstantLink = (param)=>{
     let { href, onClick, children, // eslint-disable-next-line @typescript-eslint/no-unused-vars
