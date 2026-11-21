@@ -61,7 +61,8 @@ function InstantRouterProvider({ initialView, children }) {
         columnNumber: 5
     }, this);
 }
-const InstantLink = ({ href, onClick, children, ...rest })=>{
+const InstantLink = ({ href, onClick, children, // eslint-disable-next-line @typescript-eslint/no-unused-vars
+prefetch: _prefetch, ...rest })=>{
     const { navigate } = useInstantNav();
     const handleClick = (e)=>{
         onClick?.(e);
@@ -80,7 +81,7 @@ const InstantLink = ({ href, onClick, children, ...rest })=>{
         children: children
     }, void 0, false, {
         fileName: "[project]/react-app/src/context/InstantNav.tsx",
-        lineNumber: 112,
+        lineNumber: 114,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };
@@ -129,14 +130,13 @@ function Header({ linked = "/cart", iconName = "cart" }) {
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$src$2f$context$2f$InstantNav$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["InstantLink"], {
                                 href: "/login",
-                                prefetch: true,
                                 className: "p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors",
                                 title: "Account / Login",
                                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$user$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__UserCircle$3e$__["UserCircle"], {
                                     className: "h-5 w-5"
                                 }, void 0, false, {
                                     fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                    lineNumber: 41,
+                                    lineNumber: 40,
                                     columnNumber: 13
                                 }, this)
                             }, void 0, false, {
@@ -146,7 +146,6 @@ function Header({ linked = "/cart", iconName = "cart" }) {
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$src$2f$context$2f$InstantNav$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["InstantLink"], {
                                 href: "/home",
-                                prefetch: true,
                                 className: "nav-logo flex items-center",
                                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
                                     className: "h-5 sm:h-6 object-contain",
@@ -154,12 +153,12 @@ function Header({ linked = "/cart", iconName = "cart" }) {
                                     alt: "Logo"
                                 }, void 0, false, {
                                     fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                    lineNumber: 44,
+                                    lineNumber: 43,
                                     columnNumber: 13
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                lineNumber: 43,
+                                lineNumber: 42,
                                 columnNumber: 11
                             }, this)
                         ]
@@ -175,7 +174,7 @@ function Header({ linked = "/cart", iconName = "cart" }) {
                                 className: "h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"
                             }, void 0, false, {
                                 fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                lineNumber: 50,
+                                lineNumber: 49,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -186,13 +185,13 @@ function Header({ linked = "/cart", iconName = "cart" }) {
                                 className: "w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-blue-500 transition-colors"
                             }, void 0, false, {
                                 fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                lineNumber: 51,
+                                lineNumber: 50,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                        lineNumber: 49,
+                        lineNumber: 48,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -207,34 +206,33 @@ function Header({ linked = "/cart", iconName = "cart" }) {
                                     className: "h-5 w-5"
                                 }, void 0, false, {
                                     fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                    lineNumber: 67,
+                                    lineNumber: 66,
                                     columnNumber: 13
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                lineNumber: 61,
+                                lineNumber: 60,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$src$2f$context$2f$InstantNav$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["InstantLink"], {
                                 href: linked,
-                                prefetch: true,
                                 className: "relative p-2 rounded-md bg-blue-600 border border-blue-500 text-white hover:bg-blue-500 transition-colors",
                                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(IconComponent, {
                                     className: "h-5 w-5"
                                 }, void 0, false, {
                                     fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                    lineNumber: 74,
+                                    lineNumber: 72,
                                     columnNumber: 13
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                lineNumber: 69,
+                                lineNumber: 68,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                        lineNumber: 60,
+                        lineNumber: 59,
                         columnNumber: 9
                     }, this)
                 ]
@@ -253,7 +251,7 @@ function Header({ linked = "/cart", iconName = "cart" }) {
                                 className: "h-4 w-4 text-zinc-400 absolute left-3.5 pointer-events-none"
                             }, void 0, false, {
                                 fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                lineNumber: 87,
+                                lineNumber: 85,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -264,13 +262,13 @@ function Header({ linked = "/cart", iconName = "cart" }) {
                                 className: "w-full pl-10 pr-4 py-2 bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-blue-500 text-xs"
                             }, void 0, false, {
                                 fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                                lineNumber: 88,
+                                lineNumber: 86,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                        lineNumber: 86,
+                        lineNumber: 84,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$react$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -282,18 +280,18 @@ function Header({ linked = "/cart", iconName = "cart" }) {
                             className: "h-5 w-5"
                         }, void 0, false, {
                             fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                            lineNumber: 102,
+                            lineNumber: 100,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                        lineNumber: 96,
+                        lineNumber: 94,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/react-app/src/components/Blocks/Header/index.tsx",
-                lineNumber: 81,
+                lineNumber: 79,
                 columnNumber: 7
             }, this)
         ]

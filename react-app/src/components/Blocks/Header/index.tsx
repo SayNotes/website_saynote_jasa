@@ -34,13 +34,12 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
         <div className="flex items-center gap-3">
           <Link
             href="/login"
-            prefetch={true}
             className="p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors"
             title="Account / Login"
           >
             <UserCircle className="h-5 w-5" />
           </Link>
-          <Link href="/home" prefetch={true} className="nav-logo flex items-center">
+          <Link href="/home" className="nav-logo flex items-center">
             <img className="h-5 sm:h-6 object-contain" src="/images/logo.png" alt="Logo" />
           </Link>
         </div>
@@ -68,7 +67,6 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
           </button>
           <Link
             href={linked}
-            prefetch={true}
             className="relative p-2 rounded-md bg-blue-600 border border-blue-500 text-white hover:bg-blue-500 transition-colors"
           >
             <IconComponent className="h-5 w-5" />

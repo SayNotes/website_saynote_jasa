@@ -91,7 +91,8 @@ function InstantRouterProvider(param) {
 _s1(InstantRouterProvider, "Cb4MPvRq//GLRTPSP/2T+yTKoC4=");
 _c = InstantRouterProvider;
 const InstantLink = (param)=>{
-    let { href, onClick, children, ...rest } = param;
+    let { href, onClick, children, // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    prefetch: _prefetch, ...rest } = param;
     _s2();
     const { navigate } = useInstantNav();
     const handleClick = (e)=>{
@@ -111,7 +112,7 @@ const InstantLink = (param)=>{
         children: children
     }, void 0, false, {
         fileName: "[project]/react-app/src/context/InstantNav.tsx",
-        lineNumber: 112,
+        lineNumber: 114,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };

@@ -86,6 +86,8 @@ export const InstantLink: React.FC<InstantLinkProps> = ({
   href,
   onClick,
   children,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  prefetch: _prefetch,
   ...rest
 }) => {
   const { navigate } = useInstantNav();

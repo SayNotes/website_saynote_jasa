@@ -61,7 +61,8 @@ function InstantRouterProvider({ initialView, children }) {
         columnNumber: 5
     }, this);
 }
-const InstantLink = ({ href, onClick, children, ...rest })=>{
+const InstantLink = ({ href, onClick, children, // eslint-disable-next-line @typescript-eslint/no-unused-vars
+prefetch: _prefetch, ...rest })=>{
     const { navigate } = useInstantNav();
     const handleClick = (e)=>{
         onClick?.(e);
@@ -80,7 +81,7 @@ const InstantLink = ({ href, onClick, children, ...rest })=>{
         children: children
     }, void 0, false, {
         fileName: "[project]/react-app/src/context/InstantNav.tsx",
-        lineNumber: 112,
+        lineNumber: 114,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };
