@@ -41,3 +41,20 @@
         scrollbar-width: none;
     }
 }
+
+@keyframes holo-sheen-sweep {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.holo-sheen-animate {
+    background-size: 220% 220%;
+    animation: holo-sheen-sweep 5s ease-in-out infinite;
+}

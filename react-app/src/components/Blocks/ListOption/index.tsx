@@ -65,17 +65,17 @@ const ListOption: React.FC = () => {
   return (
     <div className="w-full flex flex-col gap-2.5 h-full">
       {/* Daftar Pilihan Game */}
-      <div className="bg-[#121215] border border-zinc-800 rounded-md p-3 flex flex-col gap-2 flex-none">
+      <div className="bg-[#121215]/95 border border-zinc-800 rounded-md p-3 flex flex-col gap-2 flex-none">
         <div className="flex items-center justify-between px-0.5">
           <span className="inline-flex items-center gap-1.5 text-xs font-poppins-semi text-zinc-200">
-            <Gamepad2 className="w-3.5 h-3.5 text-blue-400" />
+            <Gamepad2 className="w-3.5 h-3.5 text-zinc-400" />
             <span>Pilih Game</span>
           </span>
           {selected !== "Semua" && (
             <button
               type="button"
-              onClick={() => dispatch(setSelectedGame(selected))}
-              className="text-[10px] text-blue-400 hover:text-blue-300 font-poppins-medium"
+              onClick={() => dispatch(setSelectedGame("Semua"))}
+              className="text-[10px] text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"
             >
               Tampilkan Semua
             </button>
@@ -89,39 +89,72 @@ const ListOption: React.FC = () => {
               <li key={index} className="w-full">
                 <button
                   type="button"
-                  className={`w-full px-2.5 py-2 rounded-md border flex items-center gap-2.5 transition-colors duration-150 text-left ${
-                    isSelected
-                      ? "bg-blue-600/15 border-blue-500 text-white"
-                      : "bg-zinc-950 border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700"
-                  }`}
                   onClick={() => dispatch(setSelectedGame(game.name))}
+                  className={`relative overflow-hidden w-full px-2.5 py-2 rounded-md border flex items-center gap-2.5 transition-all duration-200 text-left ${
+                    isSelected
+                      ? "border-violet-400/50 text-white shadow-[0_6px_20px_rgba(99,102,241,0.22)]"
+                      : "bg-zinc-950/80 border-zinc-800/80 text-zinc-400 hover:bg-zinc-900/60 hover:border-zinc-700 hover:text-zinc-200"
+                  }`}
                 >
+                  {/* Gradasi Matte Dark-Charcoal ke Indigo-Violet-Lilac seperti referensi kartu */}
+                  {isSelected && (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="block absolute inset-0 pointer-events-none"
+                        style={{
+                          background:
+                            "linear-gradient(115deg, #0d0f15 0%, #171b26 38%, #272343 60%, #4c2fc9 78%, #8b5cf6 90%, #d4b8ff 100%)",
+                        }}
+                      />
+                      {/* Pendaran lembut lilac-violet di sisi kanan atas & aksen indigo halus di kiri bawah */}
+                      <span
+                        aria-hidden="true"
+                        className="block absolute inset-0 pointer-events-none"
+                        style={{
+                          background:
+                            "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(226, 204, 255, 0.82) 0%, rgba(139, 92, 246, 0.52) 38%, transparent 72%), radial-gradient(ellipse 48% 95% at 72% 0%, rgba(59, 68, 246, 0.55) 0%, transparent 65%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(79, 70, 229, 0.38) 0%, transparent 65%)",
+                        }}
+                      />
+                    </>
+                  )}
+
                   <img
-                    className={`h-8 w-8 rounded-sm object-cover flex-shrink-0 border ${
+                    className={`relative z-10 h-8 w-8 rounded-sm object-cover flex-shrink-0 border ${
                       isSelected
-                        ? "border-blue-500"
-                        : "border-zinc-800 opacity-85"
+                        ? "border-white/35 shadow-sm"
+                        : "border-zinc-800 opacity-75"
                     }`}
                     src={game.icon}
                     alt={game.name}
                   />
-                  <div className="min-w-0 flex-1">
+                  <div className="relative z-10 min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1.5">
-                      <h3 className="text-xs font-poppins-semi truncate">
+                      <h3
+                        className={`text-xs font-poppins-semi truncate ${
+                          isSelected ? "text-white" : "text-zinc-300"
+                        }`}
+                      >
                         {game.name}
                       </h3>
                       <span
                         className={`text-[9px] px-1.5 py-0.5 rounded-sm border font-poppins-medium flex-shrink-0 ${
                           isSelected
-                            ? "bg-blue-500/20 text-blue-300 border-blue-500/40"
-                            : "bg-zinc-900 text-zinc-400 border-zinc-800"
+                            ? "bg-black/45 backdrop-blur-sm text-white border-white/25"
+                            : "bg-zinc-900/70 text-zinc-500 border-zinc-800"
                         }`}
                       >
                         {game.tag}
                       </span>
                     </div>
-                    <p className="text-[10px] text-zinc-500 truncate">
-                      {isSelected ? "Filter aktif" : game.subtitle}
+                    <p
+                      className={`text-[10px] truncate ${
+                        isSelected
+                          ? "text-zinc-200/90 font-poppins-medium"
+                          : "text-zinc-500"
+                      }`}
+                    >
+                      {isSelected ? "Aktif" : game.subtitle}
                     </p>
                   </div>
                 </button>
@@ -131,15 +164,15 @@ const ListOption: React.FC = () => {
         </ul>
       </div>
 
-      {/* Tombol Testimoni Facebook (ukuran ringkas, tidak melar) */}
+      {/* Tombol Testimoni Facebook */}
       <a
         href={FACEBOOK_TESTIMONI_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full flex-none bg-[#121215] border border-zinc-800 hover:border-blue-500 hover:bg-zinc-900 rounded-md px-3 py-2 flex items-center justify-between gap-2.5 transition-colors group"
+        className="w-full flex-none bg-[#121215]/95 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900 rounded-md px-3 py-2 flex items-center justify-between gap-2.5 transition-colors group"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="p-1.5 rounded-md bg-blue-600/15 border border-blue-500/30 text-blue-400 flex-shrink-0">
+          <div className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-200 flex-shrink-0">
             <svg
               className="w-4 h-4 fill-current"
               viewBox="0 0 24 24"
@@ -157,20 +190,20 @@ const ListOption: React.FC = () => {
             </p>
           </div>
         </div>
-        <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-blue-400 flex-shrink-0" />
+        <ExternalLink className="w-3.5 h-3.5 text-zinc-500 group-hover:text-zinc-200 flex-shrink-0" />
       </a>
 
-      {/* Livestream Notif Pembelian (Scrollable & Klik ke /riwayat) */}
+      {/* Livestream Notif Pembelian */}
       <Link
         href="/riwayat"
-        className="w-full flex-1 min-h-[140px] lg:min-h-0 bg-[#121215] border border-zinc-800 hover:border-blue-500 rounded-md p-2.5 flex flex-col gap-2 transition-colors group overflow-hidden"
+        className="w-full flex-1 min-h-[140px] lg:min-h-0 bg-[#121215]/95 border border-zinc-800 hover:border-zinc-700 rounded-md p-2.5 flex flex-col gap-2 transition-colors group overflow-hidden"
       >
         <div className="flex items-center justify-between flex-none px-0.5">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-poppins-semi text-emerald-400 uppercase tracking-wider">
             <Radio className="w-3 h-3" />
             <span>Live Pembelian</span>
           </span>
-          <span className="inline-flex items-center gap-1 text-[10px] text-zinc-400 group-hover:text-blue-400 font-poppins-medium">
+          <span className="inline-flex items-center gap-1 text-[10px] text-zinc-400 group-hover:text-zinc-100 font-poppins-medium">
             <span>Riwayat</span>
             <ArrowRight className="w-3 h-3" />
           </span>
@@ -182,13 +215,13 @@ const ListOption: React.FC = () => {
               key={live.id}
               className="flex items-center gap-2 bg-zinc-950 border border-zinc-800/80 rounded-sm px-2 py-1.5"
             >
-              <ShoppingBag className="w-3 h-3 text-blue-400 flex-shrink-0" />
+              <ShoppingBag className="w-3 h-3 text-zinc-400 flex-shrink-0" />
               <p className="text-[10px] text-zinc-300 truncate flex-1 text-left">
-                <span className="font-poppins-semi text-white">
+                <span className="font-poppins-semi text-zinc-100">
                   {live.customer}
                 </span>{" "}
                 beli{" "}
-                <span className="text-blue-400">{live.item}</span>
+                <span className="text-zinc-200">{live.item}</span>
               </p>
               <span className="text-[9px] text-zinc-500 flex-shrink-0">
                 {live.date}

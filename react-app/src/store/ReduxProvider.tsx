@@ -364,14 +364,13 @@ const cartSlice = createSlice({
 const filterSlice = createSlice({
   name: "filter",
   initialState: {
-    selectedGame: "Semua",
+    selectedGame: "Genshin Impact",
     selectedCategory: "Semua Item",
     searchQuery: "",
   } as FilterSliceState,
   reducers: {
     setSelectedGame: (state, action: PayloadAction<string>) => {
-      state.selectedGame =
-        state.selectedGame === action.payload ? "Semua" : action.payload;
+      state.selectedGame = action.payload;
       state.selectedCategory = "Semua Item";
     },
     setSelectedCategory: (state, action: PayloadAction<string>) => {
@@ -381,7 +380,7 @@ const filterSlice = createSlice({
       state.searchQuery = action.payload;
     },
     resetFilters: (state) => {
-      state.selectedGame = "Semua";
+      state.selectedGame = "Genshin Impact";
       state.selectedCategory = "Semua Item";
       state.searchQuery = "";
     },
