@@ -6,21 +6,80 @@ import CouponTicketSection, {
   CouponData,
   calculateCouponDiscount,
 } from "./CouponTicket";
-import { WhatsappLogo as MessageCircle, UserCheck } from "@phosphor-icons/react/dist/ssr";
+import {
+  WhatsappLogo as MessageCircle,
+  UserCheck,
+  CreditCard,
+} from "@phosphor-icons/react/dist/ssr";
 import {
   CartItemState,
+  StoreOrder,
   useAppDispatch,
   useAppSelector,
   clearCart,
   createOrder,
   incrementCouponUsage,
+  decrementProductStocks,
+  pushToast,
 } from "@/store/ReduxProvider";
+
+export interface CompletedOrderSummary {
+  order: StoreOrder;
+  waUrl: string;
+}
+
+interface PaymentOption {
+  id: string;
+  label: string;
+  shortDesc: string;
+  feeType: "percent" | "flat";
+  feeValue: number;
+}
+
+const PAYMENT_METHODS: PaymentOption[] = [
+  {
+    id: "qris",
+    label: "QRIS",
+    shortDesc: "Biaya 0,7%",
+    feeType: "percent",
+    feeValue: 0.7,
+  },
+  {
+    id: "dana",
+    label: "DANA",
+    shortDesc: "Biaya 1,5%",
+    feeType: "percent",
+    feeValue: 1.5,
+  },
+  {
+    id: "ewallet",
+    label: "OVO / GoPay",
+    shortDesc: "Biaya 2%",
+    feeType: "percent",
+    feeValue: 2,
+  },
+  {
+    id: "bca_va",
+    label: "BCA VA",
+    shortDesc: "+Rp 4.000",
+    feeType: "flat",
+    feeValue: 4000,
+  },
+  {
+    id: "bank_va",
+    label: "Mandiri / BRI",
+    shortDesc: "+Rp 3.500",
+    feeType: "flat",
+    feeValue: 3500,
+  },
+];
 
 interface ItemCheckoutProps {
   items?: CartItemState[];
   subTotal?: number;
   discount?: number;
   waNumber: string;
+  onOrderSuccess?: (summary: CompletedOrderSummary) => void;
 }
 
 const formatIDR = (num: number) =>
@@ -31,6 +90,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   subTotal = 0,
   discount = 0,
   waNumber,
+  onOrderSuccess,
 }) => {
   const dispatch = useAppDispatch();
   const authUser = useAppSelector((s) => s.auth.user);
@@ -39,6 +99,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const [showModal, setShowModal] = useState(false);
   const [uid, setUid] = useState("");
   const [server, setServer] = useState("Asia");
+  const [paymentId, setPaymentId] = useState("qris");
   const [errorMsg, setErrorMsg] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponData | null>(null);
   const [pendingInvoiceId, setPendingInvoiceId] = useState("");
@@ -53,11 +114,25 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authUser?.savedUid, authUser?.savedServer]);
 
+  const primaryGame = items[0]?.game || "Honkai Star Rail";
+  const requiresNineDigits =
+    primaryGame === "Honkai Star Rail" || primaryGame === "Genshin Impact";
+
+  const selectedPayment =
+    PAYMENT_METHODS.find((m) => m.id === paymentId) || PAYMENT_METHODS[0];
+
   const sub = Number(subTotal);
   const promoDis = Number(discount);
   const couponDis = calculateCouponDiscount(appliedCoupon, sub);
   const totalDiscount = promoDis + couponDis;
-  const total = sub - totalDiscount < 0 ? 0 : sub - totalDiscount;
+  const afterDiscount = sub - totalDiscount < 0 ? 0 : sub - totalDiscount;
+  const paymentFee =
+    afterDiscount > 0
+      ? selectedPayment.feeType === "percent"
+        ? Math.round((afterDiscount * selectedPayment.feeValue) / 100)
+        : selectedPayment.feeValue
+      : 0;
+  const total = afterDiscount + paymentFee;
 
   useEffect(() => {
     if (appliedCoupon && sub < appliedCoupon.minSubtotal) {
@@ -70,9 +145,24 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     return `TRX-${nextNum}`;
   };
 
+  const validateUid = (rawUid: string): string | null => {
+    const clean = rawUid.trim();
+    if (!clean) {
+      return "Masukkan User ID (UID) akun game Anda terlebih dahulu.";
+    }
+    if (requiresNineDigits && !/^\d{9}$/.test(clean)) {
+      return `UID ${primaryGame} harus terdiri dari tepat 9 digit angka (contoh: 801234912).`;
+    }
+    if (!requiresNineDigits && !/^[A-Za-z0-9]{6,14}$/.test(clean)) {
+      return `UID ${primaryGame} harus terdiri dari 6–14 karakter huruf/angka tanpa spasi.`;
+    }
+    return null;
+  };
+
   const handleOpenCheckout = () => {
-    if (!uid.trim()) {
-      setErrorMsg("Masukkan User ID (UID) akun game Anda terlebih dahulu.");
+    const uidError = validateUid(uid);
+    if (uidError) {
+      setErrorMsg(uidError);
       return;
     }
     setErrorMsg("");
@@ -96,6 +186,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       `*Invoice:* ${invoiceId}`,
       `*UID:* ${uid.trim()}`,
       `*Server:* ${server}`,
+      `*Metode Bayar:* ${selectedPayment.label}`,
       ``,
       `*Daftar Pesanan:*`,
       itemLines,
@@ -110,6 +201,12 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       );
     }
 
+    if (paymentFee > 0) {
+      messageLines.push(
+        `Biaya Admin (${selectedPayment.label}): +${formatIDR(paymentFee)}`
+      );
+    }
+
     messageLines.push(`*Total Bayar: ${formatIDR(total)}*`);
 
     return `https://wa.me/${waNumber}?text=${encodeURIComponent(
@@ -119,6 +216,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 
   const handleConfirmOrder = () => {
     const invoiceId = pendingInvoiceId || generateInvoiceId();
+    const waUrl = buildWhatsAppUrl(invoiceId);
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, "0");
     const mm = String(now.getMinutes()).padStart(2, "0");
@@ -128,39 +226,52 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         ? `${mainItem.name} (+${items.length - 1} item)`
         : mainItem?.name || "Top-Up Game";
 
+    const newOrder: StoreOrder = {
+      id: invoiceId,
+      customer: authUser?.username || `Guest_${uid.trim().slice(-3)}`,
+      uid: uid.trim(),
+      server,
+      game: mainItem?.game || "Honkai Star Rail",
+      item: itemSummary,
+      itemsDetail: items.map((it) => ({
+        name: it.name,
+        game: it.game,
+        qty: it.qty,
+        price: it.price,
+      })),
+      subTotal: sub,
+      discount: totalDiscount,
+      couponCode: appliedCoupon?.code,
+      paymentMethod: selectedPayment.label,
+      paymentFee,
+      amount: total,
+      status: "Pending",
+      date: `Hari ini, ${hh}:${mm}`,
+      userEmail: authUser?.email,
+    };
+
+    dispatch(createOrder(newOrder));
     dispatch(
-      createOrder({
-        id: invoiceId,
-        customer: authUser?.username || `Guest_${uid.trim().slice(-3)}`,
-        uid: uid.trim(),
-        server,
-        game: mainItem?.game || "Honkai Star Rail",
-        item: itemSummary,
-        itemsDetail: items.map((it) => ({
-          name: it.name,
-          game: it.game,
-          qty: it.qty,
-          price: it.price,
-        })),
-        subTotal: sub,
-        discount: totalDiscount,
-        couponCode: appliedCoupon?.code,
-        amount: total,
-        status: "Pending",
-        date: `Hari ini, ${hh}:${mm}`,
-        userEmail: authUser?.email,
-      })
+      decrementProductStocks(items.map((it) => ({ id: it.id, qty: it.qty })))
     );
 
     if (appliedCoupon && couponDis > 0) {
       dispatch(incrementCouponUsage(appliedCoupon.code));
     }
 
+    dispatch(
+      pushToast({
+        message: `Pesanan ${invoiceId} berhasil dibuat!`,
+        type: "success",
+      })
+    );
+
     setTimeout(() => {
       setShowModal(false);
       setAppliedCoupon(null);
       dispatch(clearCart());
-    }, 200);
+      onOrderSuccess?.({ order: newOrder, waUrl });
+    }, 180);
   };
 
   return (
@@ -168,7 +279,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       {/* Header Data Akun */}
       <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
         <h3 className="text-sm font-poppins-semi text-zinc-100 text-left">
-          Data Akun & Ringkasan
+          Data Akun & Pembayaran
         </h3>
         {authUser?.savedUid && (
           <button
@@ -176,6 +287,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             onClick={() => {
               setUid(authUser.savedUid || "");
               if (authUser.savedServer) setServer(authUser.savedServer);
+              if (errorMsg) setErrorMsg("");
             }}
             className="inline-flex items-center gap-1 text-[11px] text-zinc-300 hover:text-white font-poppins-medium transition-colors"
             title="Isi dari profil tersimpan"
@@ -186,7 +298,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         )}
       </div>
 
-      {/* Form UID & Server sejajar 2 kolom agar panel ringkas & tidak terlalu tinggi */}
+      {/* Form UID & Server + Validasi Format */}
       <div className="space-y-2 text-left">
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
           <div className="sm:col-span-3">
@@ -195,12 +307,15 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             </label>
             <input
               type="text"
+              inputMode={requiresNineDigits ? "numeric" : "text"}
               value={uid}
               onChange={(e) => {
                 setUid(e.target.value);
                 if (errorMsg) setErrorMsg("");
               }}
-              placeholder="Contoh: 801234912"
+              placeholder={
+                requiresNineDigits ? "9 digit (mis. 801234912)" : "Contoh: 550192831"
+              }
               className="w-full h-9 px-3 text-xs rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
             />
           </div>
@@ -223,11 +338,59 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
           </div>
         </div>
 
+        <p className="text-[10px] text-zinc-500">
+          {requiresNineDigits
+            ? `Format ${primaryGame}: tepat 9 digit angka.`
+            : `Format ${primaryGame}: 6–14 karakter UID tanpa spasi.`}
+        </p>
+
         {errorMsg && (
           <p className="text-[11px] text-rose-400 font-poppins-medium">
             {errorMsg}
           </p>
         )}
+      </div>
+
+      {/* Pilihan Metode Pembayaran */}
+      <div className="space-y-2.5 pt-4 border-t border-zinc-800/80 text-left">
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-xs font-poppins-semi text-zinc-200">
+            <CreditCard className="w-4 h-4 text-zinc-400" />
+            <span>Metode Pembayaran</span>
+          </span>
+          <span className="text-[10px] text-zinc-500 font-poppins-medium">
+            {selectedPayment.label}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {PAYMENT_METHODS.map((method) => {
+            const isActive = method.id === paymentId;
+            return (
+              <button
+                key={method.id}
+                type="button"
+                onClick={() => setPaymentId(method.id)}
+                className={`px-2.5 py-2 rounded-md border text-left transition-colors ${
+                  isActive
+                    ? "bg-zinc-100 border-zinc-100 text-zinc-950"
+                    : "bg-zinc-950 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                }`}
+              >
+                <p className="text-[11px] font-poppins-semi truncate">
+                  {method.label}
+                </p>
+                <p
+                  className={`text-[10px] truncate ${
+                    isActive ? "text-zinc-700" : "text-zinc-500"
+                  }`}
+                >
+                  {method.shortDesc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Fitur Kupon Bentuk Tiket */}
@@ -261,6 +424,14 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             </ItemPrice>
           </div>
         )}
+        {paymentFee > 0 && (
+          <div className="flex justify-between items-center">
+            <span className="text-zinc-400 text-xs">
+              Biaya Admin ({selectedPayment.label})
+            </span>
+            <ItemPrice className="text-zinc-300">{paymentFee}</ItemPrice>
+          </div>
+        )}
         <div className="flex justify-between items-center pt-3 mt-1 border-t border-zinc-800/80 font-poppins-semi">
           <span className="text-zinc-100 text-sm">Total Pembayaran</span>
           <ItemPrice className="text-white text-base">{total}</ItemPrice>
@@ -288,7 +459,11 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             <p className="text-xs sm:text-sm text-zinc-400 mb-6 leading-relaxed">
               Pesanan untuk UID{" "}
               <span className="text-zinc-100 font-poppins-semi">{uid}</span> (
-              {server}) senilai{" "}
+              {server}) via{" "}
+              <span className="text-zinc-100 font-poppins-semi">
+                {selectedPayment.label}
+              </span>{" "}
+              senilai{" "}
               <span className="text-zinc-100 font-poppins-semi">
                 {formatIDR(total)}
               </span>{" "}

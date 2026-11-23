@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import ImageCart from "@/components/Elements/ImageCart";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import ProductPrice from "./ProductPrice";
-import { useAppDispatch, addToCart } from "@/store/ReduxProvider";
+import { useAppDispatch, addToCart, pushToast } from "@/store/ReduxProvider";
 import { Check, Info, ShoppingBag, X } from "@phosphor-icons/react/dist/ssr";
 
 interface ProductProps {
@@ -14,6 +14,7 @@ interface ProductProps {
   children: string;
   image: string;
   price: number;
+  stock?: number;
   hasDetail?: boolean;
   detailInfo?: string;
   fullWidth?: boolean;
@@ -29,6 +30,7 @@ const Product: React.FC<ProductProps> = ({
   children,
   image,
   price,
+  stock,
   hasDetail = false,
   detailInfo,
   fullWidth = false,
@@ -37,9 +39,11 @@ const Product: React.FC<ProductProps> = ({
   const [added, setAdded] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
 
+  const isOutOfStock = typeof stock === "number" && stock <= 0;
   const canShowDetail = Boolean(hasDetail && detailInfo && detailInfo.trim());
 
   const handleAdd = () => {
+    if (isOutOfStock) return;
     dispatch(
       addToCart({
         id,
@@ -47,6 +51,12 @@ const Product: React.FC<ProductProps> = ({
         game,
         price,
         image,
+      })
+    );
+    dispatch(
+      pushToast({
+        message: `${children} ditambahkan ke keranjang`,
+        type: "success",
       })
     );
     setAdded(true);
@@ -68,7 +78,16 @@ const Product: React.FC<ProductProps> = ({
             if (canShowDetail) setShowDetailModal(true);
           }}
         >
-          <ImageCart images={image} />
+          <div className="relative">
+            <ImageCart images={image} />
+            {isOutOfStock && (
+              <div className="absolute inset-0 bg-black/65 backdrop-blur-[1px] rounded-sm flex items-center justify-center">
+                <span className="px-2 py-0.5 rounded-sm bg-zinc-950/90 border border-zinc-700 text-[10px] font-poppins-semi text-zinc-200 uppercase tracking-wider">
+                  Stok Habis
+                </span>
+              </div>
+            )}
+          </div>
           <div className="space-y-0.5 text-left">
             <p className="text-[11px] text-zinc-500 font-poppins-regular truncate">
               {game}
@@ -86,12 +105,16 @@ const Product: React.FC<ProductProps> = ({
           <ButtonFit
             onClick={handleAdd}
             classname={`flex-1 h-9 text-xs font-poppins-medium rounded-md border transition-colors flex items-center justify-center gap-1.5 ${
-              added
+              isOutOfStock
+                ? "bg-zinc-900 border-zinc-800 text-zinc-500 cursor-not-allowed opacity-70"
+                : added
                 ? "bg-emerald-500 border-emerald-400 text-zinc-950 font-poppins-semi"
                 : "bg-zinc-800/90 hover:bg-zinc-100 border-zinc-700 hover:border-zinc-100 text-zinc-100 hover:text-zinc-950"
             }`}
           >
-            {added ? (
+            {isOutOfStock ? (
+              <span>Stok Habis</span>
+            ) : added ? (
               <>
                 <Check className="w-3.5 h-3.5" weight="bold" />
                 <span>Ditambahkan</span>

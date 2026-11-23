@@ -7,6 +7,7 @@ import ListOption from "@/components/Blocks/ListOption";
 import FaqSection from "@/components/Blocks/FaqSection";
 import Footer from "@/components/Blocks/Footer";
 import GameBitmapBackground from "@/components/Elements/GameBitmapBackground";
+import AnnouncementBar from "@/components/Elements/AnnouncementBar";
 
 const HomeLayout: React.FC = () => {
   return (
@@ -16,6 +17,7 @@ const HomeLayout: React.FC = () => {
       <div className="relative overflow-hidden">
         <GameBitmapBackground />
         <section className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-8 sm:pb-10">
+          <AnnouncementBar />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <div className="lg:col-span-3 order-2 lg:order-1 relative">
               <div className="lg:absolute lg:inset-0 flex flex-col">

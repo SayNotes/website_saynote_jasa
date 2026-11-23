@@ -98,6 +98,11 @@ const ListProduct: React.FC = () => {
                   category={product.category}
                   image={product.image}
                   price={product.price}
+                  stock={
+                    "stock" in product && typeof product.stock === "number"
+                      ? product.stock
+                      : undefined
+                  }
                   hasDetail={product.hasDetail}
                   detailInfo={product.detailInfo}
                 >

@@ -55,8 +55,8 @@ const RiwayatPage: React.FC = () => {
               onClick={() => setGameFilter(g)}
               className={`px-3 py-1.5 rounded-md text-xs border font-poppins-medium transition-colors ${
                 gameFilter === g
-                  ? "bg-blue-600 border-blue-500 text-white"
-                  : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700"
+                  ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
+                  : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
               }`}
             >
               {g}
@@ -77,16 +77,16 @@ const RiwayatPage: React.FC = () => {
                 className="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-900/40 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-md bg-blue-600/15 border border-blue-500/30 text-blue-400 flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 flex items-center justify-center flex-shrink-0">
                     <ShoppingBag className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm text-zinc-200 truncate">
+                    <p className="text-xs sm:text-sm text-zinc-300 truncate">
                       <span className="font-poppins-semi text-white">
                         {trx.customer}
                       </span>{" "}
                       membeli{" "}
-                      <span className="font-poppins-medium text-blue-400">
+                      <span className="font-poppins-medium text-orange-400">
                         {trx.item}
                       </span>
                     </p>

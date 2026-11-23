@@ -5,7 +5,9 @@ import { Ticket, X, Check } from "@phosphor-icons/react/dist/ssr";
 import {
   CouponData,
   defaultCoupons,
+  useAppDispatch,
   useAppSelector,
+  pushToast,
 } from "@/store/ReduxProvider";
 
 export type { CouponData };
@@ -111,6 +113,7 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
   appliedCoupon,
   onApplyCoupon,
 }) => {
+  const dispatch = useAppDispatch();
   const coupons = useAppSelector((s) => s.catalog.coupons);
   const [codeInput, setCodeInput] = useState("");
   const [couponError, setCouponError] = useState("");
@@ -167,6 +170,12 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
     setCouponError("");
     onApplyCoupon(found);
     setCodeInput("");
+    dispatch(
+      pushToast({
+        message: `Kupon ${found.code} berhasil diterapkan`,
+        type: "success",
+      })
+    );
   };
 
   const appliedDiscount = calculateCouponDiscount(appliedCoupon, subTotal);

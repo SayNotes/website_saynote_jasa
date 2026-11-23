@@ -22,6 +22,7 @@ import {
   Ticket,
   ChatCenteredText as MessageSquareQuote,
   Info,
+  Images,
 } from "@phosphor-icons/react/dist/ssr";
 import {
   useAppDispatch,
@@ -30,14 +31,19 @@ import {
   updateProduct,
   deleteProduct,
   updateStoreConfig,
+  addBanner,
+  updateBanner,
+  deleteBanner,
   addCoupon,
   updateCoupon,
   deleteCoupon,
   updateOrderStatus,
   updateTestimonialStatus,
   deleteTestimonial,
+  pushToast,
   ManagedProduct,
   StoreConfigState,
+  BannerSlide,
   CouponData,
 } from "@/store/ReduxProvider";
 import { gameCategoriesMap } from "@/data/products";
@@ -100,8 +106,10 @@ const formatIDR = (num: number) =>
 const DashboardLayout: React.FC = () => {
   const dispatch = useAppDispatch();
   const authUser = useAppSelector((s) => s.auth.user);
+  const registeredUsers = useAppSelector((s) => s.auth.registeredUsers);
   const products = useAppSelector((s) => s.catalog.products);
   const globalConfig = useAppSelector((s) => s.catalog.config);
+  const banners = useAppSelector((s) => s.catalog.banners);
   const orders = useAppSelector((s) => s.catalog.orders);
   const coupons = useAppSelector((s) => s.catalog.coupons);
   const testimonials = useAppSelector((s) => s.catalog.testimonials);
@@ -111,6 +119,44 @@ const DashboardLayout: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   const [users, setUsers] = useState<DashboardUser[]>(initialUsers);
+
+  // Sinkronisasi otomatis user yang baru mendaftar lewat /register ke tabel Manajemen User
+  useEffect(() => {
+    if (!registeredUsers || registeredUsers.length === 0) return;
+    setUsers((prev) => {
+      const existingEmails = new Set(prev.map((u) => u.email.toLowerCase()));
+      const newlyRegistered = registeredUsers
+        .filter((ru) => !existingEmails.has(ru.email.toLowerCase()))
+        .map((ru, idx) => ({
+          id: 1000 + idx + prev.length,
+          name: ru.username,
+          email: ru.email,
+          game: ru.favoriteGame || "Genshin Impact",
+          role: "User",
+          status: "Active" as const,
+        }));
+      return newlyRegistered.length > 0 ? [...newlyRegistered, ...prev] : prev;
+    });
+  }, [registeredUsers]);
+
+  // Modal Tambah / Edit Banner Carousel
+  const [showBannerModal, setShowBannerModal] = useState(false);
+  const [editingBannerId, setEditingBannerId] = useState<number | null>(null);
+  const [bannerForm, setBannerForm] = useState<{
+    name: string;
+    subtitle: string;
+    game: "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield";
+    tag: string;
+    price: string;
+    productImage: string;
+  }>({
+    name: "",
+    subtitle: "",
+    game: "Genshin Impact",
+    tag: "Bundle Promo",
+    price: "",
+    productImage: "/images/54795ec619ebda94c86d00184861c96f.webp",
+  });
 
   const [orderGameFilter, setOrderGameFilter] = useState("Semua");
   const [orderStatusFilter, setOrderStatusFilter] = useState("Semua");
@@ -395,6 +441,86 @@ const DashboardLayout: React.FC = () => {
         data: { ...coupon, active: !coupon.active },
       })
     );
+  };
+
+  const openAddBannerModal = () => {
+    setEditingBannerId(null);
+    setBannerForm({
+      name: "",
+      subtitle: "",
+      game: "Genshin Impact",
+      tag: "Bundle Promo",
+      price: "",
+      productImage: "/images/54795ec619ebda94c86d00184861c96f.webp",
+    });
+    setShowBannerModal(true);
+  };
+
+  const openEditBannerModal = (banner: BannerSlide) => {
+    setEditingBannerId(banner.id);
+    setBannerForm({
+      name: banner.name,
+      subtitle: banner.subtitle,
+      game: banner.game,
+      tag: banner.tag,
+      price: String(banner.price),
+      productImage: banner.productImage,
+    });
+    setShowBannerModal(true);
+  };
+
+  const handleBannerImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setBannerForm((prev) => ({
+          ...prev,
+          productImage: reader.result as string,
+        }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveBanner = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!bannerForm.name.trim() || !bannerForm.price) return;
+
+    const glowMap: Record<BannerSlide["game"], string> = {
+      "Genshin Impact":
+        "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(129, 140, 248, 0.32) 0%, rgba(59, 130, 246, 0.12) 45%, transparent 78%)",
+      "Honkai Star Rail":
+        "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(192, 132, 252, 0.32) 0%, rgba(244, 114, 182, 0.12) 45%, transparent 78%)",
+      "Arknights: Endfield":
+        "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(250, 204, 21, 0.24) 0%, rgba(161, 161, 170, 0.1) 45%, transparent 78%)",
+    };
+
+    const existing = banners.find((b) => b.id === editingBannerId);
+    const id = editingBannerId ?? Date.now();
+    const imgSrc = bannerForm.productImage || "/images/image.png";
+    const payload: BannerSlide = {
+      id,
+      productId: existing?.productId ?? 200 + banners.length + 1,
+      name: bannerForm.name.trim(),
+      subtitle: bannerForm.subtitle.trim() || `Paket promo spesial ${bannerForm.game}`,
+      game: bannerForm.game,
+      tag: bannerForm.tag.trim() || bannerForm.game,
+      price: Number(bannerForm.price) || 0,
+      productImage: imgSrc,
+      bannerImage: imgSrc,
+      accentGlow: glowMap[bannerForm.game],
+    };
+
+    if (editingBannerId !== null) {
+      dispatch(updateBanner(payload));
+      dispatch(pushToast({ message: "Banner carousel diperbarui", type: "success" }));
+    } else {
+      dispatch(addBanner(payload));
+      dispatch(pushToast({ message: "Banner carousel baru ditambahkan", type: "success" }));
+    }
+    setShowBannerModal(false);
   };
 
   const handleExportCSV = () => {
@@ -1208,6 +1334,84 @@ const DashboardLayout: React.FC = () => {
             </section>
           )}
 
+          {/* TAB: MANAJEMEN BANNER CAROUSEL */}
+          {activeTab === "banners" && (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800 rounded-md p-4">
+                <div>
+                  <h2 className="text-sm sm:text-base font-poppins-semi text-white flex items-center gap-2">
+                    <Images className="w-4 h-4 text-zinc-300" />
+                    <span>Manajemen Banner Carousel ({banners.length})</span>
+                  </h2>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Tambah, edit gambar/harga, atau hapus slide promo yang tampil di Hero Beranda.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={openAddBannerModal}
+                  className="ui-btn-primary h-9 px-4 text-xs gap-1.5"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah Banner</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {banners.map((b) => (
+                  <div
+                    key={b.id}
+                    className="bg-[#121215] border border-zinc-800 rounded-md p-4 flex flex-col sm:flex-row gap-4"
+                  >
+                    <div className="w-full sm:w-28 h-28 rounded-sm overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+                      <img
+                        src={b.bannerImage || b.productImage}
+                        alt={b.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                      <div>
+                        <span className="inline-block text-[10px] px-2 py-0.5 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-300 font-poppins-medium mb-1">
+                          {b.tag}
+                        </span>
+                        <h3 className="text-sm font-poppins-semi text-white truncate">
+                          {b.name}
+                        </h3>
+                        <p className="text-xs text-zinc-400 line-clamp-2 mt-0.5">
+                          {b.subtitle}
+                        </p>
+                        <p className="text-xs sm:text-sm font-poppins-semi text-zinc-100 mt-1.5 tabular-nums">
+                          {formatIDR(b.price)}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800/80">
+                        <button
+                          type="button"
+                          onClick={() => openEditBannerModal(b)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200 text-[11px] font-poppins-medium"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={banners.length <= 1}
+                          onClick={() => dispatch(deleteBanner(b.id))}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-[11px] font-poppins-medium transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* TAB 6: MANAJEMEN KUPON & VOUCHER */}
           {activeTab === "coupons" && (
             <section className="space-y-4">
@@ -1921,6 +2125,186 @@ const DashboardLayout: React.FC = () => {
                 </button>
                 <button type="submit" className="ui-btn-primary px-5">
                   {editingCouponCode ? "Simpan Perubahan" : "Simpan Kupon"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Tambah / Edit Banner Carousel */}
+      {showBannerModal && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[#121215] border border-zinc-800 rounded-md p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <h3 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-4">
+              {editingBannerId !== null
+                ? "Edit Slide Banner"
+                : "Tambah Slide Banner Baru"}
+            </h3>
+            <form
+              onSubmit={handleSaveBanner}
+              className="space-y-3 text-xs sm:text-sm"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-zinc-400 mb-1">Game</label>
+                  <select
+                    value={bannerForm.game}
+                    onChange={(e) =>
+                      setBannerForm({
+                        ...bannerForm,
+                        game: e.target.value as BannerSlide["game"],
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  >
+                    <option value="Genshin Impact">Genshin Impact</option>
+                    <option value="Honkai Star Rail">Honkai Star Rail</option>
+                    <option value="Arknights: Endfield">
+                      Arknights: Endfield
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-zinc-400 mb-1">Tag Label</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Misal: Bundle Promo"
+                    value={bannerForm.tag}
+                    onChange={(e) =>
+                      setBannerForm({ ...bannerForm, tag: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-zinc-400 mb-1">Judul Banner</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Contoh: Teyvat Archon Bundle"
+                  value={bannerForm.name}
+                  onChange={(e) =>
+                    setBannerForm({ ...bannerForm, name: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-zinc-400 mb-1">
+                  Deskripsi Singkat
+                </label>
+                <input
+                  type="text"
+                  placeholder="Isi paket atau promo singkat..."
+                  value={bannerForm.subtitle}
+                  onChange={(e) =>
+                    setBannerForm({ ...bannerForm, subtitle: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-zinc-400 mb-1">Harga (Rp)</label>
+                <input
+                  type="number"
+                  required
+                  placeholder="795000"
+                  value={bannerForm.price}
+                  onChange={(e) =>
+                    setBannerForm({ ...bannerForm, price: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-zinc-400 mb-1.5">
+                  Gambar Banner (Upload / Preset / URL)
+                </label>
+                <div className="flex items-start gap-3">
+                  <div className="w-16 h-16 rounded-sm overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+                    <img
+                      src={bannerForm.productImage || "/images/image.png"}
+                      alt="Preview banner"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 space-y-2 min-w-0">
+                    <div className="flex gap-2">
+                      <label className="ui-btn-secondary h-8 px-3 text-xs gap-1.5 cursor-pointer flex-none">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Upload</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleBannerImageUpload}
+                          className="hidden"
+                        />
+                      </label>
+                      <select
+                        value={
+                          imagePresets.some(
+                            (p) => p.url === bannerForm.productImage
+                          )
+                            ? bannerForm.productImage
+                            : ""
+                        }
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            setBannerForm({
+                              ...bannerForm,
+                              productImage: e.target.value,
+                            });
+                          }
+                        }}
+                        className="flex-1 min-w-0 px-2.5 h-8 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-zinc-500"
+                      >
+                        <option value="">Preset...</option>
+                        {imagePresets.map((preset) => (
+                          <option key={preset.url} value={preset.url}>
+                            {preset.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Atau tempel URL gambar..."
+                      value={
+                        bannerForm.productImage.startsWith("data:")
+                          ? ""
+                          : bannerForm.productImage
+                      }
+                      onChange={(e) =>
+                        setBannerForm({
+                          ...bannerForm,
+                          productImage: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2.5 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowBannerModal(false)}
+                  className="ui-btn-secondary px-4"
+                >
+                  Batal
+                </button>
+                <button type="submit" className="ui-btn-primary px-5">
+                  {editingBannerId !== null
+                    ? "Simpan Perubahan"
+                    : "Simpan Banner"}
                 </button>
               </div>
             </form>

@@ -143,7 +143,7 @@ const ProfilePage: React.FC = () => {
               {/* Kartu Info & Form UID Favorit */}
               <div className="lg:col-span-1 bg-[#121215] border border-zinc-800 rounded-md p-5 space-y-4">
                 <div className="flex items-center gap-3 pb-4 border-b border-zinc-800">
-                  <div className="w-11 h-11 rounded-md bg-blue-600/15 border border-blue-500/30 text-blue-400 flex items-center justify-center flex-shrink-0">
+                  <div className="w-11 h-11 rounded-md bg-zinc-900 border border-zinc-700 text-zinc-200 flex items-center justify-center flex-shrink-0">
                     <UserCircle className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
@@ -240,12 +240,12 @@ const ProfilePage: React.FC = () => {
               <div className="lg:col-span-2 bg-[#121215] border border-zinc-800 rounded-md overflow-hidden">
                 <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
                   <h3 className="text-sm font-poppins-semi text-white flex items-center gap-2">
-                    <ReceiptText className="w-4 h-4 text-blue-400" />
+                    <ReceiptText className="w-4 h-4 text-zinc-400" />
                     <span>Riwayat Pesanan Saya ({personalOrders.length})</span>
                   </h3>
                   <Link
                     href="/riwayat"
-                    className="text-xs text-blue-400 hover:text-blue-300 font-poppins-medium"
+                    className="text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"
                   >
                     Lihat Live Pembelian →
                   </Link>
@@ -279,7 +279,7 @@ const ProfilePage: React.FC = () => {
                       <tbody className="divide-y divide-zinc-800">
                         {personalOrders.map((o) => (
                           <tr key={o.id} className="hover:bg-zinc-900/40">
-                            <td className="py-3 px-4 font-poppins-semi text-blue-400">
+                            <td className="py-3 px-4 font-poppins-semi text-orange-400 tabular-nums">
                               {o.id}
                             </td>
                             <td className="py-3 px-4">

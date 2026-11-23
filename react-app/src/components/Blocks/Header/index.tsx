@@ -10,6 +10,7 @@ import {
   House as Home,
   UserCircle,
   SquaresFour as LayoutDashboard,
+  List,
 } from "@phosphor-icons/react/dist/ssr";
 import {
   useAppDispatch,
@@ -36,6 +37,7 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
   const cartItems = useAppSelector((s) => s.cart.items);
   const authUser = useAppSelector((s) => s.auth.user);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -49,15 +51,34 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) =>
     dispatch(setSearchQuery(event.target.value));
-  const toggleSearch = () => setIsSearchOpen(!isSearchOpen);
+  const toggleSearch = () => {
+    setIsMobileMenuOpen(false);
+    setIsSearchOpen((prev) => !prev);
+  };
 
   const IconComponent = icons[iconName] || ShoppingCart;
 
   return (
     <nav className="fixed top-0 z-50 left-0 w-full bg-[#09090b]/85 backdrop-blur-md border-b border-zinc-800/70">
       <div className="flex justify-between items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 gap-4">
-        {/* Kiri: Brand + Navigasi Ringkas */}
-        <div className="flex items-center gap-5">
+        {/* Kiri: Hamburger Mobile + Brand + Navigasi Desktop */}
+        <div className="flex items-center gap-3 sm:gap-5">
+          <button
+            type="button"
+            onClick={() => {
+              setIsSearchOpen(false);
+              setIsMobileMenuOpen((prev) => !prev);
+            }}
+            className="lg:hidden h-9 w-9 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:text-white flex items-center justify-center"
+            aria-label="Menu navigasi"
+          >
+            {isMobileMenuOpen ? (
+              <X className="h-4 w-4" />
+            ) : (
+              <List className="h-4 w-4" />
+            )}
+          </button>
+
           <Link href="/home" className="nav-logo flex items-center flex-shrink-0">
             <img
               className="h-5 sm:h-[22px] object-contain"
@@ -112,7 +133,7 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
           {displayUser?.role === "Admin" && (
             <Link
               href="/dashboard"
-              className="h-9 px-2.5 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors flex items-center gap-1.5 text-xs font-poppins-medium"
+              className="hidden sm:flex h-9 px-2.5 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors items-center gap-1.5 text-xs font-poppins-medium"
               title="Dashboard Admin"
             >
               <LayoutDashboard className="h-4 w-4" />
@@ -145,6 +166,49 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
           </Link>
         </div>
       </div>
+
+      {/* Mobile Navigation Dropdown */}
+      {isMobileMenuOpen && (
+        <div className="lg:hidden bg-[#0e0e11] border-b border-zinc-800 px-4 py-3 space-y-1 text-xs font-poppins-medium">
+          <Link
+            href="/home"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="block px-3 py-2 rounded-md text-zinc-200 hover:bg-zinc-900"
+          >
+            Katalog Toko
+          </Link>
+          <Link
+            href="/riwayat"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="block px-3 py-2 rounded-md text-zinc-200 hover:bg-zinc-900"
+          >
+            Live Pembelian
+          </Link>
+          <Link
+            href="/cart"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="block px-3 py-2 rounded-md text-zinc-200 hover:bg-zinc-900"
+          >
+            Keranjang Belanja {totalCartCount > 0 ? `(${totalCartCount})` : ""}
+          </Link>
+          <Link
+            href={displayUser ? "/profil" : "/login"}
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="block px-3 py-2 rounded-md text-zinc-200 hover:bg-zinc-900"
+          >
+            {displayUser ? `Profil (${displayUser.username})` : "Masuk / Daftar"}
+          </Link>
+          {displayUser?.role === "Admin" && (
+            <Link
+              href="/dashboard"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-orange-400 hover:bg-zinc-900"
+            >
+              Dashboard Admin
+            </Link>
+          )}
+        </div>
+      )}
 
       {/* Mobile Search Drawer */}
       <div

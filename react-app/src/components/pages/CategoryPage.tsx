@@ -8,10 +8,13 @@ import {
   ArrowLeft,
   MagnifyingGlass as Search,
   X,
+  ArrowsDownUp,
 } from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import { useAppSelector } from "@/store/ReduxProvider";
 import { storeProducts } from "@/data/products";
+
+type SortMode = "default" | "price_asc" | "price_desc" | "name_asc";
 
 const CategoryPage: React.FC = () => {
   const { query } = useInstantNav();
@@ -19,6 +22,7 @@ const CategoryPage: React.FC = () => {
   const [mounted, setMounted] = useState(false);
   const [gameFilter, setGameFilter] = useState("Semua");
   const [localSearch, setLocalSearch] = useState("");
+  const [sortBy, setSortBy] = useState<SortMode>("default");
 
   useEffect(() => {
     setMounted(true);
@@ -32,6 +36,7 @@ const CategoryPage: React.FC = () => {
   useEffect(() => {
     setGameFilter("Semua");
     setLocalSearch("");
+    setSortBy("default");
   }, [categoryName]);
 
   const categoryProducts = products.filter((p) => p.category === categoryName);
@@ -40,15 +45,22 @@ const CategoryPage: React.FC = () => {
     new Set(categoryProducts.map((p) => p.game))
   );
 
-  const filtered = categoryProducts.filter((p) => {
-    const matchGame = gameFilter === "Semua" || p.game === gameFilter;
-    const q = localSearch.trim().toLowerCase();
-    const matchSearch =
-      !q ||
-      p.name.toLowerCase().includes(q) ||
-      p.game.toLowerCase().includes(q);
-    return matchGame && matchSearch;
-  });
+  const filtered = categoryProducts
+    .filter((p) => {
+      const matchGame = gameFilter === "Semua" || p.game === gameFilter;
+      const q = localSearch.trim().toLowerCase();
+      const matchSearch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.game.toLowerCase().includes(q);
+      return matchGame && matchSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === "price_asc") return a.price - b.price;
+      if (sortBy === "price_desc") return b.price - a.price;
+      if (sortBy === "name_asc") return a.name.localeCompare(b.name);
+      return 0;
+    });
 
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between">
@@ -58,7 +70,7 @@ const CategoryPage: React.FC = () => {
         {/* Header Khusus Kategori */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800 rounded-md p-4">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-1 h-8 bg-blue-500 rounded-sm flex-shrink-0" />
+            <span className="w-1 h-8 bg-zinc-200 rounded-sm flex-shrink-0" />
             <div className="min-w-0">
               <p className="text-[10px] uppercase tracking-wider text-zinc-500 font-poppins-medium">
                 Kategori Produk
@@ -67,7 +79,7 @@ const CategoryPage: React.FC = () => {
                 {categoryName}
               </h1>
             </div>
-            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-sm bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 font-poppins-medium">
+            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-sm bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 font-poppins-medium tabular-nums">
               {categoryProducts.length} produk
             </span>
           </div>
@@ -81,27 +93,44 @@ const CategoryPage: React.FC = () => {
           </Link>
         </div>
 
-        {/* Filter Pencarian & Game Khusus Kategori Ini */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={localSearch}
-              onChange={(e) => setLocalSearch(e.target.value)}
-              placeholder={`Cari di kategori ${categoryName}...`}
-              className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-blue-500"
-            />
-            {localSearch && (
-              <button
-                type="button"
-                onClick={() => setLocalSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
-                aria-label="Hapus pencarian"
+        {/* Filter Pencarian, Sorting Harga & Game */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={localSearch}
+                onChange={(e) => setLocalSearch(e.target.value)}
+                placeholder={`Cari di kategori ${categoryName}...`}
+                className="w-full h-9 pl-9 pr-8 text-xs rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+              />
+              {localSearch && (
+                <button
+                  type="button"
+                  onClick={() => setLocalSearch("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                  aria-label="Hapus pencarian"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="relative inline-flex items-center">
+              <ArrowsDownUp className="w-3.5 h-3.5 text-zinc-500 absolute left-3 pointer-events-none" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortMode)}
+                aria-label="Urutkan produk"
+                className="h-9 pl-8 pr-3 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-zinc-600"
               >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+                <option value="default">Urutkan: Default</option>
+                <option value="price_asc">Harga Termurah</option>
+                <option value="price_desc">Harga Termahal</option>
+                <option value="name_asc">Nama A–Z</option>
+              </select>
+            </div>
           </div>
 
           {availableGames.length > 1 && (
@@ -111,10 +140,10 @@ const CategoryPage: React.FC = () => {
                   key={g}
                   type="button"
                   onClick={() => setGameFilter(g)}
-                  className={`px-3 py-1.5 rounded-md text-xs border font-poppins-medium transition-colors ${
+                  className={`px-3 h-9 rounded-md text-xs border font-poppins-medium transition-colors ${
                     gameFilter === g
-                      ? "bg-blue-600 border-blue-500 text-white"
-                      : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700"
+                      ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
+                      : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
                   }`}
                 >
                   {g}
@@ -148,6 +177,11 @@ const CategoryPage: React.FC = () => {
                 category={product.category}
                 image={product.image}
                 price={product.price}
+                stock={
+                  "stock" in product && typeof product.stock === "number"
+                    ? product.stock
+                    : undefined
+                }
                 hasDetail={product.hasDetail}
                 detailInfo={product.detailInfo}
                 fullWidth

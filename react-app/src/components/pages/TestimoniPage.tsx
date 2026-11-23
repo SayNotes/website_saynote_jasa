@@ -328,7 +328,7 @@ const TestimoniPage: React.FC = () => {
                     </h3>
                     <span className="text-[11px] text-zinc-500">{t.time}</span>
                   </div>
-                  <p className="text-xs text-blue-400 font-poppins-medium mt-0.5">
+                  <p className="text-xs text-orange-400 font-poppins-medium mt-0.5">
                     {t.game} / {t.item}
                   </p>
                   <div className="flex items-center gap-0.5 my-1.5 text-amber-400">

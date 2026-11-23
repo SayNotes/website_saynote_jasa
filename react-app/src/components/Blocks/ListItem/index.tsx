@@ -2,9 +2,18 @@
 
 import React, { useState, useEffect } from "react";
 import Item from "./Item";
-import ItemCheckout from "./ItemCheckout";
+import ItemCheckout, { CompletedOrderSummary } from "./ItemCheckout";
 import Title from "@/components/Elements/Title";
-import { ShoppingBag, ArrowLeft, Trash } from "@phosphor-icons/react/dist/ssr";
+import {
+  ShoppingBag,
+  ArrowLeft,
+  Trash,
+  CheckCircle,
+  Copy,
+  Check,
+  WhatsappLogo,
+  UserCircle,
+} from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link } from "@/context/InstantNav";
 import {
   useAppDispatch,
@@ -12,13 +21,20 @@ import {
   removeFromCart,
   updateCartQty,
   clearCart,
+  pushToast,
 } from "@/store/ReduxProvider";
+
+const formatIDR = (num: number) =>
+  "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
 
 const ListItem: React.FC = () => {
   const dispatch = useAppDispatch();
   const reduxItems = useAppSelector((s) => s.cart.items);
   const storeConfig = useAppSelector((s) => s.catalog.config);
   const [mounted, setMounted] = useState(false);
+  const [completedOrder, setCompletedOrder] =
+    useState<CompletedOrderSummary | null>(null);
+  const [copiedId, setCopiedId] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -30,6 +46,15 @@ const ListItem: React.FC = () => {
   const subTotal = items.reduce((acc, it) => acc + it.price * (it.qty || 0), 0);
   const discount = items.length > 0 ? storeConfig.promoDiscount : 0;
 
+  const handleCopyInvoice = (id: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(id).catch(() => {});
+    }
+    setCopiedId(true);
+    dispatch(pushToast({ message: `Kode invoice ${id} disalin`, type: "info" }));
+    setTimeout(() => setCopiedId(false), 1800);
+  };
+
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-14">
       {/* Header Halaman Keranjang */}
@@ -39,6 +64,8 @@ const ListItem: React.FC = () => {
           <p className="text-xs text-zinc-400 mt-0.5">
             {items.length > 0
               ? `${items.length} jenis produk (${totalQty} item) siap diproses.`
+              : completedOrder
+              ? "Pesanan kamu sudah tercatat dan diteruskan ke admin."
               : "Belum ada item di keranjang kamu."}
           </p>
         </div>
@@ -47,7 +74,12 @@ const ListItem: React.FC = () => {
           {items.length > 0 && (
             <button
               type="button"
-              onClick={() => dispatch(clearCart())}
+              onClick={() => {
+                dispatch(clearCart());
+                dispatch(
+                  pushToast({ message: "Keranjang dikosongkan", type: "info" })
+                );
+              }}
               className="h-9 px-3 rounded-md bg-zinc-900 border border-zinc-800 hover:border-rose-500/50 text-zinc-400 hover:text-rose-400 text-xs font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
             >
               <Trash className="w-3.5 h-3.5" />
@@ -61,7 +93,92 @@ const ListItem: React.FC = () => {
         </div>
       </div>
 
-      {items.length === 0 ? (
+      {items.length === 0 && completedOrder ? (
+        /* Layar Struk Pesanan Berhasil Dibuat */
+        <div className="bg-[#111114] border border-zinc-800/90 rounded-lg p-6 sm:p-8 max-w-lg mx-auto space-y-5">
+          <div className="flex flex-col items-center text-center gap-2">
+            <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+              <CheckCircle className="w-6 h-6" weight="fill" />
+            </div>
+            <h3 className="text-base sm:text-lg font-poppins-semi text-white">
+              Pesanan Berhasil Dibuat
+            </h3>
+            <p className="text-xs text-zinc-400 max-w-sm">
+              Simpan kode invoice di bawah ini untuk memantau status top-up atau konfirmasi ke admin WhatsApp.
+            </p>
+          </div>
+
+          <div className="bg-zinc-950 border border-zinc-800 rounded-md p-4 space-y-2.5 text-xs">
+            <div className="flex items-center justify-between pb-2.5 border-b border-zinc-800">
+              <span className="text-zinc-500">Kode Invoice</span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-poppins-semi text-zinc-100 tabular-nums">
+                  {completedOrder.order.id}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyInvoice(completedOrder.order.id)}
+                  className="p-1 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                  aria-label="Salin invoice"
+                >
+                  {copiedId ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex justify-between">
+              <span className="text-zinc-500">UID & Server</span>
+              <span className="text-zinc-200 font-poppins-medium">
+                {completedOrder.order.uid} ({completedOrder.order.server})
+              </span>
+            </div>
+
+            <div className="flex justify-between">
+              <span className="text-zinc-500">Metode Bayar</span>
+              <span className="text-zinc-200 font-poppins-medium">
+                {completedOrder.order.paymentMethod || "QRIS"}
+              </span>
+            </div>
+
+            <div className="flex justify-between">
+              <span className="text-zinc-500">Item</span>
+              <span className="text-zinc-200 font-poppins-medium text-right">
+                {completedOrder.order.item}
+              </span>
+            </div>
+
+            <div className="flex justify-between pt-2.5 border-t border-zinc-800 text-sm font-poppins-semi text-white">
+              <span>Total Bayar</span>
+              <span className="tabular-nums">
+                {formatIDR(completedOrder.order.amount)}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <a
+              href={completedOrder.waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 ui-btn-primary h-10 text-xs gap-1.5"
+            >
+              <WhatsappLogo className="w-4 h-4" />
+              <span>Buka WhatsApp Admin</span>
+            </a>
+            <Link
+              href="/profil"
+              className="ui-btn-secondary h-10 px-4 text-xs gap-1.5"
+            >
+              <UserCircle className="w-4 h-4" />
+              <span>Lihat Profil</span>
+            </Link>
+          </div>
+        </div>
+      ) : items.length === 0 ? (
         <div className="bg-[#111114] border border-zinc-800/80 rounded-lg p-12 flex flex-col items-center justify-center text-center">
           <div className="w-12 h-12 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center mb-4">
             <ShoppingBag className="w-6 h-6" />
@@ -89,7 +206,15 @@ const ListItem: React.FC = () => {
                 price={it.price}
                 image={it.image}
                 initialQuantity={it.qty}
-                onDelete={(id) => dispatch(removeFromCart(id))}
+                onDelete={(id) => {
+                  dispatch(removeFromCart(id));
+                  dispatch(
+                    pushToast({
+                      message: `${it.name} dihapus dari keranjang`,
+                      type: "info",
+                    })
+                  );
+                }}
                 onQuantityChange={(val) =>
                   dispatch(updateCartQty({ id: it.id, qty: val }))
                 }
@@ -97,13 +222,14 @@ const ListItem: React.FC = () => {
             ))}
           </div>
 
-          {/* Kolom Kanan (5/12): Panel Akun, Tiket Kupon & Ringkasan */}
+          {/* Kolom Kanan (5/12): Panel Akun, Pembayaran, Tiket Kupon & Ringkasan */}
           <div className="lg:col-span-5 lg:sticky lg:top-20">
             <ItemCheckout
               items={items}
               subTotal={subTotal}
               discount={discount}
               waNumber={storeConfig.waNumber}
+              onOrderSuccess={(summary) => setCompletedOrder(summary)}
             />
           </div>
         </div>
