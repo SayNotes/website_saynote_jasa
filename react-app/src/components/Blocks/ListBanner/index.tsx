@@ -196,31 +196,31 @@ const ListBanner: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#09090b]/85 via-transparent to-transparent" />
 
                 {/* Konten Kiri Bawah yang Rapi & Tidak Tertimpa Panah */}
-                <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-7 md:p-9 pb-11 sm:pb-12 max-w-[88%] sm:max-w-[60%]">
+                <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-8 md:p-10 pb-12 sm:pb-14 max-w-[90%] sm:max-w-[62%]">
                   <div>
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-sm bg-black/55 backdrop-blur-md border border-white/15 text-[10px] sm:text-xs font-poppins-medium text-zinc-100 tracking-wide">
+                    <span className="inline-flex items-center px-3 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/15 text-xs font-poppins-medium text-zinc-100 tracking-wide">
                       {slide.tag}
                     </span>
                   </div>
 
-                  <div className="space-y-3">
-                    <div className="space-y-1">
-                      <h2 className="text-xl sm:text-2xl md:text-3xl font-poppins-semi text-white tracking-tight leading-[1.15] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
+                  <div className="space-y-3.5">
+                    <div className="space-y-1.5">
+                      <h2 className="text-2xl sm:text-3xl md:text-[34px] font-poppins-semi text-white tracking-tight leading-[1.12] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
                         {slide.name}
                       </h2>
-                      <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed line-clamp-2 max-w-md drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]">
+                      <p className="text-xs sm:text-sm md:text-[15px] text-zinc-200/90 leading-relaxed line-clamp-2 max-w-lg drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
                         {slide.subtitle}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
-                      <span className="text-base sm:text-lg font-poppins-semi text-white tabular-nums">
+                    <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                      <span className="text-lg sm:text-xl font-poppins-semi text-white tabular-nums tracking-tight drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
                         {formatIDR(slide.price)}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleAddFeaturedToCart(slide)}
-                        className={`h-9 px-4 rounded-md text-xs font-poppins-semi inline-flex items-center gap-1.5 transition-colors shadow-md ${
+                        className={`h-10 px-4 sm:px-5 rounded-md text-xs sm:text-sm font-poppins-semi inline-flex items-center gap-2 transition-colors shadow-md ${
                           isAdded
                             ? "bg-emerald-500 text-zinc-950"
                             : "bg-zinc-100 hover:bg-white text-zinc-950"
@@ -228,12 +228,12 @@ const ListBanner: React.FC = () => {
                       >
                         {isAdded ? (
                           <>
-                            <Check className="w-3.5 h-3.5" weight="bold" />
+                            <Check className="w-4 h-4" weight="bold" />
                             <span>Ditambahkan</span>
                           </>
                         ) : (
                           <>
-                            <ShoppingCart className="w-3.5 h-3.5" />
+                            <ShoppingCart className="w-4 h-4" />
                             <span>Tambah ke Keranjang</span>
                           </>
                         )}

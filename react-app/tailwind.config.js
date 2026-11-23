@@ -17,9 +17,10 @@ export default {
         }
       },
       fontFamily: {
-        'poppins-regular': ['var(--font-poppins-regular)', 'sans-serif'],
-        'poppins-semi': ['var(--font-poppins-semi)', 'sans-serif'],
-        'poppins-medium': ['var(--font-poppins-medium)', 'sans-serif'],
+        sans: ['var(--font-poppins)', 'sans-serif'],
+        'poppins-regular': ['var(--font-poppins)', 'sans-serif'],
+        'poppins-medium': ['var(--font-poppins)', 'sans-serif'],
+        'poppins-semi': ['var(--font-poppins)', 'sans-serif'],
       },
     },
   },

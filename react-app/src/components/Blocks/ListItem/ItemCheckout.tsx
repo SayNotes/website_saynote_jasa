@@ -275,10 +275,10 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#111114] border border-zinc-800/90 p-5 flex flex-col gap-5 rounded-lg">
+    <div className="w-full bg-[#111114] border border-zinc-800/90 p-5 sm:p-6 flex flex-col gap-5 rounded-xl">
       {/* Header Data Akun */}
-      <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-        <h3 className="text-sm font-poppins-semi text-zinc-100 text-left">
+      <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3.5">
+        <h3 className="text-base font-poppins-semi text-zinc-100 text-left tracking-tight">
           Data Akun & Pembayaran
         </h3>
         {authUser?.savedUid && (
@@ -289,20 +289,20 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
               if (authUser.savedServer) setServer(authUser.savedServer);
               if (errorMsg) setErrorMsg("");
             }}
-            className="inline-flex items-center gap-1 text-[11px] text-zinc-300 hover:text-white font-poppins-medium transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white font-poppins-medium transition-colors"
             title="Isi dari profil tersimpan"
           >
-            <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <UserCheck className="w-4 h-4 text-emerald-400" />
             <span>Isi dari Profil</span>
           </button>
         )}
       </div>
 
       {/* Form UID & Server + Validasi Format */}
-      <div className="space-y-2 text-left">
-        <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+      <div className="space-y-2.5 text-left">
+        <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
           <div className="sm:col-span-3">
-            <label className="block text-[11px] text-zinc-400 mb-1">
+            <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
               User ID (UID) Game
             </label>
             <input
@@ -316,18 +316,18 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
               placeholder={
                 requiresNineDigits ? "9 digit (mis. 801234912)" : "Contoh: 550192831"
               }
-              className="w-full h-9 px-3 text-xs rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
+              className="w-full h-10 px-3.5 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-[11px] text-zinc-400 mb-1">
+            <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
               Server
             </label>
             <select
               value={server}
               onChange={(e) => setServer(e.target.value)}
-              className="w-full h-9 px-2.5 text-xs rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500 transition-colors"
+              className="w-full h-10 px-3 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500 transition-colors"
             >
               <option value="Asia">Asia</option>
               <option value="Global">Global</option>
@@ -338,27 +338,27 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
           </div>
         </div>
 
-        <p className="text-[10px] text-zinc-500">
+        <p className="text-xs text-zinc-400">
           {requiresNineDigits
             ? `Format ${primaryGame}: tepat 9 digit angka.`
             : `Format ${primaryGame}: 6–14 karakter UID tanpa spasi.`}
         </p>
 
         {errorMsg && (
-          <p className="text-[11px] text-rose-400 font-poppins-medium">
+          <p className="text-xs text-rose-400 font-poppins-medium">
             {errorMsg}
           </p>
         )}
       </div>
 
       {/* Pilihan Metode Pembayaran */}
-      <div className="space-y-2.5 pt-4 border-t border-zinc-800/80 text-left">
+      <div className="space-y-3 pt-4 border-t border-zinc-800/80 text-left">
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-xs font-poppins-semi text-zinc-200">
+          <span className="inline-flex items-center gap-2 text-sm font-poppins-semi text-zinc-100">
             <CreditCard className="w-4 h-4 text-zinc-400" />
             <span>Metode Pembayaran</span>
           </span>
-          <span className="text-[10px] text-zinc-500 font-poppins-medium">
+          <span className="text-xs text-zinc-400 font-poppins-medium">
             {selectedPayment.label}
           </span>
         </div>
@@ -371,18 +371,18 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                 key={method.id}
                 type="button"
                 onClick={() => setPaymentId(method.id)}
-                className={`px-2.5 py-2 rounded-md border text-left transition-colors ${
+                className={`px-3 py-2.5 rounded-lg border text-left transition-colors ${
                   isActive
                     ? "bg-zinc-100 border-zinc-100 text-zinc-950"
                     : "bg-zinc-950 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
                 }`}
               >
-                <p className="text-[11px] font-poppins-semi truncate">
+                <p className="text-xs sm:text-[13px] font-poppins-semi truncate">
                   {method.label}
                 </p>
                 <p
-                  className={`text-[10px] truncate ${
-                    isActive ? "text-zinc-700" : "text-zinc-500"
+                  className={`text-xs truncate mt-0.5 ${
+                    isActive ? "text-zinc-700" : "text-zinc-400"
                   }`}
                 >
                   {method.shortDesc}
@@ -401,14 +401,14 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       />
 
       {/* Ringkasan Nominal */}
-      <div className="flex flex-col w-full font-poppins-regular gap-2 pt-4 border-t border-zinc-800/80">
+      <div className="flex flex-col w-full font-poppins-regular gap-2.5 pt-4 border-t border-zinc-800/80">
         <div className="flex justify-between items-center">
-          <span className="text-zinc-400 text-xs">Sub Total</span>
+          <span className="text-zinc-400 text-sm">Sub Total</span>
           <ItemPrice className="text-zinc-200">{sub}</ItemPrice>
         </div>
         {promoDis > 0 && (
           <div className="flex justify-between items-center">
-            <span className="text-zinc-400 text-xs">Diskon Promo</span>
+            <span className="text-zinc-400 text-sm">Diskon Promo</span>
             <ItemPrice negative className="text-emerald-400">
               {promoDis}
             </ItemPrice>
@@ -416,7 +416,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         )}
         {appliedCoupon && couponDis > 0 && (
           <div className="flex justify-between items-center">
-            <span className="text-zinc-300 text-xs font-poppins-medium">
+            <span className="text-zinc-200 text-sm font-poppins-medium">
               Kupon ({appliedCoupon.code})
             </span>
             <ItemPrice negative className="text-emerald-400">
@@ -426,22 +426,22 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         )}
         {paymentFee > 0 && (
           <div className="flex justify-between items-center">
-            <span className="text-zinc-400 text-xs">
+            <span className="text-zinc-400 text-sm">
               Biaya Admin ({selectedPayment.label})
             </span>
             <ItemPrice className="text-zinc-300">{paymentFee}</ItemPrice>
           </div>
         )}
-        <div className="flex justify-between items-center pt-3 mt-1 border-t border-zinc-800/80 font-poppins-semi">
-          <span className="text-zinc-100 text-sm">Total Pembayaran</span>
-          <ItemPrice className="text-white text-base">{total}</ItemPrice>
+        <div className="flex justify-between items-center pt-3.5 mt-1 border-t border-zinc-800/80 font-poppins-semi">
+          <span className="text-zinc-100 text-base">Total Pembayaran</span>
+          <ItemPrice className="text-white text-lg">{total}</ItemPrice>
         </div>
       </div>
 
       <button
         type="button"
         onClick={handleOpenCheckout}
-        className="ui-btn-primary h-10 w-full gap-2 text-xs sm:text-sm"
+        className="ui-btn-primary h-11 w-full gap-2 text-sm"
       >
         <MessageCircle className="w-4 h-4" />
         <span>Checkout via WhatsApp</span>
@@ -449,14 +449,14 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 
       {showModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/75 backdrop-blur-sm z-50 px-4">
-          <div className="bg-[#121215] border border-zinc-800 text-zinc-100 p-6 rounded-lg shadow-xl max-w-sm w-full text-center">
-            <h4 className="text-base font-poppins-semi mb-1 text-white">
+          <div className="bg-[#121215] border border-zinc-800 text-zinc-100 p-6 rounded-xl shadow-xl max-w-sm w-full text-center">
+            <h4 className="text-lg font-poppins-semi mb-1 text-white">
               Konfirmasi Pesanan
             </h4>
-            <p className="text-[11px] font-poppins-medium text-zinc-400 mb-3 tabular-nums">
+            <p className="text-xs font-poppins-medium text-zinc-400 mb-3 tabular-nums">
               Invoice: <span className="text-zinc-100">{pendingInvoiceId}</span>
             </p>
-            <p className="text-xs sm:text-sm text-zinc-400 mb-6 leading-relaxed">
+            <p className="text-sm text-zinc-300 mb-6 leading-relaxed">
               Pesanan untuk UID{" "}
               <span className="text-zinc-100 font-poppins-semi">{uid}</span> (
               {server}) via{" "}

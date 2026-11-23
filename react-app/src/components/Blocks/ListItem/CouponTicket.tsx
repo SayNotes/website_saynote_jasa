@@ -188,17 +188,17 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
   return (
     <div className="space-y-3 pt-4 border-t border-zinc-800/80 text-left">
       <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 text-xs font-poppins-semi text-zinc-200">
+        <span className="inline-flex items-center gap-2 text-sm font-poppins-semi text-zinc-100">
           <Ticket className="w-4 h-4 text-zinc-400" />
           <span>Kupon Diskon</span>
         </span>
         {appliedCoupon ? (
-          <span className="inline-flex items-center gap-1 text-[10px] font-poppins-semi text-emerald-400">
-            <Check className="w-3 h-3" />
+          <span className="inline-flex items-center gap-1 text-xs font-poppins-semi text-emerald-400">
+            <Check className="w-3.5 h-3.5" />
             Terpasang
           </span>
         ) : (
-          <span className="text-[10px] text-zinc-500 font-poppins-medium">
+          <span className="text-xs text-zinc-400 font-poppins-medium">
             Masukkan kode tiket
           </span>
         )}

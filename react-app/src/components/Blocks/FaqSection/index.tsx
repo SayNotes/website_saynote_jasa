@@ -49,15 +49,15 @@ const FaqSection: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 border-t border-zinc-800/80">
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 border-t border-zinc-800/80">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         {/* Kiri: Alur Order Tipografis Bersih */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="space-y-1">
-            <p className="text-[11px] uppercase tracking-[0.14em] text-zinc-500 font-poppins-medium">
+          <div className="space-y-1.5">
+            <p className="text-xs uppercase tracking-[0.14em] text-zinc-400 font-poppins-medium">
               Cara Order
             </p>
-            <h2 className="text-lg sm:text-xl font-poppins-semi text-zinc-100 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-poppins-semi text-zinc-100 tracking-tight">
               Empat langkah cepat top-up.
             </h2>
           </div>
@@ -66,16 +66,16 @@ const FaqSection: React.FC = () => {
             {steps.map((step) => (
               <li
                 key={step.num}
-                className="py-3.5 flex items-baseline gap-4 text-left"
+                className="py-4 flex items-baseline gap-4 text-left"
               >
-                <span className="text-xs font-poppins-semi text-zinc-500 tabular-nums flex-shrink-0">
+                <span className="text-sm font-poppins-semi text-zinc-500 tabular-nums flex-shrink-0">
                   {step.num}
                 </span>
-                <div className="space-y-0.5">
-                  <h3 className="text-xs sm:text-sm font-poppins-medium text-zinc-100">
+                <div className="space-y-1">
+                  <h3 className="text-sm sm:text-base font-poppins-medium text-zinc-100">
                     {step.title}
                   </h3>
-                  <p className="text-xs text-zinc-400 leading-relaxed">
+                  <p className="text-sm text-zinc-400 leading-relaxed">
                     {step.desc}
                   </p>
                 </div>
@@ -86,11 +86,11 @@ const FaqSection: React.FC = () => {
 
         {/* Kanan: Accordion FAQ Hairline gaya shadcn */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="space-y-1">
-            <p className="text-[11px] uppercase tracking-[0.14em] text-zinc-500 font-poppins-medium">
+          <div className="space-y-1.5">
+            <p className="text-xs uppercase tracking-[0.14em] text-zinc-400 font-poppins-medium">
               Bantuan
             </p>
-            <h2 className="text-lg sm:text-xl font-poppins-semi text-zinc-100 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-poppins-semi text-zinc-100 tracking-tight">
               Pertanyaan umum
             </h2>
           </div>
@@ -105,7 +105,7 @@ const FaqSection: React.FC = () => {
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
                     className="w-full py-4 flex items-center justify-between gap-4 text-left group"
                   >
-                    <span className="text-xs sm:text-sm font-poppins-medium text-zinc-200 group-hover:text-white transition-colors">
+                    <span className="text-sm sm:text-base font-poppins-medium text-zinc-200 group-hover:text-white transition-colors">
                       {item.q}
                     </span>
                     <ChevronDown
@@ -115,7 +115,7 @@ const FaqSection: React.FC = () => {
                     />
                   </button>
                   {isOpen && (
-                    <div className="pb-4 pr-8 text-xs sm:text-[13px] text-zinc-400 leading-relaxed">
+                    <div className="pb-4 pr-8 text-sm text-zinc-400 leading-relaxed">
                       {item.a}
                     </div>
                   )}

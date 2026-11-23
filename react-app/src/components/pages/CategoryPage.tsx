@@ -68,27 +68,27 @@ const CategoryPage: React.FC = () => {
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6">
         {/* Header Khusus Kategori */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800 rounded-md p-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="w-1 h-8 bg-zinc-200 rounded-sm flex-shrink-0" />
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800/90 rounded-xl p-5">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <span className="w-1 h-9 bg-zinc-200 rounded-sm flex-shrink-0" />
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-zinc-500 font-poppins-medium">
+              <p className="text-xs uppercase tracking-wider text-zinc-400 font-poppins-medium">
                 Kategori Produk
               </p>
-              <h1 className="text-base sm:text-xl font-poppins-semi text-white truncate">
+              <h1 className="text-xl sm:text-2xl font-poppins-semi text-white truncate tracking-tight">
                 {categoryName}
               </h1>
             </div>
-            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-sm bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 font-poppins-medium tabular-nums">
+            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 font-poppins-medium tabular-nums">
               {categoryProducts.length} produk
             </span>
           </div>
 
           <Link
             href="/home"
-            className="ui-btn-secondary h-9 px-3.5 text-xs gap-1.5"
+            className="ui-btn-secondary h-10 px-4 text-sm gap-1.5"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Beranda</span>
           </Link>
         </div>
@@ -97,13 +97,13 @@ const CategoryPage: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
             <div className="relative flex-1 max-w-sm">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
                 placeholder={`Cari di kategori ${categoryName}...`}
-                className="w-full h-9 pl-9 pr-8 text-xs rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+                className="w-full h-10 pl-10 pr-8 text-sm rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
               />
               {localSearch && (
                 <button
@@ -112,18 +112,18 @@ const CategoryPage: React.FC = () => {
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
                   aria-label="Hapus pencarian"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
             <div className="relative inline-flex items-center">
-              <ArrowsDownUp className="w-3.5 h-3.5 text-zinc-500 absolute left-3 pointer-events-none" />
+              <ArrowsDownUp className="w-4 h-4 text-zinc-500 absolute left-3 pointer-events-none" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortMode)}
                 aria-label="Urutkan produk"
-                className="h-9 pl-8 pr-3 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-zinc-600"
+                className="h-10 pl-9 pr-3.5 rounded-md bg-[#121215] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
               >
                 <option value="default">Urutkan: Default</option>
                 <option value="price_asc">Harga Termurah</option>
@@ -140,7 +140,7 @@ const CategoryPage: React.FC = () => {
                   key={g}
                   type="button"
                   onClick={() => setGameFilter(g)}
-                  className={`px-3 h-9 rounded-md text-xs border font-poppins-medium transition-colors ${
+                  className={`px-3.5 h-10 rounded-md text-sm border font-poppins-medium transition-colors ${
                     gameFilter === g
                       ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
                       : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"

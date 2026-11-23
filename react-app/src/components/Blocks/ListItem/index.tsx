@@ -58,10 +58,10 @@ const ListItem: React.FC = () => {
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-14">
       {/* Header Halaman Keranjang */}
-      <div className="mb-6 pb-4 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 pb-5 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
         <div>
           <Title>Keranjang Belanja</Title>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <p className="text-sm text-zinc-400 mt-1">
             {items.length > 0
               ? `${items.length} jenis produk (${totalQty} item) siap diproses.`
               : completedOrder
@@ -80,14 +80,14 @@ const ListItem: React.FC = () => {
                   pushToast({ message: "Keranjang dikosongkan", type: "info" })
                 );
               }}
-              className="h-9 px-3 rounded-md bg-zinc-900 border border-zinc-800 hover:border-rose-500/50 text-zinc-400 hover:text-rose-400 text-xs font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
+              className="h-10 px-3.5 rounded-md bg-zinc-900 border border-zinc-800 hover:border-rose-500/50 text-zinc-400 hover:text-rose-400 text-sm font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
             >
-              <Trash className="w-3.5 h-3.5" />
+              <Trash className="w-4 h-4" />
               <span className="hidden sm:inline">Kosongkan</span>
             </button>
           )}
-          <Link href="/home" className="ui-btn-secondary h-9 px-3.5 text-xs gap-1.5">
-            <ArrowLeft className="w-3.5 h-3.5" />
+          <Link href="/home" className="ui-btn-secondary h-10 px-4 text-sm gap-1.5">
+            <ArrowLeft className="w-4 h-4" />
             <span>Tambah Item</span>
           </Link>
         </div>
@@ -95,30 +95,30 @@ const ListItem: React.FC = () => {
 
       {items.length === 0 && completedOrder ? (
         /* Layar Struk Pesanan Berhasil Dibuat */
-        <div className="bg-[#111114] border border-zinc-800/90 rounded-lg p-6 sm:p-8 max-w-lg mx-auto space-y-5">
+        <div className="bg-[#111114] border border-zinc-800/90 rounded-xl p-6 sm:p-8 max-w-lg mx-auto space-y-5">
           <div className="flex flex-col items-center text-center gap-2">
             <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
               <CheckCircle className="w-6 h-6" weight="fill" />
             </div>
-            <h3 className="text-base sm:text-lg font-poppins-semi text-white">
+            <h3 className="text-lg sm:text-xl font-poppins-semi text-white">
               Pesanan Berhasil Dibuat
             </h3>
-            <p className="text-xs text-zinc-400 max-w-sm">
+            <p className="text-sm text-zinc-400 max-w-sm leading-relaxed">
               Simpan kode invoice di bawah ini untuk memantau status top-up atau konfirmasi ke admin WhatsApp.
             </p>
           </div>
 
-          <div className="bg-zinc-950 border border-zinc-800 rounded-md p-4 space-y-2.5 text-xs">
-            <div className="flex items-center justify-between pb-2.5 border-b border-zinc-800">
-              <span className="text-zinc-500">Kode Invoice</span>
-              <div className="flex items-center gap-1.5">
+          <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-3 text-sm">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+              <span className="text-zinc-400">Kode Invoice</span>
+              <div className="flex items-center gap-2">
                 <span className="font-poppins-semi text-zinc-100 tabular-nums">
                   {completedOrder.order.id}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopyInvoice(completedOrder.order.id)}
-                  className="p-1 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                  className="p-1.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
                   aria-label="Salin invoice"
                 >
                   {copiedId ? (
@@ -131,27 +131,27 @@ const ListItem: React.FC = () => {
             </div>
 
             <div className="flex justify-between">
-              <span className="text-zinc-500">UID & Server</span>
-              <span className="text-zinc-200 font-poppins-medium">
+              <span className="text-zinc-400">UID & Server</span>
+              <span className="text-zinc-100 font-poppins-medium">
                 {completedOrder.order.uid} ({completedOrder.order.server})
               </span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-zinc-500">Metode Bayar</span>
-              <span className="text-zinc-200 font-poppins-medium">
+              <span className="text-zinc-400">Metode Bayar</span>
+              <span className="text-zinc-100 font-poppins-medium">
                 {completedOrder.order.paymentMethod || "QRIS"}
               </span>
             </div>
 
-            <div className="flex justify-between">
-              <span className="text-zinc-500">Item</span>
-              <span className="text-zinc-200 font-poppins-medium text-right">
+            <div className="flex justify-between gap-4">
+              <span className="text-zinc-400">Item</span>
+              <span className="text-zinc-100 font-poppins-medium text-right">
                 {completedOrder.order.item}
               </span>
             </div>
 
-            <div className="flex justify-between pt-2.5 border-t border-zinc-800 text-sm font-poppins-semi text-white">
+            <div className="flex justify-between pt-3 border-t border-zinc-800 text-base font-poppins-semi text-white">
               <span>Total Bayar</span>
               <span className="tabular-nums">
                 {formatIDR(completedOrder.order.amount)}
@@ -164,14 +164,14 @@ const ListItem: React.FC = () => {
               href={completedOrder.waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 ui-btn-primary h-10 text-xs gap-1.5"
+              className="flex-1 ui-btn-primary h-10 text-sm gap-2"
             >
               <WhatsappLogo className="w-4 h-4" />
               <span>Buka WhatsApp Admin</span>
             </a>
             <Link
               href="/profil"
-              className="ui-btn-secondary h-10 px-4 text-xs gap-1.5"
+              className="ui-btn-secondary h-10 px-4 text-sm gap-2"
             >
               <UserCircle className="w-4 h-4" />
               <span>Lihat Profil</span>
@@ -179,14 +179,14 @@ const ListItem: React.FC = () => {
           </div>
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-[#111114] border border-zinc-800/80 rounded-lg p-12 flex flex-col items-center justify-center text-center">
-          <div className="w-12 h-12 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center mb-4">
+        <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-12 flex flex-col items-center justify-center text-center">
+          <div className="w-12 h-12 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center mb-4">
             <ShoppingBag className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-poppins-semi text-zinc-100 mb-1">
+          <h3 className="text-lg font-poppins-semi text-zinc-100 mb-1.5">
             Keranjang Belanja Kosong
           </h3>
-          <p className="text-xs sm:text-sm text-zinc-400 mb-6 max-w-sm">
+          <p className="text-sm text-zinc-400 mb-6 max-w-sm leading-relaxed">
             Belum ada item yang dipilih. Yuk jelajahi katalog item dan top-up favoritmu!
           </p>
           <Link href="/home" className="ui-btn-primary px-6">

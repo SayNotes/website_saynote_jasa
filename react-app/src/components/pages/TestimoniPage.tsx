@@ -111,7 +111,7 @@ const TestimoniPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Title>Galeri Bukti & Testimoni</Title>
-            <p className="text-xs text-zinc-400 mt-1">
+            <p className="text-sm text-zinc-400 mt-1">
               Ulasan asli dari pembeli SAYNOTE Top-Up Store.
             </p>
           </div>
@@ -119,39 +119,39 @@ const TestimoniPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowForm((prev) => !prev)}
-              className="ui-btn-primary h-9 px-3.5 text-xs gap-1.5"
+              className="ui-btn-primary h-10 px-4 text-sm gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               <span>Tulis Testimoni</span>
             </button>
             <a
               href="https://www.facebook.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="ui-btn-secondary h-9 px-3 text-xs gap-1.5"
+              className="ui-btn-secondary h-10 px-3.5 text-sm gap-1.5"
             >
               <svg
-                className="w-3.5 h-3.5 fill-current text-blue-400"
+                className="w-4 h-4 fill-current text-zinc-200"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
               >
                 <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
               </svg>
               <span>Facebook</span>
-              <ExternalLink className="w-3 h-3" />
+              <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <Link
               href="/home"
-              className="ui-btn-secondary h-9 px-3 text-xs gap-1.5"
+              className="ui-btn-secondary h-10 px-3.5 text-sm gap-1.5"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4" />
               <span>Kembali</span>
             </Link>
           </div>
         </div>
 
         {submittedNotice && (
-          <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-md px-4 py-3 flex items-center gap-2.5 text-xs text-emerald-300">
+          <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-4 py-3.5 flex items-center gap-2.5 text-sm text-emerald-300">
             <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
             <span>
               Terima kasih! Testimoni kamu berhasil dikirim dan sedang menunggu persetujuan admin agar tampil di halaman ini.
@@ -161,15 +161,15 @@ const TestimoniPage: React.FC = () => {
 
         {/* Form Kirim Testimoni Pembeli */}
         {showForm && (
-          <div className="bg-[#121215] border border-zinc-800 rounded-md p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <h3 className="text-sm font-poppins-semi text-white">
+          <div className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
+              <h3 className="text-base font-poppins-semi text-white">
                 Kirim Testimoni & Bukti Top-Up
               </h3>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="p-1 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
                 aria-label="Tutup form"
               >
                 <X className="w-4 h-4" />
@@ -178,10 +178,10 @@ const TestimoniPage: React.FC = () => {
 
             <form
               onSubmit={handleSubmit}
-              className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"
+              className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm"
             >
               <div>
-                <label className="block text-zinc-400 mb-1">
+                <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
                   Nama / Nickname
                 </label>
                 <input
@@ -190,16 +190,16 @@ const TestimoniPage: React.FC = () => {
                   placeholder="Contoh: Trailblazer_ID"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                  className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Pilih Game</label>
+                <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">Pilih Game</label>
                 <select
                   value={form.game}
                   onChange={(e) => setForm({ ...form, game: e.target.value })}
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                 >
                   <option value="Honkai Star Rail">Honkai Star Rail</option>
                   <option value="Genshin Impact">Genshin Impact</option>
@@ -210,7 +210,7 @@ const TestimoniPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">
+                <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
                   Item yang Dibeli
                 </label>
                 <input
@@ -219,21 +219,21 @@ const TestimoniPage: React.FC = () => {
                   placeholder="Contoh: Express Supply Pass"
                   value={form.item}
                   onChange={(e) => setForm({ ...form, item: e.target.value })}
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                  className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">
+                <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
                   Rating Pelayanan
                 </label>
-                <div className="flex items-center gap-1.5 h-9">
+                <div className="flex items-center gap-1.5 h-10">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
                       onClick={() => setForm({ ...form, rating: star })}
-                      className="p-1 rounded-sm hover:bg-zinc-900"
+                      className="p-1 rounded hover:bg-zinc-900"
                       aria-label={`Beri ${star} bintang`}
                     >
                       <Star
@@ -246,14 +246,14 @@ const TestimoniPage: React.FC = () => {
                       />
                     </button>
                   ))}
-                  <span className="text-zinc-400 ml-1">
+                  <span className="text-zinc-400 ml-1 text-sm tabular-nums">
                     ({form.rating}/5)
                   </span>
                 </div>
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-zinc-400 mb-1">
+                <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
                   Ulasan / Komentar
                 </label>
                 <textarea
@@ -264,14 +264,14 @@ const TestimoniPage: React.FC = () => {
                   onChange={(e) =>
                     setForm({ ...form, comment: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                  className="w-full px-3.5 py-2.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
               <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <label className="ui-btn-secondary h-9 px-3 text-xs gap-1.5 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" />
+                  <label className="ui-btn-secondary h-10 px-3.5 text-sm gap-2 cursor-pointer">
+                    <Upload className="w-4 h-4" />
                     <span>Upload Screenshot Bukti (Opsional)</span>
                     <input
                       type="file"
@@ -285,12 +285,12 @@ const TestimoniPage: React.FC = () => {
                       <img
                         src={form.picture}
                         alt="Preview bukti"
-                        className="w-9 h-9 rounded-sm object-cover border border-zinc-700"
+                        className="w-10 h-10 rounded object-cover border border-zinc-700"
                       />
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, picture: "" })}
-                        className="text-rose-400 hover:text-rose-300 text-[11px]"
+                        className="text-rose-400 hover:text-rose-300 text-xs"
                       >
                         Hapus
                       </button>
@@ -298,7 +298,7 @@ const TestimoniPage: React.FC = () => {
                   )}
                 </div>
 
-                <button type="submit" className="ui-btn-primary h-9 px-5 text-xs">
+                <button type="submit" className="ui-btn-primary h-10 px-5 text-sm">
                   Kirim Testimoni
                 </button>
               </div>
@@ -310,9 +310,9 @@ const TestimoniPage: React.FC = () => {
           {testimonials.map((t) => (
             <div
               key={t.id}
-              className="bg-[#121215] border border-zinc-800 rounded-md p-4 flex flex-col sm:flex-row gap-4"
+              className="bg-[#121215] border border-zinc-800/90 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4"
             >
-              <div className="w-full sm:w-32 h-32 rounded-sm overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+              <div className="w-full sm:w-32 h-32 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
                 <img
                   src={t.picture}
                   alt={`Bukti ${t.item}`}
@@ -323,20 +323,20 @@ const TestimoniPage: React.FC = () => {
               <div className="flex-1 flex flex-col justify-between gap-2">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-poppins-semi text-white">
+                    <h3 className="text-base font-poppins-semi text-white">
                       {t.name}
                     </h3>
-                    <span className="text-[11px] text-zinc-500">{t.time}</span>
+                    <span className="text-xs text-zinc-400">{t.time}</span>
                   </div>
                   <p className="text-xs text-orange-400 font-poppins-medium mt-0.5">
                     {t.game} / {t.item}
                   </p>
-                  <div className="flex items-center gap-0.5 my-1.5 text-amber-400">
+                  <div className="flex items-center gap-0.5 my-2 text-amber-400">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star
                         key={i}
                         weight={i < t.rating ? "fill" : "regular"}
-                        className={`w-3.5 h-3.5 ${
+                        className={`w-4 h-4 ${
                           i < t.rating
                             ? "text-amber-400"
                             : "text-zinc-700"
@@ -344,7 +344,7 @@ const TestimoniPage: React.FC = () => {
                       />
                     ))}
                   </div>
-                  <p className="text-xs text-zinc-300 leading-relaxed">
+                  <p className="text-sm text-zinc-300 leading-relaxed">
                     &ldquo;{t.comment}&rdquo;
                   </p>
                 </div>

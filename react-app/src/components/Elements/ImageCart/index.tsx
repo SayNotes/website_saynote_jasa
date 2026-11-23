@@ -23,7 +23,7 @@ const ImageCart: React.FC<ImageCartProps> = ({ images }) => {
   };
 
   return (
-    <div className="w-full aspect-square overflow-hidden rounded-sm bg-zinc-950 border border-zinc-800 relative">
+    <div className="w-full aspect-square overflow-hidden rounded-md bg-zinc-950 border border-zinc-800/80 relative">
       <img
         src={imgSrc}
         alt="Product"

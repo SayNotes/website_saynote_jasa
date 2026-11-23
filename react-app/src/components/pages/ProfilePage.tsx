@@ -90,14 +90,14 @@ const ProfilePage: React.FC = () => {
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6">
         {!user ? (
-          <div className="bg-[#121215] border border-zinc-800 rounded-md p-10 max-w-md mx-auto text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center text-blue-400">
+          <div className="bg-[#121215] border border-zinc-800/90 rounded-xl p-10 max-w-md mx-auto text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-200">
               <UserCircle className="w-7 h-7" />
             </div>
-            <h2 className="text-base sm:text-lg font-poppins-semi text-white">
+            <h2 className="text-lg sm:text-xl font-poppins-semi text-white">
               Masuk ke Akun Kamu
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400">
+            <p className="text-sm text-zinc-400 leading-relaxed">
               Login untuk menyimpan UID & Server favorit agar checkout lebih cepat serta memantau riwayat pesanan pribadimu.
             </p>
             <div className="flex gap-3 pt-2">
@@ -114,7 +114,7 @@ const ProfilePage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Title>Profil Akun & Riwayat Pribadi</Title>
-                <p className="text-xs text-zinc-400 mt-1">
+                <p className="text-sm text-zinc-400 mt-1">
                   Kelola UID favorit agar otomatis terisi saat checkout.
                 </p>
               </div>
@@ -122,18 +122,18 @@ const ProfilePage: React.FC = () => {
                 {user.role === "Admin" && (
                   <Link
                     href="/dashboard"
-                    className="ui-btn-secondary h-9 px-3 text-xs gap-1.5"
+                    className="ui-btn-secondary h-10 px-3.5 text-sm gap-1.5"
                   >
-                    <LayoutDashboard className="w-3.5 h-3.5 text-blue-400" />
+                    <LayoutDashboard className="w-4 h-4 text-orange-400" />
                     <span>Dashboard Admin</span>
                   </Link>
                 )}
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="h-9 px-3 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
+                  className="h-10 px-3.5 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-sm font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-4 h-4" />
                   <span>Logout</span>
                 </button>
               </div>
@@ -141,46 +141,46 @@ const ProfilePage: React.FC = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
               {/* Kartu Info & Form UID Favorit */}
-              <div className="lg:col-span-1 bg-[#121215] border border-zinc-800 rounded-md p-5 space-y-4">
+              <div className="lg:col-span-1 bg-[#121215] border border-zinc-800/90 rounded-xl p-5 space-y-5">
                 <div className="flex items-center gap-3 pb-4 border-b border-zinc-800">
-                  <div className="w-11 h-11 rounded-md bg-zinc-900 border border-zinc-700 text-zinc-200 flex items-center justify-center flex-shrink-0">
+                  <div className="w-11 h-11 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200 flex items-center justify-center flex-shrink-0">
                     <UserCircle className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-poppins-semi text-white truncate">
+                    <p className="text-base font-poppins-semi text-white truncate">
                       {user.username}
                     </p>
-                    <p className="text-[11px] text-zinc-400 truncate">
+                    <p className="text-xs text-zinc-400 truncate">
                       {user.email}
                     </p>
                   </div>
-                  <span className="ml-auto text-[10px] px-2 py-0.5 rounded-sm bg-zinc-900 border border-zinc-700 text-zinc-300 font-poppins-medium">
+                  <span className="ml-auto text-xs px-2.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-300 font-poppins-medium">
                     {user.role}
                   </span>
                 </div>
 
                 <form
                   onSubmit={handleSaveProfile}
-                  className="space-y-3 text-xs"
+                  className="space-y-3.5 text-sm"
                 >
                   <div>
-                    <label className="block text-zinc-400 mb-1">Username</label>
+                    <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">Username</label>
                     <input
                       type="text"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-zinc-400 mb-1">
+                    <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
                       Game Favorit
                     </label>
                     <select
                       value={favoriteGame}
                       onChange={(e) => setFavoriteGame(e.target.value)}
-                      className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                     >
                       <option value="Honkai Star Rail">Honkai Star Rail</option>
                       <option value="Genshin Impact">Genshin Impact</option>
@@ -191,7 +191,7 @@ const ProfilePage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-zinc-400 mb-1">
+                    <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
                       UID Tersimpan (Auto-fill Checkout)
                     </label>
                     <input
@@ -199,18 +199,18 @@ const ProfilePage: React.FC = () => {
                       placeholder="Contoh: 801234912"
                       value={savedUid}
                       onChange={(e) => setSavedUid(e.target.value)}
-                      className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-zinc-400 mb-1">
+                    <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
                       Server Region Default
                     </label>
                     <select
                       value={savedServer}
                       onChange={(e) => setSavedServer(e.target.value)}
-                      className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                     >
                       <option value="Asia">Asia</option>
                       <option value="Global">Global (Arknights: Endfield)</option>
@@ -222,30 +222,30 @@ const ProfilePage: React.FC = () => {
 
                   <button
                     type="submit"
-                    className="ui-btn-primary w-full h-9 text-xs gap-1.5 mt-2"
+                    className="ui-btn-primary w-full h-10 text-sm gap-2 mt-2"
                   >
-                    <Save className="w-3.5 h-3.5" />
+                    <Save className="w-4 h-4" />
                     <span>Simpan Data Profil</span>
                   </button>
 
                   {savedNotice && (
-                    <p className="text-[11px] text-emerald-400 text-center font-poppins-medium">
-                      ✓ Profil & UID tersimpan! Otomatis terisi di Checkout.
+                    <p className="text-xs text-emerald-400 text-center font-poppins-medium">
+                      Profil & UID tersimpan! Otomatis terisi di Checkout.
                     </p>
                   )}
                 </form>
               </div>
 
               {/* Riwayat Pesanan Pribadi */}
-              <div className="lg:col-span-2 bg-[#121215] border border-zinc-800 rounded-md overflow-hidden">
+              <div className="lg:col-span-2 bg-[#121215] border border-zinc-800/90 rounded-xl overflow-hidden">
                 <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
-                  <h3 className="text-sm font-poppins-semi text-white flex items-center gap-2">
+                  <h3 className="text-base font-poppins-semi text-white flex items-center gap-2">
                     <ReceiptText className="w-4 h-4 text-zinc-400" />
                     <span>Riwayat Pesanan Saya ({personalOrders.length})</span>
                   </h3>
                   <Link
                     href="/riwayat"
-                    className="text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"
+                    className="text-sm text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"
                   >
                     Lihat Live Pembelian →
                   </Link>
@@ -256,64 +256,64 @@ const ProfilePage: React.FC = () => {
                     <div className="w-10 h-10 mx-auto rounded-md bg-zinc-900 border border-zinc-800 text-zinc-500 flex items-center justify-center">
                       <Gamepad2 className="w-5 h-5" />
                     </div>
-                    <p className="text-xs sm:text-sm text-zinc-400">
+                    <p className="text-sm text-zinc-400">
                       Belum ada transaksi tercatat atas akun atau UID kamu.
                     </p>
-                    <Link href="/home" className="ui-btn-primary h-9 px-4 text-xs">
+                    <Link href="/home" className="ui-btn-primary h-10 px-5 text-sm inline-flex">
                       Mulai Top-Up
                     </Link>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-xs text-left text-zinc-200">
-                      <thead className="bg-zinc-900/70 text-[11px] uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
+                    <table className="w-full text-sm text-left text-zinc-200">
+                      <thead className="bg-zinc-900/70 text-xs uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
                         <tr>
-                          <th className="py-3 px-4">Invoice</th>
-                          <th className="py-3 px-4">Game & Item</th>
-                          <th className="py-3 px-4">UID</th>
-                          <th className="py-3 px-4">Total</th>
-                          <th className="py-3 px-4">Status</th>
-                          <th className="py-3 px-4">Waktu</th>
+                          <th className="py-3.5 px-4">Invoice</th>
+                          <th className="py-3.5 px-4">Game & Item</th>
+                          <th className="py-3.5 px-4">UID</th>
+                          <th className="py-3.5 px-4">Total</th>
+                          <th className="py-3.5 px-4">Status</th>
+                          <th className="py-3.5 px-4">Waktu</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-800">
                         {personalOrders.map((o) => (
                           <tr key={o.id} className="hover:bg-zinc-900/40">
-                            <td className="py-3 px-4 font-poppins-semi text-orange-400 tabular-nums">
+                            <td className="py-3.5 px-4 font-poppins-semi text-orange-400 tabular-nums">
                               {o.id}
                             </td>
-                            <td className="py-3 px-4">
-                              <p className="text-zinc-100">{o.item}</p>
-                              <p className="text-[10px] text-zinc-500">
+                            <td className="py-3.5 px-4">
+                              <p className="text-zinc-100 font-poppins-medium">{o.item}</p>
+                              <p className="text-xs text-zinc-400">
                                 {o.game}
                                 {o.couponCode ? ` — Kupon ${o.couponCode}` : ""}
                               </p>
                             </td>
-                            <td className="py-3 px-4 text-zinc-400">
+                            <td className="py-3.5 px-4 text-zinc-300 tabular-nums">
                               {o.uid} ({o.server})
                             </td>
-                            <td className="py-3 px-4 font-poppins-semi text-white">
+                            <td className="py-3.5 px-4 font-poppins-semi text-white tabular-nums">
                               {formatIDR(o.amount)}
                             </td>
-                            <td className="py-3 px-4">
+                            <td className="py-3.5 px-4">
                               {o.status === "Completed" ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 text-[10px]">
-                                  <CheckCircle2 className="w-3 h-3" />
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 text-xs">
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
                                   Sukses
                                 </span>
                               ) : o.status === "Cancelled" ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border bg-rose-500/10 border-rose-500/30 text-rose-400 text-[10px]">
-                                  <XCircle className="w-3 h-3" />
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-rose-500/10 border-rose-500/30 text-rose-400 text-xs">
+                                  <XCircle className="w-3.5 h-3.5" />
                                   Batal
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border bg-amber-500/10 border-amber-500/30 text-amber-400 text-[10px]">
-                                  <Clock className="w-3 h-3" />
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-amber-500/10 border-amber-500/30 text-amber-400 text-xs">
+                                  <Clock className="w-3.5 h-3.5" />
                                   Proses
                                 </span>
                               )}
                             </td>
-                            <td className="py-3 px-4 text-zinc-400">
+                            <td className="py-3.5 px-4 text-zinc-400 text-xs">
                               {o.date}
                             </td>
                           </tr>

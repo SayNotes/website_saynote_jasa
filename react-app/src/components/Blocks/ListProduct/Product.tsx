@@ -66,12 +66,12 @@ const Product: React.FC<ProductProps> = ({
   return (
     <>
       <div
-        className={`flex flex-col bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 p-3 rounded-lg transition-colors duration-150 justify-between gap-3 ${
-          fullWidth ? "w-full" : "flex-shrink-0 w-44 sm:w-48 md:w-[212px]"
+        className={`flex flex-col bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 p-3.5 rounded-xl transition-colors duration-150 justify-between gap-3.5 ${
+          fullWidth ? "w-full" : "flex-shrink-0 w-48 sm:w-52 md:w-[224px]"
         }`}
       >
         <div
-          className={`flex flex-col gap-2 ${
+          className={`flex flex-col gap-2.5 ${
             canShowDetail ? "cursor-pointer" : ""
           }`}
           onClick={() => {
@@ -81,18 +81,18 @@ const Product: React.FC<ProductProps> = ({
           <div className="relative">
             <ImageCart images={image} />
             {isOutOfStock && (
-              <div className="absolute inset-0 bg-black/65 backdrop-blur-[1px] rounded-sm flex items-center justify-center">
-                <span className="px-2 py-0.5 rounded-sm bg-zinc-950/90 border border-zinc-700 text-[10px] font-poppins-semi text-zinc-200 uppercase tracking-wider">
+              <div className="absolute inset-0 bg-black/65 backdrop-blur-[1px] rounded-md flex items-center justify-center">
+                <span className="px-2.5 py-1 rounded bg-zinc-950/90 border border-zinc-700 text-xs font-poppins-semi text-zinc-200 uppercase tracking-wider">
                   Stok Habis
                 </span>
               </div>
             )}
           </div>
-          <div className="space-y-0.5 text-left">
-            <p className="text-[11px] text-zinc-500 font-poppins-regular truncate">
+          <div className="space-y-1 text-left">
+            <p className="text-xs text-zinc-400 font-poppins-regular truncate">
               {game}
             </p>
-            <h3 className="text-xs sm:text-[13px] font-poppins-medium text-zinc-100 truncate">
+            <h3 className="text-sm font-poppins-medium text-zinc-100 truncate leading-snug">
               {children}
             </h3>
             <div className="pt-0.5">
@@ -101,10 +101,10 @@ const Product: React.FC<ProductProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <ButtonFit
             onClick={handleAdd}
-            classname={`flex-1 h-9 text-xs font-poppins-medium rounded-md border transition-colors flex items-center justify-center gap-1.5 ${
+            classname={`flex-1 h-10 text-xs sm:text-sm font-poppins-medium rounded-md border transition-colors flex items-center justify-center gap-1.5 ${
               isOutOfStock
                 ? "bg-zinc-900 border-zinc-800 text-zinc-500 cursor-not-allowed opacity-70"
                 : added
@@ -116,12 +116,12 @@ const Product: React.FC<ProductProps> = ({
               <span>Stok Habis</span>
             ) : added ? (
               <>
-                <Check className="w-3.5 h-3.5" weight="bold" />
+                <Check className="w-4 h-4" weight="bold" />
                 <span>Ditambahkan</span>
               </>
             ) : (
               <>
-                <ShoppingBag className="w-3.5 h-3.5" />
+                <ShoppingBag className="w-4 h-4" />
                 <span>Tambah</span>
               </>
             )}
@@ -131,7 +131,7 @@ const Product: React.FC<ProductProps> = ({
             <button
               type="button"
               onClick={() => setShowDetailModal(true)}
-              className="h-8 sm:h-9 w-8 sm:w-9 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 transition-colors flex items-center justify-center flex-shrink-0"
+              className="h-10 w-10 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 transition-colors flex items-center justify-center flex-shrink-0"
               title="Informasi tambahan produk"
               aria-label={`Detail ${children}`}
             >
@@ -149,11 +149,11 @@ const Product: React.FC<ProductProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-lg max-w-md w-full p-5 space-y-4 shadow-2xl text-left"
+            className="bg-[#121215] border border-zinc-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl text-left"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 pb-3.5">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-14 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 pb-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-16 h-16 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
                   <img
                     src={image || "/images/image.png"}
                     alt={children}
@@ -161,14 +161,14 @@ const Product: React.FC<ProductProps> = ({
                   />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-zinc-400 font-poppins-medium truncate">
+                  <p className="text-xs text-zinc-400 font-poppins-medium truncate">
                     {game}
                     {category ? ` / ${category}` : ""}
                   </p>
-                  <h3 className="text-sm sm:text-base font-poppins-semi text-white leading-snug mt-0.5">
+                  <h3 className="text-base sm:text-lg font-poppins-semi text-white leading-snug mt-0.5">
                     {children}
                   </h3>
-                  <p className="text-xs sm:text-sm font-poppins-semi text-zinc-200 mt-0.5 tabular-nums">
+                  <p className="text-sm sm:text-base font-poppins-semi text-zinc-100 mt-0.5 tabular-nums">
                     {formatIDR(price)}
                   </p>
                 </div>
@@ -185,30 +185,30 @@ const Product: React.FC<ProductProps> = ({
             </div>
 
             <div className="space-y-2">
-              <p className="text-[11px] font-poppins-medium uppercase tracking-wider text-zinc-500">
+              <p className="text-xs font-poppins-medium uppercase tracking-wider text-zinc-400">
                 Informasi Produk
               </p>
-              <div className="bg-zinc-950 border border-zinc-800/90 rounded-md p-3.5 text-xs text-zinc-300 leading-relaxed whitespace-pre-line">
+              <div className="bg-zinc-950 border border-zinc-800/90 rounded-md p-4 text-sm text-zinc-300 leading-relaxed whitespace-pre-line">
                 {detailInfo}
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => {
                   handleAdd();
                   setShowDetailModal(false);
                 }}
-                className="flex-1 h-9 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-poppins-semi inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="flex-1 h-10 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 text-sm font-poppins-semi inline-flex items-center justify-center gap-2 transition-colors"
               >
-                <ShoppingBag className="w-3.5 h-3.5" />
+                <ShoppingBag className="w-4 h-4" />
                 <span>Tambah ke Keranjang</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowDetailModal(false)}
-                className="h-9 px-4 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white text-xs font-poppins-medium transition-colors"
+                className="h-10 px-4 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white text-sm font-poppins-medium transition-colors"
               >
                 Tutup
               </button>

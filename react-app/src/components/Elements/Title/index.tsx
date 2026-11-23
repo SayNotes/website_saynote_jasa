@@ -6,9 +6,9 @@ interface TitleProps {
 
 const Title: React.FC<TitleProps> = ({ children }) => {
   return (
-    <h2 className="text-base sm:text-lg font-poppins-semi tracking-tight text-zinc-100">
+    <h1 className="text-xl sm:text-2xl font-poppins-semi tracking-tight text-zinc-100 leading-tight">
       {children}
-    </h2>
+    </h1>
   );
 };
 

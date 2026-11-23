@@ -3,10 +3,8 @@
 import React, { useState, useEffect } from "react";
 import {
   ArrowSquareOut as ExternalLink,
-  ShoppingBag,
   ArrowRight,
   GameController as Gamepad2,
-  Broadcast as Radio,
 } from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link } from "@/context/InstantNav";
 import {
@@ -21,6 +19,9 @@ interface GameOption {
   icon: string;
   subtitle: string;
   tag: string;
+  activeClass: string;
+  baseGradient: string;
+  glowGradient: string;
 }
 
 const FACEBOOK_TESTIMONI_URL = "https://www.facebook.com";
@@ -36,6 +37,7 @@ const ListOption: React.FC = () => {
   }, []);
 
   const liveOrders = mounted ? reduxOrders : defaultOrders;
+  const isAllActive = selected === "Semua";
 
   const pic1 = "54795ec619ebda94c86d00184861c96f.webp";
   const pic2 = "e52da5a31de788599378924f0e639557.webp";
@@ -47,82 +49,104 @@ const ListOption: React.FC = () => {
       icon: `/images/${pic1}`,
       subtitle: "Teyvat World",
       tag: "RPG",
+      // Base warna ikon Paimon: Celestial Indigo-Cobalt + aksen halus Starlight Gold (harmoni komplementer lembut)
+      activeClass:
+        "border-indigo-400/55 text-white shadow-[0_6px_20px_rgba(79,107,219,0.24)]",
+      baseGradient:
+        "linear-gradient(115deg, #0b0d17 0%, #131830 38%, #22306b 60%, #3b55b8 78%, #6488ea 91%, #dbeafe 100%)",
+      glowGradient:
+        "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(219, 234, 254, 0.85) 0%, rgba(99, 134, 240, 0.55) 38%, transparent 72%), radial-gradient(ellipse 46% 90% at 74% 0%, rgba(250, 204, 21, 0.28) 0%, transparent 62%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(67, 94, 196, 0.36) 0%, transparent 65%)",
     },
     {
       name: "Honkai Star Rail",
       icon: `/images/${pic2}`,
       subtitle: "Astral Express",
       tag: "Turn-Based",
+      // Base warna ikon March 7th: Sakura Rose-Magenta + pendaran Ice Sky-Cyan (harmoni analog-split khas ikon)
+      activeClass:
+        "border-pink-400/55 text-white shadow-[0_6px_20px_rgba(236,72,153,0.24)]",
+      baseGradient:
+        "linear-gradient(115deg, #120c14 0%, #231326 38%, #5b1d4e 60%, #b82d7a 78%, #f472b6 91%, #fce7f3 100%)",
+      glowGradient:
+        "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(252, 231, 243, 0.85) 0%, rgba(244, 114, 182, 0.55) 38%, transparent 72%), radial-gradient(ellipse 50% 95% at 72% 4%, rgba(56, 189, 248, 0.48) 0%, transparent 66%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(219, 39, 119, 0.34) 0%, transparent 65%)",
     },
     {
       name: "Arknights: Endfield",
       icon: `/images/${pic3}`,
       subtitle: "Talos-II Frontier",
       tag: "3D Action",
+      // Base warna ikon Perlica: Industrial Charcoal-Olive ke Volt Yellow-Gold (monokromatik hangat bebas kusam)
+      activeClass:
+        "border-yellow-400/55 text-white shadow-[0_6px_20px_rgba(234,179,8,0.22)]",
+      baseGradient:
+        "linear-gradient(115deg, #11110d 0%, #222010 38%, #4d430d 60%, #9a840c 78%, #e2c914 91%, #fef08a 100%)",
+      glowGradient:
+        "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(254, 249, 195, 0.88) 0%, rgba(234, 208, 22, 0.55) 38%, transparent 72%), radial-gradient(ellipse 46% 90% at 72% 0%, rgba(202, 178, 12, 0.50) 0%, transparent 64%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(161, 138, 10, 0.32) 0%, transparent 65%)",
     },
   ];
 
   return (
     <div className="w-full flex flex-col gap-2.5 h-full">
       {/* Daftar Pilihan Game */}
-      <div className="bg-[#121215]/95 border border-zinc-800 rounded-md p-3 flex flex-col gap-2 flex-none">
+      <div className="bg-[#121215]/95 border border-zinc-800/90 rounded-lg p-3 flex flex-col gap-2.5 flex-none">
         <div className="flex items-center justify-between px-0.5">
-          <span className="inline-flex items-center gap-1.5 text-xs font-poppins-semi text-zinc-200">
-            <Gamepad2 className="w-3.5 h-3.5 text-zinc-400" />
+          <span className="inline-flex items-center gap-1.5 text-sm font-poppins-semi text-zinc-100 tracking-tight">
+            <Gamepad2 className="w-4 h-4 text-zinc-400" />
             <span>Pilih Game</span>
           </span>
-          {selected !== "Semua" && (
-            <button
-              type="button"
-              onClick={() => dispatch(setSelectedGame("Semua"))}
-              className="text-[10px] text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"
-            >
-              Tampilkan Semua
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => dispatch(setSelectedGame("Semua"))}
+            className={`px-2 py-0.5 rounded text-xs transition-colors ${
+              isAllActive
+                ? "bg-zinc-100 text-zinc-950 font-poppins-semi"
+                : "bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 font-poppins-medium"
+            }`}
+          >
+            Semua
+          </button>
         </div>
 
         <ul className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2 font-poppins-regular">
           {games.map((game, index) => {
-            const isSelected = selected === game.name;
+            const isActive = isAllActive || selected === game.name;
             return (
               <li key={index} className="w-full">
                 <button
                   type="button"
-                  onClick={() => dispatch(setSelectedGame(game.name))}
+                  onClick={() =>
+                    dispatch(
+                      setSelectedGame(
+                        selected === game.name ? "Semua" : game.name
+                      )
+                    )
+                  }
                   className={`relative overflow-hidden w-full px-2.5 py-2 rounded-md border flex items-center gap-2.5 transition-all duration-200 text-left ${
-                    isSelected
-                      ? "border-orange-400/55 text-white shadow-[0_6px_20px_rgba(249,115,22,0.22)]"
+                    isActive
+                      ? game.activeClass
                       : "bg-zinc-950/80 border-zinc-800/80 text-zinc-400 hover:bg-zinc-900/60 hover:border-zinc-700 hover:text-zinc-200"
                   }`}
                 >
-                  {/* Gradasi Matte Dark-Charcoal ke Oranye-Amber-Peach */}
-                  {isSelected && (
+                  {/* Gradasi Sesuai Base Warna Ikon & Prinsip Harmoni Warna */}
+                  {isActive && (
                     <>
                       <span
                         aria-hidden="true"
                         className="block absolute inset-0 pointer-events-none"
-                        style={{
-                          background:
-                            "linear-gradient(115deg, #0d0e12 0%, #1b1614 38%, #3b1c0e 60%, #c2410c 78%, #f97316 90%, #fed7aa 100%)",
-                        }}
+                        style={{ background: game.baseGradient }}
                       />
-                      {/* Pendaran lembut peach-oranye di sisi kanan atas & aksen oranye hangat di kiri bawah */}
                       <span
                         aria-hidden="true"
                         className="block absolute inset-0 pointer-events-none"
-                        style={{
-                          background:
-                            "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(254, 215, 170, 0.85) 0%, rgba(249, 115, 22, 0.55) 38%, transparent 72%), radial-gradient(ellipse 48% 95% at 72% 0%, rgba(234, 88, 12, 0.55) 0%, transparent 65%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(234, 88, 12, 0.34) 0%, transparent 65%)",
-                        }}
+                        style={{ background: game.glowGradient }}
                       />
                     </>
                   )}
 
                   <img
-                    className={`relative z-10 h-8 w-8 rounded-sm object-cover flex-shrink-0 border ${
-                      isSelected
-                        ? "border-white/35 shadow-sm"
+                    className={`relative z-10 h-9 w-9 rounded-md object-cover flex-shrink-0 border ${
+                      isActive
+                        ? "border-white/40 shadow-sm"
                         : "border-zinc-800 opacity-75"
                     }`}
                     src={game.icon}
@@ -131,30 +155,30 @@ const ListOption: React.FC = () => {
                   <div className="relative z-10 min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1.5">
                       <h3
-                        className={`text-xs font-poppins-semi truncate ${
-                          isSelected ? "text-white" : "text-zinc-300"
+                        className={`text-[13px] font-poppins-semi truncate leading-snug ${
+                          isActive ? "text-white" : "text-zinc-300"
                         }`}
                       >
                         {game.name}
                       </h3>
                       <span
-                        className={`text-[9px] px-1.5 py-0.5 rounded-sm border font-poppins-medium flex-shrink-0 ${
-                          isSelected
-                            ? "bg-black/45 backdrop-blur-sm text-white border-white/25"
-                            : "bg-zinc-900/70 text-zinc-500 border-zinc-800"
+                        className={`text-[10px] px-1.5 py-0.5 rounded border font-poppins-medium flex-shrink-0 ${
+                          isActive
+                            ? "bg-black/55 backdrop-blur-sm text-white border-white/25"
+                            : "bg-zinc-900/80 text-zinc-400 border-zinc-800"
                         }`}
                       >
                         {game.tag}
                       </span>
                     </div>
                     <p
-                      className={`text-[10px] truncate ${
-                        isSelected
-                          ? "text-zinc-200/90 font-poppins-medium"
+                      className={`text-xs truncate leading-snug mt-0.5 ${
+                        isActive
+                          ? "text-zinc-100/90 font-poppins-medium"
                           : "text-zinc-500"
                       }`}
                     >
-                      {isSelected ? "Aktif" : game.subtitle}
+                      {isActive ? "Aktif" : game.subtitle}
                     </p>
                   </div>
                 </button>
@@ -169,10 +193,10 @@ const ListOption: React.FC = () => {
         href={FACEBOOK_TESTIMONI_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full flex-none bg-[#121215]/95 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900 rounded-md px-3 py-2 flex items-center justify-between gap-2.5 transition-colors group"
+        className="w-full flex-none bg-[#121215]/95 border border-zinc-800/90 hover:border-zinc-700 hover:bg-zinc-900 rounded-lg px-3 py-2.5 flex items-center justify-between gap-2.5 transition-colors group"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-200 flex-shrink-0">
+          <div className="p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-200 flex-shrink-0">
             <svg
               className="w-4 h-4 fill-current"
               viewBox="0 0 24 24"
@@ -182,52 +206,86 @@ const ListOption: React.FC = () => {
             </svg>
           </div>
           <div className="min-w-0 text-left">
-            <p className="text-xs font-poppins-semi text-zinc-100 truncate">
+            <p className="text-[13px] font-poppins-semi text-zinc-100 truncate leading-snug">
               Testimoni Facebook
             </p>
-            <p className="text-[10px] text-zinc-400 truncate">
+            <p className="text-xs text-zinc-400 truncate">
               Lihat ulasan di Facebook
             </p>
           </div>
         </div>
-        <ExternalLink className="w-3.5 h-3.5 text-zinc-500 group-hover:text-zinc-200 flex-shrink-0" />
+        <ExternalLink className="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 flex-shrink-0" />
       </a>
 
       {/* Livestream Notif Pembelian */}
       <Link
         href="/riwayat"
-        className="w-full flex-1 min-h-[140px] lg:min-h-0 bg-[#121215]/95 border border-zinc-800 hover:border-zinc-700 rounded-md p-2.5 flex flex-col gap-2 transition-colors group overflow-hidden"
+        className="w-full flex-1 min-h-[168px] lg:min-h-0 bg-[#121215]/95 border border-zinc-800/90 hover:border-zinc-700 rounded-lg p-3 flex flex-col gap-2.5 transition-colors group overflow-hidden"
       >
-        <div className="flex items-center justify-between flex-none px-0.5">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-poppins-semi text-emerald-400 uppercase tracking-wider">
-            <Radio className="w-3 h-3" />
+        <div className="flex items-center justify-between flex-none px-0.5 pb-1.5 border-b border-zinc-800/70">
+          <span className="inline-flex items-center gap-2 text-xs font-poppins-semi text-zinc-100 tracking-tight">
+            <span className="relative flex h-2 w-2 flex-shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            </span>
             <span>Live Pembelian</span>
           </span>
-          <span className="inline-flex items-center gap-1 text-[10px] text-zinc-400 group-hover:text-zinc-100 font-poppins-medium">
-            <span>Riwayat</span>
-            <ArrowRight className="w-3 h-3" />
+          <span className="inline-flex items-center gap-1 text-xs text-zinc-400 group-hover:text-zinc-100 font-poppins-medium transition-colors">
+            <span>Semua</span>
+            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </span>
         </div>
 
-        <div className="flex-1 min-h-0 max-h-40 lg:max-h-none overflow-y-auto space-y-1.5 pr-1 no-scrollbar">
-          {liveOrders.slice(0, 12).map((live) => (
-            <div
-              key={live.id}
-              className="flex items-center gap-2 bg-zinc-950 border border-zinc-800/80 rounded-sm px-2 py-1.5"
-            >
-              <ShoppingBag className="w-3 h-3 text-zinc-400 flex-shrink-0" />
-              <p className="text-[10px] text-zinc-300 truncate flex-1 text-left">
-                <span className="font-poppins-semi text-zinc-100">
-                  {live.customer}
-                </span>{" "}
-                beli{" "}
-                <span className="text-zinc-200">{live.item}</span>
-              </p>
-              <span className="text-[9px] text-zinc-500 flex-shrink-0">
-                {live.date}
-              </span>
-            </div>
-          ))}
+        <div className="relative flex-1 min-h-0 overflow-hidden">
+          <div className="h-full max-h-48 lg:max-h-none overflow-y-auto space-y-1.5 pr-0.5 pb-5 no-scrollbar">
+            {liveOrders.slice(0, 12).map((live) => {
+              const matchedGame = games.find((g) => g.name === live.game);
+              const iconSrc = matchedGame?.icon || `/images/${pic2}`;
+              const shortTime = live.date.replace(/^Hari ini,\s*/i, "");
+              const dotColor =
+                live.status === "Completed"
+                  ? "bg-emerald-400"
+                  : live.status === "Cancelled"
+                  ? "bg-rose-400"
+                  : "bg-amber-400";
+
+              return (
+                <div
+                  key={live.id}
+                  className="flex items-center gap-2.5 bg-zinc-950/90 border border-zinc-800/80 hover:border-zinc-700/90 rounded-md px-2.5 py-2 transition-colors"
+                >
+                  <div className="relative flex-shrink-0">
+                    <img
+                      src={iconSrc}
+                      alt={live.game}
+                      className="w-7 h-7 rounded-md object-cover border border-zinc-800"
+                    />
+                    <span
+                      className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${dotColor} ring-2 ring-zinc-950`}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 text-left">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-poppins-semi text-zinc-100 truncate leading-snug">
+                        {live.customer}
+                      </span>
+                      <span className="text-[11px] text-zinc-500 flex-shrink-0 tabular-nums">
+                        {shortTime}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-zinc-400 truncate leading-snug">
+                      {live.item}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {/* Soft fade di tepi bawah agar daftar tidak terpotong kasar */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#121215] via-[#121215]/75 to-transparent"
+          />
         </div>
       </Link>
     </div>

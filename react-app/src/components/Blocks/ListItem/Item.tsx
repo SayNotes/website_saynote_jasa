@@ -36,30 +36,30 @@ const Item: React.FC<ItemProps> = ({
 
   return (
     <div
-      className={`bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 rounded-lg p-3.5 sm:p-4 transition-all duration-150 ${
+      className={`bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 transition-all duration-150 ${
         isDeleting
           ? "opacity-0 translate-x-6 scale-95"
           : "opacity-100 translate-x-0"
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] flex-shrink-0">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="w-16 h-16 sm:w-[76px] sm:h-[76px] flex-shrink-0">
             <ImageCart images={image} />
           </div>
           <div className="flex flex-col min-w-0 flex-1 gap-0.5 text-left">
             {game && (
-              <span className="text-[11px] text-zinc-500 font-poppins-regular truncate">
+              <span className="text-xs text-zinc-400 font-poppins-regular truncate">
                 {game}
               </span>
             )}
-            <h3 className="text-xs sm:text-sm font-poppins-medium text-zinc-100 truncate">
+            <h3 className="text-sm sm:text-base font-poppins-medium text-zinc-100 truncate">
               {name}
             </h3>
             <div className="flex items-center gap-2 pt-1">
-              <ItemPrice>{price}</ItemPrice>
+              <ItemPrice className="text-white text-sm sm:text-base">{price}</ItemPrice>
               {initialQuantity > 1 && (
-                <span className="text-[11px] text-zinc-500 tabular-nums">
+                <span className="text-xs text-zinc-400 tabular-nums">
                   (Subtotal Rp{" "}
                   {new Intl.NumberFormat("id-ID").format(
                     price * initialQuantity

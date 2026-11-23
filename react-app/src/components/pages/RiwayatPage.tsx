@@ -4,14 +4,45 @@ import React, { useState, useEffect } from "react";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
-import { ArrowLeft, ShoppingBag, Clock } from "@phosphor-icons/react/dist/ssr";
+import {
+  ArrowLeft,
+  Clock,
+  CheckCircle,
+  XCircle,
+  MagnifyingGlass as Search,
+  X,
+} from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link } from "@/context/InstantNav";
 import { useAppSelector, defaultOrders } from "@/store/ReduxProvider";
+
+const GAME_META: Record<
+  string,
+  { icon: string; badgeClass: string; dotClass: string }
+> = {
+  "Genshin Impact": {
+    icon: "/images/54795ec619ebda94c86d00184861c96f.webp",
+    badgeClass:
+      "bg-indigo-500/10 border-indigo-400/30 text-indigo-300",
+    dotClass: "bg-indigo-400",
+  },
+  "Honkai Star Rail": {
+    icon: "/images/e52da5a31de788599378924f0e639557.webp",
+    badgeClass: "bg-pink-500/10 border-pink-400/30 text-pink-300",
+    dotClass: "bg-pink-400",
+  },
+  "Arknights: Endfield": {
+    icon: "/images/endfield-icon.jpg",
+    badgeClass:
+      "bg-yellow-500/10 border-yellow-400/30 text-yellow-300",
+    dotClass: "bg-yellow-400",
+  },
+};
 
 const RiwayatPage: React.FC = () => {
   const reduxOrders = useAppSelector((s) => s.catalog.orders);
   const [mounted, setMounted] = useState(false);
   const [gameFilter, setGameFilter] = useState("Semua");
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     setMounted(true);
@@ -19,87 +50,206 @@ const RiwayatPage: React.FC = () => {
 
   const orders = mounted ? reduxOrders : defaultOrders;
 
-  const filtered = orders.filter(
-    (trx) => gameFilter === "Semua" || trx.game === gameFilter
-  );
+  const completedCount = orders.filter((o) => o.status === "Completed").length;
+  const pendingCount = orders.filter((o) => o.status === "Pending").length;
+
+  const filtered = orders.filter((trx) => {
+    const matchGame = gameFilter === "Semua" || trx.game === gameFilter;
+    const q = searchTerm.trim().toLowerCase();
+    const matchQuery =
+      !q ||
+      trx.customer.toLowerCase().includes(q) ||
+      trx.item.toLowerCase().includes(q) ||
+      trx.id.toLowerCase().includes(q) ||
+      trx.game.toLowerCase().includes(q);
+    return matchGame && matchQuery;
+  });
 
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between">
       <Header linked="/cart" iconName="cart" />
 
-      <main className="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <main className="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-14 space-y-6">
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-zinc-800/80">
           <div>
-            <Title>Live Pembelian</Title>
-            <p className="text-xs text-zinc-400 mt-1">
-              Aktivitas pembelian terbaru di SAYNOTE Top-Up Store.
+            <div className="flex items-center gap-2.5">
+              <Title>Live Pembelian</Title>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-poppins-medium">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                </span>
+                <span>Live</span>
+              </span>
+            </div>
+            <p className="text-sm text-zinc-400 mt-1">
+              Pantau transaksi top-up terbaru yang masuk secara real-time di SAYNOTE Store.
             </p>
           </div>
-          <Link href="/home" className="ui-btn-secondary h-9 px-3 text-xs gap-1.5">
-            <ArrowLeft className="w-3.5 h-3.5" />
+          <Link href="/home" className="ui-btn-secondary h-10 px-4 text-sm gap-1.5">
+            <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Toko</span>
           </Link>
         </div>
 
-        {/* Filter Game */}
-        <div className="flex flex-wrap gap-2">
-          {[
-            "Semua",
-            "Honkai Star Rail",
-            "Genshin Impact",
-            "Arknights: Endfield",
-          ].map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => setGameFilter(g)}
-              className={`px-3 py-1.5 rounded-md text-xs border font-poppins-medium transition-colors ${
-                gameFilter === g
-                  ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
-                  : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
-              }`}
-            >
-              {g}
-            </button>
-          ))}
+        {/* Ringkasan Statistik Minimalis */}
+        <div className="grid grid-cols-3 gap-3">
+          <div className="bg-[#121215] border border-zinc-800/90 rounded-lg px-4 py-3.5">
+            <p className="text-xs text-zinc-400">Total Transaksi</p>
+            <p className="text-lg sm:text-xl font-poppins-semi text-white tabular-nums mt-0.5">
+              {orders.length}
+            </p>
+          </div>
+          <div className="bg-[#121215] border border-zinc-800/90 rounded-lg px-4 py-3.5">
+            <p className="text-xs text-zinc-400">Berhasil Masuk</p>
+            <p className="text-lg sm:text-xl font-poppins-semi text-emerald-400 tabular-nums mt-0.5">
+              {completedCount}
+            </p>
+          </div>
+          <div className="bg-[#121215] border border-zinc-800/90 rounded-lg px-4 py-3.5">
+            <p className="text-xs text-zinc-400">Sedang Diproses</p>
+            <p className="text-lg sm:text-xl font-poppins-semi text-amber-400 tabular-nums mt-0.5">
+              {pendingCount}
+            </p>
+          </div>
         </div>
 
-        {/* Daftar Ringkas: Nama, Beli Apa, Kapan */}
-        <div className="bg-[#121215] border border-zinc-800 rounded-md divide-y divide-zinc-800 overflow-hidden">
+        {/* Filter Game + Pencarian */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
+            {[
+              "Semua",
+              "Genshin Impact",
+              "Honkai Star Rail",
+              "Arknights: Endfield",
+            ].map((g) => {
+              const isSelected = gameFilter === g;
+              const dotClass = GAME_META[g]?.dotClass;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGameFilter(g)}
+                  className={`px-3.5 h-10 rounded-md text-sm border font-poppins-medium transition-colors inline-flex items-center gap-2 ${
+                    isSelected
+                      ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
+                      : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                  }`}
+                >
+                  {dotClass && (
+                    <span
+                      className={`w-2 h-2 rounded-full flex-shrink-0 ${dotClass}`}
+                    />
+                  )}
+                  <span>{g}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative w-full md:w-64">
+            <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Cari pembeli, item, invoice..."
+              className="w-full h-10 pl-9 pr-8 text-sm rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                aria-label="Hapus pencarian"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Daftar Transaksi */}
+        <div className="bg-[#121215] border border-zinc-800/90 rounded-xl divide-y divide-zinc-800/80 overflow-hidden">
           {filtered.length === 0 ? (
-            <div className="py-10 text-center text-xs sm:text-sm text-zinc-500">
-              Belum ada aktivitas pembelian untuk game ini.
+            <div className="py-12 text-center text-sm text-zinc-400">
+              Belum ada aktivitas pembelian yang cocok dengan filter ini.
             </div>
           ) : (
-            filtered.map((trx) => (
-              <div
-                key={trx.id}
-                className="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-900/40 transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 flex items-center justify-center flex-shrink-0">
-                    <ShoppingBag className="w-4 h-4" />
+            filtered.map((trx) => {
+              const meta = GAME_META[trx.game];
+              const iconSrc =
+                meta?.icon || "/images/e52da5a31de788599378924f0e639557.webp";
+
+              return (
+                <div
+                  key={trx.id}
+                  className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-900/45 transition-colors"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <img
+                      src={iconSrc}
+                      alt={trx.game}
+                      className="w-10 h-10 rounded-lg object-cover border border-zinc-800 flex-shrink-0"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <p className="text-sm text-zinc-300 truncate">
+                        <span className="font-poppins-semi text-white">
+                          {trx.customer}
+                        </span>{" "}
+                        membeli{" "}
+                        <span className="font-poppins-medium text-zinc-100">
+                          {trx.item}
+                        </span>
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded border font-poppins-medium ${
+                            meta?.badgeClass ||
+                            "bg-zinc-900 border-zinc-800 text-zinc-300"
+                          }`}
+                        >
+                          {trx.game}
+                        </span>
+                        <span className="text-zinc-500 tabular-nums font-poppins-medium">
+                          {trx.id}
+                        </span>
+                        {trx.paymentMethod && (
+                          <span className="text-zinc-500">
+                            / {trx.paymentMethod}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs sm:text-sm text-zinc-300 truncate">
-                      <span className="font-poppins-semi text-white">
-                        {trx.customer}
-                      </span>{" "}
-                      membeli{" "}
-                      <span className="font-poppins-medium text-orange-400">
-                        {trx.item}
+
+                  <div className="flex items-center justify-between sm:justify-end gap-3 pl-[54px] sm:pl-0 flex-shrink-0">
+                    {trx.status === "Completed" ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 text-xs font-poppins-medium">
+                        <CheckCircle className="w-3.5 h-3.5" weight="fill" />
+                        <span>Sukses</span>
                       </span>
-                    </p>
-                    <p className="text-[11px] text-zinc-500">{trx.game}</p>
+                    ) : trx.status === "Cancelled" ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-rose-500/10 border-rose-500/30 text-rose-400 text-xs font-poppins-medium">
+                        <XCircle className="w-3.5 h-3.5" weight="fill" />
+                        <span>Batal</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-amber-500/10 border-amber-500/30 text-amber-400 text-xs font-poppins-medium">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Proses</span>
+                      </span>
+                    )}
+
+                    <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400 tabular-nums whitespace-nowrap">
+                      <Clock className="w-3.5 h-3.5 text-zinc-500" />
+                      <span>{trx.date}</span>
+                    </span>
                   </div>
                 </div>
-
-                <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 flex-shrink-0">
-                  <Clock className="w-3 h-3 text-zinc-500" />
-                  <span>{trx.date}</span>
-                </span>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </main>

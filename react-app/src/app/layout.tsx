@@ -3,21 +3,25 @@ import localFont from "next/font/local";
 import "../index.css";
 import { ReduxProvider } from "@/store/ReduxProvider";
 
-const poppinsRegular = localFont({
-  src: "../assets/font/Poppins-Regular.ttf",
-  variable: "--font-poppins-regular",
-  display: "swap",
-});
-
-const poppinsMedium = localFont({
-  src: "../assets/font/Poppins-Medium.ttf",
-  variable: "--font-poppins-medium",
-  display: "swap",
-});
-
-const poppinsSemi = localFont({
-  src: "../assets/font/Poppins-SemiBold.ttf",
-  variable: "--font-poppins-semi",
+const poppins = localFont({
+  src: [
+    {
+      path: "../assets/font/Poppins-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../assets/font/Poppins-Medium.ttf",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../assets/font/Poppins-SemiBold.ttf",
+      weight: "600",
+      style: "normal",
+    },
+  ],
+  variable: "--font-poppins",
   display: "swap",
 });
 
@@ -32,10 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="id"
-      className={`${poppinsRegular.variable} ${poppinsMedium.variable} ${poppinsSemi.variable}`}
-    >
+    <html lang="id" className={poppins.variable}>
       <body>
         <ReduxProvider>{children}</ReduxProvider>
       </body>

@@ -87,25 +87,28 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             />
           </Link>
 
-          <div className="hidden lg:flex items-center gap-4 text-xs font-poppins-medium text-zinc-400">
+          <div className="hidden lg:flex items-center gap-5 text-sm font-poppins-medium text-zinc-400">
             <Link href="/home" className="hover:text-zinc-100 transition-colors">
               Katalog
             </Link>
             <Link href="/riwayat" className="hover:text-zinc-100 transition-colors">
               Live Pembelian
             </Link>
+            <Link href="/testimoni" className="hover:text-zinc-100 transition-colors">
+              Testimoni
+            </Link>
           </div>
         </div>
 
         {/* Tengah: Search Bar Minimalis */}
-        <div className="relative hidden sm:flex flex-1 max-w-sm">
-          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+        <div className="relative hidden sm:flex flex-1 max-w-md">
+          <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
           <input
             type="text"
             placeholder="Cari item atau game..."
             value={searchQuery}
             onChange={handleSearchChange}
-            className="w-full h-9 pl-9 pr-8 text-xs bg-zinc-900/70 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-zinc-600 transition-colors"
+            className="w-full h-10 pl-10 pr-8 text-sm bg-zinc-900/70 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-zinc-600 transition-colors"
           />
           {searchQuery && (
             <button
@@ -114,7 +117,7 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200"
               aria-label="Clear search"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -133,7 +136,7 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
           {displayUser?.role === "Admin" && (
             <Link
               href="/dashboard"
-              className="hidden sm:flex h-9 px-2.5 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors items-center gap-1.5 text-xs font-poppins-medium"
+              className="hidden sm:flex h-10 px-3 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors items-center gap-1.5 text-sm font-poppins-medium"
               title="Dashboard Admin"
             >
               <LayoutDashboard className="h-4 w-4" />
@@ -143,23 +146,23 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
 
           <Link
             href={displayUser ? "/profil" : "/login"}
-            className="h-9 px-2.5 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors flex items-center gap-1.5 text-xs font-poppins-medium"
+            className="h-9 sm:h-10 px-3 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors flex items-center gap-1.5 text-sm font-poppins-medium"
             title={displayUser ? `Profil ${displayUser.username}` : "Masuk"}
           >
             <UserCircle className="h-4 w-4" />
-            <span className="hidden md:inline max-w-[84px] truncate">
+            <span className="hidden md:inline max-w-[96px] truncate">
               {displayUser ? displayUser.username : "Masuk"}
             </span>
           </Link>
 
           <Link
             href={linked}
-            className="relative h-9 w-9 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 transition-colors flex items-center justify-center"
+            className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 transition-colors flex items-center justify-center"
             aria-label={iconName === "cart" ? "Keranjang" : "Beranda"}
           >
             <IconComponent className="h-[18px] w-[18px]" />
             {iconName === "cart" && totalCartCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 border-2 border-[#09090b] text-[10px] font-poppins-semi text-zinc-950 flex items-center justify-center tabular-nums leading-none">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-emerald-500 border-2 border-[#09090b] text-[11px] font-poppins-semi text-zinc-950 flex items-center justify-center tabular-nums leading-none">
                 {totalCartCount}
               </span>
             )}
@@ -169,32 +172,39 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
 
       {/* Mobile Navigation Dropdown */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-[#0e0e11] border-b border-zinc-800 px-4 py-3 space-y-1 text-xs font-poppins-medium">
+        <div className="lg:hidden bg-[#0e0e11] border-b border-zinc-800 px-4 py-3 space-y-1 text-sm font-poppins-medium">
           <Link
             href="/home"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-md text-zinc-200 hover:bg-zinc-900"
+            className="block px-3 py-2.5 rounded-md text-zinc-200 hover:bg-zinc-900"
           >
             Katalog Toko
           </Link>
           <Link
             href="/riwayat"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-md text-zinc-200 hover:bg-zinc-900"
+            className="block px-3 py-2.5 rounded-md text-zinc-200 hover:bg-zinc-900"
           >
             Live Pembelian
           </Link>
           <Link
+            href="/testimoni"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="block px-3 py-2.5 rounded-md text-zinc-200 hover:bg-zinc-900"
+          >
+            Testimoni
+          </Link>
+          <Link
             href="/cart"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-md text-zinc-200 hover:bg-zinc-900"
+            className="block px-3 py-2.5 rounded-md text-zinc-200 hover:bg-zinc-900"
           >
             Keranjang Belanja {totalCartCount > 0 ? `(${totalCartCount})` : ""}
           </Link>
           <Link
             href={displayUser ? "/profil" : "/login"}
             onClick={() => setIsMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-md text-zinc-200 hover:bg-zinc-900"
+            className="block px-3 py-2.5 rounded-md text-zinc-200 hover:bg-zinc-900"
           >
             {displayUser ? `Profil (${displayUser.username})` : "Masuk / Daftar"}
           </Link>
@@ -202,7 +212,7 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             <Link
               href="/dashboard"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-orange-400 hover:bg-zinc-900"
+              className="block px-3 py-2.5 rounded-md text-orange-400 hover:bg-zinc-900"
             >
               Dashboard Admin
             </Link>
@@ -223,7 +233,7 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             placeholder="Cari item atau game..."
             value={searchQuery}
             onChange={handleSearchChange}
-            className="w-full h-9 pl-9 pr-4 bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-zinc-600 text-xs"
+            className="w-full h-10 pl-9 pr-4 bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-zinc-600 text-sm"
           />
         </div>
         <button
