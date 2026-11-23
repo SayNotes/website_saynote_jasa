@@ -25,7 +25,7 @@ const Footer: React.FC = () => {
             Keranjang
           </Link>
           <Link href="/riwayat" className="hover:text-white transition-colors">
-            Lacak Pesanan
+            Live Pembelian
           </Link>
           <Link href="/testimoni" className="hover:text-white transition-colors">
             Testimoni

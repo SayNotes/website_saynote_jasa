@@ -4,11 +4,11 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Play,
   Pause,
-  ChevronLeft,
-  ChevronRight,
+  CaretLeft as ChevronLeft,
+  CaretRight as ChevronRight,
   ShoppingCart,
   Check,
-} from "lucide-react";
+} from "@phosphor-icons/react/dist/ssr";
 import { useAppDispatch, addToCart } from "@/store/ReduxProvider";
 
 interface FeaturedBannerProduct {

@@ -1,6 +1,6 @@
 import React from "react";
 import { InstantLink as Link } from "@/context/InstantNav";
-import { AlertTriangle } from "lucide-react";
+import { Warning as AlertTriangle } from "@phosphor-icons/react/dist/ssr";
 
 
 const ErrorPage: React.FC = () => {

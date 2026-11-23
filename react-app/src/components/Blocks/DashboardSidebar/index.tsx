@@ -1,19 +1,19 @@
 "use client";
 
 import React from "react";
+import type { Icon } from "@phosphor-icons/react";
 import {
-  LayoutDashboard,
+  SquaresFour as LayoutDashboard,
   ShoppingBag,
-  Gamepad2,
+  GameController as Gamepad2,
   Ticket,
-  MessageSquareQuote,
+  ChatCenteredText as MessageSquareQuote,
   Users,
-  Settings,
+  GearSix as Settings,
   X,
-  LogOut,
+  SignOut as LogOut,
   Power,
-  LucideIcon,
-} from "lucide-react";
+} from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import { useAppDispatch, logoutUser } from "@/store/ReduxProvider";
 
@@ -22,7 +22,7 @@ import { useAppDispatch, logoutUser } from "@/store/ReduxProvider";
 interface NavItem {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
 }
 
 const navItems: NavItem[] = [

@@ -1,5 +1,5 @@
 import React from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkle as Sparkles } from "@phosphor-icons/react/dist/ssr";
 
 interface TitleProps {
   children: React.ReactNode;

@@ -2,22 +2,22 @@
 
 import React, { useState, useEffect } from "react";
 import { InstantLink as Link } from "@/context/InstantNav";
+import type { Icon } from "@phosphor-icons/react";
 import {
-  Search,
+  MagnifyingGlass as Search,
   X,
   ShoppingCart,
-  Home,
+  House as Home,
   UserCircle,
-  LayoutDashboard,
-  LucideIcon,
-} from "lucide-react";
+  SquaresFour as LayoutDashboard,
+} from "@phosphor-icons/react/dist/ssr";
 import {
   useAppDispatch,
   useAppSelector,
   setSearchQuery,
 } from "@/store/ReduxProvider";
 
-const icons: Record<string, LucideIcon> = {
+const icons: Record<string, Icon> = {
   search: Search,
   close: X,
   cart: ShoppingCart,

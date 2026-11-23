@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import InputField from "@/components/Elements/InputField";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
-import { UserCircle, KeyRound } from "lucide-react";
+import { UserCircle, Key as KeyRound } from "@phosphor-icons/react/dist/ssr";
 import {
   useAppDispatch,
   useAppSelector,

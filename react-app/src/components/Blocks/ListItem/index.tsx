@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Item from "./Item";
 import ItemCheckout from "./ItemCheckout";
 import Title from "@/components/Elements/Title";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link } from "@/context/InstantNav";
 import {
   useAppDispatch,

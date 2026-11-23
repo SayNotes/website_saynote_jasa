@@ -1,5 +1,11 @@
 import React from "react";
-import { Users, ShoppingBag, Wallet, TrendingUp, LucideIcon } from "lucide-react";
+import type { Icon } from "@phosphor-icons/react";
+import {
+  Users,
+  ShoppingBag,
+  Wallet,
+  TrendUp as TrendingUp,
+} from "@phosphor-icons/react/dist/ssr";
 
 interface DashboardStatsProps {
   totalUsers?: number;
@@ -12,7 +18,7 @@ interface StatCard {
   label: string;
   value: string | number;
   sub: string;
-  icon: LucideIcon;
+  icon: Icon;
   iconColor: string;
 }
 

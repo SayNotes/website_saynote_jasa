@@ -24,8 +24,7 @@ const HomeLayout: React.FC = () => {
         </div>
       </section>
       <ListCategory />
-      <ListProduct title="Top Up & Bundle Populer" onlyPopular={true} />
-      <ListProduct title="Semua Katalog Item" />
+      <ListProduct />
       <FaqSection />
       <Footer />
     </>

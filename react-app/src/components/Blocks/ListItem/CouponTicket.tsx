@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Ticket, X, Check } from "lucide-react";
+import { Ticket, X, Check } from "@phosphor-icons/react/dist/ssr";
 import {
   CouponData,
   defaultCoupons,

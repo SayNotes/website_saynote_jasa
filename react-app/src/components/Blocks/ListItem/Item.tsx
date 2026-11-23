@@ -5,7 +5,7 @@ import ImageCart from "@/components/Elements/ImageCart";
 import LabelName from "@/components/Elements/LabelName";
 import ItemPrice from "./ItemPrice";
 import Quantity from "@/components/Elements/Quantity";
-import { Trash2 } from "lucide-react";
+import { Trash as Trash2 } from "@phosphor-icons/react/dist/ssr";
 
 interface ItemProps {
   id: number;

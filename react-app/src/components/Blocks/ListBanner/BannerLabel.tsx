@@ -1,5 +1,9 @@
 import React from "react";
-import { ChevronLeft, ChevronRight, Image } from "lucide-react";
+import {
+  CaretLeft as ChevronLeft,
+  CaretRight as ChevronRight,
+  Image,
+} from "@phosphor-icons/react/dist/ssr";
 
 interface BannerLabelProps {
   label: string;

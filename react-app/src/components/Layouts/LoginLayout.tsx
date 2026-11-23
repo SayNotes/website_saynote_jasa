@@ -2,7 +2,7 @@ import React from "react";
 import FormHeader from "@/components/Blocks/FormHeader";
 import FormLogin from "@/components/Blocks/FormLogin";
 import { InstantLink as Link } from "@/context/InstantNav";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 
 
 const LoginLayout: React.FC = () => {

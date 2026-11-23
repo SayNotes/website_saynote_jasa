@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ExternalLink, ShoppingBag, ArrowRight } from "lucide-react";
+import {
+  ArrowSquareOut as ExternalLink,
+  ShoppingBag,
+  ArrowRight,
+  GameController as Gamepad2,
+  Broadcast as Radio,
+} from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link } from "@/context/InstantNav";
 import {
   useAppDispatch,
@@ -61,8 +67,9 @@ const ListOption: React.FC = () => {
       {/* Daftar Pilihan Game */}
       <div className="bg-[#121215] border border-zinc-800 rounded-md p-3 flex flex-col gap-2 flex-none">
         <div className="flex items-center justify-between px-0.5">
-          <span className="text-xs font-poppins-semi text-zinc-200">
-            Pilih Game
+          <span className="inline-flex items-center gap-1.5 text-xs font-poppins-semi text-zinc-200">
+            <Gamepad2 className="w-3.5 h-3.5 text-blue-400" />
+            <span>Pilih Game</span>
           </span>
           {selected !== "Semua" && (
             <button
@@ -159,8 +166,9 @@ const ListOption: React.FC = () => {
         className="w-full flex-1 min-h-[140px] lg:min-h-0 bg-[#121215] border border-zinc-800 hover:border-blue-500 rounded-md p-2.5 flex flex-col gap-2 transition-colors group overflow-hidden"
       >
         <div className="flex items-center justify-between flex-none px-0.5">
-          <span className="text-[10px] font-poppins-semi text-emerald-400 uppercase tracking-wider">
-            Live Pembelian
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-poppins-semi text-emerald-400 uppercase tracking-wider">
+            <Radio className="w-3 h-3" />
+            <span>Live Pembelian</span>
           </span>
           <span className="inline-flex items-center gap-1 text-[10px] text-zinc-400 group-hover:text-blue-400 font-poppins-medium">
             <span>Riwayat</span>

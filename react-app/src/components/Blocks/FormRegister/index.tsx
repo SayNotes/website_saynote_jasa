@@ -4,7 +4,11 @@ import React, { useState } from "react";
 import InputField from "@/components/Elements/InputField";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
-import { UserCircle, KeyRound, Mail } from "lucide-react";
+import {
+  UserCircle,
+  Key as KeyRound,
+  EnvelopeSimple as Mail,
+} from "@phosphor-icons/react/dist/ssr";
 import { useAppDispatch, registerUser } from "@/store/ReduxProvider";
 
 const FormRegister: React.FC = () => {

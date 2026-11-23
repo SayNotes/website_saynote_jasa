@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { MessageCircle } from "lucide-react";
+import { WhatsappLogo as MessageCircle } from "@phosphor-icons/react/dist/ssr";
 import { useAppSelector } from "@/store/ReduxProvider";
 
 const FloatingWhatsApp: React.FC = () => {

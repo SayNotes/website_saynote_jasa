@@ -10,7 +10,7 @@ const nextConfig = {
   },
   outputFileTracingRoot: __dirname,
   experimental: {
-    optimizePackageImports: ["lucide-react"],
+    optimizePackageImports: ["@phosphor-icons/react", "lucide-react"],
   },
   images: {
     remotePatterns: [

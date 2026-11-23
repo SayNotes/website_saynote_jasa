@@ -10,6 +10,7 @@ import DashboardPage from "@/components/pages/DashboardPage";
 import TestimoniPage from "@/components/pages/TestimoniPage";
 import RiwayatPage from "@/components/pages/RiwayatPage";
 import ProfilePage from "@/components/pages/ProfilePage";
+import CategoryPage from "@/components/pages/CategoryPage";
 import FloatingWhatsApp from "@/components/Elements/FloatingWhatsApp";
 
 function ActiveView() {
@@ -31,6 +32,8 @@ function ActiveView() {
         return <RiwayatPage />;
       case "profil":
         return <ProfilePage />;
+      case "kategori":
+        return <CategoryPage />;
       case "home":
       default:
         return <HomePage />;

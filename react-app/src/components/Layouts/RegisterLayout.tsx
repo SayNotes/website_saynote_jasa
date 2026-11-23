@@ -2,7 +2,7 @@ import React from "react";
 import FormHeader from "@/components/Blocks/FormHeader";
 import FormRegister from "@/components/Blocks/FormRegister";
 import { InstantLink as Link } from "@/context/InstantNav";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 
 
 const RegisterLayout: React.FC = () => {

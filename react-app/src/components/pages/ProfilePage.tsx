@@ -6,15 +6,15 @@ import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
 import {
   UserCircle,
-  Save,
-  LogOut,
-  CheckCircle2,
+  FloppyDisk as Save,
+  SignOut as LogOut,
+  CheckCircle as CheckCircle2,
   Clock,
   XCircle,
-  LayoutDashboard,
-  Gamepad2,
-  ReceiptText,
-} from "lucide-react";
+  SquaresFour as LayoutDashboard,
+  GameController as Gamepad2,
+  Receipt as ReceiptText,
+} from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import {
   useAppDispatch,
@@ -247,7 +247,7 @@ const ProfilePage: React.FC = () => {
                     href="/riwayat"
                     className="text-xs text-blue-400 hover:text-blue-300 font-poppins-medium"
                   >
-                    Lacak Semua Transaksi →
+                    Lihat Live Pembelian →
                   </Link>
                 </div>
 

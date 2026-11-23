@@ -8,20 +8,21 @@ import DashboardTable, { DashboardUser } from "@/components/Blocks/DashboardTabl
 import DashboardChart from "@/components/Blocks/DashboardChart";
 import {
   Plus,
-  Trash2,
-  CheckCircle2,
+  Trash as Trash2,
+  CheckCircle as CheckCircle2,
   Clock,
   XCircle,
-  Save,
-  Gamepad2,
+  FloppyDisk as Save,
+  GameController as Gamepad2,
   Lock,
-  Pencil,
-  Download,
+  PencilSimple as Pencil,
+  DownloadSimple as Download,
   Star,
-  Upload,
+  UploadSimple as Upload,
   Ticket,
-  MessageSquareQuote,
-} from "lucide-react";
+  ChatCenteredText as MessageSquareQuote,
+  Info,
+} from "@phosphor-icons/react/dist/ssr";
 import {
   useAppDispatch,
   useAppSelector,
@@ -160,6 +161,8 @@ const DashboardLayout: React.FC = () => {
     stock: number;
     image: string;
     popular: boolean;
+    hasDetail: boolean;
+    detailInfo: string;
   }>({
     name: "",
     game: "Arknights: Endfield",
@@ -168,6 +171,8 @@ const DashboardLayout: React.FC = () => {
     stock: 100,
     image: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
     popular: false,
+    hasDetail: false,
+    detailInfo: "",
   });
 
   const [newUser, setNewUser] = useState({
@@ -199,6 +204,8 @@ const DashboardLayout: React.FC = () => {
       stock: 100,
       image: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
       popular: false,
+      hasDetail: false,
+      detailInfo: "",
     });
     setShowProductModal(true);
   };
@@ -213,6 +220,8 @@ const DashboardLayout: React.FC = () => {
       stock: prod.stock,
       image: prod.image,
       popular: Boolean(prod.popular),
+      hasDetail: Boolean(prod.hasDetail),
+      detailInfo: prod.detailInfo || "",
     });
     setShowProductModal(true);
   };
@@ -230,6 +239,8 @@ const DashboardLayout: React.FC = () => {
       stock: Number(productForm.stock) || 0,
       image: productForm.image,
       popular: productForm.popular,
+      hasDetail: productForm.hasDetail,
+      detailInfo: productForm.detailInfo.trim() || undefined,
     };
 
     if (editingProductId !== null) {
@@ -240,6 +251,26 @@ const DashboardLayout: React.FC = () => {
 
     setShowProductModal(false);
     setActiveTab("products");
+  };
+
+  const handleToggleProductDetail = (prod: ManagedProduct) => {
+    if (!prod.hasDetail && !prod.detailInfo?.trim()) {
+      setEditingProductId(prod.id);
+      setProductForm({
+        name: prod.name,
+        game: prod.game,
+        category: prod.category,
+        price: String(prod.price),
+        stock: prod.stock,
+        image: prod.image,
+        popular: Boolean(prod.popular),
+        hasDetail: true,
+        detailInfo: "",
+      });
+      setShowProductModal(true);
+      return;
+    }
+    dispatch(updateProduct({ ...prod, hasDetail: !prod.hasDetail }));
   };
 
   const handleAdjustStock = (prod: ManagedProduct, delta: number) => {
@@ -822,22 +853,44 @@ const DashboardLayout: React.FC = () => {
                             <Gamepad2 className="w-3 h-3 flex-shrink-0" />
                             {prod.game}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => handleTogglePopular(prod)}
-                            className={`p-1 rounded-sm border text-[10px] transition-colors ${
-                              prod.popular
-                                ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
-                                : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-amber-400"
-                            }`}
-                            title={
-                              prod.popular
-                                ? "Produk Populer (klik untuk lepas)"
-                                : "Tandai sebagai Populer"
-                            }
-                          >
-                            <Star className="w-3 h-3 fill-current" />
-                          </button>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleProductDetail(prod)}
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm border text-[10px] font-poppins-medium transition-colors ${
+                                prod.hasDetail
+                                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
+                                  : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-zinc-200"
+                              }`}
+                              title={
+                                prod.hasDetail
+                                  ? "Detail Produk Aktif (klik untuk nonaktifkan)"
+                                  : "Aktifkan Detail Tambahan Produk"
+                              }
+                            >
+                              <Info className="w-3 h-3" />
+                              <span>{prod.hasDetail ? "Detail ON" : "Detail OFF"}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePopular(prod)}
+                              className={`p-1 rounded-sm border text-[10px] transition-colors ${
+                                prod.popular
+                                  ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
+                                  : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-amber-400"
+                              }`}
+                              title={
+                                prod.popular
+                                  ? "Produk Populer (klik untuk lepas)"
+                                  : "Tandai sebagai Populer"
+                              }
+                            >
+                              <Star
+                                className="w-3 h-3"
+                                weight={prod.popular ? "fill" : "regular"}
+                              />
+                            </button>
+                          </div>
                         </div>
                         <h3 className="text-sm font-poppins-semi text-zinc-100 truncate">
                           {prod.name}
@@ -1357,9 +1410,10 @@ const DashboardLayout: React.FC = () => {
                             {Array.from({ length: 5 }).map((_, i) => (
                               <Star
                                 key={i}
+                                weight={i < t.rating ? "fill" : "regular"}
                                 className={`w-3 h-3 ${
                                   i < t.rating
-                                    ? "fill-amber-400 text-amber-400"
+                                    ? "text-amber-400"
                                     : "text-zinc-700"
                                 }`}
                               />
@@ -1428,7 +1482,7 @@ const DashboardLayout: React.FC = () => {
       {/* Modal Tambah / Edit Produk */}
       {showProductModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#121215] border border-zinc-800 rounded-md p-6 max-w-md w-full shadow-2xl">
+          <div className="bg-[#121215] border border-zinc-800 rounded-md p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
             <h3 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-4">
               {editingProductId !== null
                 ? "Edit Paket Produk"
@@ -1601,6 +1655,56 @@ const DashboardLayout: React.FC = () => {
                     />
                   </div>
                 </div>
+              </div>
+
+              {/* Opsi ON/OFF Detail Tambahan Produk */}
+              <div className="p-3 rounded-md bg-zinc-950 border border-zinc-800 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-poppins-medium text-zinc-100 flex items-center gap-1.5">
+                      <Info className="w-3.5 h-3.5 text-blue-400" />
+                      <span>Tambahkan Detail Produk (Opsional)</span>
+                    </p>
+                    <p className="text-[10px] text-zinc-500">
+                      Jika aktif, produk menampilkan popup informasi tambahan saat diklik.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={productForm.hasDetail}
+                    onClick={() =>
+                      setProductForm({
+                        ...productForm,
+                        hasDetail: !productForm.hasDetail,
+                      })
+                    }
+                    className={`w-10 h-5 rounded-full transition-colors relative flex-shrink-0 ${
+                      productForm.hasDetail ? "bg-blue-600" : "bg-zinc-700"
+                    }`}
+                  >
+                    <span
+                      className={`block w-4 h-4 rounded-full bg-white transition-transform absolute top-0.5 ${
+                        productForm.hasDetail ? "translate-x-5" : "translate-x-0.5"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {productForm.hasDetail && (
+                  <textarea
+                    rows={3}
+                    placeholder="Tulis detail bonus, estimasi proses, atau syarat produk ini..."
+                    value={productForm.detailInfo}
+                    onChange={(e) =>
+                      setProductForm({
+                        ...productForm,
+                        detailInfo: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                  />
+                )}
               </div>
 
               <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">

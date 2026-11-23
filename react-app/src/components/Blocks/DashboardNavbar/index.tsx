@@ -1,7 +1,13 @@
 "use client";
 
 import React from "react";
-import { Bell, UserCircle, Menu, Search, Plus } from "lucide-react";
+import {
+  Bell,
+  UserCircle,
+  List as Menu,
+  MagnifyingGlass as Search,
+  Plus,
+} from "@phosphor-icons/react/dist/ssr";
 
 const tabTitles: Record<string, string> = {
   overview: "Dashboard Overview",

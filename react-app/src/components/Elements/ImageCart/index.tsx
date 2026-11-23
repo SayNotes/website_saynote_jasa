@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 interface ImageCartProps {
   images?: string;
@@ -10,9 +10,14 @@ const ImageCart: React.FC<ImageCartProps> = ({ images }) => {
   const [imgSrc, setImgSrc] = useState<string>(images || "/images/image.png");
   const [hasError, setHasError] = useState<boolean>(false);
 
+  useEffect(() => {
+    setImgSrc(images || "/images/image.png");
+    setHasError(false);
+  }, [images]);
+
   const handleError = () => {
     if (!hasError) {
-      setImgSrc("/images/default.jpg");
+      setImgSrc("/images/image.png");
       setHasError(true);
     }
   };
@@ -23,7 +28,7 @@ const ImageCart: React.FC<ImageCartProps> = ({ images }) => {
         src={imgSrc}
         alt="Product"
         className={`w-full h-full object-cover ${
-          hasError ? "opacity-40" : "opacity-100"
+          hasError ? "opacity-60" : "opacity-100"
         }`}
         onError={handleError}
       />

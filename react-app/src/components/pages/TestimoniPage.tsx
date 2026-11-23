@@ -7,12 +7,12 @@ import Title from "@/components/Elements/Title";
 import {
   Star,
   ArrowLeft,
-  ExternalLink,
+  ArrowSquareOut as ExternalLink,
   Plus,
-  Upload,
+  UploadSimple as Upload,
   X,
-  CheckCircle2,
-} from "lucide-react";
+  CheckCircle as CheckCircle2,
+} from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link } from "@/context/InstantNav";
 import {
   useAppDispatch,
@@ -238,9 +238,10 @@ const TestimoniPage: React.FC = () => {
                       aria-label={`Beri ${star} bintang`}
                     >
                       <Star
+                        weight={star <= form.rating ? "fill" : "regular"}
                         className={`w-5 h-5 ${
                           star <= form.rating
-                            ? "fill-amber-400 text-amber-400"
+                            ? "text-amber-400"
                             : "text-zinc-700"
                         }`}
                       />
@@ -335,9 +336,10 @@ const TestimoniPage: React.FC = () => {
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star
                         key={i}
+                        weight={i < t.rating ? "fill" : "regular"}
                         className={`w-3.5 h-3.5 ${
                           i < t.rating
-                            ? "fill-amber-400 text-amber-400"
+                            ? "text-amber-400"
                             : "text-zinc-700"
                         }`}
                       />

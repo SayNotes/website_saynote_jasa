@@ -16,15 +16,18 @@ export type AppView =
   | "dashboard"
   | "testimoni"
   | "riwayat"
-  | "profil";
+  | "profil"
+  | "kategori";
 
 interface NavContextType {
   view: AppView;
+  query: string;
   navigate: (to: string) => void;
 }
 
 const NavContext = createContext<NavContextType>({
   view: "home",
+  query: "",
   navigate: () => {},
 });
 
@@ -39,6 +42,7 @@ function pathToView(pathname: string): AppView {
   if (clean === "/testimoni") return "testimoni";
   if (clean === "/riwayat") return "riwayat";
   if (clean === "/profil") return "profil";
+  if (clean === "/kategori") return "kategori";
   return "home";
 }
 
@@ -57,11 +61,15 @@ export function InstantRouterProvider({
     return "home";
   });
 
+  const [query, setQuery] = useState<string>("");
+
   useEffect(() => {
     setView(pathToView(window.location.pathname));
+    setQuery(window.location.search || "");
 
     const handlePopState = () => {
       setView(pathToView(window.location.pathname));
+      setQuery(window.location.search || "");
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -69,18 +77,23 @@ export function InstantRouterProvider({
 
   const navigate = useCallback((to: string) => {
     const targetView = pathToView(to);
+    const searchIndex = to.indexOf("?");
+    const search = searchIndex !== -1 ? to.slice(searchIndex) : "";
     setView(targetView);
+    setQuery(search);
     if (typeof window !== "undefined") {
-      const targetPath = targetView === "home" && to === "/" ? "/" : `/${targetView}`;
-      if (window.location.pathname !== targetPath) {
-        window.history.pushState({}, "", targetPath);
+      const basePath =
+        targetView === "home" && to === "/" ? "/" : `/${targetView}`;
+      const targetUrl = `${basePath}${search}`;
+      if (`${window.location.pathname}${window.location.search}` !== targetUrl) {
+        window.history.pushState({}, "", targetUrl);
       }
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
   }, []);
 
   return (
-    <NavContext.Provider value={{ view, navigate }}>
+    <NavContext.Provider value={{ view, query, navigate }}>
       {children}
     </NavContext.Provider>
   );

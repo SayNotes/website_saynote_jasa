@@ -1,0 +1,167 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Header from "@/components/Blocks/Header";
+import Footer from "@/components/Blocks/Footer";
+import Product from "@/components/Blocks/ListProduct/Product";
+import {
+  ArrowLeft,
+  MagnifyingGlass as Search,
+  X,
+} from "@phosphor-icons/react/dist/ssr";
+import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
+import { useAppSelector } from "@/store/ReduxProvider";
+import { storeProducts } from "@/data/products";
+
+const CategoryPage: React.FC = () => {
+  const { query } = useInstantNav();
+  const reduxProducts = useAppSelector((s) => s.catalog.products);
+  const [mounted, setMounted] = useState(false);
+  const [gameFilter, setGameFilter] = useState("Semua");
+  const [localSearch, setLocalSearch] = useState("");
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const products = mounted ? reduxProducts : storeProducts;
+
+  const params = new URLSearchParams(query);
+  const categoryName = params.get("c") || "Express Supply Pass";
+
+  useEffect(() => {
+    setGameFilter("Semua");
+    setLocalSearch("");
+  }, [categoryName]);
+
+  const categoryProducts = products.filter((p) => p.category === categoryName);
+
+  const availableGames = Array.from(
+    new Set(categoryProducts.map((p) => p.game))
+  );
+
+  const filtered = categoryProducts.filter((p) => {
+    const matchGame = gameFilter === "Semua" || p.game === gameFilter;
+    const q = localSearch.trim().toLowerCase();
+    const matchSearch =
+      !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.game.toLowerCase().includes(q);
+    return matchGame && matchSearch;
+  });
+
+  return (
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between">
+      <Header linked="/cart" iconName="cart" />
+
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6">
+        {/* Header Khusus Kategori */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800 rounded-md p-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-1 h-8 bg-blue-500 rounded-sm flex-shrink-0" />
+            <div className="min-w-0">
+              <p className="text-[10px] uppercase tracking-wider text-zinc-500 font-poppins-medium">
+                Kategori Produk
+              </p>
+              <h1 className="text-base sm:text-xl font-poppins-semi text-white truncate">
+                {categoryName}
+              </h1>
+            </div>
+            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-sm bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 font-poppins-medium">
+              {categoryProducts.length} produk
+            </span>
+          </div>
+
+          <Link
+            href="/home"
+            className="ui-btn-secondary h-9 px-3.5 text-xs gap-1.5"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+
+        {/* Filter Pencarian & Game Khusus Kategori Ini */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
+              placeholder={`Cari di kategori ${categoryName}...`}
+              className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-blue-500"
+            />
+            {localSearch && (
+              <button
+                type="button"
+                onClick={() => setLocalSearch("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                aria-label="Hapus pencarian"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {availableGames.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {["Semua", ...availableGames].map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGameFilter(g)}
+                  className={`px-3 py-1.5 rounded-md text-xs border font-poppins-medium transition-colors ${
+                    gameFilter === g
+                      ? "bg-blue-600 border-blue-500 text-white"
+                      : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700"
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Grid Penuh Produk Khusus Kategori Ini */}
+        {filtered.length === 0 ? (
+          <div className="bg-[#121215] border border-zinc-800 rounded-md p-10 text-center space-y-3">
+            <p className="text-xs sm:text-sm text-zinc-400">
+              Belum ada produk yang cocok di kategori{" "}
+              <span className="text-white font-poppins-medium">
+                {categoryName}
+              </span>
+              .
+            </p>
+            <Link href="/home" className="ui-btn-primary h-9 px-4 text-xs">
+              Lihat Kategori Lain
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+            {filtered.map((product) => (
+              <Product
+                key={product.id}
+                id={product.id}
+                game={product.game}
+                category={product.category}
+                image={product.image}
+                price={product.price}
+                hasDetail={product.hasDetail}
+                detailInfo={product.detailInfo}
+                fullWidth
+              >
+                {product.name}
+              </Product>
+            ))}
+          </div>
+        )}
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default CategoryPage;

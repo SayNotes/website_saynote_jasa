@@ -6,7 +6,7 @@ import CouponTicketSection, {
   CouponData,
   calculateCouponDiscount,
 } from "./CouponTicket";
-import { MessageCircle, UserCheck } from "lucide-react";
+import { WhatsappLogo as MessageCircle, UserCheck } from "@phosphor-icons/react/dist/ssr";
 import {
   CartItemState,
   useAppDispatch,

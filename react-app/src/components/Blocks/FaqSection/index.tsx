@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, HelpCircle, ShieldCheck, Zap, Ticket, Search } from "lucide-react";
+import {
+  CaretDown as ChevronDown,
+  Question as HelpCircle,
+  ShieldCheck,
+  Lightning as Zap,
+  Ticket,
+  MagnifyingGlass as Search,
+} from "@phosphor-icons/react/dist/ssr";
 
 const steps = [
   {
