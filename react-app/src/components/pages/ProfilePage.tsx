@@ -286,7 +286,7 @@ const ProfilePage: React.FC = () => {
                               <p className="text-zinc-100">{o.item}</p>
                               <p className="text-[10px] text-zinc-500">
                                 {o.game}
-                                {o.couponCode ? ` • Kupon ${o.couponCode}` : ""}
+                                {o.couponCode ? ` — Kupon ${o.couponCode}` : ""}
                               </p>
                             </td>
                             <td className="py-3 px-4 text-zinc-400">

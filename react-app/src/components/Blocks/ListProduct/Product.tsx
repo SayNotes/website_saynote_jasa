@@ -2,18 +2,10 @@
 
 import React, { useState } from "react";
 import ImageCart from "@/components/Elements/ImageCart";
-import LabelName from "@/components/Elements/LabelName";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import ProductPrice from "./ProductPrice";
 import { useAppDispatch, addToCart } from "@/store/ReduxProvider";
-import {
-  Check,
-  Info,
-  ShoppingBag,
-  X,
-  GameController as Gamepad2,
-  Tag,
-} from "@phosphor-icons/react/dist/ssr";
+import { Check, Info, ShoppingBag, X } from "@phosphor-icons/react/dist/ssr";
 
 interface ProductProps {
   id: number;
@@ -64,63 +56,50 @@ const Product: React.FC<ProductProps> = ({
   return (
     <>
       <div
-        className={`flex flex-col bg-[#121215] border border-zinc-800 hover:border-zinc-600 p-3 rounded-md transition-colors duration-150 justify-between gap-2.5 ${
-          fullWidth ? "w-full" : "flex-shrink-0 w-44 sm:w-48 md:w-52"
+        className={`flex flex-col bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 p-3 rounded-lg transition-colors duration-150 justify-between gap-3 ${
+          fullWidth ? "w-full" : "flex-shrink-0 w-44 sm:w-48 md:w-[212px]"
         }`}
       >
         <div
-          className={`flex flex-col gap-1 ${
+          className={`flex flex-col gap-2 ${
             canShowDetail ? "cursor-pointer" : ""
           }`}
           onClick={() => {
             if (canShowDetail) setShowDetailModal(true);
           }}
         >
-          <div className="relative">
-            <ImageCart images={image} />
-            {canShowDetail && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowDetailModal(true);
-                }}
-                title="Lihat detail produk"
-                aria-label={`Detail ${children}`}
-                className="absolute top-1.5 right-1.5 w-7 h-7 rounded-sm bg-[#09090b]/85 backdrop-blur-sm border border-zinc-700 hover:border-blue-500 text-zinc-200 hover:text-blue-400 flex items-center justify-center transition-colors"
-              >
-                <Info className="w-3.5 h-3.5" />
-              </button>
-            )}
+          <ImageCart images={image} />
+          <div className="space-y-0.5 text-left">
+            <p className="text-[11px] text-zinc-500 font-poppins-regular truncate">
+              {game}
+            </p>
+            <h3 className="text-xs sm:text-[13px] font-poppins-medium text-zinc-100 truncate">
+              {children}
+            </h3>
+            <div className="pt-0.5">
+              <ProductPrice>{price}</ProductPrice>
+            </div>
           </div>
-          <span className="inline-flex items-center gap-1 text-[10px] text-blue-400 font-poppins-medium mt-1 truncate">
-            <Gamepad2 className="w-3 h-3 flex-shrink-0" />
-            <span className="truncate">{game}</span>
-          </span>
-          <LabelName size="xs" classname="my-0">
-            {children}
-          </LabelName>
-          <ProductPrice>{price}</ProductPrice>
         </div>
 
-        <div className="flex items-center gap-1.5 mt-1">
+        <div className="flex items-center gap-1.5">
           <ButtonFit
             onClick={handleAdd}
             classname={`flex-1 h-9 text-xs font-poppins-medium rounded-md border transition-colors flex items-center justify-center gap-1.5 ${
               added
-                ? "bg-emerald-600 border-emerald-500 text-white"
-                : "bg-blue-600 hover:bg-blue-500 border-blue-500 text-white"
+                ? "bg-emerald-500 border-emerald-400 text-zinc-950 font-poppins-semi"
+                : "bg-zinc-800/90 hover:bg-zinc-100 border-zinc-700 hover:border-zinc-100 text-zinc-100 hover:text-zinc-950"
             }`}
           >
             {added ? (
               <>
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-3.5 h-3.5" weight="bold" />
                 <span>Ditambahkan</span>
               </>
             ) : (
               <>
                 <ShoppingBag className="w-3.5 h-3.5" />
-                <span>Tambahkan</span>
+                <span>Tambah</span>
               </>
             )}
           </ButtonFit>
@@ -129,9 +108,9 @@ const Product: React.FC<ProductProps> = ({
             <button
               type="button"
               onClick={() => setShowDetailModal(true)}
-              className="h-9 px-2.5 rounded-md bg-zinc-900 border border-zinc-800 hover:border-blue-500 text-zinc-300 hover:text-white transition-colors flex items-center justify-center flex-shrink-0"
+              className="h-8 sm:h-9 w-8 sm:w-9 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 transition-colors flex items-center justify-center flex-shrink-0"
               title="Informasi tambahan produk"
-              aria-label="Informasi tambahan produk"
+              aria-label={`Detail ${children}`}
             >
               <Info className="w-4 h-4" />
             </button>
@@ -139,7 +118,7 @@ const Product: React.FC<ProductProps> = ({
         </div>
       </div>
 
-      {/* Modal Informasi Tambahan Produk (hanya tampil jika diaktifkan di Dashboard) */}
+      {/* Modal Informasi Tambahan Produk */}
       {showDetailModal && canShowDetail && (
         <div
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
@@ -147,11 +126,11 @@ const Product: React.FC<ProductProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-md max-w-md w-full p-5 space-y-4 shadow-2xl text-left"
+            className="bg-[#121215] border border-zinc-800 rounded-lg max-w-md w-full p-5 space-y-4 shadow-2xl text-left"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 pb-3.5">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-14 h-14 rounded-sm overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+                <div className="w-14 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
                   <img
                     src={image || "/images/image.png"}
                     alt={children}
@@ -159,22 +138,14 @@ const Product: React.FC<ProductProps> = ({
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-blue-600/15 border border-blue-500/30 text-[10px] text-blue-300 font-poppins-medium">
-                      <Gamepad2 className="w-3 h-3" />
-                      {game}
-                    </span>
-                    {category && (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-400 font-poppins-medium">
-                        <Tag className="w-2.5 h-2.5" />
-                        {category}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-sm sm:text-base font-poppins-semi text-white leading-snug">
+                  <p className="text-[11px] text-zinc-400 font-poppins-medium truncate">
+                    {game}
+                    {category ? ` / ${category}` : ""}
+                  </p>
+                  <h3 className="text-sm sm:text-base font-poppins-semi text-white leading-snug mt-0.5">
                     {children}
                   </h3>
-                  <p className="text-xs sm:text-sm font-poppins-semi text-blue-400 mt-0.5">
+                  <p className="text-xs sm:text-sm font-poppins-semi text-zinc-200 mt-0.5 tabular-nums">
                     {formatIDR(price)}
                   </p>
                 </div>
@@ -183,19 +154,18 @@ const Product: React.FC<ProductProps> = ({
               <button
                 type="button"
                 onClick={() => setShowDetailModal(false)}
-                className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white flex-shrink-0"
+                className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white flex-shrink-0"
                 aria-label="Tutup detail"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-1.5">
-              <p className="text-[11px] font-poppins-semi uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-                <Info className="w-3.5 h-3.5 text-blue-400" />
-                <span>Informasi Produk</span>
+            <div className="space-y-2">
+              <p className="text-[11px] font-poppins-medium uppercase tracking-wider text-zinc-500">
+                Informasi Produk
               </p>
-              <div className="bg-zinc-950 border border-zinc-800 rounded-md p-3.5 text-xs text-zinc-200 leading-relaxed whitespace-pre-line">
+              <div className="bg-zinc-950 border border-zinc-800/90 rounded-md p-3.5 text-xs text-zinc-300 leading-relaxed whitespace-pre-line">
                 {detailInfo}
               </div>
             </div>
@@ -207,7 +177,7 @@ const Product: React.FC<ProductProps> = ({
                   handleAdd();
                   setShowDetailModal(false);
                 }}
-                className="flex-1 ui-btn-primary h-9 text-xs gap-1.5"
+                className="flex-1 h-9 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-poppins-semi inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>Tambah ke Keranjang</span>
@@ -215,7 +185,7 @@ const Product: React.FC<ProductProps> = ({
               <button
                 type="button"
                 onClick={() => setShowDetailModal(false)}
-                className="ui-btn-secondary h-9 px-4 text-xs"
+                className="h-9 px-4 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white text-xs font-poppins-medium transition-colors"
               >
                 Tutup
               </button>

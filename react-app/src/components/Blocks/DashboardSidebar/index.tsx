@@ -131,7 +131,7 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             <div className="flex items-center gap-2 mt-1">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
               <span className="text-zinc-200 font-poppins-medium">
-                Online • 3 Game Aktif
+                Online, 3 Game Aktif
               </span>
             </div>
           </div>

@@ -278,7 +278,7 @@ export const defaultTestimonials: TestimonialItem[] = [
     item: "Talos-II Pioneer Pass",
     rating: 5,
     comment: "Originium Prime aman & proses admin via WA super cepat.",
-    picture: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+    picture: "/images/endfield-icon.jpg",
     time: "15 menit lalu",
     status: "Approved",
   },
@@ -321,7 +321,7 @@ const defaultCartItems: CartItemState[] = [
     game: "Arknights: Endfield",
     price: 79000,
     qty: 1,
-    image: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+    image: "/images/endfield-icon.jpg",
   },
 ];
 
@@ -636,10 +636,16 @@ function StorageSync() {
   const [hydrated, setHydrated] = React.useState(false);
 
   useEffect(() => {
+    const migrateEndfieldImg = (raw: string) =>
+      raw.replaceAll(
+        "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+        "/images/endfield-icon.jpg"
+      );
+
     try {
       const savedCart = localStorage.getItem("saynote_cart");
       if (savedCart) {
-        dispatch(hydrateCart(JSON.parse(savedCart)));
+        dispatch(hydrateCart(JSON.parse(migrateEndfieldImg(savedCart))));
       }
       const savedProducts = localStorage.getItem("saynote_products");
       const savedConfig = localStorage.getItem("saynote_config");
@@ -653,14 +659,30 @@ function StorageSync() {
         savedOrders ||
         savedTestimonials
       ) {
+        const parsedProducts: ManagedProduct[] | undefined = savedProducts
+          ? (JSON.parse(migrateEndfieldImg(savedProducts)) as ManagedProduct[]).map(
+              (p) => {
+                if (typeof p.hasDetail === "boolean") return p;
+                const def = defaultManagedProducts.find((d) => d.id === p.id);
+                return def
+                  ? {
+                      ...p,
+                      hasDetail: def.hasDetail,
+                      detailInfo: def.detailInfo,
+                    }
+                  : p;
+              }
+            )
+          : undefined;
+
         dispatch(
           hydrateCatalog({
-            products: savedProducts ? JSON.parse(savedProducts) : undefined,
+            products: parsedProducts,
             config: savedConfig ? JSON.parse(savedConfig) : undefined,
             coupons: savedCoupons ? JSON.parse(savedCoupons) : undefined,
             orders: savedOrders ? JSON.parse(savedOrders) : undefined,
             testimonials: savedTestimonials
-              ? JSON.parse(savedTestimonials)
+              ? JSON.parse(migrateEndfieldImg(savedTestimonials))
               : undefined,
           })
         );

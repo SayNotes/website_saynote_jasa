@@ -106,7 +106,7 @@ const ScrollX: React.FC<ScrollXProps> = ({ children, classname = "" }) => {
             <button
               type="button"
               onClick={handleScrollLeft}
-              className="absolute -left-3 top-1/2 transform -translate-y-1/2 z-10 bg-zinc-900 border border-zinc-700 text-zinc-200 hover:bg-blue-600 hover:border-blue-500 hover:text-white rounded-md p-2 shadow-md transition-colors"
+              className="absolute -left-3 top-1/2 transform -translate-y-1/2 z-10 bg-zinc-900 border border-zinc-700 text-zinc-200 hover:bg-zinc-100 hover:border-zinc-100 hover:text-zinc-950 rounded-md p-2 shadow-md transition-colors"
               aria-label="Scroll left"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -117,7 +117,7 @@ const ScrollX: React.FC<ScrollXProps> = ({ children, classname = "" }) => {
             <button
               type="button"
               onClick={handleScrollRight}
-              className="absolute -right-3 top-1/2 transform -translate-y-1/2 z-10 bg-zinc-900 border border-zinc-700 text-zinc-200 hover:bg-blue-600 hover:border-blue-500 hover:text-white rounded-md p-2 shadow-md transition-colors"
+              className="absolute -right-3 top-1/2 transform -translate-y-1/2 z-10 bg-zinc-900 border border-zinc-700 text-zinc-200 hover:bg-zinc-100 hover:border-zinc-100 hover:text-zinc-950 rounded-md p-2 shadow-md transition-colors"
               aria-label="Scroll right"
             >
               <ChevronRight className="h-4 w-4" />

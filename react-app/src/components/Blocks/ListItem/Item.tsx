@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import ImageCart from "@/components/Elements/ImageCart";
-import LabelName from "@/components/Elements/LabelName";
 import ItemPrice from "./ItemPrice";
 import Quantity from "@/components/Elements/Quantity";
 import { Trash as Trash2 } from "@phosphor-icons/react/dist/ssr";
@@ -10,6 +9,7 @@ import { Trash as Trash2 } from "@phosphor-icons/react/dist/ssr";
 interface ItemProps {
   id: number;
   name: string;
+  game?: string;
   price: number;
   image?: string;
   initialQuantity?: number;
@@ -20,8 +20,9 @@ interface ItemProps {
 const Item: React.FC<ItemProps> = ({
   id,
   name,
+  game,
   price,
-  image = "/test.jpg",
+  image = "/images/image.png",
   initialQuantity = 1,
   onDelete,
   onQuantityChange,
@@ -35,24 +36,42 @@ const Item: React.FC<ItemProps> = ({
 
   return (
     <div
-      className={`bg-[#121215] border border-zinc-800 hover:border-zinc-700 rounded-md p-3.5 sm:p-4 transition-all duration-150 ${
+      className={`bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 rounded-lg p-3.5 sm:p-4 transition-all duration-150 ${
         isDeleting
           ? "opacity-0 translate-x-6 scale-95"
           : "opacity-100 translate-x-0"
       }`}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0">
+          <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] flex-shrink-0">
             <ImageCart images={image} />
           </div>
-          <div className="flex flex-col min-w-0 flex-1 gap-1">
-            <LabelName size="sm">{name}</LabelName>
-            <ItemPrice>{price}</ItemPrice>
+          <div className="flex flex-col min-w-0 flex-1 gap-0.5 text-left">
+            {game && (
+              <span className="text-[11px] text-zinc-500 font-poppins-regular truncate">
+                {game}
+              </span>
+            )}
+            <h3 className="text-xs sm:text-sm font-poppins-medium text-zinc-100 truncate">
+              {name}
+            </h3>
+            <div className="flex items-center gap-2 pt-1">
+              <ItemPrice>{price}</ItemPrice>
+              {initialQuantity > 1 && (
+                <span className="text-[11px] text-zinc-500 tabular-nums">
+                  (Subtotal Rp{" "}
+                  {new Intl.NumberFormat("id-ID").format(
+                    price * initialQuantity
+                  )}
+                  )
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-3 pt-2.5 sm:pt-0 border-t border-zinc-800 sm:border-t-0">
+        <div className="flex items-center justify-between sm:justify-end gap-2.5 pt-3 sm:pt-0 border-t border-zinc-800/80 sm:border-t-0 flex-shrink-0">
           <Quantity
             initialQuantity={initialQuantity}
             min={1}
@@ -61,7 +80,7 @@ const Item: React.FC<ItemProps> = ({
           <button
             type="button"
             onClick={handleDelete}
-            className="rounded-md w-9 h-9 bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-400 hover:text-white transition-colors flex items-center justify-center flex-shrink-0"
+            className="rounded-md w-9 h-9 bg-zinc-900 border border-zinc-800 hover:bg-rose-500/15 hover:border-rose-500/50 text-zinc-400 hover:text-rose-400 transition-colors flex items-center justify-center flex-shrink-0"
             aria-label="Hapus item"
           >
             <Trash2 className="w-4 h-4" />

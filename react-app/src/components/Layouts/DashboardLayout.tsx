@@ -89,7 +89,7 @@ const imagePresets = [
   },
   {
     label: "Arknights: Endfield",
-    url: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+    url: "/images/endfield-icon.jpg",
   },
   { label: "Default Item", url: "/images/image.png" },
 ];
@@ -169,7 +169,7 @@ const DashboardLayout: React.FC = () => {
     category: "Originium Prime",
     price: "",
     stock: 100,
-    image: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+    image: "/images/endfield-icon.jpg",
     popular: false,
     hasDetail: false,
     detailInfo: "",
@@ -202,7 +202,7 @@ const DashboardLayout: React.FC = () => {
       category: "Originium Prime",
       price: "",
       stock: 100,
-      image: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+      image: "/images/endfield-icon.jpg",
       popular: false,
       hasDetail: false,
       detailInfo: "",
@@ -1404,7 +1404,7 @@ const DashboardLayout: React.FC = () => {
                             </span>
                           </div>
                           <p className="text-[11px] text-blue-400">
-                            {t.game} • {t.item}
+                            {t.game} / {t.item}
                           </p>
                           <div className="flex items-center gap-0.5 my-1 text-amber-400">
                             {Array.from({ length: 5 }).map((_, i) => (

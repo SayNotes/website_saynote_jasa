@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Title from "@/components/Elements/Title";
 import Category from "./Category";
 import { useAppSelector } from "@/store/ReduxProvider";
 
@@ -9,13 +8,18 @@ const ListCategory: React.FC = () => {
   const selectedGame = useAppSelector((s) => s.filter.selectedGame);
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 gap-section">
-      <div className="gap-3.5 flex flex-col">
-        <Title>
-          {selectedGame === "Semua"
-            ? "Kategori Pilihan"
-            : `Kategori • ${selectedGame}`}
-        </Title>
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-7">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-sm sm:text-base font-poppins-semi text-zinc-100 tracking-tight flex items-baseline gap-2">
+            <span>{selectedGame === "Semua" ? "Kategori Pilihan" : "Kategori"}</span>
+            {selectedGame !== "Semua" && (
+              <span className="text-xs font-poppins-regular text-zinc-500">
+                {selectedGame}
+              </span>
+            )}
+          </h2>
+        </div>
         <Category />
       </div>
     </section>

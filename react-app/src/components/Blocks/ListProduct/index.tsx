@@ -71,28 +71,25 @@ const ListProduct: React.FC = () => {
   }
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 gap-section space-y-6">
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-10">
       {orderedCategories.map((categoryName) => {
         const categoryProducts = filteredProducts.filter(
           (p) => p.category === categoryName
         );
-        const labelTitle =
-          selectedGame !== "Semua"
-            ? `${categoryName} • ${selectedGame}`
-            : categoryName;
+        const labelTitle = categoryName;
 
         return (
-          <div key={categoryName} className="flex flex-col gap-3">
+          <div key={categoryName} className="flex flex-col gap-3.5">
             <ProductLabel
               categoryName={categoryName}
               count={categoryProducts.length}
               source={`/kategori?c=${encodeURIComponent(categoryName)}`}
-              actionLabel="Lihat Semua"
+              actionLabel="Lihat semua"
             >
               {labelTitle}
             </ProductLabel>
 
-            <ScrollX classname="gap-3 sm:gap-4 flex items-stretch w-full font-poppins-regular py-1">
+            <ScrollX classname="gap-3 sm:gap-4 flex items-stretch w-full font-poppins-regular py-0.5">
               {categoryProducts.map((product) => (
                 <Product
                   key={product.id}

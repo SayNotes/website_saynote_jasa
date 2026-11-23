@@ -39,7 +39,7 @@ const ListOption: React.FC = () => {
 
   const pic1 = "54795ec619ebda94c86d00184861c96f.webp";
   const pic2 = "e52da5a31de788599378924f0e639557.webp";
-  const pic3 = "the_herta_demo_transparent_by_taemuepuan_diylwj6.png";
+  const pic3 = "endfield-icon.jpg";
 
   const games: GameOption[] = [
     {
@@ -92,11 +92,11 @@ const ListOption: React.FC = () => {
                   onClick={() => dispatch(setSelectedGame(game.name))}
                   className={`relative overflow-hidden w-full px-2.5 py-2 rounded-md border flex items-center gap-2.5 transition-all duration-200 text-left ${
                     isSelected
-                      ? "border-violet-400/50 text-white shadow-[0_6px_20px_rgba(99,102,241,0.22)]"
+                      ? "border-orange-400/55 text-white shadow-[0_6px_20px_rgba(249,115,22,0.22)]"
                       : "bg-zinc-950/80 border-zinc-800/80 text-zinc-400 hover:bg-zinc-900/60 hover:border-zinc-700 hover:text-zinc-200"
                   }`}
                 >
-                  {/* Gradasi Matte Dark-Charcoal ke Indigo-Violet-Lilac seperti referensi kartu */}
+                  {/* Gradasi Matte Dark-Charcoal ke Oranye-Amber-Peach */}
                   {isSelected && (
                     <>
                       <span
@@ -104,16 +104,16 @@ const ListOption: React.FC = () => {
                         className="block absolute inset-0 pointer-events-none"
                         style={{
                           background:
-                            "linear-gradient(115deg, #0d0f15 0%, #171b26 38%, #272343 60%, #4c2fc9 78%, #8b5cf6 90%, #d4b8ff 100%)",
+                            "linear-gradient(115deg, #0d0e12 0%, #1b1614 38%, #3b1c0e 60%, #c2410c 78%, #f97316 90%, #fed7aa 100%)",
                         }}
                       />
-                      {/* Pendaran lembut lilac-violet di sisi kanan atas & aksen indigo halus di kiri bawah */}
+                      {/* Pendaran lembut peach-oranye di sisi kanan atas & aksen oranye hangat di kiri bawah */}
                       <span
                         aria-hidden="true"
                         className="block absolute inset-0 pointer-events-none"
                         style={{
                           background:
-                            "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(226, 204, 255, 0.82) 0%, rgba(139, 92, 246, 0.52) 38%, transparent 72%), radial-gradient(ellipse 48% 95% at 72% 0%, rgba(59, 68, 246, 0.55) 0%, transparent 65%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(79, 70, 229, 0.38) 0%, transparent 65%)",
+                            "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(254, 215, 170, 0.85) 0%, rgba(249, 115, 22, 0.55) 38%, transparent 72%), radial-gradient(ellipse 48% 95% at 72% 0%, rgba(234, 88, 12, 0.55) 0%, transparent 65%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(234, 88, 12, 0.34) 0%, transparent 65%)",
                         }}
                       />
                     </>

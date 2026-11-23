@@ -177,10 +177,10 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
   const bgPosY = 50 + (pointer.y - 50) * 0.22;
 
   return (
-    <div className="space-y-2.5 pt-3 border-t border-zinc-800 text-left">
+    <div className="space-y-3 pt-4 border-t border-zinc-800/80 text-left">
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-1.5 text-xs font-poppins-semi text-zinc-200">
-          <Ticket className="w-4 h-4 text-blue-400" />
+          <Ticket className="w-4 h-4 text-zinc-400" />
           <span>Kupon Diskon</span>
         </span>
         {appliedCoupon ? (

@@ -6,9 +6,8 @@ import { useAppSelector } from "@/store/ReduxProvider";
 const GAME_CHARACTER_IMAGES: Record<string, string> = {
   "Genshin Impact": "/images/54795ec619ebda94c86d00184861c96f.webp",
   "Honkai Star Rail": "/images/e52da5a31de788599378924f0e639557.webp",
-  "Arknights: Endfield":
-    "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
-  Semua: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+  "Arknights: Endfield": "/images/endfield-icon.jpg",
+  Semua: "/images/endfield-icon.jpg",
 };
 
 const BAYER_4X4 = [

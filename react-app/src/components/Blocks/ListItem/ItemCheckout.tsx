@@ -43,7 +43,6 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const [appliedCoupon, setAppliedCoupon] = useState<CouponData | null>(null);
   const [pendingInvoiceId, setPendingInvoiceId] = useState("");
 
-  // Isi otomatis UID & Server dari profil user jika tersimpan
   useEffect(() => {
     if (authUser?.savedUid && !uid) {
       setUid(authUser.savedUid);
@@ -60,7 +59,6 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const totalDiscount = promoDis + couponDis;
   const total = sub - totalDiscount < 0 ? 0 : sub - totalDiscount;
 
-  // Lepas kupon otomatis jika subtotal turun di bawah syarat minimal kupon
   useEffect(() => {
     if (appliedCoupon && sub < appliedCoupon.minSubtotal) {
       setAppliedCoupon(null);
@@ -166,9 +164,10 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#121215] border border-zinc-800 p-5 flex flex-col gap-4 rounded-md">
-      <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-        <h3 className="text-sm sm:text-base font-poppins-semi text-zinc-100 text-left">
+    <div className="w-full bg-[#111114] border border-zinc-800/90 p-5 flex flex-col gap-5 rounded-lg">
+      {/* Header Data Akun */}
+      <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
+        <h3 className="text-sm font-poppins-semi text-zinc-100 text-left">
           Data Akun & Ringkasan
         </h3>
         {authUser?.savedUid && (
@@ -178,52 +177,56 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
               setUid(authUser.savedUid || "");
               if (authUser.savedServer) setServer(authUser.savedServer);
             }}
-            className="inline-flex items-center gap-1 text-[10px] text-blue-400 hover:text-blue-300 font-poppins-medium"
+            className="inline-flex items-center gap-1 text-[11px] text-zinc-300 hover:text-white font-poppins-medium transition-colors"
             title="Isi dari profil tersimpan"
           >
-            <UserCheck className="w-3.5 h-3.5" />
+            <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
             <span>Isi dari Profil</span>
           </button>
         )}
       </div>
 
-      {/* Form UID & Server */}
-      <div className="space-y-3 text-left">
-        <div>
-          <label className="block text-xs text-zinc-400 mb-1">
-            User ID (UID) Game
-          </label>
-          <input
-            type="text"
-            value={uid}
-            onChange={(e) => {
-              setUid(e.target.value);
-              if (errorMsg) setErrorMsg("");
-            }}
-            placeholder="Contoh: 801234912"
-            className="w-full px-3 py-2 text-xs sm:text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
-          />
-        </div>
+      {/* Form UID & Server sejajar 2 kolom agar panel ringkas & tidak terlalu tinggi */}
+      <div className="space-y-2 text-left">
+        <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <div className="sm:col-span-3">
+            <label className="block text-[11px] text-zinc-400 mb-1">
+              User ID (UID) Game
+            </label>
+            <input
+              type="text"
+              value={uid}
+              onChange={(e) => {
+                setUid(e.target.value);
+                if (errorMsg) setErrorMsg("");
+              }}
+              placeholder="Contoh: 801234912"
+              className="w-full h-9 px-3 text-xs rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
+            />
+          </div>
 
-        <div>
-          <label className="block text-xs text-zinc-400 mb-1">
-            Server Region
-          </label>
-          <select
-            value={server}
-            onChange={(e) => setServer(e.target.value)}
-            className="w-full px-3 py-2 text-xs sm:text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-          >
-            <option value="Asia">Asia</option>
-            <option value="Global">Global (Arknights: Endfield)</option>
-            <option value="America">America</option>
-            <option value="Europe">Europe</option>
-            <option value="TW, HK, MO">TW, HK, MO</option>
-          </select>
+          <div className="sm:col-span-2">
+            <label className="block text-[11px] text-zinc-400 mb-1">
+              Server
+            </label>
+            <select
+              value={server}
+              onChange={(e) => setServer(e.target.value)}
+              className="w-full h-9 px-2.5 text-xs rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500 transition-colors"
+            >
+              <option value="Asia">Asia</option>
+              <option value="Global">Global</option>
+              <option value="America">America</option>
+              <option value="Europe">Europe</option>
+              <option value="TW, HK, MO">TW, HK, MO</option>
+            </select>
+          </div>
         </div>
 
         {errorMsg && (
-          <p className="text-xs text-rose-400 font-poppins-medium">{errorMsg}</p>
+          <p className="text-[11px] text-rose-400 font-poppins-medium">
+            {errorMsg}
+          </p>
         )}
       </div>
 
@@ -235,35 +238,39 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       />
 
       {/* Ringkasan Nominal */}
-      <div className="flex flex-col w-full font-poppins-regular gap-2.5 pt-3 border-t border-zinc-800">
+      <div className="flex flex-col w-full font-poppins-regular gap-2 pt-4 border-t border-zinc-800/80">
         <div className="flex justify-between items-center">
-          <span className="text-zinc-400 text-xs sm:text-sm">Sub Total</span>
-          <ItemPrice>{sub}</ItemPrice>
+          <span className="text-zinc-400 text-xs">Sub Total</span>
+          <ItemPrice className="text-zinc-200">{sub}</ItemPrice>
         </div>
-        <div className="flex justify-between items-center">
-          <span className="text-zinc-400 text-xs sm:text-sm">Diskon Promo</span>
-          <ItemPrice>{promoDis}</ItemPrice>
-        </div>
-        {appliedCoupon && couponDis > 0 && (
+        {promoDis > 0 && (
           <div className="flex justify-between items-center">
-            <span className="text-blue-400 text-xs sm:text-sm font-poppins-medium">
-              Kupon ({appliedCoupon.code})
-            </span>
-            <ItemPrice>{couponDis}</ItemPrice>
+            <span className="text-zinc-400 text-xs">Diskon Promo</span>
+            <ItemPrice negative className="text-emerald-400">
+              {promoDis}
+            </ItemPrice>
           </div>
         )}
-        <div className="flex justify-between items-center pt-3 border-t border-zinc-800 font-poppins-semi">
-          <span className="text-zinc-100 text-sm sm:text-base">
-            Total Pembayaran
-          </span>
-          <ItemPrice>{total}</ItemPrice>
+        {appliedCoupon && couponDis > 0 && (
+          <div className="flex justify-between items-center">
+            <span className="text-zinc-300 text-xs font-poppins-medium">
+              Kupon ({appliedCoupon.code})
+            </span>
+            <ItemPrice negative className="text-emerald-400">
+              {couponDis}
+            </ItemPrice>
+          </div>
+        )}
+        <div className="flex justify-between items-center pt-3 mt-1 border-t border-zinc-800/80 font-poppins-semi">
+          <span className="text-zinc-100 text-sm">Total Pembayaran</span>
+          <ItemPrice className="text-white text-base">{total}</ItemPrice>
         </div>
       </div>
 
       <button
         type="button"
         onClick={handleOpenCheckout}
-        className="ui-btn-primary h-10 w-full gap-2 text-sm"
+        className="ui-btn-primary h-10 w-full gap-2 text-xs sm:text-sm"
       >
         <MessageCircle className="w-4 h-4" />
         <span>Checkout via WhatsApp</span>
@@ -271,19 +278,23 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 
       {showModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/75 backdrop-blur-sm z-50 px-4">
-          <div className="bg-[#121215] border border-zinc-800 text-zinc-100 p-6 rounded-md shadow-xl max-w-sm w-full text-center">
+          <div className="bg-[#121215] border border-zinc-800 text-zinc-100 p-6 rounded-lg shadow-xl max-w-sm w-full text-center">
             <h4 className="text-base font-poppins-semi mb-1 text-white">
               Konfirmasi Pesanan
             </h4>
-            <p className="text-[11px] font-poppins-semi text-blue-400 mb-3">
-              Invoice: {pendingInvoiceId}
+            <p className="text-[11px] font-poppins-medium text-zinc-400 mb-3 tabular-nums">
+              Invoice: <span className="text-zinc-100">{pendingInvoiceId}</span>
             </p>
-            <p className="text-xs sm:text-sm text-zinc-400 mb-6">
+            <p className="text-xs sm:text-sm text-zinc-400 mb-6 leading-relaxed">
               Pesanan untuk UID{" "}
               <span className="text-zinc-100 font-poppins-semi">{uid}</span> (
-              {server}) akan dicatat ke Riwayat dan dikirim ke WhatsApp admin.
+              {server}) senilai{" "}
+              <span className="text-zinc-100 font-poppins-semi">
+                {formatIDR(total)}
+              </span>{" "}
+              akan dikirim ke WhatsApp admin.
             </p>
-            <div className="flex justify-center gap-3">
+            <div className="flex justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowModal(false)}

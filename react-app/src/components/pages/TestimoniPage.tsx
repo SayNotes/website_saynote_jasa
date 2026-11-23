@@ -24,8 +24,7 @@ import {
 const gameDefaultImages: Record<string, string> = {
   "Honkai Star Rail": "/images/e52da5a31de788599378924f0e639557.webp",
   "Genshin Impact": "/images/54795ec619ebda94c86d00184861c96f.webp",
-  "Arknights: Endfield":
-    "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+  "Arknights: Endfield": "/images/endfield-icon.jpg",
 };
 
 const TestimoniPage: React.FC = () => {
@@ -330,7 +329,7 @@ const TestimoniPage: React.FC = () => {
                     <span className="text-[11px] text-zinc-500">{t.time}</span>
                   </div>
                   <p className="text-xs text-blue-400 font-poppins-medium mt-0.5">
-                    {t.game} • {t.item}
+                    {t.game} / {t.item}
                   </p>
                   <div className="flex items-center gap-0.5 my-1.5 text-amber-400">
                     {Array.from({ length: 5 }).map((_, i) => (

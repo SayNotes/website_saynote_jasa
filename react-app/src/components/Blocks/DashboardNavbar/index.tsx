@@ -50,7 +50,7 @@ const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
             {tabTitles[activeTab] || "Dashboard Overview"}
           </h1>
           <p className="text-[11px] text-zinc-500 hidden sm:block">
-            Panel Admin Top-Up Genshin Impact • Honkai Star Rail • Arknights: Endfield
+            Panel Admin Top-Up Genshin Impact, Honkai Star Rail & Arknights: Endfield
           </p>
         </div>
       </div>

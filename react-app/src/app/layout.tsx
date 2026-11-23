@@ -22,7 +22,7 @@ const poppinsSemi = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "SAYNOTE TOP-UP | Honkai Star Rail • Genshin Impact • Arknights: Endfield",
+  title: "SAYNOTE TOP-UP | Honkai Star Rail, Genshin Impact & Arknights: Endfield",
   description: "Top-Up Game Instan dan Resmi",
 };
 
