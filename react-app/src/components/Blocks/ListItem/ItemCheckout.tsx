@@ -1,7 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ItemPrice from "./ItemPrice";
+import CouponTicketSection, {
+  CouponData,
+  calculateCouponDiscount,
+} from "./CouponTicket";
 import { MessageCircle } from "lucide-react";
 import { CartItemState, useAppDispatch, clearCart } from "@/store/ReduxProvider";
 
@@ -26,10 +30,20 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const [uid, setUid] = useState("");
   const [server, setServer] = useState("Asia");
   const [errorMsg, setErrorMsg] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponData | null>(null);
 
   const sub = Number(subTotal);
-  const dis = Number(discount);
-  const total = sub - dis < 0 ? 0 : sub - dis;
+  const promoDis = Number(discount);
+  const couponDis = calculateCouponDiscount(appliedCoupon, sub);
+  const totalDiscount = promoDis + couponDis;
+  const total = sub - totalDiscount < 0 ? 0 : sub - totalDiscount;
+
+  // Lepas kupon otomatis jika subtotal turun di bawah syarat minimal kupon
+  useEffect(() => {
+    if (appliedCoupon && sub < appliedCoupon.minSubtotal) {
+      setAppliedCoupon(null);
+    }
+  }, [sub, appliedCoupon]);
 
   const handleOpenCheckout = () => {
     if (!uid.trim()) {
@@ -50,7 +64,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       )
       .join("\n");
 
-    const message = [
+    const messageLines = [
       `Halo Admin SAYNOTE, saya ingin order Top-Up:`,
       ``,
       `*UID:* ${uid.trim()}`,
@@ -60,11 +74,20 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       itemLines,
       ``,
       `Sub Total: ${formatIDR(sub)}`,
-      `Diskon: -${formatIDR(dis)}`,
-      `*Total Bayar: ${formatIDR(total)}*`,
-    ].join("\n");
+      `Diskon Promo: -${formatIDR(promoDis)}`,
+    ];
 
-    return `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+    if (appliedCoupon && couponDis > 0) {
+      messageLines.push(
+        `Kupon (${appliedCoupon.code}): -${formatIDR(couponDis)}`
+      );
+    }
+
+    messageLines.push(`*Total Bayar: ${formatIDR(total)}*`);
+
+    return `https://wa.me/${waNumber}?text=${encodeURIComponent(
+      messageLines.join("\n")
+    )}`;
   };
 
   return (
@@ -113,6 +136,13 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         )}
       </div>
 
+      {/* Fitur Kupon Bentuk Tiket */}
+      <CouponTicketSection
+        subTotal={sub}
+        appliedCoupon={appliedCoupon}
+        onApplyCoupon={setAppliedCoupon}
+      />
+
       {/* Ringkasan Nominal */}
       <div className="flex flex-col w-full font-poppins-regular gap-2.5 pt-3 border-t border-zinc-800">
         <div className="flex justify-between items-center">
@@ -121,8 +151,16 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         </div>
         <div className="flex justify-between items-center">
           <span className="text-zinc-400 text-xs sm:text-sm">Diskon Promo</span>
-          <ItemPrice>{dis}</ItemPrice>
+          <ItemPrice>{promoDis}</ItemPrice>
         </div>
+        {appliedCoupon && couponDis > 0 && (
+          <div className="flex justify-between items-center">
+            <span className="text-blue-400 text-xs sm:text-sm font-poppins-medium">
+              Kupon ({appliedCoupon.code})
+            </span>
+            <ItemPrice>{couponDis}</ItemPrice>
+          </div>
+        )}
         <div className="flex justify-between items-center pt-3 border-t border-zinc-800 font-poppins-semi">
           <span className="text-zinc-100 text-sm sm:text-base">
             Total Pembayaran
@@ -147,7 +185,9 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
               Konfirmasi Pesanan
             </h4>
             <p className="text-xs sm:text-sm text-zinc-400 mb-6">
-              Pesanan untuk UID <span className="text-zinc-100 font-poppins-semi">{uid}</span> ({server}) akan dikirim ke WhatsApp admin.
+              Pesanan untuk UID{" "}
+              <span className="text-zinc-100 font-poppins-semi">{uid}</span> (
+              {server}) akan dikirim ke WhatsApp admin.
             </p>
             <div className="flex justify-center gap-3">
               <button
