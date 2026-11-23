@@ -54,7 +54,7 @@ function ActiveView() {
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
               {config.announcement ||
-                "Sistem top-up sedang dalam pemeliharaan sementara (update patch game). Silakan kembali beberapa saat lagi."}
+                "Slot joki sedang tutup sementara saat pemeliharaan patch game. Silakan hubungi admin WA atau kembali beberapa saat lagi."}
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2.5 pt-2">

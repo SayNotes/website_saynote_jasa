@@ -245,6 +245,8 @@ const ListOption: React.FC = () => {
               const dotColor =
                 live.status === "Completed"
                   ? "bg-emerald-400"
+                  : live.status === "InProgress"
+                  ? "bg-sky-400"
                   : live.status === "Cancelled"
                   ? "bg-rose-400"
                   : "bg-amber-400";

@@ -2,7 +2,6 @@
 
 import React from "react";
 import {
-  Bell,
   UserCircle,
   List as Menu,
   MagnifyingGlass as Search,
@@ -11,13 +10,14 @@ import {
 
 const tabTitles: Record<string, string> = {
   overview: "Dashboard Overview",
-  orders: "Manajemen Transaksi & Order",
-  products: "Katalog Produk & Game",
+  orders: "Order & Antrian Joki",
+  workers: "Tim Penjoki & Komisi",
+  products: "Katalog Layanan & Slot",
   banners: "Manajemen Banner Carousel",
   coupons: "Manajemen Kupon & Voucher",
-  testimonials: "Moderasi Testimoni Pembeli",
-  users: "Manajemen Pengguna",
-  settings: "Pengaturan Toko",
+  testimonials: "Moderasi Testimoni Pelanggan",
+  users: "Daftar Pelanggan",
+  settings: "Pengaturan Layanan Joki",
 };
 
 interface DashboardNavbarProps {
@@ -36,7 +36,7 @@ const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
   onQuickAdd,
 }) => {
   return (
-    <header className="bg-[#121215]/90 backdrop-blur-md border-b border-zinc-800 px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3 sticky top-0 z-30">
+    <header className="bg-[#111114]/90 backdrop-blur-md border-b border-zinc-800/90 px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3 sticky top-0 z-30">
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -47,11 +47,11 @@ const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
           <Menu className="h-5 w-5" />
         </button>
         <div>
-          <h1 className="text-base sm:text-lg font-poppins-semi text-zinc-100">
+          <h1 className="text-base sm:text-lg font-poppins-semi text-zinc-100 tracking-tight">
             {tabTitles[activeTab] || "Dashboard Overview"}
           </h1>
-          <p className="text-[11px] text-zinc-500 hidden sm:block">
-            Panel Admin Top-Up Genshin Impact, Honkai Star Rail & Arknights: Endfield
+          <p className="text-xs text-zinc-500 hidden sm:block">
+            Panel Operasional Jasa Joki Genshin Impact, Honkai Star Rail & Arknights: Endfield
           </p>
         </div>
       </div>
@@ -63,32 +63,23 @@ const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange?.(e.target.value)}
-            placeholder="Cari order, produk, user..."
-            className="pl-9 pr-3 py-1.5 text-xs bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-blue-500 w-56"
+            placeholder="Cari order, layanan, penjoki..."
+            className="h-9 pl-9 pr-3 text-xs sm:text-sm bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-zinc-500 w-60"
           />
         </div>
 
         <button
           type="button"
           onClick={onQuickAdd}
-          className="ui-btn-primary h-9 px-3 text-xs gap-1.5"
+          className="ui-btn-primary h-9 px-3.5 text-xs sm:text-sm gap-1.5"
         >
           <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">Tambah Produk</span>
+          <span className="hidden sm:inline">Layanan Baru</span>
         </button>
 
-        <button
-          type="button"
-          className="relative p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors"
-          aria-label="Notifications"
-        >
-          <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-blue-500" />
-        </button>
-
-        <div className="flex items-center space-x-2 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-md">
-          <UserCircle className="h-5 w-5 text-blue-400" />
-          <span className="text-xs font-poppins-medium text-zinc-200">
+        <div className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 px-3 h-9 rounded-md">
+          <UserCircle className="h-4 w-4 text-orange-400" />
+          <span className="text-xs sm:text-sm font-poppins-medium text-zinc-200">
             Admin
           </span>
         </div>

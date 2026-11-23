@@ -6,42 +6,42 @@ import { CaretDown as ChevronDown } from "@phosphor-icons/react/dist/ssr";
 const steps = [
   {
     num: "01",
-    title: "Pilih game & paket top-up",
-    desc: "Pilih game di panel atas lalu tambahkan nominal yang diinginkan ke keranjang.",
+    title: "Pilih game & paket layanan joki",
+    desc: "Pilih layanan joki (Rawat Akun, Endgame Clear, Eksplorasi, Story, atau Build) lalu masukkan ke keranjang.",
   },
   {
     num: "02",
-    title: "Masukkan UID & server",
-    desc: "Cukup isi User ID dan region server tanpa perlu membagikan password akun.",
+    title: "Isi UID, metode login & jam aman",
+    desc: "Tentukan jam aman main dan catatan khusus (mis. jangan pakai Fragile Resin / jangan gacha).",
   },
   {
     num: "03",
-    title: "Klaim kode kupon (opsional)",
-    desc: "Masukkan kode voucher pada tiket di keranjang untuk potongan harga otomatis.",
+    title: "Klaim kupon & konfirmasi via WA",
+    desc: "Kirim ringkasan order ke WhatsApp admin resmi untuk verifikasi pembayaran dan serah terima akses aman.",
   },
   {
     num: "04",
-    title: "Konfirmasi via WhatsApp",
-    desc: "Lanjutkan pembayaran ke admin WA dan item langsung diproses ke akunmu.",
+    title: "Pantau progres & bukti screenshot",
+    desc: "Cek persentase pengerjaan, catatan harian penjoki, dan screenshot before–after langsung di halaman Profil.",
   },
 ];
 
 const faqs = [
   {
-    q: "Bagaimana cara menemukan UID game saya?",
-    a: "Di Honkai Star Rail & Genshin Impact, UID terdiri dari 9 digit angka di pojok kanan bawah layar saat masuk game (atau di menu Profil). Di Arknights: Endfield, salin langsung dari kartu profil Endministrator.",
+    q: "Apakah jasa joki di SAYNOTE aman dan tanpa cheat?",
+    a: "100% dikerjakan manual oleh tim penjoki terverifikasi tanpa script, bot, atau program pihak ketiga. Kami juga tidak pernah menyentuh Primogem, Stellar Jade, atau item penting tanpa izin pemilik akun.",
   },
   {
-    q: "Berapa lama proses top-up masuk ke akun?",
-    a: "Rata-rata transaksi selesai dalam 1–5 menit setelah pembayaran terkonfirmasi oleh admin WhatsApp. Riwayat pesanan pribadi dapat dilihat di halaman Profil.",
+    q: "Apakah saya harus memasukkan password di website ini?",
+    a: "Tidak. Website ini tidak pernah meminta atau menyimpan password akun game kamu. Proses serah terima login/OTP hanya dilakukan langsung dengan admin resmi melalui WhatsApp saat jadwal joki dimulai.",
   },
   {
-    q: "Apakah top-up di sini aman dan legal?",
-    a: "100% aman dan resmi via UID & Server saja—kami tidak pernah meminta email atau password akun game kamu.",
+    q: "Bagaimana jika akun ingin saya mainkan saat joki berlangsung?",
+    a: "Kamu cukup cantumkan Jam Aman Login saat checkout (misal 22.00–07.00 WIB). Penjoki hanya login di jam tersebut dan akan konfirmasi sebelum masuk agar tidak tabrakan.",
   },
   {
-    q: "Bagaimana cara menggunakan kode kupon?",
-    a: "Buka halaman Keranjang, ketik kode kupon (misalnya WELCOME10 atau HSRHEMAT) pada kolom input di dalam kartu tiket, lalu klik Pakai.",
+    q: "Di mana saya bisa melihat progres dan bukti pengerjaan joki?",
+    a: "Setelah login ke akun SAYNOTE, buka halaman Profil. Setiap pesanan joki menampilkan status antrian, progress bar 0–100%, nama penjoki, catatan progres, dan screenshot hasil pengerjaan.",
   },
 ];
 
@@ -58,7 +58,7 @@ const FaqSection: React.FC = () => {
               Cara Order
             </p>
             <h2 className="text-xl sm:text-2xl font-poppins-semi text-zinc-100 tracking-tight">
-              Empat langkah cepat top-up.
+              Empat langkah cepat order joki.
             </h2>
           </div>
 

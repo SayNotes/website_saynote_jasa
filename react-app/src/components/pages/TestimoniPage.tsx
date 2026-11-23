@@ -110,9 +110,9 @@ const TestimoniPage: React.FC = () => {
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Title>Galeri Bukti & Testimoni</Title>
+            <Title>Galeri Bukti & Testimoni Joki</Title>
             <p className="text-sm text-zinc-400 mt-1">
-              Ulasan asli dari pembeli SAYNOTE Top-Up Store.
+              Ulasan dan bukti hasil pengerjaan asli dari pelanggan SAYNOTE JOKI.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -164,7 +164,7 @@ const TestimoniPage: React.FC = () => {
           <div className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
               <h3 className="text-base font-poppins-semi text-white">
-                Kirim Testimoni & Bukti Top-Up
+                Kirim Testimoni & Bukti Hasil Joki
               </h3>
               <button
                 type="button"
@@ -211,12 +211,12 @@ const TestimoniPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
-                  Item yang Dibeli
+                  Layanan Joki yang Dipesan
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Contoh: Express Supply Pass"
+                  placeholder="Contoh: Rawat Akun Bulanan / Abyss 36★"
                   value={form.item}
                   onChange={(e) => setForm({ ...form, item: e.target.value })}
                   className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
@@ -259,7 +259,7 @@ const TestimoniPage: React.FC = () => {
                 <textarea
                   rows={3}
                   required
-                  placeholder="Ceritakan pengalaman top-up kamu di sini..."
+                  placeholder="Ceritakan pengalaman order joki kamu di sini..."
                   value={form.comment}
                   onChange={(e) =>
                     setForm({ ...form, comment: e.target.value })

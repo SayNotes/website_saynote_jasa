@@ -31,7 +31,7 @@ const CategoryPage: React.FC = () => {
   const products = mounted ? reduxProducts : storeProducts;
 
   const params = new URLSearchParams(query);
-  const categoryName = params.get("c") || "Express Supply Pass";
+  const categoryName = params.get("c") || "Rawat Akun";
 
   useEffect(() => {
     setGameFilter("Semua");
@@ -177,6 +177,13 @@ const CategoryPage: React.FC = () => {
                 category={product.category}
                 image={product.image}
                 price={product.price}
+                estimatedTime={product.estimatedTime}
+                hasSlot={
+                  "hasSlot" in product && typeof product.hasSlot === "boolean"
+                    ? product.hasSlot
+                    : product.category === "Rawat Akun" ||
+                      product.estimatedTime.toLowerCase().includes("30 hari")
+                }
                 stock={
                   "stock" in product && typeof product.stock === "number"
                     ? product.stock

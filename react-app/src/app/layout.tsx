@@ -26,8 +26,8 @@ const poppins = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "SAYNOTE TOP-UP | Honkai Star Rail, Genshin Impact & Arknights: Endfield",
-  description: "Top-Up Game Instan dan Resmi",
+  title: "SAYNOTE JOKI | Jasa Joki Honkai Star Rail, Genshin Impact & Arknights: Endfield",
+  description: "Jasa Joki Game 100% Manual, Aman, & Transparan",
 };
 
 export default function RootLayout({

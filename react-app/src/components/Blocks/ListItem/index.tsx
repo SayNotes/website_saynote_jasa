@@ -104,7 +104,7 @@ const ListItem: React.FC = () => {
               Pesanan Berhasil Dibuat
             </h3>
             <p className="text-sm text-zinc-400 max-w-sm leading-relaxed">
-              Simpan kode invoice di bawah ini untuk memantau status top-up atau konfirmasi ke admin WhatsApp.
+              Simpan kode invoice di bawah ini untuk memantau progres joki di halaman Profil dan koordinasi login bersama admin WhatsApp.
             </p>
           </div>
 
@@ -137,6 +137,15 @@ const ListItem: React.FC = () => {
               </span>
             </div>
 
+            {completedOrder.order.loginMethod && (
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Login & Jam Aman</span>
+                <span className="text-zinc-100 font-poppins-medium text-right">
+                  {completedOrder.order.loginMethod} / {completedOrder.order.safePlayHours}
+                </span>
+              </div>
+            )}
+
             <div className="flex justify-between">
               <span className="text-zinc-400">Metode Bayar</span>
               <span className="text-zinc-100 font-poppins-medium">
@@ -145,7 +154,7 @@ const ListItem: React.FC = () => {
             </div>
 
             <div className="flex justify-between gap-4">
-              <span className="text-zinc-400">Item</span>
+              <span className="text-zinc-400">Layanan Joki</span>
               <span className="text-zinc-100 font-poppins-medium text-right">
                 {completedOrder.order.item}
               </span>

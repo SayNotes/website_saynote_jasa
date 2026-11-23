@@ -29,7 +29,9 @@ const ListProduct: React.FC = () => {
   const filteredProducts = products.filter((p) => {
     const matchGame = selectedGame === "Semua" || p.game === selectedGame;
     const matchCategory =
-      selectedCategory === "Semua Item" || p.category === selectedCategory;
+      selectedCategory === "Semua Layanan" ||
+      selectedCategory === "Semua Item" ||
+      p.category === selectedCategory;
     const matchSearch =
       !searchQuery ||
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -38,9 +40,9 @@ const ListProduct: React.FC = () => {
     return matchGame && matchCategory && matchSearch;
   });
 
-  // Kelompokkan produk per kategori secara berurutan ke bawah
+  // Kelompokkan layanan per kategori secara berurutan ke bawah
   const preferredOrder = (gameCategoriesMap["Semua"] || []).filter(
-    (c) => c !== "Semua Item"
+    (c) => c !== "Semua Layanan" && c !== "Semua Item"
   );
   const presentCategories = Array.from(
     new Set(filteredProducts.map((p) => p.category))
@@ -98,6 +100,13 @@ const ListProduct: React.FC = () => {
                   category={product.category}
                   image={product.image}
                   price={product.price}
+                  estimatedTime={product.estimatedTime}
+                  hasSlot={
+                    "hasSlot" in product && typeof product.hasSlot === "boolean"
+                      ? product.hasSlot
+                      : product.category === "Rawat Akun" ||
+                        product.estimatedTime.toLowerCase().includes("30 hari")
+                  }
                   stock={
                     "stock" in product && typeof product.stock === "number"
                       ? product.stock

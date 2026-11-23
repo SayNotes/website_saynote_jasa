@@ -11,9 +11,13 @@ import {
   CheckCircle as CheckCircle2,
   Clock,
   XCircle,
+  PlayCircle,
+  Hourglass,
   SquaresFour as LayoutDashboard,
   GameController as Gamepad2,
   Receipt as ReceiptText,
+  Images,
+  X,
 } from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import {
@@ -22,10 +26,52 @@ import {
   updateUserProfile,
   logoutUser,
   StoreOrder,
+  OrderStatus,
 } from "@/store/ReduxProvider";
 
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
+
+const renderStatusBadge = (status: OrderStatus) => {
+  if (status === "Completed") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 text-xs font-poppins-medium">
+        <CheckCircle2 className="w-3.5 h-3.5" weight="fill" />
+        Selesai
+      </span>
+    );
+  }
+  if (status === "InProgress") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-sky-500/10 border-sky-500/30 text-sky-400 text-xs font-poppins-medium">
+        <PlayCircle className="w-3.5 h-3.5" weight="fill" />
+        Dikerjakan
+      </span>
+    );
+  }
+  if (status === "Queued") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-amber-500/10 border-amber-500/30 text-amber-400 text-xs font-poppins-medium">
+        <Hourglass className="w-3.5 h-3.5" />
+        Antrian
+      </span>
+    );
+  }
+  if (status === "Cancelled") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-rose-500/10 border-rose-500/30 text-rose-400 text-xs font-poppins-medium">
+        <XCircle className="w-3.5 h-3.5" weight="fill" />
+        Batal
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-zinc-800 border-zinc-700 text-zinc-300 text-xs font-poppins-medium">
+      <Clock className="w-3.5 h-3.5" />
+      Menunggu Bayar
+    </span>
+  );
+};
 
 const ProfilePage: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -39,6 +85,9 @@ const ProfilePage: React.FC = () => {
   const [savedServer, setSavedServer] = useState("Asia");
   const [favoriteGame, setFavoriteGame] = useState("Honkai Star Rail");
   const [savedNotice, setSavedNotice] = useState(false);
+  const [proofModalOrder, setProofModalOrder] = useState<StoreOrder | null>(
+    null
+  );
 
   useEffect(() => {
     setMounted(true);
@@ -98,7 +147,7 @@ const ProfilePage: React.FC = () => {
               Masuk ke Akun Kamu
             </h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              Login untuk menyimpan UID & Server favorit agar checkout lebih cepat serta memantau riwayat pesanan pribadimu.
+              Login untuk menyimpan UID & Server favorit serta memantau progres joki dan bukti screenshot hasil pengerjaanmu secara real-time.
             </p>
             <div className="flex gap-3 pt-2">
               <Link href="/login" className="ui-btn-primary flex-1">
@@ -113,9 +162,9 @@ const ProfilePage: React.FC = () => {
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <Title>Profil Akun & Riwayat Pribadi</Title>
+                <Title>Profil Akun & Tracking Progres Joki</Title>
                 <p className="text-sm text-zinc-400 mt-1">
-                  Kelola UID favorit agar otomatis terisi saat checkout.
+                  Kelola UID favorit & pantau progres pengerjaan joki lengkap dengan bukti screenshot.
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -164,7 +213,9 @@ const ProfilePage: React.FC = () => {
                   className="space-y-3.5 text-sm"
                 >
                   <div>
-                    <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">Username</label>
+                    <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+                      Username
+                    </label>
                     <input
                       type="text"
                       value={username}
@@ -236,18 +287,18 @@ const ProfilePage: React.FC = () => {
                 </form>
               </div>
 
-              {/* Riwayat Pesanan Pribadi */}
+              {/* Tracking Progres Order Joki Pribadi */}
               <div className="lg:col-span-2 bg-[#121215] border border-zinc-800/90 rounded-xl overflow-hidden">
                 <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
                   <h3 className="text-base font-poppins-semi text-white flex items-center gap-2">
                     <ReceiptText className="w-4 h-4 text-zinc-400" />
-                    <span>Riwayat Pesanan Saya ({personalOrders.length})</span>
+                    <span>Order Joki Saya ({personalOrders.length})</span>
                   </h3>
                   <Link
                     href="/riwayat"
                     className="text-sm text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"
                   >
-                    Lihat Live Pembelian →
+                    Lihat Live Antrian →
                   </Link>
                 </div>
 
@@ -257,69 +308,110 @@ const ProfilePage: React.FC = () => {
                       <Gamepad2 className="w-5 h-5" />
                     </div>
                     <p className="text-sm text-zinc-400">
-                      Belum ada transaksi tercatat atas akun atau UID kamu.
+                      Belum ada order joki tercatat atas akun atau UID kamu.
                     </p>
-                    <Link href="/home" className="ui-btn-primary h-10 px-5 text-sm inline-flex">
-                      Mulai Top-Up
+                    <Link
+                      href="/home"
+                      className="ui-btn-primary h-10 px-5 text-sm inline-flex"
+                    >
+                      Order Joki Sekarang
                     </Link>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left text-zinc-200">
-                      <thead className="bg-zinc-900/70 text-xs uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
-                        <tr>
-                          <th className="py-3.5 px-4">Invoice</th>
-                          <th className="py-3.5 px-4">Game & Item</th>
-                          <th className="py-3.5 px-4">UID</th>
-                          <th className="py-3.5 px-4">Total</th>
-                          <th className="py-3.5 px-4">Status</th>
-                          <th className="py-3.5 px-4">Waktu</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-zinc-800">
-                        {personalOrders.map((o) => (
-                          <tr key={o.id} className="hover:bg-zinc-900/40">
-                            <td className="py-3.5 px-4 font-poppins-semi text-orange-400 tabular-nums">
-                              {o.id}
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <p className="text-zinc-100 font-poppins-medium">{o.item}</p>
+                  <div className="divide-y divide-zinc-800">
+                    {personalOrders.map((o) => {
+                      const pct = Math.max(0, Math.min(100, o.progress ?? 0));
+                      const hasProofs = Boolean(
+                        o.proofImages && o.proofImages.length > 0
+                      );
+
+                      return (
+                        <div key={o.id} className="p-5 space-y-3.5">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-0.5 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-poppins-semi text-orange-400 tabular-nums">
+                                  {o.id}
+                                </span>
+                                <span className="text-xs text-zinc-500">
+                                  {o.game} / UID {o.uid} ({o.server})
+                                </span>
+                              </div>
+                              <h4 className="text-base font-poppins-semi text-white">
+                                {o.item}
+                              </h4>
                               <p className="text-xs text-zinc-400">
-                                {o.game}
-                                {o.couponCode ? ` — Kupon ${o.couponCode}` : ""}
+                                {o.workerName
+                                  ? `Penjoki: ${o.workerName}`
+                                  : "Penjoki belum ditugaskan"}
+                                {o.deadline ? ` / ${o.deadline}` : ""}
                               </p>
-                            </td>
-                            <td className="py-3.5 px-4 text-zinc-300 tabular-nums">
-                              {o.uid} ({o.server})
-                            </td>
-                            <td className="py-3.5 px-4 font-poppins-semi text-white tabular-nums">
-                              {formatIDR(o.amount)}
-                            </td>
-                            <td className="py-3.5 px-4">
-                              {o.status === "Completed" ? (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 text-xs">
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                  Sukses
+                            </div>
+
+                            <div className="flex flex-col items-end gap-1.5">
+                              {renderStatusBadge(o.status)}
+                              <span className="text-sm font-poppins-semi text-white tabular-nums">
+                                {formatIDR(o.amount)}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Progress Bar Pengerjaan */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="text-zinc-400">
+                                Progres Pengerjaan
+                              </span>
+                              <span className="font-poppins-semi text-zinc-100 tabular-nums">
+                                {pct}%
+                              </span>
+                            </div>
+                            <div className="w-full h-2 rounded-full bg-zinc-900 border border-zinc-800 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all duration-300 ${
+                                  o.status === "Completed"
+                                    ? "bg-emerald-400"
+                                    : o.status === "Cancelled"
+                                    ? "bg-rose-500"
+                                    : "bg-sky-400"
+                                }`}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          {o.progressNote && (
+                            <p className="text-xs text-zinc-300 bg-zinc-950 border border-zinc-800/80 rounded-md px-3.5 py-2.5 leading-relaxed">
+                              <span className="text-zinc-500 font-poppins-medium">
+                                Update terbaru:{" "}
+                              </span>
+                              {o.progressNote}
+                            </p>
+                          )}
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-zinc-400">
+                            <span>
+                              {o.loginMethod
+                                ? `${o.loginMethod} / Jam aman: ${o.safePlayHours || "Bebas"}`
+                                : o.date}
+                            </span>
+
+                            {hasProofs && (
+                              <button
+                                type="button"
+                                onClick={() => setProofModalOrder(o)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 border border-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-100 font-poppins-medium transition-colors"
+                              >
+                                <Images className="w-3.5 h-3.5" />
+                                <span>
+                                  Lihat Bukti ({o.proofImages?.length})
                                 </span>
-                              ) : o.status === "Cancelled" ? (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-rose-500/10 border-rose-500/30 text-rose-400 text-xs">
-                                  <XCircle className="w-3.5 h-3.5" />
-                                  Batal
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-amber-500/10 border-amber-500/30 text-amber-400 text-xs">
-                                  <Clock className="w-3.5 h-3.5" />
-                                  Proses
-                                </span>
-                              )}
-                            </td>
-                            <td className="py-3.5 px-4 text-zinc-400 text-xs">
-                              {o.date}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -327,6 +419,59 @@ const ProfilePage: React.FC = () => {
           </>
         )}
       </main>
+
+      {/* Modal Bukti Screenshot Pengerjaan Joki */}
+      {proofModalOrder && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setProofModalOrder(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#121215] border border-zinc-800 rounded-xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
+              <div>
+                <h3 className="text-base sm:text-lg font-poppins-semi text-white">
+                  Bukti Progres — {proofModalOrder.id}
+                </h3>
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  {proofModalOrder.item} ({proofModalOrder.game})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProofModalOrder(null)}
+                className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                aria-label="Tutup bukti"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {proofModalOrder.progressNote && (
+              <p className="text-sm text-zinc-300 bg-zinc-950 border border-zinc-800 rounded-md p-3.5">
+                {proofModalOrder.progressNote}
+              </p>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(proofModalOrder.proofImages || []).map((img, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950 aspect-video"
+                >
+                  <img
+                    src={img}
+                    alt={`Bukti progres ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>

@@ -20,8 +20,8 @@ const Footer: React.FC = () => {
               className="h-5 object-contain opacity-90"
             />
             <p className="text-sm text-zinc-400 max-w-md leading-relaxed">
-              Top-up resmi via UID untuk Honkai Star Rail, Genshin Impact, dan
-              Arknights: Endfield.
+              Jasa joki 100% manual, aman, & transparan untuk Honkai Star Rail,
+              Genshin Impact, dan Arknights: Endfield.
             </p>
             <div className="flex items-center gap-4 pt-1 text-xs text-zinc-400">
               <button
@@ -92,38 +92,29 @@ const Footer: React.FC = () => {
             {legalModal === "terms" ? (
               <div className="space-y-3 text-sm text-zinc-300 leading-relaxed">
                 <p>
-                  1. Pembeli wajib memastikan <strong className="text-white font-semibold">User ID (UID)</strong> dan{" "}
-                  <strong className="text-white font-semibold">Server</strong> yang dimasukkan sudah benar sebelum
-                  melakukan pembayaran.
+                  1. Pemilik akun wajib mencantumkan <strong className="text-white font-semibold">UID, Server, Metode Login,</strong> dan{" "}
+                  <strong className="text-white font-semibold">Jam Aman Login</strong> secara jelas agar tidak terjadi tabrakan sesi.
                 </p>
                 <p>
-                  2. Transaksi yang sudah berhasil diproses ke UID tujuan tidak
-                  dapat dibatalkan atau dikembalikan (non-refundable).
+                  2. Selama status pesanan <strong className="text-white font-semibold">Sedang Dikerjakan</strong>, pemilik akun dimohon mengabari admin sebelum login mendadak.
                 </p>
                 <p>
-                  3. Kode kupon berlaku sesuai kuota, masa aktif, dan minimal
-                  belanja yang tertera di sistem toko.
+                  3. Semua layanan dikerjakan 100% manual tanpa cheat/script. Pesanan yang sudah mulai dikerjakan tidak dapat dibatalkan sepihak.
                 </p>
                 <p>
-                  4. Apabila terjadi kendala pengiriman lebih dari 15 menit,
-                  hubungi admin melalui WhatsApp resmi dengan menyertakan kode
-                  Invoice.
+                  4. Setelah status <strong className="text-white font-semibold">Selesai</strong>, pemilik akun disarankan mengganti password dan memeriksa hasil melalui bukti screenshot di halaman Profil.
                 </p>
               </div>
             ) : (
               <div className="space-y-3 text-sm text-zinc-300 leading-relaxed">
                 <p>
-                  1. SAYNOTE Top-Up hanya mengumpulkan data minimal yang
-                  dibutuhkan untuk pengiriman item (UID game, Server, dan
-                  riwayat order).
+                  1. SAYNOTE JOKI <strong className="text-white font-semibold">tidak pernah</strong> menyimpan password atau kode OTP akun game di dalam website maupun database browser.
                 </p>
                 <p>
-                  2. Kami <strong className="text-white font-semibold">tidak pernah</strong> meminta password akun
-                  game, OTP login, atau data kartu pembayaran sensitif.
+                  2. Koordinasi akses login/QR hanya dilakukan langsung lewat WhatsApp resmi admin bersama penjoki yang ditugaskan.
                 </p>
                 <p>
-                  3. Data UID favorit yang disimpan di halaman Profil digunakan
-                  hanya untuk mempercepat pengisian otomatis saat checkout.
+                  3. Penjoki dilarang keras mengubah bind akun, membelanjakan Primogem/Stellar Jade, atau mengonsumsi item tanpa izin tertulis dari pemilik akun.
                 </p>
               </div>
             )}

@@ -8,7 +8,7 @@ const FloatingWhatsApp: React.FC = () => {
   const waNumber = useAppSelector((s) => s.catalog.config.waNumber);
 
   const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    "Halo Admin SAYNOTE, saya butuh bantuan terkait top-up game."
+    "Halo Admin SAYNOTE JOKI, saya ingin tanya slot & layanan joki game."
   )}`;
 
   return (

@@ -99,6 +99,9 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const [showModal, setShowModal] = useState(false);
   const [uid, setUid] = useState("");
   const [server, setServer] = useState("Asia");
+  const [loginMethod, setLoginMethod] = useState("HoYoverse Account");
+  const [safePlayHours, setSafePlayHours] = useState("22:00 – 07:00 WIB");
+  const [requestNotes, setRequestNotes] = useState("");
   const [paymentId, setPaymentId] = useState("qris");
   const [errorMsg, setErrorMsg] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponData | null>(null);
@@ -142,7 +145,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 
   const generateInvoiceId = () => {
     const nextNum = 1092 + existingOrders.length;
-    return `TRX-${nextNum}`;
+    return `JOK-${nextNum}`;
   };
 
   const validateUid = (rawUid: string): string | null => {
@@ -181,14 +184,17 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       .join("\n");
 
     const messageLines = [
-      `Halo Admin SAYNOTE, saya ingin order Top-Up:`,
+      `Halo Admin SAYNOTE JOKI, saya ingin order Jasa Joki:`,
       ``,
       `*Invoice:* ${invoiceId}`,
       `*UID:* ${uid.trim()}`,
       `*Server:* ${server}`,
+      `*Metode Login:* ${loginMethod}`,
+      `*Jam Aman Login:* ${safePlayHours}`,
+      `*Catatan / Pantangan:* ${requestNotes.trim() || "Tidak ada catatan khusus"}`,
       `*Metode Bayar:* ${selectedPayment.label}`,
       ``,
-      `*Daftar Pesanan:*`,
+      `*Daftar Layanan Joki:*`,
       itemLines,
       ``,
       `Sub Total: ${formatIDR(sub)}`,
@@ -245,9 +251,16 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       paymentMethod: selectedPayment.label,
       paymentFee,
       amount: total,
-      status: "Pending",
+      status: "WaitingPayment",
       date: `Hari ini, ${hh}:${mm}`,
       userEmail: authUser?.email,
+      loginMethod,
+      safePlayHours,
+      requestNotes: requestNotes.trim() || undefined,
+      progress: 0,
+      progressNote: "Menunggu konfirmasi pembayaran & koordinasi login via WhatsApp.",
+      deadline: "Menunggu jadwal",
+      proofImages: [],
     };
 
     dispatch(createOrder(newOrder));
@@ -279,7 +292,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       {/* Header Data Akun */}
       <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3.5">
         <h3 className="text-base font-poppins-semi text-zinc-100 text-left tracking-tight">
-          Data Akun & Pembayaran
+          Data Akun Joki & Pembayaran
         </h3>
         {authUser?.savedUid && (
           <button
@@ -343,6 +356,57 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             ? `Format ${primaryGame}: tepat 9 digit angka.`
             : `Format ${primaryGame}: 6–14 karakter UID tanpa spasi.`}
         </p>
+
+        {/* Field Khusus Operasional Jasa Joki */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div>
+            <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+              Metode Login
+            </label>
+            <select
+              value={loginMethod}
+              onChange={(e) => setLoginMethod(e.target.value)}
+              className="w-full h-10 px-3 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500 transition-colors"
+            >
+              <option value="HoYoverse Account">HoYoverse Account</option>
+              <option value="QR Code Login">QR Code Login</option>
+              <option value="Google Login">Google Login</option>
+              <option value="Gryphline Account">Gryphline Account (Endfield)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+              Jam Aman Login
+            </label>
+            <select
+              value={safePlayHours}
+              onChange={(e) => setSafePlayHours(e.target.value)}
+              className="w-full h-10 px-3 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500 transition-colors"
+            >
+              <option value="22:00 – 07:00 WIB">22:00 – 07:00 WIB (Malam)</option>
+              <option value="09:00 – 17:00 WIB">09:00 – 17:00 WIB (Siang)</option>
+              <option value="18:00 – 22:00 WIB">18:00 – 22:00 WIB (Sore)</option>
+              <option value="Bebas (Konfirmasi WA dulu)">Bebas (Konfirmasi WA)</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="pt-1">
+          <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+            Catatan / Pantangan Joki (Opsional)
+          </label>
+          <textarea
+            rows={2}
+            value={requestNotes}
+            onChange={(e) => setRequestNotes(e.target.value)}
+            placeholder="Contoh: Jangan pakai Fragile Resin, jangan gacha banner, fokus farming artifact Furina..."
+            className="w-full px-3.5 py-2 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
+          />
+          <p className="text-[11px] text-zinc-500 mt-1">
+            Password/OTP tidak diisi di sini — koordinasi akses dilakukan langsung via WhatsApp resmi admin.
+          </p>
+        </div>
 
         {errorMsg && (
           <p className="text-xs text-rose-400 font-poppins-medium">

@@ -14,6 +14,8 @@ interface ProductProps {
   children: string;
   image: string;
   price: number;
+  estimatedTime?: string;
+  hasSlot?: boolean;
   stock?: number;
   hasDetail?: boolean;
   detailInfo?: string;
@@ -30,6 +32,8 @@ const Product: React.FC<ProductProps> = ({
   children,
   image,
   price,
+  estimatedTime,
+  hasSlot = false,
   stock,
   hasDetail = false,
   detailInfo,
@@ -39,7 +43,7 @@ const Product: React.FC<ProductProps> = ({
   const [added, setAdded] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
 
-  const isOutOfStock = typeof stock === "number" && stock <= 0;
+  const isOutOfStock = hasSlot && typeof stock === "number" && stock <= 0;
   const canShowDetail = Boolean(hasDetail && detailInfo && detailInfo.trim());
 
   const handleAdd = () => {
@@ -83,20 +87,32 @@ const Product: React.FC<ProductProps> = ({
             {isOutOfStock && (
               <div className="absolute inset-0 bg-black/65 backdrop-blur-[1px] rounded-md flex items-center justify-center">
                 <span className="px-2.5 py-1 rounded bg-zinc-950/90 border border-zinc-700 text-xs font-poppins-semi text-zinc-200 uppercase tracking-wider">
-                  Stok Habis
+                  Slot Penuh
                 </span>
               </div>
             )}
           </div>
           <div className="space-y-1 text-left">
-            <p className="text-xs text-zinc-400 font-poppins-regular truncate">
-              {game}
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-zinc-400 font-poppins-regular truncate">
+                {game}
+              </p>
+              {estimatedTime && (
+                <span className="text-[11px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 rounded flex-shrink-0">
+                  {estimatedTime}
+                </span>
+              )}
+            </div>
             <h3 className="text-sm font-poppins-medium text-zinc-100 truncate leading-snug">
               {children}
             </h3>
-            <div className="pt-0.5">
+            <div className="pt-0.5 flex items-center justify-between gap-2">
               <ProductPrice>{price}</ProductPrice>
+              {hasSlot && typeof stock === "number" && stock > 0 && (
+                <span className="text-[11px] text-emerald-400/90 tabular-nums">
+                  {stock} slot
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -113,7 +129,7 @@ const Product: React.FC<ProductProps> = ({
             }`}
           >
             {isOutOfStock ? (
-              <span>Stok Habis</span>
+              <span>Slot Penuh</span>
             ) : added ? (
               <>
                 <Check className="w-4 h-4" weight="bold" />
@@ -122,7 +138,7 @@ const Product: React.FC<ProductProps> = ({
             ) : (
               <>
                 <ShoppingBag className="w-4 h-4" />
-                <span>Tambah</span>
+                <span>Order Joki</span>
               </>
             )}
           </ButtonFit>

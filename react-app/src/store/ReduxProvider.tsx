@@ -5,25 +5,30 @@ import { Provider, useDispatch, useSelector } from "react-redux";
 import { configureStore, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { storeProducts, StoreProduct } from "@/data/products";
 
+const SCHEMA_VERSION = "joki-v1";
+
 export interface CartItemState {
   id: number;
   name: string;
   game: string;
   price: number;
-  qty: number;
   image: string;
+  qty: number;
 }
 
 export interface AuthUser {
   username: string;
   email: string;
-  role: "Admin" | "User";
+  role: "Admin" | "User" | "VIP";
   savedUid?: string;
   savedServer?: string;
   favoriteGame?: string;
 }
 
 export interface ManagedProduct extends StoreProduct {
+  /** Apakah layanan ini menggunakan batas slot (mis. paket bulanan 30 hari) */
+  hasSlot: boolean;
+  /** Jumlah slot antrian joki yang tersedia saat hasSlot aktif (0 = Slot Penuh) */
   stock: number;
 }
 
@@ -33,6 +38,8 @@ export interface StoreConfigState {
   promoDiscount: number;
   announcement: string;
   maintenanceMode: boolean;
+  /** Persentase komisi default untuk penjoki/worker (mis. 70%) */
+  defaultWorkerCommission: number;
 }
 
 export interface BannerSlide {
@@ -63,6 +70,23 @@ export interface CouponData {
   active: boolean;
 }
 
+export type OrderStatus =
+  | "WaitingPayment"
+  | "Queued"
+  | "InProgress"
+  | "Completed"
+  | "Cancelled";
+
+export interface JokiWorker {
+  id: number;
+  name: string;
+  handle: string;
+  games: Array<"Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield">;
+  commissionRate: number; // % untuk penjoki, misal 70
+  maxSlots: number;
+  status: "Tersedia" | "Sibuk" | "Libur";
+}
+
 export interface StoreOrder {
   id: string;
   customer: string;
@@ -77,9 +101,20 @@ export interface StoreOrder {
   paymentMethod?: string;
   paymentFee?: number;
   amount: number;
-  status: "Completed" | "Pending" | "Cancelled";
+  status: OrderStatus;
   date: string;
   userEmail?: string;
+  // Field khusus operasional Jasa Joki
+  loginMethod?: string;
+  safePlayHours?: string;
+  requestNotes?: string;
+  workerId?: number;
+  workerName?: string;
+  workerCommission?: number;
+  progress?: number; // 0 - 100
+  progressNote?: string;
+  deadline?: string;
+  proofImages?: string[];
 }
 
 export interface TestimonialItem {
@@ -128,6 +163,7 @@ interface CatalogSliceState {
   banners: BannerSlide[];
   coupons: CouponData[];
   orders: StoreOrder[];
+  workers: JokiWorker[];
   testimonials: TestimonialItem[];
 }
 
@@ -135,66 +171,107 @@ interface UiSliceState {
   toasts: ToastItem[];
 }
 
-const defaultManagedProducts: ManagedProduct[] = storeProducts.map((p) => ({
-  ...p,
-  stock: p.popular ? 500 : 250,
-}));
+export const defaultManagedProducts: ManagedProduct[] = storeProducts.map(
+  (p) => {
+    const isMonthlySlot =
+      p.hasSlot ??
+      (p.category === "Rawat Akun" ||
+        p.estimatedTime.toLowerCase().includes("30 hari"));
+    return {
+      ...p,
+      hasSlot: isMonthlySlot,
+      stock: isMonthlySlot ? 5 : 0,
+    };
+  }
+);
 
-const defaultStoreConfig: StoreConfigState = {
-  storeName: "SAYNOTE TOP-UP STORE",
-  waNumber: "628986025862",
-  promoDiscount: 15000,
-  announcement: "Top-Up Arknights: Endfield, HSR & Genshin Impact Buka 24 Jam!",
+export const defaultStoreConfig: StoreConfigState = {
+  storeName: "SAYNOTE JOKI",
+  waNumber: "6285156540163",
+  promoDiscount: 10000,
+  announcement:
+    "Open Slot Joki Patch Terbaru — Rawat Akun, Endgame Clear & Eksplorasi 100% Manual! Gunakan kupon JOKIHEMAT15.",
   maintenanceMode: false,
+  defaultWorkerCommission: 70,
 };
+
+export const defaultWorkers: JokiWorker[] = [
+  {
+    id: 1,
+    name: "Raka Pratama",
+    handle: "@raka_hsr",
+    games: ["Honkai Star Rail", "Genshin Impact"],
+    commissionRate: 70,
+    maxSlots: 5,
+    status: "Tersedia",
+  },
+  {
+    id: 2,
+    name: "Nadia Kusuma",
+    handle: "@nadia_teyvat",
+    games: ["Genshin Impact"],
+    commissionRate: 70,
+    maxSlots: 4,
+    status: "Sibuk",
+  },
+  {
+    id: 3,
+    name: "Fajar Endmin",
+    handle: "@fajar_talos",
+    games: ["Arknights: Endfield", "Honkai Star Rail"],
+    commissionRate: 75,
+    maxSlots: 4,
+    status: "Tersedia",
+  },
+];
 
 export const defaultBanners: BannerSlide[] = [
   {
     id: 1,
-    productId: 103,
-    name: "Teyvat Archon Bundle",
-    subtitle: "3280 + 600 Genesis Crystal & Blessing of the Welkin Moon",
+    productId: 8,
+    name: "Joki Eksplorasi 100% + Oculus",
+    subtitle: "Chest, Seelie, Puzzle & Oculus dikerjakan manual tanpa cheat",
     game: "Genshin Impact",
-    price: 795000,
+    price: 185000,
     productImage: "/images/54795ec619ebda94c86d00184861c96f.webp",
     bannerImage: "/images/banner-genshin.jpg",
-    tag: "Bundle Genshin Impact",
+    tag: "Joki Favorit Genshin",
     accentGlow:
-      "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(129, 140, 248, 0.25) 0%, transparent 78%)",
+      "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(129, 140, 248, 0.32) 0%, rgba(59, 130, 246, 0.12) 45%, transparent 78%)",
   },
   {
     id: 2,
-    productId: 101,
-    name: "Astral Express Special Pack",
-    subtitle: "6480 + 1600 Oneiric Shard & Express Supply Pass",
+    productId: 5,
+    name: "Combo Rawat Akun + All Endgame",
+    subtitle: "Daily 30 hari + Full Clear MoC 12, Pure Fiction & Apocalyptic Shadow",
     game: "Honkai Star Rail",
-    price: 1520000,
+    price: 225000,
     productImage: "/images/e52da5a31de788599378924f0e639557.webp",
     bannerImage: "/images/banner-hsr.jpg",
-    tag: "Sultan Pack HSR",
+    tag: "Paket Hemat HSR",
     accentGlow:
-      "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(192, 132, 252, 0.25) 0%, transparent 78%)",
+      "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(244, 114, 182, 0.32) 0%, rgba(56, 189, 248, 0.14) 45%, transparent 78%)",
   },
   {
     id: 3,
-    productId: 102,
-    name: "Talos-II Founder Bundle",
-    subtitle: "3280 Originium Prime & Talos-II Pioneer Pass",
+    productId: 11,
+    name: "Rawat Akun Talos-II (30 Hari)",
+    subtitle: "Daily, stamina, AIC Factory & event harian dikelola penjoki pro",
     game: "Arknights: Endfield",
-    price: 799000,
+    price: 155000,
     productImage: "/images/endfield-icon.jpg",
     bannerImage: "/images/banner-endfield.jpg",
-    tag: "Launch Pack Endfield",
+    tag: "Open Slot Endfield",
     accentGlow:
-      "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(249, 115, 22, 0.22) 0%, transparent 78%)",
+      "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(250, 204, 21, 0.24) 0%, transparent 78%)",
   },
 ];
 
 export const defaultCoupons: CouponData[] = [
   {
     code: "WELCOME10",
-    title: "Diskon Pengguna Baru",
-    description: "Potongan langsung Rp 10.000 tanpa min. belanja",
+    title: "Diskon Order Pertama",
+    description: "Potongan langsung Rp 10.000 tanpa min. order joki",
     type: "fixed",
     value: 10000,
     minSubtotal: 0,
@@ -205,26 +282,26 @@ export const defaultCoupons: CouponData[] = [
     active: true,
   },
   {
-    code: "HSRHEMAT",
-    title: "Promo Astral Express",
-    description: "Potongan Rp 25.000 (Min. belanja Rp 150.000)",
+    code: "JOKIHEMAT15",
+    title: "Promo Rawat Akun",
+    description: "Potongan Rp 15.000 (Min. order Rp 120.000)",
     type: "fixed",
-    value: 25000,
-    minSubtotal: 150000,
-    badge: "Rp 25Rb",
-    quota: 50,
-    usedCount: 12,
+    value: 15000,
+    minSubtotal: 120000,
+    badge: "Rp 15Rb",
+    quota: 60,
+    usedCount: 14,
     expiresAt: "2027-12-31",
     active: true,
   },
   {
-    code: "ENDFIELD15",
-    title: "Launch Talos-II 15%",
-    description: "Diskon 15% maks. Rp 50.000 (Min. Rp 200.000)",
+    code: "ENDGAME15",
+    title: "Diskon Endgame & Eksplor",
+    description: "Diskon 15% maks. Rp 35.000 (Min. Rp 150.000)",
     type: "percent",
     value: 15,
-    maxDiscount: 50000,
-    minSubtotal: 200000,
+    maxDiscount: 35000,
+    minSubtotal: 150000,
     badge: "15% OFF",
     quota: 75,
     usedCount: 9,
@@ -232,15 +309,15 @@ export const defaultCoupons: CouponData[] = [
     active: true,
   },
   {
-    code: "SULTAN50",
-    title: "Cashback Top-Up Sultan",
-    description: "Potongan Rp 50.000 (Min. belanja Rp 500.000)",
+    code: "COMBO25",
+    title: "Cashback Paket Combo",
+    description: "Potongan Rp 25.000 (Min. order Rp 200.000)",
     type: "fixed",
-    value: 50000,
-    minSubtotal: 500000,
-    badge: "Rp 50Rb",
-    quota: 30,
-    usedCount: 5,
+    value: 25000,
+    minSubtotal: 200000,
+    badge: "Rp 25Rb",
+    quota: 40,
+    usedCount: 6,
     expiresAt: "2027-12-31",
     active: true,
   },
@@ -248,94 +325,151 @@ export const defaultCoupons: CouponData[] = [
 
 export const defaultOrders: StoreOrder[] = [
   {
-    id: "TRX-1091",
+    id: "JOK-1091",
     customer: "Sultan Andara",
     uid: "801234912",
     server: "Asia",
     game: "Honkai Star Rail",
-    item: "6480 + 1600 Oneiric Shard",
-    subTotal: 1505000,
-    discount: 15000,
-    paymentMethod: "BCA Virtual Account",
+    item: "Paket Combo Rawat + All Endgame",
+    subTotal: 225000,
+    discount: 10000,
+    paymentMethod: "BCA VA",
     paymentFee: 4000,
-    amount: 1494000,
-    status: "Completed",
+    amount: 219000,
+    status: "InProgress",
     date: "Hari ini, 14:20",
+    loginMethod: "HoYoverse Account",
+    safePlayHours: "22:00 – 07:00 WIB",
+    requestNotes: "Jangan pakai Fuel & jangan gacha banner karakter.",
+    workerId: 1,
+    workerName: "Raka Pratama",
+    workerCommission: 153300,
+    progress: 65,
+    progressNote: "MoC 12 clear 36★, Daily hari ke-18 lancar.",
+    deadline: "Hari ke-18 / 30",
+    proofImages: ["/images/banner-hsr.jpg"],
   },
   {
-    id: "TRX-1090",
+    id: "JOK-1090",
     customer: "Endministrator",
     uid: "550192831",
     server: "Global",
     game: "Arknights: Endfield",
-    item: "Originium Prime Bundle XL",
-    subTotal: 765000,
-    discount: 15000,
+    item: "Eksplorasi Zona & Zipline 100%",
+    subTotal: 140000,
+    discount: 10000,
     paymentMethod: "QRIS",
-    paymentFee: 0,
-    amount: 750000,
-    status: "Pending",
+    paymentFee: 910,
+    amount: 130910,
+    status: "InProgress",
     date: "Hari ini, 13:45",
+    loginMethod: "Gryphline Account",
+    safePlayHours: "Bebas (Konfirmasi WA dulu)",
+    requestNotes: "Fokus buka semua jalur Zipline & relay utama.",
+    workerId: 3,
+    workerName: "Fajar Endmin",
+    workerCommission: 98183,
+    progress: 40,
+    progressNote: "Zona 1 & 2 sudah 100%, lanjut pasang Zipline Zona 3.",
+    deadline: "Est. 2 Hari",
+    proofImages: ["/images/banner-endfield.jpg"],
   },
   {
-    id: "TRX-1089",
+    id: "JOK-1089",
     customer: "Traveler Lumine",
     uid: "819203844",
     server: "Asia",
     game: "Genshin Impact",
-    item: "Blessing of the Welkin Moon",
-    subTotal: 90000,
-    discount: 15000,
+    item: "Eksplorasi Map 100% + Oculus",
+    subTotal: 185000,
+    discount: 10000,
     paymentMethod: "QRIS",
-    paymentFee: 0,
-    amount: 75000,
+    paymentFee: 1225,
+    amount: 176225,
     status: "Completed",
     date: "Hari ini, 12:10",
+    loginMethod: "HoYoverse Account",
+    safePlayHours: "09:00 – 17:00 WIB",
+    requestNotes: "Primogem jangan dipakai, simpan semua.",
+    workerId: 2,
+    workerName: "Nadia Kusuma",
+    workerCommission: 123358,
+    progress: 100,
+    progressNote: "Eksplorasi Natlan 100% selesai + semua Pyroculus terkumpul.",
+    deadline: "Selesai",
+    proofImages: ["/images/banner-genshin.jpg"],
   },
   {
-    id: "TRX-1088",
+    id: "JOK-1088",
     customer: "Perlica Talos",
     uid: "550998123",
     server: "Global",
     game: "Arknights: Endfield",
-    item: "Talos-II Pioneer Pass",
-    subTotal: 94000,
-    discount: 15000,
+    item: "Rawat Akun Talos-II (30 Hari)",
+    subTotal: 155000,
+    discount: 10000,
     paymentMethod: "DANA",
-    paymentFee: 1000,
-    amount: 80000,
-    status: "Completed",
+    paymentFee: 2175,
+    amount: 147175,
+    status: "Queued",
     date: "Kemarin, 21:15",
+    loginMethod: "Gryphline Account",
+    safePlayHours: "23:00 – 06:00 WIB",
+    requestNotes: "Optimalkan factory & habiskan stamina harian.",
+    workerId: 3,
+    workerName: "Fajar Endmin",
+    workerCommission: 110381,
+    progress: 10,
+    progressNote: "Masuk antrian, mulai login malam ini pukul 23:00 WIB.",
+    deadline: "Est. 30 Hari",
+    proofImages: [],
   },
   {
-    id: "TRX-1087",
+    id: "JOK-1087",
     customer: "Kafka Hunter",
     uid: "805512390",
     server: "Asia",
     game: "Honkai Star Rail",
-    item: "Express Supply Pass",
-    subTotal: 90000,
-    discount: 15000,
+    item: "Full Clear MoC 12 / PF / AS",
+    subTotal: 65000,
+    discount: 10000,
     paymentMethod: "QRIS",
-    paymentFee: 0,
-    amount: 75000,
-    status: "Cancelled",
+    paymentFee: 385,
+    amount: 55385,
+    status: "WaitingPayment",
     date: "Kemarin, 19:00",
+    loginMethod: "QR Code Login",
+    safePlayHours: "19:00 – 22:00 WIB",
+    requestNotes: "Clear MoC 12 saja pakai tim Firefly & Acheron.",
+    progress: 0,
+    progressNote: "Menunggu konfirmasi pembayaran via WhatsApp.",
+    deadline: "Est. 3 Jam",
+    proofImages: [],
   },
   {
-    id: "TRX-1086",
+    id: "JOK-1086",
     customer: "Wriothesley",
     uid: "811442204",
     server: "Asia",
     game: "Genshin Impact",
-    item: "1980 + 260 Genesis Crystal",
-    subTotal: 465000,
-    discount: 15000,
-    paymentMethod: "GoPay",
-    paymentFee: 1500,
-    amount: 451500,
+    item: "Full Clear Spiral Abyss 36★",
+    subTotal: 55000,
+    discount: 10000,
+    paymentMethod: "OVO / GoPay",
+    paymentFee: 900,
+    amount: 45900,
     status: "Completed",
     date: "Kemarin, 16:40",
+    loginMethod: "HoYoverse Account",
+    safePlayHours: "Bebas",
+    requestNotes: "Usahakan full 36 bintang tanpa ganti build utama.",
+    workerId: 2,
+    workerName: "Nadia Kusuma",
+    workerCommission: 32130,
+    progress: 100,
+    progressNote: "Spiral Abyss Floor 9–12 selesai 36★ bersih dalam 40 menit.",
+    deadline: "Selesai",
+    proofImages: ["/images/banner-genshin.jpg"],
   },
 ];
 
@@ -344,78 +478,60 @@ export const defaultTestimonials: TestimonialItem[] = [
     id: 1,
     name: "Sultan A.",
     game: "Honkai Star Rail",
-    item: "6480 + 1600 Oneiric Shard",
+    item: "Paket Combo Rawat + All Endgame",
     rating: 5,
-    comment: "Oneiric Shard langsung masuk dalam 30 detik, aman dan terpercaya!",
+    comment:
+      "MoC 12 sama Pure Fiction langsung 36★ bersih, laporan progres harian rapi dan akun 100% aman!",
     picture: "/images/e52da5a31de788599378924f0e639557.webp",
     time: "2 menit lalu",
     status: "Approved",
   },
   {
     id: 2,
-    name: "Endmin_01",
+    name: "Endmin_09",
     game: "Arknights: Endfield",
-    item: "Talos-II Pioneer Pass",
+    item: "Eksplorasi Zona & Zipline 100%",
     rating: 5,
-    comment: "Originium Prime aman & proses admin via WA super cepat.",
+    comment:
+      "Jalur Zipline rapi banget, eksplorasi 100% selesai lebih cepat dari estimasi. Penjokinya komunikatif!",
     picture: "/images/endfield-icon.jpg",
-    time: "15 menit lalu",
+    time: "18 menit lalu",
     status: "Approved",
   },
   {
     id: 3,
-    name: "Lumine_ID",
+    name: "Lumine ID",
     game: "Genshin Impact",
-    item: "Blessing of the Welkin Moon",
+    item: "Eksplorasi Map 100% + Oculus",
     rating: 5,
-    comment: "Welkin Moon termurah dan terpercaya, langganan terus di sini.",
+    comment:
+      "Natlan 100% manual tanpa cheat, Primogem utuh gak disentuh sama sekali. Langganan rawat akun di sini!",
     picture: "/images/54795ec619ebda94c86d00184861c96f.webp",
     time: "1 jam lalu",
     status: "Approved",
   },
   {
     id: 4,
-    name: "Perlica_T2",
-    game: "Arknights: Endfield",
-    item: "3280 Originium Prime Bundle",
+    name: "KafkaLover",
+    game: "Honkai Star Rail",
+    item: "Full Clear MoC 12 / PF / AS",
     rating: 5,
-    comment: "Top-up Endfield pertama kali di sini, langsung masuk tanpa kendala.",
-    picture: "/images/image.png",
+    comment:
+      "Proses cepat banget gak sampai 2 jam udah clear semua endgame, langsung dikasih bukti screenshot.",
+    picture: "/images/e52da5a31de788599378924f0e639557.webp",
     time: "3 jam lalu",
     status: "Approved",
   },
 ];
 
-const defaultCartItems: CartItemState[] = [
-  {
-    id: 1,
-    name: "Express Supply Pass",
-    game: "Honkai Star Rail",
-    price: 75000,
-    qty: 1,
-    image: "/images/e52da5a31de788599378924f0e639557.webp",
-  },
-  {
-    id: 8,
-    name: "Talos-II Pioneer Pass",
-    game: "Arknights: Endfield",
-    price: 79000,
-    qty: 1,
-    image: "/images/endfield-icon.jpg",
-  },
-];
-
 const cartSlice = createSlice({
   name: "cart",
-  initialState: { items: defaultCartItems } as CartSliceState,
+  initialState: { items: [] } as CartSliceState,
   reducers: {
     hydrateCart: (state, action: PayloadAction<CartItemState[]>) => {
       state.items = action.payload;
     },
-    addToCart: (
-      state,
-      action: PayloadAction<Omit<CartItemState, "qty">>
-    ) => {
+    addToCart: (state, action: PayloadAction<Omit<CartItemState, "qty">>) => {
       const existing = state.items.find((i) => i.id === action.payload.id);
       if (existing) {
         existing.qty += 1;
@@ -428,8 +544,8 @@ const cartSlice = createSlice({
       action: PayloadAction<{ id: number; qty: number }>
     ) => {
       const item = state.items.find((i) => i.id === action.payload.id);
-      if (item && action.payload.qty >= 1) {
-        item.qty = action.payload.qty;
+      if (item) {
+        item.qty = Math.max(1, action.payload.qty);
       }
     },
     removeFromCart: (state, action: PayloadAction<number>) => {
@@ -444,14 +560,14 @@ const cartSlice = createSlice({
 const filterSlice = createSlice({
   name: "filter",
   initialState: {
-    selectedGame: "Genshin Impact",
-    selectedCategory: "Semua Item",
+    selectedGame: "Semua",
+    selectedCategory: "Semua Layanan",
     searchQuery: "",
   } as FilterSliceState,
   reducers: {
     setSelectedGame: (state, action: PayloadAction<string>) => {
       state.selectedGame = action.payload;
-      state.selectedCategory = "Semua Item";
+      state.selectedCategory = "Semua Layanan";
     },
     setSelectedCategory: (state, action: PayloadAction<string>) => {
       state.selectedCategory = action.payload;
@@ -460,8 +576,8 @@ const filterSlice = createSlice({
       state.searchQuery = action.payload;
     },
     resetFilters: (state) => {
-      state.selectedGame = "Genshin Impact";
-      state.selectedCategory = "Semua Item";
+      state.selectedGame = "Semua";
+      state.selectedCategory = "Semua Layanan";
       state.searchQuery = "";
     },
   },
@@ -475,6 +591,7 @@ const catalogSlice = createSlice({
     banners: defaultBanners,
     coupons: defaultCoupons,
     orders: defaultOrders,
+    workers: defaultWorkers,
     testimonials: defaultTestimonials,
   } as CatalogSliceState,
   reducers: {
@@ -486,17 +603,34 @@ const catalogSlice = createSlice({
         banners?: BannerSlide[];
         coupons?: CouponData[];
         orders?: StoreOrder[];
+        workers?: JokiWorker[];
         testimonials?: TestimonialItem[];
       }>
     ) => {
-      if (action.payload.products) state.products = action.payload.products;
-      if (action.payload.config) state.config = action.payload.config;
-      if (action.payload.banners && action.payload.banners.length > 0)
+      if (action.payload.products && action.payload.products.length > 0) {
+        state.products = action.payload.products;
+      }
+      if (action.payload.config) {
+        state.config = { ...defaultStoreConfig, ...action.payload.config };
+      }
+      if (action.payload.banners && action.payload.banners.length > 0) {
         state.banners = action.payload.banners;
-      if (action.payload.coupons) state.coupons = action.payload.coupons;
-      if (action.payload.orders) state.orders = action.payload.orders;
-      if (action.payload.testimonials)
+      }
+      if (action.payload.coupons && action.payload.coupons.length > 0) {
+        state.coupons = action.payload.coupons;
+      }
+      if (action.payload.orders && action.payload.orders.length > 0) {
+        state.orders = action.payload.orders;
+      }
+      if (action.payload.workers && action.payload.workers.length > 0) {
+        state.workers = action.payload.workers;
+      }
+      if (
+        action.payload.testimonials &&
+        action.payload.testimonials.length > 0
+      ) {
         state.testimonials = action.payload.testimonials;
+      }
     },
     addProduct: (state, action: PayloadAction<ManagedProduct>) => {
       state.products.unshift(action.payload);
@@ -514,12 +648,12 @@ const catalogSlice = createSlice({
       state,
       action: PayloadAction<Array<{ id: number; qty: number }>>
     ) => {
-      for (const entry of action.payload) {
-        const prod = state.products.find((p) => p.id === entry.id);
-        if (prod) {
-          prod.stock = Math.max(0, prod.stock - entry.qty);
+      action.payload.forEach(({ id, qty }) => {
+        const prod = state.products.find((p) => p.id === id);
+        if (prod && prod.hasSlot) {
+          prod.stock = Math.max(0, prod.stock - qty);
         }
-      }
+      });
     },
     updateStoreConfig: (state, action: PayloadAction<StoreConfigState>) => {
       state.config = action.payload;
@@ -562,26 +696,50 @@ const catalogSlice = createSlice({
         target.usedCount += 1;
       }
     },
+    // CRUD Tim Penjoki / Worker
+    addWorker: (state, action: PayloadAction<JokiWorker>) => {
+      state.workers.unshift(action.payload);
+    },
+    updateWorker: (state, action: PayloadAction<JokiWorker>) => {
+      const idx = state.workers.findIndex((w) => w.id === action.payload.id);
+      if (idx !== -1) {
+        state.workers[idx] = action.payload;
+      }
+    },
+    deleteWorker: (state, action: PayloadAction<number>) => {
+      state.workers = state.workers.filter((w) => w.id !== action.payload);
+    },
     // Orders
     createOrder: (state, action: PayloadAction<StoreOrder>) => {
       state.orders.unshift(action.payload);
     },
     updateOrderStatus: (
       state,
-      action: PayloadAction<{
-        id: string;
-        status: "Completed" | "Pending" | "Cancelled";
-      }>
+      action: PayloadAction<{ id: string; status: OrderStatus }>
     ) => {
       const target = state.orders.find((o) => o.id === action.payload.id);
       if (target) {
         target.status = action.payload.status;
+        if (action.payload.status === "Completed") {
+          target.progress = 100;
+        } else if (action.payload.status === "WaitingPayment") {
+          target.progress = 0;
+        }
+      }
+    },
+    updateOrderDetails: (
+      state,
+      action: PayloadAction<{ id: string; updates: Partial<StoreOrder> }>
+    ) => {
+      const idx = state.orders.findIndex((o) => o.id === action.payload.id);
+      if (idx !== -1) {
+        state.orders[idx] = { ...state.orders[idx], ...action.payload.updates };
       }
     },
     deleteOrder: (state, action: PayloadAction<string>) => {
       state.orders = state.orders.filter((o) => o.id !== action.payload);
     },
-    // Testimoni & Moderasi
+    // Testimoni
     addTestimonial: (state, action: PayloadAction<TestimonialItem>) => {
       state.testimonials.unshift(action.payload);
     },
@@ -733,8 +891,12 @@ export const {
   updateCoupon,
   deleteCoupon,
   incrementCouponUsage,
+  addWorker,
+  updateWorker,
+  deleteWorker,
   createOrder,
   updateOrderStatus,
+  updateOrderDetails,
   deleteOrder,
   addTestimonial,
   updateTestimonialStatus,
@@ -778,74 +940,70 @@ function StorageSync() {
   const banners = useAppSelector((s) => s.catalog.banners);
   const coupons = useAppSelector((s) => s.catalog.coupons);
   const orders = useAppSelector((s) => s.catalog.orders);
+  const workers = useAppSelector((s) => s.catalog.workers);
   const testimonials = useAppSelector((s) => s.catalog.testimonials);
   const [hydrated, setHydrated] = React.useState(false);
 
   useEffect(() => {
-    const migrateEndfieldImg = (raw: string) =>
-      raw.replaceAll(
-        "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
-        "/images/endfield-icon.jpg"
-      );
-
     try {
-      const savedCart = localStorage.getItem("saynote_cart");
-      if (savedCart) {
-        dispatch(hydrateCart(JSON.parse(migrateEndfieldImg(savedCart))));
-      }
-      const savedProducts = localStorage.getItem("saynote_products");
-      const savedConfig = localStorage.getItem("saynote_config");
-      const savedBanners = localStorage.getItem("saynote_banners");
-      const savedCoupons = localStorage.getItem("saynote_coupons");
-      const savedOrders = localStorage.getItem("saynote_orders");
-      const savedTestimonials = localStorage.getItem("saynote_testimonials");
-      if (
-        savedProducts ||
-        savedConfig ||
-        savedBanners ||
-        savedCoupons ||
-        savedOrders ||
-        savedTestimonials
-      ) {
-        const parsedProducts: ManagedProduct[] | undefined = savedProducts
-          ? (
-              JSON.parse(migrateEndfieldImg(savedProducts)) as ManagedProduct[]
-            ).map((p) => {
-              if (typeof p.hasDetail === "boolean") return p;
-              const def = defaultManagedProducts.find((d) => d.id === p.id);
-              return def
-                ? {
-                    ...p,
-                    hasDetail: def.hasDetail,
-                    detailInfo: def.detailInfo,
-                  }
-                : p;
-            })
-          : undefined;
+      const savedSchema = localStorage.getItem("saynote_schema_version");
+      const isFreshJokiSchema = savedSchema === SCHEMA_VERSION;
 
-        const parsedBanners: BannerSlide[] | undefined = savedBanners
-          ? (
-              JSON.parse(migrateEndfieldImg(savedBanners)) as BannerSlide[]
-            ).map((b) => {
-              if (b.bannerImage) return b;
-              const def = defaultBanners.find((d) => d.id === b.id);
-              return def ? { ...b, bannerImage: def.bannerImage } : b;
-            })
-          : undefined;
+      if (isFreshJokiSchema) {
+        const savedCart = localStorage.getItem("saynote_cart");
+        if (savedCart) {
+          dispatch(hydrateCart(JSON.parse(savedCart)));
+        }
+        const savedProducts = localStorage.getItem("saynote_products");
+        const savedConfig = localStorage.getItem("saynote_config");
+        const savedBanners = localStorage.getItem("saynote_banners");
+        const savedCoupons = localStorage.getItem("saynote_coupons");
+        const savedOrders = localStorage.getItem("saynote_orders");
+        const savedWorkers = localStorage.getItem("saynote_workers");
+        const savedTestimonials = localStorage.getItem("saynote_testimonials");
+        if (
+          savedProducts ||
+          savedConfig ||
+          savedBanners ||
+          savedCoupons ||
+          savedOrders ||
+          savedWorkers ||
+          savedTestimonials
+        ) {
+          const parsedProducts: ManagedProduct[] | undefined = savedProducts
+            ? (JSON.parse(savedProducts) as ManagedProduct[]).map((p) => {
+                if (typeof p.hasSlot === "boolean") return p;
+                const isMonthly =
+                  p.category === "Rawat Akun" ||
+                  (p.estimatedTime || "").toLowerCase().includes("30 hari");
+                return {
+                  ...p,
+                  hasSlot: isMonthly,
+                  stock: isMonthly ? p.stock || 5 : 0,
+                };
+              })
+            : undefined;
 
-        dispatch(
-          hydrateCatalog({
-            products: parsedProducts,
-            config: savedConfig ? JSON.parse(savedConfig) : undefined,
-            banners: parsedBanners,
-            coupons: savedCoupons ? JSON.parse(savedCoupons) : undefined,
-            orders: savedOrders ? JSON.parse(savedOrders) : undefined,
-            testimonials: savedTestimonials
-              ? JSON.parse(migrateEndfieldImg(savedTestimonials))
-              : undefined,
-          })
-        );
+          dispatch(
+            hydrateCatalog({
+              products: parsedProducts,
+              config: savedConfig ? JSON.parse(savedConfig) : undefined,
+              banners: savedBanners ? JSON.parse(savedBanners) : undefined,
+              coupons: savedCoupons ? JSON.parse(savedCoupons) : undefined,
+              orders: savedOrders ? JSON.parse(savedOrders) : undefined,
+              workers: savedWorkers ? JSON.parse(savedWorkers) : undefined,
+              testimonials: savedTestimonials
+                ? JSON.parse(savedTestimonials)
+                : undefined,
+            })
+          );
+        }
+      } else {
+        // Migrasi otomatis dari skema lama (Top-Up) ke skema Jasa Joki v1
+        localStorage.removeItem("saynote_cart");
+        localStorage.setItem("saynote_schema_version", SCHEMA_VERSION);
       }
+
       const savedUser = localStorage.getItem("saynote_user");
       const savedRegs = localStorage.getItem("saynote_registered_users");
       dispatch(
@@ -873,16 +1031,27 @@ function StorageSync() {
   useEffect(() => {
     if (!hydrated) return;
     try {
+      localStorage.setItem("saynote_schema_version", SCHEMA_VERSION);
       localStorage.setItem("saynote_products", JSON.stringify(products));
       localStorage.setItem("saynote_config", JSON.stringify(storeConfig));
       localStorage.setItem("saynote_banners", JSON.stringify(banners));
       localStorage.setItem("saynote_coupons", JSON.stringify(coupons));
       localStorage.setItem("saynote_orders", JSON.stringify(orders));
+      localStorage.setItem("saynote_workers", JSON.stringify(workers));
       localStorage.setItem("saynote_testimonials", JSON.stringify(testimonials));
     } catch {
       // ignore quota errors
     }
-  }, [products, storeConfig, banners, coupons, orders, testimonials, hydrated]);
+  }, [
+    products,
+    storeConfig,
+    banners,
+    coupons,
+    orders,
+    workers,
+    testimonials,
+    hydrated,
+  ]);
 
   useEffect(() => {
     if (!hydrated) return;

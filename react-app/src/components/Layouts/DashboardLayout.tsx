@@ -12,6 +12,8 @@ import {
   CheckCircle as CheckCircle2,
   Clock,
   XCircle,
+  PlayCircle,
+  Hourglass,
   FloppyDisk as Save,
   GameController as Gamepad2,
   Lock,
@@ -23,6 +25,9 @@ import {
   ChatCenteredText as MessageSquareQuote,
   Info,
   Images,
+  UsersThree,
+  SlidersHorizontal,
+  X,
 } from "@phosphor-icons/react/dist/ssr";
 import {
   useAppDispatch,
@@ -37,7 +42,10 @@ import {
   addCoupon,
   updateCoupon,
   deleteCoupon,
-  updateOrderStatus,
+  addWorker,
+  updateWorker,
+  deleteWorker,
+  updateOrderDetails,
   updateTestimonialStatus,
   deleteTestimonial,
   pushToast,
@@ -45,9 +53,22 @@ import {
   StoreConfigState,
   BannerSlide,
   CouponData,
+  JokiWorker,
+  StoreOrder,
+  OrderStatus,
 } from "@/store/ReduxProvider";
 import { gameCategoriesMap } from "@/data/products";
 import { InstantLink as Link } from "@/context/InstantNav";
+
+const ALL_GAMES: Array<
+  "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield"
+> = ["Genshin Impact", "Honkai Star Rail", "Arknights: Endfield"];
+
+const GAME_BADGE_CLASS: Record<string, string> = {
+  "Genshin Impact": "bg-indigo-500/10 border-indigo-400/30 text-indigo-300",
+  "Honkai Star Rail": "bg-pink-500/10 border-pink-400/30 text-pink-300",
+  "Arknights: Endfield": "bg-yellow-500/10 border-yellow-400/30 text-yellow-300",
+};
 
 const initialUsers: DashboardUser[] = [
   {
@@ -97,11 +118,62 @@ const imagePresets = [
     label: "Arknights: Endfield",
     url: "/images/endfield-icon.jpg",
   },
-  { label: "Default Item", url: "/images/image.png" },
+  { label: "Banner Genshin 16:9", url: "/images/banner-genshin.jpg" },
+  { label: "Banner HSR 16:9", url: "/images/banner-hsr.jpg" },
+  { label: "Banner Endfield 16:9", url: "/images/banner-endfield.jpg" },
 ];
 
 const formatIDR = (num: number) =>
-  "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
+  "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(Number(num) || 0));
+
+const STATUS_LABEL: Record<OrderStatus, string> = {
+  WaitingPayment: "Menunggu Bayar",
+  Queued: "Antrian",
+  InProgress: "Dikerjakan",
+  Completed: "Selesai",
+  Cancelled: "Batal",
+};
+
+const renderStatusPill = (status: OrderStatus) => {
+  if (status === "Completed") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 text-xs font-poppins-medium">
+        <CheckCircle2 className="w-3.5 h-3.5" weight="fill" />
+        <span>Selesai</span>
+      </span>
+    );
+  }
+  if (status === "InProgress") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-sky-500/10 border-sky-500/30 text-sky-400 text-xs font-poppins-medium">
+        <PlayCircle className="w-3.5 h-3.5" weight="fill" />
+        <span>Dikerjakan</span>
+      </span>
+    );
+  }
+  if (status === "Queued") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-amber-500/10 border-amber-500/30 text-amber-400 text-xs font-poppins-medium">
+        <Hourglass className="w-3.5 h-3.5" />
+        <span>Antrian</span>
+      </span>
+    );
+  }
+  if (status === "Cancelled") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-rose-500/10 border-rose-500/30 text-rose-400 text-xs font-poppins-medium">
+        <XCircle className="w-3.5 h-3.5" weight="fill" />
+        <span>Batal</span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-zinc-800 border-zinc-700 text-zinc-300 text-xs font-poppins-medium">
+      <Clock className="w-3.5 h-3.5" />
+      <span>Menunggu Bayar</span>
+    </span>
+  );
+};
 
 const DashboardLayout: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -111,16 +183,16 @@ const DashboardLayout: React.FC = () => {
   const globalConfig = useAppSelector((s) => s.catalog.config);
   const banners = useAppSelector((s) => s.catalog.banners);
   const orders = useAppSelector((s) => s.catalog.orders);
+  const workers = useAppSelector((s) => s.catalog.workers);
   const coupons = useAppSelector((s) => s.catalog.coupons);
   const testimonials = useAppSelector((s) => s.catalog.testimonials);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
-
   const [users, setUsers] = useState<DashboardUser[]>(initialUsers);
 
-  // Sinkronisasi otomatis user yang baru mendaftar lewat /register ke tabel Manajemen User
+  // Sinkronisasi otomatis user yang baru mendaftar lewat /register ke tabel Pelanggan
   useEffect(() => {
     if (!registeredUsers || registeredUsers.length === 0) return;
     setUsers((prev) => {
@@ -139,6 +211,80 @@ const DashboardLayout: React.FC = () => {
     });
   }, [registeredUsers]);
 
+  // Filter states
+  const [orderGameFilter, setOrderGameFilter] = useState("Semua");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("Semua");
+  const [productGameFilter, setProductGameFilter] = useState("Semua");
+  const [testimonialStatusFilter, setTestimonialStatusFilter] = useState<
+    "Semua" | "Pending" | "Approved"
+  >("Semua");
+
+  // Modal Kelola Order Joki (Status, Assign Penjoki, Progres 0-100%, Catatan, Bukti Screenshot)
+  const [managingOrder, setManagingOrder] = useState<StoreOrder | null>(null);
+  const [orderEditForm, setOrderEditForm] = useState<{
+    status: OrderStatus;
+    workerId: string;
+    progress: number;
+    progressNote: string;
+    deadline: string;
+    proofImages: string[];
+  }>({
+    status: "Queued",
+    workerId: "",
+    progress: 0,
+    progressNote: "",
+    deadline: "",
+    proofImages: [],
+  });
+
+  // Modal Tambah / Edit Penjoki (Worker)
+  const [showWorkerModal, setShowWorkerModal] = useState(false);
+  const [editingWorkerId, setEditingWorkerId] = useState<number | null>(null);
+  const [workerForm, setWorkerForm] = useState<{
+    name: string;
+    handle: string;
+    games: Array<"Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield">;
+    commissionRate: string;
+    maxSlots: string;
+    status: JokiWorker["status"];
+  }>({
+    name: "",
+    handle: "",
+    games: ["Honkai Star Rail"],
+    commissionRate: "70",
+    maxSlots: "4",
+    status: "Tersedia",
+  });
+
+  // Modal Tambah / Edit Layanan Joki
+  const [showProductModal, setShowProductModal] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
+  const [productForm, setProductForm] = useState<{
+    name: string;
+    game: "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield";
+    category: string;
+    price: string;
+    estimatedTime: string;
+    hasSlot: boolean;
+    stock: number;
+    image: string;
+    popular: boolean;
+    hasDetail: boolean;
+    detailInfo: string;
+  }>({
+    name: "",
+    game: "Genshin Impact",
+    category: "Rawat Akun",
+    price: "",
+    estimatedTime: "30 Hari",
+    hasSlot: true,
+    stock: 5,
+    image: "/images/54795ec619ebda94c86d00184861c96f.webp",
+    popular: false,
+    hasDetail: false,
+    detailInfo: "",
+  });
+
   // Modal Tambah / Edit Banner Carousel
   const [showBannerModal, setShowBannerModal] = useState(false);
   const [editingBannerId, setEditingBannerId] = useState<number | null>(null);
@@ -153,17 +299,10 @@ const DashboardLayout: React.FC = () => {
     name: "",
     subtitle: "",
     game: "Genshin Impact",
-    tag: "Bundle Promo",
+    tag: "Promo Joki",
     price: "",
-    productImage: "/images/54795ec619ebda94c86d00184861c96f.webp",
+    productImage: "/images/banner-genshin.jpg",
   });
-
-  const [orderGameFilter, setOrderGameFilter] = useState("Semua");
-  const [orderStatusFilter, setOrderStatusFilter] = useState("Semua");
-  const [productGameFilter, setProductGameFilter] = useState("Semua");
-  const [testimonialStatusFilter, setTestimonialStatusFilter] = useState<
-    "Semua" | "Pending" | "Approved"
-  >("Semua");
 
   // Modal Tambah / Edit Kupon
   const [showCouponModal, setShowCouponModal] = useState(false);
@@ -196,35 +335,10 @@ const DashboardLayout: React.FC = () => {
     active: true,
   });
 
-  // Modal Tambah / Edit Produk
-  const [showProductModal, setShowProductModal] = useState(false);
-  const [editingProductId, setEditingProductId] = useState<number | null>(null);
-  const [productForm, setProductForm] = useState<{
-    name: string;
-    game: "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield";
-    category: string;
-    price: string;
-    stock: number;
-    image: string;
-    popular: boolean;
-    hasDetail: boolean;
-    detailInfo: string;
-  }>({
-    name: "",
-    game: "Arknights: Endfield",
-    category: "Originium Prime",
-    price: "",
-    stock: 100,
-    image: "/images/endfield-icon.jpg",
-    popular: false,
-    hasDetail: false,
-    detailInfo: "",
-  });
-
   const [newUser, setNewUser] = useState({
     name: "",
     email: "",
-    game: "Arknights: Endfield",
+    game: "Genshin Impact",
     role: "User",
   });
 
@@ -238,17 +352,173 @@ const DashboardLayout: React.FC = () => {
 
   const availableCategoriesForGame = (
     gameCategoriesMap[productForm.game] || []
-  ).filter((c) => c !== "Semua Item");
+  ).filter((c) => c !== "Semua Layanan" && c !== "Semua Item");
 
+  // --- Handlers Order Joki ---
+  const openManageOrderModal = (order: StoreOrder) => {
+    setManagingOrder(order);
+    setOrderEditForm({
+      status: order.status,
+      workerId: order.workerId ? String(order.workerId) : "",
+      progress: order.progress ?? 0,
+      progressNote: order.progressNote || "",
+      deadline: order.deadline || "",
+      proofImages: order.proofImages ? [...order.proofImages] : [],
+    });
+  };
+
+  const handleProofUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setOrderEditForm((prev) => ({
+          ...prev,
+          proofImages: [...prev.proofImages, reader.result as string],
+        }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handleSaveOrderManagement = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!managingOrder) return;
+
+    const assignedWorker = workers.find(
+      (w) => String(w.id) === orderEditForm.workerId
+    );
+    const rate = assignedWorker
+      ? assignedWorker.commissionRate
+      : storeConfig.defaultWorkerCommission || 70;
+    const computedCommission = assignedWorker
+      ? Math.round((managingOrder.amount * rate) / 100)
+      : undefined;
+
+    const finalProgress =
+      orderEditForm.status === "Completed"
+        ? 100
+        : orderEditForm.status === "WaitingPayment"
+        ? 0
+        : orderEditForm.progress;
+
+    dispatch(
+      updateOrderDetails({
+        id: managingOrder.id,
+        updates: {
+          status: orderEditForm.status,
+          workerId: assignedWorker?.id,
+          workerName: assignedWorker?.name,
+          workerCommission: computedCommission,
+          progress: finalProgress,
+          progressNote: orderEditForm.progressNote.trim() || undefined,
+          deadline: orderEditForm.deadline.trim() || undefined,
+          proofImages: orderEditForm.proofImages,
+        },
+      })
+    );
+    dispatch(
+      pushToast({
+        message: `Progres order ${managingOrder.id} diperbarui (${finalProgress}%)`,
+        type: "success",
+      })
+    );
+    setManagingOrder(null);
+  };
+
+  // --- Handlers Tim Penjoki (Worker) ---
+  const openAddWorkerModal = () => {
+    setEditingWorkerId(null);
+    setWorkerForm({
+      name: "",
+      handle: "",
+      games: ["Genshin Impact"],
+      commissionRate: String(storeConfig.defaultWorkerCommission || 70),
+      maxSlots: "4",
+      status: "Tersedia",
+    });
+    setShowWorkerModal(true);
+  };
+
+  const openEditWorkerModal = (w: JokiWorker) => {
+    setEditingWorkerId(w.id);
+    setWorkerForm({
+      name: w.name,
+      handle: w.handle,
+      games: [...w.games],
+      commissionRate: String(w.commissionRate),
+      maxSlots: String(w.maxSlots),
+      status: w.status,
+    });
+    setShowWorkerModal(true);
+  };
+
+  const handleToggleWorkerGame = (
+    game: "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield"
+  ) => {
+    setWorkerForm((prev) => {
+      const exists = prev.games.includes(game);
+      if (exists && prev.games.length === 1) return prev;
+      return {
+        ...prev,
+        games: exists
+          ? prev.games.filter((g) => g !== game)
+          : [...prev.games, game],
+      };
+    });
+  };
+
+  const handleSaveWorker = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!workerForm.name.trim()) return;
+    const payload: JokiWorker = {
+      id: editingWorkerId ?? Date.now(),
+      name: workerForm.name.trim(),
+      handle:
+        workerForm.handle.trim() ||
+        `@${workerForm.name.trim().toLowerCase().replace(/\s+/g, "_")}`,
+      games: workerForm.games,
+      commissionRate: Math.max(
+        10,
+        Math.min(95, Number(workerForm.commissionRate) || 70)
+      ),
+      maxSlots: Math.max(1, Number(workerForm.maxSlots) || 4),
+      status: workerForm.status,
+    };
+    if (editingWorkerId !== null) {
+      dispatch(updateWorker(payload));
+      dispatch(pushToast({ message: `Data penjoki ${payload.name} diperbarui`, type: "success" }));
+    } else {
+      dispatch(addWorker(payload));
+      dispatch(pushToast({ message: `Penjoki ${payload.name} ditambahkan`, type: "success" }));
+    }
+    setShowWorkerModal(false);
+  };
+
+  const handleCycleWorkerStatus = (w: JokiWorker) => {
+    const nextStatus: JokiWorker["status"] =
+      w.status === "Tersedia"
+        ? "Sibuk"
+        : w.status === "Sibuk"
+        ? "Libur"
+        : "Tersedia";
+    dispatch(updateWorker({ ...w, status: nextStatus }));
+  };
+
+  // --- Handlers Layanan & Slot ---
   const openAddModal = () => {
     setEditingProductId(null);
     setProductForm({
       name: "",
-      game: "Arknights: Endfield",
-      category: "Originium Prime",
+      game: "Genshin Impact",
+      category: "Rawat Akun",
       price: "",
-      stock: 100,
-      image: "/images/endfield-icon.jpg",
+      estimatedTime: "30 Hari",
+      hasSlot: true,
+      stock: 5,
+      image: "/images/54795ec619ebda94c86d00184861c96f.webp",
       popular: false,
       hasDetail: false,
       detailInfo: "",
@@ -263,6 +533,8 @@ const DashboardLayout: React.FC = () => {
       game: prod.game,
       category: prod.category,
       price: String(prod.price),
+      estimatedTime: prod.estimatedTime || "1–2 Hari",
+      hasSlot: Boolean(prod.hasSlot),
       stock: prod.stock,
       image: prod.image,
       popular: Boolean(prod.popular),
@@ -282,7 +554,9 @@ const DashboardLayout: React.FC = () => {
       game: productForm.game,
       category: productForm.category,
       price: Number(productForm.price),
-      stock: Number(productForm.stock) || 0,
+      estimatedTime: productForm.estimatedTime.trim() || "1–2 Hari",
+      hasSlot: productForm.hasSlot,
+      stock: productForm.hasSlot ? Math.max(0, Number(productForm.stock) || 0) : 0,
       image: productForm.image,
       popular: productForm.popular,
       hasDetail: productForm.hasDetail,
@@ -291,29 +565,30 @@ const DashboardLayout: React.FC = () => {
 
     if (editingProductId !== null) {
       dispatch(updateProduct(payload));
+      dispatch(pushToast({ message: "Layanan joki diperbarui", type: "success" }));
     } else {
       dispatch(addProduct(payload));
+      dispatch(pushToast({ message: "Layanan joki baru ditambahkan", type: "success" }));
     }
 
     setShowProductModal(false);
     setActiveTab("products");
   };
 
+  const handleToggleProductSlot = (prod: ManagedProduct) => {
+    const nextHasSlot = !prod.hasSlot;
+    dispatch(
+      updateProduct({
+        ...prod,
+        hasSlot: nextHasSlot,
+        stock: nextHasSlot ? (prod.stock > 0 ? prod.stock : 5) : 0,
+      })
+    );
+  };
+
   const handleToggleProductDetail = (prod: ManagedProduct) => {
     if (!prod.hasDetail && !prod.detailInfo?.trim()) {
-      setEditingProductId(prod.id);
-      setProductForm({
-        name: prod.name,
-        game: prod.game,
-        category: prod.category,
-        price: String(prod.price),
-        stock: prod.stock,
-        image: prod.image,
-        popular: Boolean(prod.popular),
-        hasDetail: true,
-        detailInfo: "",
-      });
-      setShowProductModal(true);
+      openEditModal({ ...prod, hasDetail: true });
       return;
     }
     dispatch(updateProduct({ ...prod, hasDetail: !prod.hasDetail }));
@@ -350,13 +625,7 @@ const DashboardLayout: React.FC = () => {
     );
   };
 
-  const handleOrderStatusChange = (
-    id: string,
-    newStatus: "Completed" | "Pending" | "Cancelled"
-  ) => {
-    dispatch(updateOrderStatus({ id, status: newStatus }));
-  };
-
+  // --- Handlers Kupon ---
   const openAddCouponModal = () => {
     setEditingCouponCode(null);
     setCouponForm({
@@ -411,7 +680,7 @@ const DashboardLayout: React.FC = () => {
       title: couponForm.title.trim(),
       description:
         couponForm.description.trim() ||
-        `Diskon ${autoBadge} untuk top-up pilihan`,
+        `Diskon ${autoBadge} untuk layanan joki pilihan`,
       type: couponForm.type,
       value: valNum,
       maxDiscount:
@@ -443,15 +712,16 @@ const DashboardLayout: React.FC = () => {
     );
   };
 
+  // --- Handlers Banner ---
   const openAddBannerModal = () => {
     setEditingBannerId(null);
     setBannerForm({
       name: "",
       subtitle: "",
       game: "Genshin Impact",
-      tag: "Bundle Promo",
+      tag: "Promo Joki",
       price: "",
-      productImage: "/images/54795ec619ebda94c86d00184861c96f.webp",
+      productImage: "/images/banner-genshin.jpg",
     });
     setShowBannerModal(true);
   };
@@ -464,7 +734,7 @@ const DashboardLayout: React.FC = () => {
       game: banner.game,
       tag: banner.tag,
       price: String(banner.price),
-      productImage: banner.productImage,
+      productImage: banner.bannerImage || banner.productImage,
     });
     setShowBannerModal(true);
   };
@@ -492,19 +762,20 @@ const DashboardLayout: React.FC = () => {
       "Genshin Impact":
         "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(129, 140, 248, 0.32) 0%, rgba(59, 130, 246, 0.12) 45%, transparent 78%)",
       "Honkai Star Rail":
-        "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(192, 132, 252, 0.32) 0%, rgba(244, 114, 182, 0.12) 45%, transparent 78%)",
+        "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(244, 114, 182, 0.32) 0%, rgba(56, 189, 248, 0.14) 45%, transparent 78%)",
       "Arknights: Endfield":
-        "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(250, 204, 21, 0.24) 0%, rgba(161, 161, 170, 0.1) 45%, transparent 78%)",
+        "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(250, 204, 21, 0.24) 0%, transparent 78%)",
     };
 
     const existing = banners.find((b) => b.id === editingBannerId);
     const id = editingBannerId ?? Date.now();
-    const imgSrc = bannerForm.productImage || "/images/image.png";
+    const imgSrc = bannerForm.productImage || "/images/banner-genshin.jpg";
     const payload: BannerSlide = {
       id,
       productId: existing?.productId ?? 200 + banners.length + 1,
       name: bannerForm.name.trim(),
-      subtitle: bannerForm.subtitle.trim() || `Paket promo spesial ${bannerForm.game}`,
+      subtitle:
+        bannerForm.subtitle.trim() || `Paket joki pilihan ${bannerForm.game}`,
       game: bannerForm.game,
       tag: bannerForm.tag.trim() || bannerForm.game,
       price: Number(bannerForm.price) || 0,
@@ -523,19 +794,23 @@ const DashboardLayout: React.FC = () => {
     setShowBannerModal(false);
   };
 
+  // --- Export CSV Operasional Joki ---
   const handleExportCSV = () => {
-    const headers = ["ID,Customer,UID,Game,Item,Amount,Status,Date"];
-    const rows = filteredOrders.map(
-      (o) =>
-        `"${o.id}","${o.customer}","${o.uid}","${o.game}","${o.item}",${o.amount},"${o.status}","${o.date}"`
-    );
+    const headers = [
+      "ID,Customer,UID,Server,Game,Layanan,LoginMethod,SafeHours,Penjoki,Progress,Status,Amount,KomisiWorker,ProfitToko,Date",
+    ];
+    const rows = filteredOrders.map((o) => {
+      const fee = o.workerCommission ?? 0;
+      const profit = o.amount - fee;
+      return `"${o.id}","${o.customer}","${o.uid}","${o.server}","${o.game}","${o.item}","${o.loginMethod || "-"}","${o.safePlayHours || "-"}","${o.workerName || "Belum"}",${o.progress ?? 0}%,"${STATUS_LABEL[o.status]}",${o.amount},${fee},${profit},"${o.date}"`;
+    });
     const blob = new Blob([headers.concat(rows).join("\n")], {
       type: "text/csv;charset=utf-8;",
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "transaksi-saynote.csv";
+    a.download = "order-joki-saynote.csv";
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -554,7 +829,7 @@ const DashboardLayout: React.FC = () => {
     setNewUser({
       name: "",
       email: "",
-      game: "Arknights: Endfield",
+      game: "Genshin Impact",
       role: "User",
     });
   };
@@ -566,55 +841,92 @@ const DashboardLayout: React.FC = () => {
   const handleSaveSettings = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     dispatch(updateStoreConfig(storeConfig));
+    dispatch(pushToast({ message: "Pengaturan layanan joki disimpan", type: "success" }));
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2500);
   };
 
-  const totalRevenueNum = orders
-    .filter((o) => o.status === "Completed")
-    .reduce((acc, o) => acc + o.amount, 0);
+  // --- Live Computed Metrics (100% Real, Zero Fake Offsets) ---
+  const completedOrdersList = orders.filter((o) => o.status === "Completed");
+  const inProgressOrdersList = orders.filter((o) => o.status === "InProgress");
+  const activeOrdersList = orders.filter(
+    (o) =>
+      o.status === "WaitingPayment" ||
+      o.status === "Queued" ||
+      o.status === "InProgress"
+  );
+
+  const grossRevenueNum = completedOrdersList.reduce((acc, o) => acc + o.amount, 0);
+  const workerFeeNum = completedOrdersList.reduce(
+    (acc, o) => acc + (o.workerCommission ?? 0),
+    0
+  );
+  const netProfitNum = Math.max(0, grossRevenueNum - workerFeeNum);
+  const marginPercent =
+    grossRevenueNum > 0
+      ? Math.round((netProfitNum / grossRevenueNum) * 100)
+      : 100 - (storeConfig.defaultWorkerCommission || 70);
 
   const filteredOrders = orders.filter((o) => {
     const matchGame =
       orderGameFilter === "Semua" || o.game === orderGameFilter;
     const matchStatus =
       orderStatusFilter === "Semua" || o.status === orderStatusFilter;
+    const q = searchQuery.toLowerCase();
     const matchSearch =
-      o.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      o.item.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      o.id.toLowerCase().includes(searchQuery.toLowerCase());
+      !q ||
+      o.customer.toLowerCase().includes(q) ||
+      o.item.toLowerCase().includes(q) ||
+      o.id.toLowerCase().includes(q) ||
+      (o.workerName || "").toLowerCase().includes(q);
     return matchGame && matchStatus && matchSearch;
   });
 
   const filteredProducts = products.filter((p) => {
     const matchGame =
       productGameFilter === "Semua" || p.game === productGameFilter;
+    const q = searchQuery.toLowerCase();
     const matchSearch =
-      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.game.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.category.toLowerCase().includes(searchQuery.toLowerCase());
+      !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.game.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q);
     return matchGame && matchSearch;
   });
 
   const gameList = [
     "Semua",
-    "Honkai Star Rail",
     "Genshin Impact",
+    "Honkai Star Rail",
     "Arknights: Endfield",
   ];
+
+  // Preview komisi live saat edit modal order
+  const selectedModalWorker = workers.find(
+    (w) => String(w.id) === orderEditForm.workerId
+  );
+  const modalPreviewCommission =
+    managingOrder && selectedModalWorker
+      ? Math.round(
+          (managingOrder.amount * selectedModalWorker.commissionRate) / 100
+        )
+      : 0;
+  const modalPreviewProfit = managingOrder
+    ? Math.max(0, managingOrder.amount - modalPreviewCommission)
+    : 0;
 
   if (!authUser || authUser.role !== "Admin") {
     return (
       <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center px-4">
-        <div className="bg-[#121215] border border-zinc-800 rounded-md p-8 max-w-md w-full text-center space-y-4">
-          <div className="w-12 h-12 mx-auto rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center text-blue-400">
+        <div className="bg-[#121215] border border-zinc-800 rounded-xl p-8 max-w-md w-full text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-orange-400">
             <Lock className="w-6 h-6" />
           </div>
           <h2 className="text-lg font-poppins-semi text-white">
             Akses Dashboard Terbatas
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-400">
-            Silakan login sebagai Admin terlebih dahulu untuk mengelola transaksi, produk, dan pengguna.
+          <p className="text-sm text-zinc-400 leading-relaxed">
+            Silakan login sebagai Admin terlebih dahulu untuk mengelola antrian joki, tim penjoki, dan layanan.
           </p>
           <div className="flex gap-3 pt-2">
             <Link href="/home" className="ui-btn-secondary flex-1">
@@ -636,6 +948,7 @@ const DashboardLayout: React.FC = () => {
         onClose={() => setSidebarOpen(false)}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
+        activeJobCount={activeOrdersList.length}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -652,37 +965,46 @@ const DashboardLayout: React.FC = () => {
           {activeTab === "overview" && (
             <>
               <DashboardStats
-                totalUsers={users.length + 1236}
-                totalOrders={orders.length + 313}
-                totalRevenue={formatIDR(totalRevenueNum + 16061000)}
-                growth="+24.5%"
+                activeOrders={activeOrdersList.length}
+                inProgressOrders={inProgressOrdersList.length}
+                completedOrders={completedOrdersList.length}
+                totalOrders={orders.length}
+                grossRevenue={formatIDR(grossRevenueNum)}
+                workerCommissionTotal={formatIDR(workerFeeNum)}
+                netProfit={formatIDR(netProfitNum)}
+                marginPercent={marginPercent}
               />
 
-              {/* Ringkasan per Game */}
+              {/* Ringkasan Slot per Game */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {[
-                  "Honkai Star Rail",
-                  "Genshin Impact",
-                  "Arknights: Endfield",
-                ].map((gameName) => {
+                {ALL_GAMES.map((gameName) => {
                   const count = products.filter(
                     (p) => p.game === gameName
                   ).length;
-                  const totalStock = products
-                    .filter((p) => p.game === gameName)
+                  const totalSlots = products
+                    .filter((p) => p.game === gameName && p.hasSlot)
                     .reduce((s, p) => s + p.stock, 0);
+                  const activeGameOrders = activeOrdersList.filter(
+                    (o) => o.game === gameName
+                  ).length;
                   return (
                     <div
                       key={gameName}
-                      className="bg-[#121215] border border-zinc-800 rounded-md p-4 flex items-center justify-between"
+                      className="bg-[#121215] border border-zinc-800/90 rounded-xl p-4 flex items-center justify-between gap-3"
                     >
-                      <div>
-                        <p className="text-xs text-zinc-400">{gameName}</p>
-                        <p className="text-base font-poppins-semi text-zinc-100 mt-0.5">
-                          {count} Paket Aktif
+                      <div className="min-w-0">
+                        <span
+                          className={`inline-block text-[11px] px-2 py-0.5 rounded border font-poppins-medium ${
+                            GAME_BADGE_CLASS[gameName]
+                          }`}
+                        >
+                          {gameName}
+                        </span>
+                        <p className="text-base font-poppins-semi text-zinc-100 mt-1.5">
+                          {count} Layanan / {totalSlots} Slot
                         </p>
-                        <p className="text-[11px] text-zinc-500">
-                          Total Stok: {totalStock}
+                        <p className="text-xs text-zinc-400">
+                          {activeGameOrders} antrian aktif saat ini
                         </p>
                       </div>
                       <button
@@ -691,7 +1013,7 @@ const DashboardLayout: React.FC = () => {
                           setProductGameFilter(gameName);
                           setActiveTab("products");
                         }}
-                        className="ui-btn-secondary h-8 px-3 text-xs"
+                        className="ui-btn-secondary h-9 px-3.5 text-xs flex-shrink-0"
                       >
                         Atur
                       </button>
@@ -701,81 +1023,104 @@ const DashboardLayout: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <DashboardChart className="lg:col-span-2" />
+                <DashboardChart orders={orders} className="lg:col-span-2" />
                 <DashboardTable
                   users={users}
                   onToggleStatus={handleToggleUserStatus}
                 />
               </div>
 
-              <section className="bg-[#121215] border border-zinc-800 rounded-md p-5">
+              {/* Antrian Joki Terbaru */}
+              <section className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div>
-                    <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100">
-                      Transaksi Real-Time Terbaru
+                    <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 tracking-tight">
+                      Antrian & Pengerjaan Joki Terbaru
                     </h2>
-                    <p className="text-xs text-zinc-500">
-                      Pantau pesanan top-up masuk dari semua game
+                    <p className="text-xs text-zinc-400">
+                      Klik Kelola untuk assign penjoki, update progres 0–100%, atau upload bukti screenshot
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveTab("orders")}
-                    className="ui-btn-secondary h-8 px-3 text-xs"
+                    className="ui-btn-secondary h-9 px-3.5 text-xs"
                   >
                     Kelola Semua Order →
                   </button>
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs sm:text-sm text-left text-zinc-200">
+                  <table className="w-full text-sm text-left text-zinc-200">
                     <thead>
-                      <tr className="border-b border-zinc-800 text-zinc-500 font-poppins-medium">
-                        <th className="py-2.5 px-2">ID Order</th>
-                        <th className="py-2.5 px-2">Pembeli & UID</th>
-                        <th className="py-2.5 px-2">Game</th>
-                        <th className="py-2.5 px-2">Item</th>
-                        <th className="py-2.5 px-2">Nominal</th>
-                        <th className="py-2.5 px-2">Status</th>
+                      <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500 font-poppins-medium">
+                        <th className="py-3 px-2">Invoice</th>
+                        <th className="py-3 px-2">Pelanggan & Layanan</th>
+                        <th className="py-3 px-2">Penjoki</th>
+                        <th className="py-3 px-2">Progres</th>
+                        <th className="py-3 px-2">Status</th>
+                        <th className="py-3 px-2 text-right">Aksi</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {orders.slice(0, 4).map((ord) => (
-                        <tr
-                          key={ord.id}
-                          className="border-b border-zinc-800/60 hover:bg-zinc-900/50 transition-colors"
-                        >
-                          <td className="py-3 px-2 font-poppins-semi text-blue-400">
-                            {ord.id}
-                          </td>
-                          <td className="py-3 px-2">
-                            <p className="font-poppins-medium text-zinc-100">
-                              {ord.customer}
-                            </p>
-                            <p className="text-[11px] text-zinc-500">
-                              UID: {ord.uid}
-                            </p>
-                          </td>
-                          <td className="py-3 px-2 text-zinc-300">{ord.game}</td>
-                          <td className="py-3 px-2 text-zinc-300">{ord.item}</td>
-                          <td className="py-3 px-2 font-poppins-semi text-zinc-100">
-                            {formatIDR(ord.amount)}
-                          </td>
-                          <td className="py-3 px-2">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm text-xs border font-poppins-medium ${
-                                ord.status === "Completed"
-                                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                                  : ord.status === "Pending"
-                                  ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
-                                  : "bg-rose-500/10 border-rose-500/30 text-rose-400"
-                              }`}
-                            >
-                              {ord.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
+                    <tbody className="divide-y divide-zinc-800/60">
+                      {orders.slice(0, 5).map((ord) => {
+                        const pct = Math.max(0, Math.min(100, ord.progress ?? 0));
+                        return (
+                          <tr
+                            key={ord.id}
+                            className="hover:bg-zinc-900/50 transition-colors"
+                          >
+                            <td className="py-3 px-2 font-poppins-semi text-orange-400 tabular-nums">
+                              {ord.id}
+                            </td>
+                            <td className="py-3 px-2">
+                              <p className="font-poppins-medium text-zinc-100">
+                                {ord.customer} — {ord.item}
+                              </p>
+                              <p className="text-xs text-zinc-500">
+                                {ord.game} / UID {ord.uid} ({ord.server})
+                              </p>
+                            </td>
+                            <td className="py-3 px-2 text-xs text-zinc-300">
+                              {ord.workerName || (
+                                <span className="text-zinc-500 italic">
+                                  Belum ditugaskan
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3 px-2 min-w-[120px]">
+                              <div className="flex items-center gap-2">
+                                <div className="flex-1 h-1.5 rounded-full bg-zinc-900 overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full ${
+                                      ord.status === "Completed"
+                                        ? "bg-emerald-400"
+                                        : "bg-sky-400"
+                                    }`}
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                                <span className="text-xs text-zinc-300 tabular-nums w-8 text-right">
+                                  {pct}%
+                                </span>
+                              </div>
+                            </td>
+                            <td className="py-3 px-2">
+                              {renderStatusPill(ord.status)}
+                            </td>
+                            <td className="py-3 px-2 text-right">
+                              <button
+                                type="button"
+                                onClick={() => openManageOrderModal(ord)}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-200 text-xs font-poppins-medium transition-colors"
+                              >
+                                <SlidersHorizontal className="w-3.5 h-3.5" />
+                                <span>Kelola</span>
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -783,16 +1128,16 @@ const DashboardLayout: React.FC = () => {
             </>
           )}
 
-          {/* TAB 2: ORDERS */}
+          {/* TAB 2: ORDER & ANTRIAN JOKI */}
           {activeTab === "orders" && (
-            <section className="bg-[#121215] border border-zinc-800 rounded-md p-5 sm:p-6 space-y-5">
+            <section className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-5">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100">
-                    Daftar Transaksi Top-Up ({filteredOrders.length})
+                    Order & Antrian Joki ({filteredOrders.length})
                   </h2>
-                  <p className="text-xs text-zinc-500">
-                    Filter berdasarkan game atau status, ubah status, atau ekspor ke CSV
+                  <p className="text-xs text-zinc-400">
+                    Kelola tahapan pengerjaan, assign penjoki, progres 0–100%, catatan harian, dan bukti screenshot
                   </p>
                 </div>
 
@@ -802,9 +1147,9 @@ const DashboardLayout: React.FC = () => {
                       key={g}
                       type="button"
                       onClick={() => setOrderGameFilter(g)}
-                      className={`px-3 py-1.5 rounded-sm text-xs border font-poppins-medium transition-colors ${
+                      className={`px-3 h-9 rounded-md text-xs border font-poppins-medium transition-colors ${
                         orderGameFilter === g
-                          ? "bg-blue-600 border-blue-500 text-white"
+                          ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
                           : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
                       }`}
                     >
@@ -814,17 +1159,19 @@ const DashboardLayout: React.FC = () => {
                   <select
                     value={orderStatusFilter}
                     onChange={(e) => setOrderStatusFilter(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-sm text-xs bg-zinc-950 border border-zinc-800 text-zinc-200 focus:outline-none focus:border-blue-500"
+                    className="px-3 h-9 rounded-md text-xs bg-zinc-950 border border-zinc-800 text-zinc-200 focus:outline-none focus:border-zinc-500"
                   >
                     <option value="Semua">Semua Status</option>
-                    <option value="Completed">Completed</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Cancelled">Cancelled</option>
+                    <option value="WaitingPayment">Menunggu Bayar</option>
+                    <option value="Queued">Antrian</option>
+                    <option value="InProgress">Dikerjakan</option>
+                    <option value="Completed">Selesai</option>
+                    <option value="Cancelled">Batal</option>
                   </select>
                   <button
                     type="button"
                     onClick={handleExportCSV}
-                    className="ui-btn-secondary h-8 px-3 text-xs gap-1.5"
+                    className="ui-btn-secondary h-9 px-3.5 text-xs gap-1.5"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Export CSV</span>
@@ -833,105 +1180,272 @@ const DashboardLayout: React.FC = () => {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-xs sm:text-sm text-left text-zinc-200">
+                <table className="w-full text-sm text-left text-zinc-200">
                   <thead>
-                    <tr className="border-b border-zinc-800 text-zinc-500 font-poppins-medium">
-                      <th className="py-2.5 px-2">ID</th>
-                      <th className="py-2.5 px-2">Pembeli & UID</th>
-                      <th className="py-2.5 px-2">Game</th>
-                      <th className="py-2.5 px-2">Paket Item</th>
-                      <th className="py-2.5 px-2">Harga</th>
-                      <th className="py-2.5 px-2">Waktu</th>
-                      <th className="py-2.5 px-2">Aksi Status</th>
+                    <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500 font-poppins-medium">
+                      <th className="py-3 px-2">ID & Waktu</th>
+                      <th className="py-3 px-2">Pelanggan & Login</th>
+                      <th className="py-3 px-2">Layanan Joki</th>
+                      <th className="py-3 px-2">Penjoki</th>
+                      <th className="py-3 px-2">Progres</th>
+                      <th className="py-3 px-2">Nominal</th>
+                      <th className="py-3 px-2">Status</th>
+                      <th className="py-3 px-2 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {filteredOrders.map((ord) => (
-                      <tr
-                        key={ord.id}
-                        className="border-b border-zinc-800/60 hover:bg-zinc-900/50 transition-colors"
-                      >
-                        <td className="py-3 px-2 font-poppins-semi text-blue-400">
-                          {ord.id}
-                        </td>
-                        <td className="py-3 px-2">
-                          <p className="font-poppins-medium text-zinc-100">
-                            {ord.customer}
-                          </p>
-                          <p className="text-[11px] text-zinc-500">
-                            UID: {ord.uid}
-                          </p>
-                        </td>
-                        <td className="py-3 px-2 text-zinc-300">{ord.game}</td>
-                        <td className="py-3 px-2 text-zinc-300">{ord.item}</td>
-                        <td className="py-3 px-2 font-poppins-semi text-zinc-100">
-                          {formatIDR(ord.amount)}
-                        </td>
-                        <td className="py-3 px-2 text-zinc-500">{ord.date}</td>
-                        <td className="py-3 px-2">
-                          <div className="flex items-center gap-1.5">
+                  <tbody className="divide-y divide-zinc-800/60">
+                    {filteredOrders.map((ord) => {
+                      const pct = Math.max(0, Math.min(100, ord.progress ?? 0));
+                      return (
+                        <tr
+                          key={ord.id}
+                          className="hover:bg-zinc-900/50 transition-colors"
+                        >
+                          <td className="py-3.5 px-2">
+                            <p className="font-poppins-semi text-orange-400 tabular-nums">
+                              {ord.id}
+                            </p>
+                            <p className="text-xs text-zinc-500">{ord.date}</p>
+                          </td>
+                          <td className="py-3.5 px-2">
+                            <p className="font-poppins-medium text-zinc-100">
+                              {ord.customer}
+                            </p>
+                            <p className="text-xs text-zinc-400 tabular-nums">
+                              UID {ord.uid} ({ord.server})
+                            </p>
+                            {ord.loginMethod && (
+                              <p className="text-[11px] text-zinc-500">
+                                {ord.loginMethod} / {ord.safePlayHours || "Bebas"}
+                              </p>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-2">
+                            <p className="text-zinc-100 font-poppins-medium">
+                              {ord.item}
+                            </p>
+                            <span
+                              className={`inline-block mt-1 text-[11px] px-2 py-0.5 rounded border ${
+                                GAME_BADGE_CLASS[ord.game] ||
+                                "bg-zinc-900 border-zinc-800 text-zinc-300"
+                              }`}
+                            >
+                              {ord.game}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-2 text-xs">
+                            {ord.workerName ? (
+                              <div>
+                                <p className="text-zinc-100 font-poppins-medium">
+                                  {ord.workerName}
+                                </p>
+                                {typeof ord.workerCommission === "number" && (
+                                  <p className="text-[11px] text-zinc-500 tabular-nums">
+                                    Fee: {formatIDR(ord.workerCommission)}
+                                  </p>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-zinc-500 italic">
+                                Belum di-assign
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-2 min-w-[130px]">
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-zinc-400">
+                                  {ord.proofImages?.length
+                                    ? `${ord.proofImages.length} bukti`
+                                    : "Belum ada bukti"}
+                                </span>
+                                <span className="font-poppins-semi text-zinc-100 tabular-nums">
+                                  {pct}%
+                                </span>
+                              </div>
+                              <div className="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    ord.status === "Completed"
+                                      ? "bg-emerald-400"
+                                      : ord.status === "Cancelled"
+                                      ? "bg-rose-500"
+                                      : "bg-sky-400"
+                                  }`}
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-2 font-poppins-semi text-zinc-100 tabular-nums whitespace-nowrap">
+                            {formatIDR(ord.amount)}
+                          </td>
+                          <td className="py-3.5 px-2">
+                            {renderStatusPill(ord.status)}
+                          </td>
+                          <td className="py-3.5 px-2 text-right">
                             <button
                               type="button"
-                              onClick={() =>
-                                handleOrderStatusChange(ord.id, "Completed")
-                              }
-                              className={`p-1.5 rounded-sm border transition-colors ${
-                                ord.status === "Completed"
-                                  ? "bg-emerald-600 border-emerald-500 text-white"
-                                  : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-emerald-400"
-                              }`}
-                              title="Tandai Selesai"
+                              onClick={() => openManageOrderModal(ord)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-poppins-semi transition-colors"
                             >
-                              <CheckCircle2 className="w-4 h-4" />
+                              <SlidersHorizontal className="w-3.5 h-3.5" />
+                              <span>Kelola Joki</span>
                             </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleOrderStatusChange(ord.id, "Pending")
-                              }
-                              className={`p-1.5 rounded-sm border transition-colors ${
-                                ord.status === "Pending"
-                                  ? "bg-amber-600 border-amber-500 text-white"
-                                  : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-amber-400"
-                              }`}
-                              title="Tandai Pending"
-                            >
-                              <Clock className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleOrderStatusChange(ord.id, "Cancelled")
-                              }
-                              className={`p-1.5 rounded-sm border transition-colors ${
-                                ord.status === "Cancelled"
-                                  ? "bg-rose-600 border-rose-500 text-white"
-                                  : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-rose-400"
-                              }`}
-                              title="Batalkan"
-                            >
-                              <XCircle className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             </section>
           )}
 
-          {/* TAB 3: PRODUCTS & GAMES */}
+          {/* TAB 3: TIM PENJOKI & KOMISI */}
+          {activeTab === "workers" && (
+            <section className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800/90 rounded-xl p-5">
+                <div>
+                  <h2 className="text-base sm:text-lg font-poppins-semi text-white flex items-center gap-2">
+                    <UsersThree className="w-5 h-5 text-zinc-300" />
+                    <span>Tim Penjoki & Pembagian Komisi ({workers.length})</span>
+                  </h2>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Atur kapasitas slot worker, spesialisasi game, serta pantau komisi penjoki vs profit bersih toko
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={openAddWorkerModal}
+                  className="ui-btn-primary h-9 px-4 text-xs sm:text-sm gap-1.5"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah Penjoki</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {workers.map((w) => {
+                  const activeJobs = orders.filter(
+                    (o) =>
+                      o.workerId === w.id &&
+                      (o.status === "Queued" || o.status === "InProgress")
+                  ).length;
+                  const doneOrders = orders.filter(
+                    (o) => o.workerId === w.id && o.status === "Completed"
+                  );
+                  const totalEarned = doneOrders.reduce(
+                    (sum, o) => sum + (o.workerCommission ?? 0),
+                    0
+                  );
+
+                  return (
+                    <div
+                      key={w.id}
+                      className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h3 className="text-base font-poppins-semi text-white">
+                              {w.name}
+                            </h3>
+                            <p className="text-xs text-zinc-400">{w.handle}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleCycleWorkerStatus(w)}
+                            title="Klik untuk ganti status"
+                            className={`px-2.5 py-0.5 rounded border text-xs font-poppins-medium transition-colors ${
+                              w.status === "Tersedia"
+                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                                : w.status === "Sibuk"
+                                ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
+                                : "bg-zinc-900 border-zinc-700 text-zinc-400"
+                            }`}
+                          >
+                            {w.status}
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {w.games.map((g) => (
+                            <span
+                              key={g}
+                              className={`text-[11px] px-2 py-0.5 rounded border font-poppins-medium ${
+                                GAME_BADGE_CLASS[g]
+                              }`}
+                            >
+                              {g}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-800/80 text-xs">
+                          <div className="bg-zinc-950 border border-zinc-800/80 rounded-md p-2.5">
+                            <p className="text-[11px] text-zinc-500">Beban</p>
+                            <p className="font-poppins-semi text-zinc-100 tabular-nums mt-0.5">
+                              {activeJobs} / {w.maxSlots} slot
+                            </p>
+                          </div>
+                          <div className="bg-zinc-950 border border-zinc-800/80 rounded-md p-2.5">
+                            <p className="text-[11px] text-zinc-500">Komisi</p>
+                            <p className="font-poppins-semi text-zinc-100 tabular-nums mt-0.5">
+                              {w.commissionRate}%
+                            </p>
+                          </div>
+                          <div className="bg-zinc-950 border border-zinc-800/80 rounded-md p-2.5">
+                            <p className="text-[11px] text-zinc-500">Selesai</p>
+                            <p className="font-poppins-semi text-emerald-400 tabular-nums mt-0.5">
+                              {doneOrders.length} order
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs bg-zinc-950 border border-zinc-800/80 rounded-md px-3 py-2">
+                          <span className="text-zinc-400">Total Fee Selesai</span>
+                          <span className="font-poppins-semi text-white tabular-nums">
+                            {formatIDR(totalEarned)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-800/80">
+                        <button
+                          type="button"
+                          onClick={() => openEditWorkerModal(w)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200 text-xs font-poppins-medium"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => dispatch(deleteWorker(w.id))}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-poppins-medium transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* TAB 4: LAYANAN & SLOT JOKI */}
           {activeTab === "products" && (
-            <section className="bg-[#121215] border border-zinc-800 rounded-md p-5 sm:p-6 space-y-5">
+            <section className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100">
-                    Atur Katalog Produk & Game ({filteredProducts.length})
+                    Katalog Layanan Joki & Slot Antrian ({filteredProducts.length})
                   </h2>
-                  <p className="text-xs text-zinc-500">
-                    Tambah, edit harga/stok, tandai populer, atau hapus produk (langsung sinkron ke Toko)
+                  <p className="text-xs text-zinc-400">
+                    Atur paket layanan, estimasi pengerjaan, slot antrian tersedia, dan informasi detail (langsung sinkron ke Katalog)
                   </p>
                 </div>
 
@@ -941,9 +1455,9 @@ const DashboardLayout: React.FC = () => {
                       key={g}
                       type="button"
                       onClick={() => setProductGameFilter(g)}
-                      className={`px-3 py-1.5 rounded-sm text-xs border font-poppins-medium transition-colors ${
+                      className={`px-3 h-9 rounded-md text-xs border font-poppins-medium transition-colors ${
                         productGameFilter === g
-                          ? "bg-blue-600 border-blue-500 text-white"
+                          ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
                           : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
                       }`}
                     >
@@ -953,10 +1467,10 @@ const DashboardLayout: React.FC = () => {
                   <button
                     type="button"
                     onClick={openAddModal}
-                    className="ui-btn-primary h-8 px-3 text-xs gap-1"
+                    className="ui-btn-primary h-9 px-3.5 text-xs gap-1.5"
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Produk Baru</span>
+                    <Plus className="w-4 h-4" />
+                    <span>Layanan Baru</span>
                   </button>
                 </div>
               </div>
@@ -965,17 +1479,22 @@ const DashboardLayout: React.FC = () => {
                 {filteredProducts.map((prod) => (
                   <div
                     key={prod.id}
-                    className="bg-zinc-950 border border-zinc-800 hover:border-zinc-700 rounded-md p-4 flex flex-col justify-between gap-3 transition-colors"
+                    className="bg-zinc-950 border border-zinc-800 hover:border-zinc-700 rounded-xl p-4 flex flex-col justify-between gap-3.5 transition-colors"
                   >
                     <div className="flex gap-3 items-start">
                       <img
                         src={prod.image}
                         alt={prod.name}
-                        className="w-14 h-14 rounded-sm object-cover border border-zinc-800 flex-shrink-0"
+                        className="w-14 h-14 rounded-md object-cover border border-zinc-800 flex-shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1.5 mb-1">
-                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-sm bg-blue-500/10 border border-blue-500/30 text-blue-400 font-poppins-medium truncate">
+                          <span
+                            className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-poppins-medium truncate ${
+                              GAME_BADGE_CLASS[prod.game] ||
+                              "bg-zinc-900 border-zinc-800 text-zinc-300"
+                            }`}
+                          >
                             <Gamepad2 className="w-3 h-3 flex-shrink-0" />
                             {prod.game}
                           </span>
@@ -983,33 +1502,24 @@ const DashboardLayout: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleToggleProductDetail(prod)}
-                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm border text-[10px] font-poppins-medium transition-colors ${
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-poppins-medium transition-colors ${
                                 prod.hasDetail
                                   ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
                                   : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-zinc-200"
                               }`}
-                              title={
-                                prod.hasDetail
-                                  ? "Detail Produk Aktif (klik untuk nonaktifkan)"
-                                  : "Aktifkan Detail Tambahan Produk"
-                              }
                             >
                               <Info className="w-3 h-3" />
-                              <span>{prod.hasDetail ? "Detail ON" : "Detail OFF"}</span>
+                              <span>{prod.hasDetail ? "Detail ON" : "OFF"}</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => handleTogglePopular(prod)}
-                              className={`p-1 rounded-sm border text-[10px] transition-colors ${
+                              className={`p-1 rounded border text-[10px] transition-colors ${
                                 prod.popular
                                   ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
                                   : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-amber-400"
                               }`}
-                              title={
-                                prod.popular
-                                  ? "Produk Populer (klik untuk lepas)"
-                                  : "Tandai sebagai Populer"
-                              }
+                              title="Tandai Layanan Populer"
                             >
                               <Star
                                 className="w-3 h-3"
@@ -1021,51 +1531,81 @@ const DashboardLayout: React.FC = () => {
                         <h3 className="text-sm font-poppins-semi text-zinc-100 truncate">
                           {prod.name}
                         </h3>
-                        <p className="text-xs text-zinc-500">
-                          Kategori: {prod.category}
+                        <p className="text-xs text-zinc-400">
+                          {prod.category} / Est. {prod.estimatedTime || "1–2 Hari"}
                         </p>
-                        <p className="text-sm font-poppins-semi text-blue-400 mt-1">
+                        <p className="text-sm font-poppins-semi text-white mt-1 tabular-nums">
                           {formatIDR(prod.price)}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
-                      <div className="flex items-center gap-1.5 text-xs">
-                        <span className="text-zinc-500">Stok:</span>
+                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-zinc-800">
+                      <div className="flex items-center gap-2 text-xs min-w-0">
                         <button
                           type="button"
-                          onClick={() => handleAdjustStock(prod, -10)}
-                          className="w-6 h-6 rounded-sm bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300"
+                          onClick={() => handleToggleProductSlot(prod)}
+                          className={`px-2 py-1 rounded border text-[11px] font-poppins-medium transition-colors flex-shrink-0 ${
+                            prod.hasSlot
+                              ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25"
+                              : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
+                          }`}
+                          title={
+                            prod.hasSlot
+                              ? "Nonaktifkan batas slot"
+                              : "Aktifkan batas slot (khusus paket bulanan)"
+                          }
                         >
-                          -
+                          {prod.hasSlot ? "Slot ON" : "Slot OFF"}
                         </button>
-                        <span className="w-10 text-center font-poppins-semi text-zinc-200">
-                          {prod.stock}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleAdjustStock(prod, 10)}
-                          className="w-6 h-6 rounded-sm bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300"
-                        >
-                          +
-                        </button>
+
+                        {prod.hasSlot ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleAdjustStock(prod, -1)}
+                              className="w-6 h-6 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200"
+                            >
+                              -
+                            </button>
+                            <span
+                              className={`min-w-[46px] text-center font-poppins-semi tabular-nums ${
+                                prod.stock === 0
+                                  ? "text-rose-400"
+                                  : "text-emerald-400"
+                              }`}
+                            >
+                              {prod.stock === 0 ? "Penuh" : `${prod.stock} slot`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleAdjustStock(prod, 1)}
+                              className="w-6 h-6 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200"
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-zinc-500 truncate">
+                            Tanpa batas slot
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => openEditModal(prod)}
-                          className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 hover:bg-blue-600 hover:border-blue-500 text-zinc-300 hover:text-white transition-colors"
-                          title="Edit Produk"
+                          className="p-1.5 rounded bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-300 transition-colors"
+                          title="Edit Layanan"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => dispatch(deleteProduct(prod.id))}
-                          className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-400 hover:text-white transition-colors"
-                          title="Hapus Produk"
+                          className="p-1.5 rounded bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-400 hover:text-white transition-colors"
+                          title="Hapus Layanan"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1077,280 +1617,23 @@ const DashboardLayout: React.FC = () => {
             </section>
           )}
 
-          {/* TAB 4: USERS */}
-          {activeTab === "users" && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
-                <section className="bg-[#121215] border border-zinc-800 rounded-md p-5 sm:p-6">
-                  <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-4">
-                    Daftar Akun Terdaftar ({users.length})
-                  </h2>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs sm:text-sm text-left text-zinc-200">
-                      <thead>
-                        <tr className="border-b border-zinc-800 text-zinc-500 font-poppins-medium">
-                          <th className="py-2.5 px-2">Nama & Email</th>
-                          <th className="py-2.5 px-2">Game Favorit</th>
-                          <th className="py-2.5 px-2">Role</th>
-                          <th className="py-2.5 px-2">Status</th>
-                          <th className="py-2.5 px-2">Aksi</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {users.map((u) => (
-                          <tr
-                            key={u.id}
-                            className="border-b border-zinc-800/60 hover:bg-zinc-900/50"
-                          >
-                            <td className="py-3 px-2">
-                              <p className="font-poppins-medium text-zinc-100">
-                                {u.name}
-                              </p>
-                              <p className="text-[11px] text-zinc-500">
-                                {u.email}
-                              </p>
-                            </td>
-                            <td className="py-3 px-2 text-zinc-300">{u.game}</td>
-                            <td className="py-3 px-2 text-zinc-400">{u.role}</td>
-                            <td className="py-3 px-2">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleUserStatus(u.id)}
-                                className={`px-2.5 py-0.5 rounded-sm text-xs border font-poppins-medium ${
-                                  u.status === "Active"
-                                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                                    : "bg-zinc-900 border-zinc-800 text-zinc-500"
-                                }`}
-                              >
-                                {u.status}
-                              </button>
-                            </td>
-                            <td className="py-3 px-2">
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteUser(u.id)}
-                                className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-400 hover:text-white transition-colors"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              </div>
-
-              <section className="bg-[#121215] border border-zinc-800 rounded-md p-5 sm:p-6 h-fit">
-                <h3 className="text-base font-poppins-semi text-zinc-100 mb-4">
-                  Tambah Pengguna Baru
-                </h3>
-                <form
-                  onSubmit={handleAddUser}
-                  className="space-y-3.5 text-xs sm:text-sm"
-                >
-                  <div>
-                    <label className="block text-zinc-400 mb-1">Username</label>
-                    <input
-                      type="text"
-                      required
-                      value={newUser.name}
-                      onChange={(e) =>
-                        setNewUser({ ...newUser, name: e.target.value })
-                      }
-                      placeholder="Contoh: Chen Qianyu"
-                      className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-zinc-400 mb-1">Email</label>
-                    <input
-                      type="email"
-                      required
-                      value={newUser.email}
-                      onChange={(e) =>
-                        setNewUser({ ...newUser, email: e.target.value })
-                      }
-                      placeholder="chen@endfield.gg"
-                      className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-zinc-400 mb-1">
-                      Game Utama
-                    </label>
-                    <select
-                      value={newUser.game}
-                      onChange={(e) =>
-                        setNewUser({ ...newUser, game: e.target.value })
-                      }
-                      className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-                    >
-                      <option value="Arknights: Endfield">
-                        Arknights: Endfield
-                      </option>
-                      <option value="Honkai Star Rail">Honkai Star Rail</option>
-                      <option value="Genshin Impact">Genshin Impact</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-zinc-400 mb-1">Role</label>
-                    <select
-                      value={newUser.role}
-                      onChange={(e) =>
-                        setNewUser({ ...newUser, role: e.target.value })
-                      }
-                      className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-                    >
-                      <option value="User">User</option>
-                      <option value="VIP">VIP</option>
-                      <option value="Admin">Admin</option>
-                    </select>
-                  </div>
-                  <button type="submit" className="ui-btn-primary w-full mt-2">
-                    Simpan Pengguna
-                  </button>
-                </form>
-              </section>
-            </div>
-          )}
-
-          {/* TAB 5: SETTINGS */}
-          {activeTab === "settings" && (
-            <section className="bg-[#121215] border border-zinc-800 rounded-md p-5 sm:p-6 max-w-2xl">
-              <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-1">
-                Pengaturan Konfigurasi Toko
-              </h2>
-              <p className="text-xs text-zinc-500 mb-5">
-                Perubahan langsung diterapkan ke halaman Keranjang & Checkout WhatsApp
-              </p>
-
-              <form
-                onSubmit={handleSaveSettings}
-                className="space-y-4 text-xs sm:text-sm"
-              >
-                <div>
-                  <label className="block text-zinc-400 mb-1">Nama Toko</label>
-                  <input
-                    type="text"
-                    value={storeConfig.storeName}
-                    onChange={(e) =>
-                      setStoreConfig({
-                        ...storeConfig,
-                        storeName: e.target.value,
-                      })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-zinc-400 mb-1">
-                      Nomor WhatsApp Admin
-                    </label>
-                    <input
-                      type="text"
-                      value={storeConfig.waNumber}
-                      onChange={(e) =>
-                        setStoreConfig({
-                          ...storeConfig,
-                          waNumber: e.target.value,
-                        })
-                      }
-                      className="w-full px-3.5 py-2.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-zinc-400 mb-1">
-                      Diskon Promo Default (Rp)
-                    </label>
-                    <input
-                      type="number"
-                      value={storeConfig.promoDiscount}
-                      onChange={(e) =>
-                        setStoreConfig({
-                          ...storeConfig,
-                          promoDiscount: Number(e.target.value),
-                        })
-                      }
-                      className="w-full px-3.5 py-2.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-zinc-400 mb-1">
-                    Pengumuman Banner Toko
-                  </label>
-                  <input
-                    type="text"
-                    value={storeConfig.announcement}
-                    onChange={(e) =>
-                      setStoreConfig({
-                        ...storeConfig,
-                        announcement: e.target.value,
-                      })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between p-3.5 rounded-md bg-zinc-950 border border-zinc-800">
-                  <div>
-                    <p className="font-poppins-medium text-zinc-100">
-                      Mode Maintenance
-                    </p>
-                    <p className="text-xs text-zinc-500">
-                      Tutup sementara transaksi saat update patch game
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={storeConfig.maintenanceMode}
-                    onChange={(e) =>
-                      setStoreConfig({
-                        ...storeConfig,
-                        maintenanceMode: e.target.checked,
-                      })
-                    }
-                    className="w-4 h-4 accent-blue-600"
-                  />
-                </div>
-
-                <div className="flex items-center gap-3 pt-2">
-                  <button type="submit" className="ui-btn-primary px-6 gap-2">
-                    <Save className="w-4 h-4" />
-                    <span>Simpan Pengaturan</span>
-                  </button>
-                  {savedNotice && (
-                    <span className="text-xs text-emerald-400 font-poppins-medium">
-                      ✓ Pengaturan tersimpan & aktif di Toko!
-                    </span>
-                  )}
-                </div>
-              </form>
-            </section>
-          )}
-
-          {/* TAB: MANAJEMEN BANNER CAROUSEL */}
+          {/* TAB 5: BANNER CAROUSEL */}
           {activeTab === "banners" && (
             <section className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800 rounded-md p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800/90 rounded-xl p-5">
                 <div>
-                  <h2 className="text-sm sm:text-base font-poppins-semi text-white flex items-center gap-2">
+                  <h2 className="text-base font-poppins-semi text-white flex items-center gap-2">
                     <Images className="w-4 h-4 text-zinc-300" />
                     <span>Manajemen Banner Carousel ({banners.length})</span>
                   </h2>
                   <p className="text-xs text-zinc-400 mt-0.5">
-                    Tambah, edit gambar/harga, atau hapus slide promo yang tampil di Hero Beranda.
+                    Tambah, edit gambar/harga, atau hapus slide promo joki di Hero Beranda.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={openAddBannerModal}
-                  className="ui-btn-primary h-9 px-4 text-xs gap-1.5"
+                  className="ui-btn-primary h-9 px-4 text-xs sm:text-sm gap-1.5"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Tambah Banner</span>
@@ -1361,9 +1644,9 @@ const DashboardLayout: React.FC = () => {
                 {banners.map((b) => (
                   <div
                     key={b.id}
-                    className="bg-[#121215] border border-zinc-800 rounded-md p-4 flex flex-col sm:flex-row gap-4"
+                    className="bg-[#121215] border border-zinc-800/90 rounded-xl p-4 flex flex-col sm:flex-row gap-4"
                   >
-                    <div className="w-full sm:w-28 h-28 rounded-sm overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+                    <div className="w-full sm:w-36 h-24 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
                       <img
                         src={b.bannerImage || b.productImage}
                         alt={b.name}
@@ -1372,7 +1655,7 @@ const DashboardLayout: React.FC = () => {
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
                       <div>
-                        <span className="inline-block text-[10px] px-2 py-0.5 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-300 font-poppins-medium mb-1">
+                        <span className="inline-block text-[11px] px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 font-poppins-medium mb-1">
                           {b.tag}
                         </span>
                         <h3 className="text-sm font-poppins-semi text-white truncate">
@@ -1381,7 +1664,7 @@ const DashboardLayout: React.FC = () => {
                         <p className="text-xs text-zinc-400 line-clamp-2 mt-0.5">
                           {b.subtitle}
                         </p>
-                        <p className="text-xs sm:text-sm font-poppins-semi text-zinc-100 mt-1.5 tabular-nums">
+                        <p className="text-sm font-poppins-semi text-zinc-100 mt-1.5 tabular-nums">
                           {formatIDR(b.price)}
                         </p>
                       </div>
@@ -1390,7 +1673,7 @@ const DashboardLayout: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditBannerModal(b)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200 text-[11px] font-poppins-medium"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200 text-xs font-poppins-medium"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                           <span>Edit</span>
@@ -1399,7 +1682,7 @@ const DashboardLayout: React.FC = () => {
                           type="button"
                           disabled={banners.length <= 1}
                           onClick={() => dispatch(deleteBanner(b.id))}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-[11px] font-poppins-medium transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs font-poppins-medium transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Hapus</span>
@@ -1412,41 +1695,41 @@ const DashboardLayout: React.FC = () => {
             </section>
           )}
 
-          {/* TAB 6: MANAJEMEN KUPON & VOUCHER */}
+          {/* TAB 6: KUPON & VOUCHER */}
           {activeTab === "coupons" && (
             <section className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800 rounded-md p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800/90 rounded-xl p-5">
                 <div>
-                  <h2 className="text-sm sm:text-base font-poppins-semi text-white flex items-center gap-2">
-                    <Ticket className="w-4 h-4 text-blue-400" />
+                  <h2 className="text-base font-poppins-semi text-white flex items-center gap-2">
+                    <Ticket className="w-4 h-4 text-zinc-300" />
                     <span>Manajemen Kode Kupon ({coupons.length})</span>
                   </h2>
                   <p className="text-xs text-zinc-400 mt-0.5">
-                    Kupon yang aktif otomatis bisa diklaim di tiket holografik keranjang belanja.
+                    Kupon aktif otomatis dapat diklaim di tiket holografik keranjang belanja.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={openAddCouponModal}
-                  className="ui-btn-primary h-9 px-4 text-xs gap-1.5"
+                  className="ui-btn-primary h-9 px-4 text-xs sm:text-sm gap-1.5"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Tambah Kupon</span>
                 </button>
               </div>
 
-              <div className="bg-[#121215] border border-zinc-800 rounded-md overflow-hidden">
+              <div className="bg-[#121215] border border-zinc-800/90 rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs sm:text-sm text-left text-zinc-200">
-                    <thead className="bg-zinc-900/70 text-[11px] uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
+                  <table className="w-full text-sm text-left text-zinc-200">
+                    <thead className="bg-zinc-900/70 text-xs uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
                       <tr>
-                        <th className="py-3 px-4">Kode Kupon</th>
-                        <th className="py-3 px-4">Potongan</th>
-                        <th className="py-3 px-4">Min. Belanja</th>
-                        <th className="py-3 px-4">Kuota</th>
-                        <th className="py-3 px-4">Kedaluwarsa</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4 text-right">Aksi</th>
+                        <th className="py-3.5 px-4">Kode Kupon</th>
+                        <th className="py-3.5 px-4">Potongan</th>
+                        <th className="py-3.5 px-4">Min. Order</th>
+                        <th className="py-3.5 px-4">Kuota</th>
+                        <th className="py-3.5 px-4">Kedaluwarsa</th>
+                        <th className="py-3.5 px-4">Status</th>
+                        <th className="py-3.5 px-4 text-right">Aksi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-800">
@@ -1454,32 +1737,30 @@ const DashboardLayout: React.FC = () => {
                         const isFull = c.usedCount >= c.quota;
                         return (
                           <tr key={c.code} className="hover:bg-zinc-900/40">
-                            <td className="py-3 px-4">
-                              <p className="font-poppins-semi text-blue-400 tracking-wider">
+                            <td className="py-3.5 px-4">
+                              <p className="font-poppins-semi text-orange-400 tracking-wider">
                                 {c.code}
                               </p>
-                              <p className="text-[11px] text-zinc-400">
-                                {c.title}
-                              </p>
+                              <p className="text-xs text-zinc-400">{c.title}</p>
                             </td>
-                            <td className="py-3 px-4">
-                              <span className="px-2 py-0.5 rounded-sm bg-blue-600/15 border border-blue-500/30 text-blue-300 text-[11px] font-poppins-semi">
+                            <td className="py-3.5 px-4">
+                              <span className="px-2.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-100 text-xs font-poppins-semi tabular-nums">
                                 {c.type === "percent"
                                   ? `${c.value}%`
                                   : formatIDR(c.value)}
                               </span>
                               {c.type === "percent" && c.maxDiscount && (
-                                <p className="text-[10px] text-zinc-500 mt-0.5">
+                                <p className="text-[11px] text-zinc-500 mt-0.5">
                                   Maks. {formatIDR(c.maxDiscount)}
                                 </p>
                               )}
                             </td>
-                            <td className="py-3 px-4 text-zinc-300">
+                            <td className="py-3.5 px-4 text-zinc-300 tabular-nums">
                               {c.minSubtotal > 0
                                 ? formatIDR(c.minSubtotal)
                                 : "Tanpa min."}
                             </td>
-                            <td className="py-3 px-4">
+                            <td className="py-3.5 px-4 tabular-nums">
                               <span
                                 className={`text-xs font-poppins-medium ${
                                   isFull ? "text-rose-400" : "text-zinc-200"
@@ -1488,28 +1769,28 @@ const DashboardLayout: React.FC = () => {
                                 {c.usedCount} / {c.quota}
                               </span>
                             </td>
-                            <td className="py-3 px-4 text-xs text-zinc-400">
+                            <td className="py-3.5 px-4 text-xs text-zinc-400 tabular-nums">
                               {c.expiresAt}
                             </td>
-                            <td className="py-3 px-4">
+                            <td className="py-3.5 px-4">
                               <button
                                 type="button"
                                 onClick={() => handleToggleCouponActive(c)}
-                                className={`px-2 py-0.5 rounded-sm border text-[11px] font-poppins-medium transition-colors ${
+                                className={`px-2.5 py-0.5 rounded border text-xs font-poppins-medium transition-colors ${
                                   c.active
-                                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
-                                    : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200"
+                                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                                    : "bg-zinc-900 border-zinc-700 text-zinc-400"
                                 }`}
                               >
                                 {c.active ? "Aktif" : "Nonaktif"}
                               </button>
                             </td>
-                            <td className="py-3 px-4 text-right">
+                            <td className="py-3.5 px-4 text-right">
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => openEditCouponModal(c)}
-                                  className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-blue-500"
+                                  className="p-1.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-100 hover:text-zinc-950"
                                   title="Edit kupon"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
@@ -1517,7 +1798,7 @@ const DashboardLayout: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => dispatch(deleteCoupon(c.code))}
-                                  className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 text-rose-400 hover:bg-rose-600 hover:text-white"
+                                  className="p-1.5 rounded bg-zinc-900 border border-zinc-800 text-rose-400 hover:bg-rose-600 hover:text-white"
                                   title="Hapus kupon"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1537,14 +1818,14 @@ const DashboardLayout: React.FC = () => {
           {/* TAB 7: MODERASI TESTIMONI */}
           {activeTab === "testimonials" && (
             <section className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800 rounded-md p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800/90 rounded-xl p-5">
                 <div>
-                  <h2 className="text-sm sm:text-base font-poppins-semi text-white flex items-center gap-2">
-                    <MessageSquareQuote className="w-4 h-4 text-blue-400" />
-                    <span>Moderasi Testimoni Pembeli</span>
+                  <h2 className="text-base font-poppins-semi text-white flex items-center gap-2">
+                    <MessageSquareQuote className="w-4 h-4 text-zinc-300" />
+                    <span>Moderasi Testimoni Pelanggan</span>
                   </h2>
                   <p className="text-xs text-zinc-400 mt-0.5">
-                    Setujui ulasan pembeli agar tampil di halaman /testimoni.
+                    Setujui ulasan & bukti hasil joki agar tampil di halaman /testimoni.
                   </p>
                 </div>
 
@@ -1559,9 +1840,9 @@ const DashboardLayout: React.FC = () => {
                         key={st}
                         type="button"
                         onClick={() => setTestimonialStatusFilter(st)}
-                        className={`px-3 py-1.5 rounded-md text-xs border font-poppins-medium transition-colors ${
+                        className={`px-3 h-9 rounded-md text-xs border font-poppins-medium transition-colors ${
                           testimonialStatusFilter === st
-                            ? "bg-blue-600 border-blue-500 text-white"
+                            ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
                             : "bg-zinc-950 border-zinc-800 text-zinc-300 hover:border-zinc-700"
                         }`}
                       >
@@ -1582,9 +1863,9 @@ const DashboardLayout: React.FC = () => {
                   .map((t) => (
                     <div
                       key={t.id}
-                      className="bg-[#121215] border border-zinc-800 rounded-md p-4 flex flex-col sm:flex-row gap-3.5"
+                      className="bg-[#121215] border border-zinc-800/90 rounded-xl p-4 flex flex-col sm:flex-row gap-3.5"
                     >
-                      <div className="w-full sm:w-24 h-24 rounded-sm overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+                      <div className="w-full sm:w-24 h-24 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
                         <img
                           src={t.picture || "/images/image.png"}
                           alt={t.item}
@@ -1598,7 +1879,7 @@ const DashboardLayout: React.FC = () => {
                               {t.name}
                             </p>
                             <span
-                              className={`text-[10px] px-2 py-0.5 rounded-sm border font-poppins-medium flex-shrink-0 ${
+                              className={`text-[11px] px-2 py-0.5 rounded border font-poppins-medium flex-shrink-0 ${
                                 t.status === "Approved"
                                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
                                   : "bg-amber-500/10 border-amber-500/30 text-amber-400"
@@ -1607,7 +1888,7 @@ const DashboardLayout: React.FC = () => {
                               {t.status}
                             </span>
                           </div>
-                          <p className="text-[11px] text-blue-400">
+                          <p className="text-xs text-orange-400">
                             {t.game} / {t.item}
                           </p>
                           <div className="flex items-center gap-0.5 my-1 text-amber-400">
@@ -1615,14 +1896,14 @@ const DashboardLayout: React.FC = () => {
                               <Star
                                 key={i}
                                 weight={i < t.rating ? "fill" : "regular"}
-                                className={`w-3 h-3 ${
+                                className={`w-3.5 h-3.5 ${
                                   i < t.rating
                                     ? "text-amber-400"
                                     : "text-zinc-700"
                                 }`}
                               />
                             ))}
-                            <span className="text-[10px] text-zinc-500 ml-1.5">
+                            <span className="text-[11px] text-zinc-500 ml-1.5">
                               {t.time}
                             </span>
                           </div>
@@ -1643,7 +1924,7 @@ const DashboardLayout: React.FC = () => {
                                   })
                                 )
                               }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white text-[11px] font-poppins-medium transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-poppins-medium transition-colors"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Setujui</span>
@@ -1659,7 +1940,7 @@ const DashboardLayout: React.FC = () => {
                                   })
                                 )
                               }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white text-[11px] font-poppins-medium transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white text-xs font-poppins-medium transition-colors"
                             >
                               <Clock className="w-3.5 h-3.5" />
                               <span>Sembunyikan</span>
@@ -1668,7 +1949,7 @@ const DashboardLayout: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => dispatch(deleteTestimonial(t.id))}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-[11px] font-poppins-medium transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-poppins-medium transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>Hapus</span>
@@ -1680,53 +1961,762 @@ const DashboardLayout: React.FC = () => {
               </div>
             </section>
           )}
+
+          {/* TAB 8: PELANGGAN */}
+          {activeTab === "users" && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <section className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6">
+                  <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-4">
+                    Daftar Akun Pelanggan ({users.length})
+                  </h2>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left text-zinc-200">
+                      <thead>
+                        <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500 font-poppins-medium">
+                          <th className="py-3 px-2">Nama & Email</th>
+                          <th className="py-3 px-2">Game Utama</th>
+                          <th className="py-3 px-2">Role</th>
+                          <th className="py-3 px-2">Status</th>
+                          <th className="py-3 px-2">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-800/60">
+                        {users.map((u) => (
+                          <tr key={u.id} className="hover:bg-zinc-900/50">
+                            <td className="py-3 px-2">
+                              <p className="font-poppins-medium text-zinc-100">
+                                {u.name}
+                              </p>
+                              <p className="text-xs text-zinc-500">{u.email}</p>
+                            </td>
+                            <td className="py-3 px-2 text-zinc-300">{u.game}</td>
+                            <td className="py-3 px-2 text-zinc-400">{u.role}</td>
+                            <td className="py-3 px-2">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleUserStatus(u.id)}
+                                className={`px-2.5 py-0.5 rounded text-xs border font-poppins-medium ${
+                                  u.status === "Active"
+                                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                                    : "bg-zinc-900 border-zinc-800 text-zinc-500"
+                                }`}
+                              >
+                                {u.status}
+                              </button>
+                            </td>
+                            <td className="py-3 px-2">
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteUser(u.id)}
+                                className="p-1.5 rounded bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-400 hover:text-white transition-colors"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+
+              <section className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6 h-fit">
+                <h3 className="text-base font-poppins-semi text-zinc-100 mb-4">
+                  Tambah Pelanggan Manual
+                </h3>
+                <form onSubmit={handleAddUser} className="space-y-3.5 text-sm">
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">
+                      Username
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={newUser.name}
+                      onChange={(e) =>
+                        setNewUser({ ...newUser, name: e.target.value })
+                      }
+                      placeholder="Contoh: Chen Qianyu"
+                      className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={newUser.email}
+                      onChange={(e) =>
+                        setNewUser({ ...newUser, email: e.target.value })
+                      }
+                      placeholder="chen@endfield.gg"
+                      className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">
+                      Game Utama
+                    </label>
+                    <select
+                      value={newUser.game}
+                      onChange={(e) =>
+                        setNewUser({ ...newUser, game: e.target.value })
+                      }
+                      className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    >
+                      {ALL_GAMES.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">
+                      Role
+                    </label>
+                    <select
+                      value={newUser.role}
+                      onChange={(e) =>
+                        setNewUser({ ...newUser, role: e.target.value })
+                      }
+                      className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    >
+                      <option value="User">User</option>
+                      <option value="VIP">VIP</option>
+                      <option value="Admin">Admin</option>
+                    </select>
+                  </div>
+                  <button type="submit" className="ui-btn-primary w-full mt-2">
+                    Simpan Pelanggan
+                  </button>
+                </form>
+              </section>
+            </div>
+          )}
+
+          {/* TAB 9: PENGATURAN */}
+          {activeTab === "settings" && (
+            <section className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6 max-w-2xl">
+              <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-1">
+                Pengaturan Layanan Jasa Joki
+              </h2>
+              <p className="text-xs text-zinc-400 mb-5">
+                Perubahan langsung diterapkan ke halaman Katalog, Checkout WhatsApp, & hitungan komisi penjoki
+              </p>
+
+              <form onSubmit={handleSaveSettings} className="space-y-4 text-sm">
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Nama Brand Jasa Joki
+                  </label>
+                  <input
+                    type="text"
+                    value={storeConfig.storeName}
+                    onChange={(e) =>
+                      setStoreConfig({
+                        ...storeConfig,
+                        storeName: e.target.value,
+                      })
+                    }
+                    className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">
+                      WhatsApp Admin
+                    </label>
+                    <input
+                      type="text"
+                      value={storeConfig.waNumber}
+                      onChange={(e) =>
+                        setStoreConfig({
+                          ...storeConfig,
+                          waNumber: e.target.value,
+                        })
+                      }
+                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">
+                      Diskon Promo (Rp)
+                    </label>
+                    <input
+                      type="number"
+                      value={storeConfig.promoDiscount}
+                      onChange={(e) =>
+                        setStoreConfig({
+                          ...storeConfig,
+                          promoDiscount: Number(e.target.value),
+                        })
+                      }
+                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">
+                      Komisi Penjoki Default (%)
+                    </label>
+                    <input
+                      type="number"
+                      min={10}
+                      max={95}
+                      value={storeConfig.defaultWorkerCommission}
+                      onChange={(e) =>
+                        setStoreConfig({
+                          ...storeConfig,
+                          defaultWorkerCommission: Number(e.target.value),
+                        })
+                      }
+                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Pengumuman Banner Atas
+                  </label>
+                  <input
+                    type="text"
+                    value={storeConfig.announcement}
+                    onChange={(e) =>
+                      setStoreConfig({
+                        ...storeConfig,
+                        announcement: e.target.value,
+                      })
+                    }
+                    className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between p-4 rounded-lg bg-zinc-950 border border-zinc-800">
+                  <div>
+                    <p className="font-poppins-medium text-zinc-100">
+                      Tutup Slot Sementara (Maintenance)
+                    </p>
+                    <p className="text-xs text-zinc-400">
+                      Tutup order baru sementara saat patch game atau antrian penuh
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={storeConfig.maintenanceMode}
+                    onChange={(e) =>
+                      setStoreConfig({
+                        ...storeConfig,
+                        maintenanceMode: e.target.checked,
+                      })
+                    }
+                    className="w-4 h-4 accent-orange-500"
+                  />
+                </div>
+
+                <div className="flex items-center gap-3 pt-2">
+                  <button type="submit" className="ui-btn-primary px-6 gap-2">
+                    <Save className="w-4 h-4" />
+                    <span>Simpan Pengaturan</span>
+                  </button>
+                  {savedNotice && (
+                    <span className="text-xs text-emerald-400 font-poppins-medium">
+                      Pengaturan tersimpan & aktif!
+                    </span>
+                  )}
+                </div>
+              </form>
+            </section>
+          )}
         </main>
       </div>
 
-      {/* Modal Tambah / Edit Produk */}
-      {showProductModal && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#121215] border border-zinc-800 rounded-md p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-            <h3 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-4">
-              {editingProductId !== null
-                ? "Edit Paket Produk"
-                : "Tambah Paket Produk Baru"}
-            </h3>
+      {/* MODAL KELOLA ORDER JOKI (Status, Penjoki, Progres 0-100%, Catatan, Bukti Screenshot) */}
+      {managingOrder && (
+        <div
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => setManagingOrder(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-5"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 pb-4">
+              <div>
+                <p className="text-xs font-poppins-semi text-orange-400 tabular-nums">
+                  {managingOrder.id} — {managingOrder.game}
+                </p>
+                <h3 className="text-lg font-poppins-semi text-white mt-0.5">
+                  {managingOrder.item}
+                </h3>
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  Pelanggan: {managingOrder.customer} / UID {managingOrder.uid} ({managingOrder.server})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setManagingOrder(null)}
+                className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Info Akses & Pantangan Pelanggan */}
+            <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-3.5 space-y-1.5 text-xs">
+              <div className="flex justify-between gap-2">
+                <span className="text-zinc-500">Metode Login</span>
+                <span className="text-zinc-100 font-poppins-medium">
+                  {managingOrder.loginMethod || "Belum diisi"}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-zinc-500">Jam Aman Login</span>
+                <span className="text-zinc-100 font-poppins-medium">
+                  {managingOrder.safePlayHours || "Bebas"}
+                </span>
+              </div>
+              <div className="pt-1.5 border-t border-zinc-800/80">
+                <span className="text-zinc-500 block mb-0.5">
+                  Catatan / Pantangan Pelanggan:
+                </span>
+                <p className="text-zinc-200 leading-relaxed">
+                  {managingOrder.requestNotes || "Tidak ada catatan khusus."}
+                </p>
+              </div>
+            </div>
+
             <form
-              onSubmit={handleSaveProduct}
-              className="space-y-3.5 text-xs sm:text-sm"
+              onSubmit={handleSaveOrderManagement}
+              className="space-y-4 text-sm"
             >
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-zinc-400 mb-1">Pilih Game</label>
+                  <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+                    Tahap Status Order
+                  </label>
                   <select
-                    value={productForm.game}
+                    value={orderEditForm.status}
                     onChange={(e) => {
-                      const nextGame = e.target.value as
-                        | "Honkai Star Rail"
-                        | "Genshin Impact"
-                        | "Arknights: Endfield";
-                      const validCats = (
-                        gameCategoriesMap[nextGame] || []
-                      ).filter((c) => c !== "Semua Item");
-                      setProductForm({
-                        ...productForm,
-                        game: nextGame,
-                        category: validCats[0] || "Special Promo",
-                      });
+                      const next = e.target.value as OrderStatus;
+                      setOrderEditForm((prev) => ({
+                        ...prev,
+                        status: next,
+                        progress:
+                          next === "Completed"
+                            ? 100
+                            : next === "WaitingPayment"
+                            ? 0
+                            : prev.progress,
+                      }));
                     }}
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   >
-                    <option value="Arknights: Endfield">
-                      Arknights: Endfield
-                    </option>
-                    <option value="Honkai Star Rail">Honkai Star Rail</option>
-                    <option value="Genshin Impact">Genshin Impact</option>
+                    <option value="WaitingPayment">Menunggu Pembayaran</option>
+                    <option value="Queued">Masuk Antrian (Queue)</option>
+                    <option value="InProgress">Sedang Dikerjakan</option>
+                    <option value="Completed">Selesai (Completed)</option>
+                    <option value="Cancelled">Dibatalkan</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-zinc-400 mb-1">Kategori</label>
+                  <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+                    Assign Penjoki (Worker)
+                  </label>
+                  <select
+                    value={orderEditForm.workerId}
+                    onChange={(e) =>
+                      setOrderEditForm({
+                        ...orderEditForm,
+                        workerId: e.target.value,
+                      })
+                    }
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  >
+                    <option value="">— Belum Ditugaskan —</option>
+                    {workers.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name} ({w.commissionRate}% / {w.status})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Kalkulator Komisi Otomatis */}
+              <div className="grid grid-cols-3 gap-2.5 text-xs bg-zinc-950 border border-zinc-800 rounded-lg p-3">
+                <div>
+                  <p className="text-zinc-500">Nominal Order</p>
+                  <p className="font-poppins-semi text-white tabular-nums mt-0.5">
+                    {formatIDR(managingOrder.amount)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-zinc-500">
+                    Fee Penjoki{" "}
+                    {selectedModalWorker
+                      ? `(${selectedModalWorker.commissionRate}%)`
+                      : ""}
+                  </p>
+                  <p className="font-poppins-semi text-amber-400 tabular-nums mt-0.5">
+                    {formatIDR(modalPreviewCommission)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-zinc-500">Profit Bersih Toko</p>
+                  <p className="font-poppins-semi text-emerald-400 tabular-nums mt-0.5">
+                    {formatIDR(modalPreviewProfit)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Progress Bar Slider */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <label className="text-zinc-300 font-poppins-medium">
+                    Progres Pengerjaan
+                  </label>
+                  <span className="font-poppins-semi text-white tabular-nums">
+                    {orderEditForm.progress}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={orderEditForm.progress}
+                  onChange={(e) =>
+                    setOrderEditForm({
+                      ...orderEditForm,
+                      progress: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-zinc-100"
+                />
+                <div className="flex items-center gap-1.5">
+                  {[0, 25, 50, 75, 100].map((val) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() =>
+                        setOrderEditForm({ ...orderEditForm, progress: val })
+                      }
+                      className={`px-2 py-0.5 rounded text-xs border tabular-nums ${
+                        orderEditForm.progress === val
+                          ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
+                          : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      {val}%
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+                    Estimasi / Target Selesai
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Contoh: Hari ke-12 / 30 atau Est. 3 Jam"
+                    value={orderEditForm.deadline}
+                    onChange={(e) =>
+                      setOrderEditForm({
+                        ...orderEditForm,
+                        deadline: e.target.value,
+                      })
+                    }
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+                    Upload Bukti Screenshot (Before–After)
+                  </label>
+                  <label className="ui-btn-secondary h-10 w-full text-xs gap-2 cursor-pointer">
+                    <Upload className="w-4 h-4" />
+                    <span>Tambah Screenshot Bukti</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleProofUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {orderEditForm.proofImages.length > 0 && (
+                <div className="grid grid-cols-3 gap-2">
+                  {orderEditForm.proofImages.map((img, idx) => (
+                    <div
+                      key={idx}
+                      className="relative rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 aspect-video group"
+                    >
+                      <img
+                        src={img}
+                        alt={`Bukti ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOrderEditForm((prev) => ({
+                            ...prev,
+                            proofImages: prev.proofImages.filter(
+                              (_, i) => i !== idx
+                            ),
+                          }))
+                        }
+                        className="absolute top-1 right-1 p-1 rounded bg-black/75 text-zinc-200 hover:text-rose-400"
+                        aria-label="Hapus bukti"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+                  Catatan Progres Harian (Tampil di Profil Pelanggan)
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Contoh: Abyss Floor 9–11 clear, sedang lanjut Floor 12..."
+                  value={orderEditForm.progressNote}
+                  onChange={(e) =>
+                    setOrderEditForm({
+                      ...orderEditForm,
+                      progressNote: e.target.value,
+                    })
+                  }
+                  className="w-full px-3.5 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setManagingOrder(null)}
+                  className="ui-btn-secondary px-4"
+                >
+                  Batal
+                </button>
+                <button type="submit" className="ui-btn-primary px-5">
+                  Simpan Update Joki
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL TAMBAH / EDIT PENJOKI */}
+      {showWorkerModal && (
+        <div
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => setShowWorkerModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-md w-full shadow-2xl"
+          >
+            <h3 className="text-lg font-poppins-semi text-zinc-100 mb-4">
+              {editingWorkerId !== null
+                ? "Edit Data Penjoki"
+                : "Tambah Penjoki Baru"}
+            </h3>
+            <form onSubmit={handleSaveWorker} className="space-y-3.5 text-sm">
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">
+                  Nama Penjoki
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Contoh: Dimas Teyvat"
+                  value={workerForm.name}
+                  onChange={(e) =>
+                    setWorkerForm({ ...workerForm, name: e.target.value })
+                  }
+                  className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">
+                  Handle WA / Discord
+                </label>
+                <input
+                  type="text"
+                  placeholder="@dimas_joki"
+                  value={workerForm.handle}
+                  onChange={(e) =>
+                    setWorkerForm({ ...workerForm, handle: e.target.value })
+                  }
+                  className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1.5">
+                  Spesialisasi Game
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {ALL_GAMES.map((g) => {
+                    const checked = workerForm.games.includes(g);
+                    return (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => handleToggleWorkerGame(g)}
+                        className={`px-3 py-1.5 rounded-md text-xs border font-poppins-medium transition-colors ${
+                          checked
+                            ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
+                            : "bg-zinc-950 border-zinc-800 text-zinc-400"
+                        }`}
+                      >
+                        {g}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Komisi (%)
+                  </label>
+                  <input
+                    type="number"
+                    min={10}
+                    max={95}
+                    required
+                    value={workerForm.commissionRate}
+                    onChange={(e) =>
+                      setWorkerForm({
+                        ...workerForm,
+                        commissionRate: e.target.value,
+                      })
+                    }
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Max Slot
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={20}
+                    required
+                    value={workerForm.maxSlots}
+                    onChange={(e) =>
+                      setWorkerForm({ ...workerForm, maxSlots: e.target.value })
+                    }
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Status
+                  </label>
+                  <select
+                    value={workerForm.status}
+                    onChange={(e) =>
+                      setWorkerForm({
+                        ...workerForm,
+                        status: e.target.value as JokiWorker["status"],
+                      })
+                    }
+                    className="w-full h-10 px-2.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  >
+                    <option value="Tersedia">Tersedia</option>
+                    <option value="Sibuk">Sibuk</option>
+                    <option value="Libur">Libur</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2.5 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowWorkerModal(false)}
+                  className="ui-btn-secondary px-4"
+                >
+                  Batal
+                </button>
+                <button type="submit" className="ui-btn-primary px-5">
+                  Simpan Penjoki
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL TAMBAH / EDIT LAYANAN JOKI */}
+      {showProductModal && (
+        <div
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => setShowProductModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+          >
+            <h3 className="text-lg font-poppins-semi text-zinc-100 mb-4">
+              {editingProductId !== null
+                ? "Edit Layanan Joki"
+                : "Tambah Layanan Joki Baru"}
+            </h3>
+            <form onSubmit={handleSaveProduct} className="space-y-3.5 text-sm">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Pilih Game
+                  </label>
+                  <select
+                    value={productForm.game}
+                    onChange={(e) => {
+                      const nextGame = e.target.value as ManagedProduct["game"];
+                      const validCats = (
+                        gameCategoriesMap[nextGame] || []
+                      ).filter(
+                        (c) => c !== "Semua Layanan" && c !== "Semua Item"
+                      );
+                      setProductForm({
+                        ...productForm,
+                        game: nextGame,
+                        category: validCats[0] || "Rawat Akun",
+                      });
+                    }}
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  >
+                    {ALL_GAMES.map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Kategori Joki
+                  </label>
                   <select
                     value={productForm.category}
                     onChange={(e) =>
@@ -1735,7 +2725,7 @@ const DashboardLayout: React.FC = () => {
                         category: e.target.value,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   >
                     {availableCategoriesForGame.map((cat) => (
                       <option key={cat} value={cat}>
@@ -1747,24 +2737,26 @@ const DashboardLayout: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">
-                  Nama Paket Item
+                <label className="block text-xs text-zinc-400 mb-1">
+                  Nama Layanan Joki
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Contoh: 1980 Originium Prime"
+                  placeholder="Contoh: Rawat Akun Bulanan (30 Hari)"
                   value={productForm.name}
                   onChange={(e) =>
                     setProductForm({ ...productForm, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-zinc-400 mb-1">Harga (Rp)</label>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Harga (Rp)
+                  </label>
                   <input
                     type="number"
                     required
@@ -1773,32 +2765,92 @@ const DashboardLayout: React.FC = () => {
                     onChange={(e) =>
                       setProductForm({ ...productForm, price: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-zinc-400 mb-1">Stok</label>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Estimasi Durasi
+                  </label>
                   <input
-                    type="number"
-                    required
-                    value={productForm.stock}
+                    type="text"
+                    placeholder="30 Hari / 2–6 Jam"
+                    value={productForm.estimatedTime}
                     onChange={(e) =>
                       setProductForm({
                         ...productForm,
-                        stock: Number(e.target.value),
+                        estimatedTime: e.target.value,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
               </div>
 
+              {/* Opsi Aktif / Nonaktif Batas Slot (Khusus Paket Bulanan) */}
+              <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-poppins-medium text-zinc-100">
+                      Gunakan Batas Slot (Khusus Bulanan)
+                    </p>
+                    <p className="text-[11px] text-zinc-500">
+                      Aktifkan jika layanan ini memiliki kuota slot terbatas.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={productForm.hasSlot}
+                    onClick={() =>
+                      setProductForm((prev) => ({
+                        ...prev,
+                        hasSlot: !prev.hasSlot,
+                        stock: !prev.hasSlot && prev.stock <= 0 ? 5 : prev.stock,
+                      }))
+                    }
+                    className={`w-10 h-5 rounded-full transition-colors relative flex-shrink-0 ${
+                      productForm.hasSlot ? "bg-emerald-500" : "bg-zinc-700"
+                    }`}
+                  >
+                    <span
+                      className={`block w-4 h-4 rounded-full bg-white transition-transform absolute top-0.5 ${
+                        productForm.hasSlot
+                          ? "translate-x-5"
+                          : "translate-x-0.5"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {productForm.hasSlot && (
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">
+                      Jumlah Slot Tersedia (0 = Slot Penuh)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      required
+                      value={productForm.stock}
+                      onChange={(e) =>
+                        setProductForm({
+                          ...productForm,
+                          stock: Number(e.target.value),
+                        })
+                      }
+                      className="w-full h-9 px-3 rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                )}
+              </div>
+
               <div>
-                <label className="block text-zinc-400 mb-1.5">
-                  Gambar Produk (Upload / URL / Preset)
+                <label className="block text-xs text-zinc-400 mb-1.5">
+                  Gambar Layanan (Upload / URL / Preset)
                 </label>
                 <div className="flex items-start gap-3">
-                  <div className="w-16 h-16 rounded-sm overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+                  <div className="w-16 h-16 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
                     <img
                       src={productForm.image || "/images/image.png"}
                       alt="Preview"
@@ -1809,7 +2861,7 @@ const DashboardLayout: React.FC = () => {
                     <div className="flex gap-2">
                       <label className="ui-btn-secondary h-8 px-3 text-xs gap-1.5 cursor-pointer flex-none">
                         <Upload className="w-3.5 h-3.5" />
-                        <span>Upload File</span>
+                        <span>Upload</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -1831,9 +2883,9 @@ const DashboardLayout: React.FC = () => {
                             });
                           }
                         }}
-                        className="flex-1 min-w-0 px-2.5 h-8 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-blue-500"
+                        className="flex-1 min-w-0 px-2.5 h-8 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-zinc-500"
                       >
-                        <option value="">Pilih Preset...</option>
+                        <option value="">Preset...</option>
                         {imagePresets.map((preset) => (
                           <option key={preset.url} value={preset.url}>
                             {preset.label}
@@ -1843,7 +2895,7 @@ const DashboardLayout: React.FC = () => {
                     </div>
                     <input
                       type="text"
-                      placeholder="Atau tempel URL gambar (https://...)"
+                      placeholder="Atau tempel URL gambar..."
                       value={
                         productForm.image.startsWith("data:")
                           ? ""
@@ -1855,22 +2907,21 @@ const DashboardLayout: React.FC = () => {
                           image: e.target.value,
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                      className="w-full px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Opsi ON/OFF Detail Tambahan Produk */}
-              <div className="p-3 rounded-md bg-zinc-950 border border-zinc-800 space-y-2.5">
+              <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className="text-xs font-poppins-medium text-zinc-100 flex items-center gap-1.5">
-                      <Info className="w-3.5 h-3.5 text-blue-400" />
-                      <span>Tambahkan Detail Produk (Opsional)</span>
+                      <Info className="w-3.5 h-3.5 text-zinc-300" />
+                      <span>Detail Rincian Joki (Opsional)</span>
                     </p>
-                    <p className="text-[10px] text-zinc-500">
-                      Jika aktif, produk menampilkan popup informasi tambahan saat diklik.
+                    <p className="text-[11px] text-zinc-500">
+                      Menampilkan popup rincian pengerjaan & syarat joki saat diklik.
                     </p>
                   </div>
                   <button
@@ -1884,12 +2935,14 @@ const DashboardLayout: React.FC = () => {
                       })
                     }
                     className={`w-10 h-5 rounded-full transition-colors relative flex-shrink-0 ${
-                      productForm.hasDetail ? "bg-blue-600" : "bg-zinc-700"
+                      productForm.hasDetail ? "bg-emerald-500" : "bg-zinc-700"
                     }`}
                   >
                     <span
                       className={`block w-4 h-4 rounded-full bg-white transition-transform absolute top-0.5 ${
-                        productForm.hasDetail ? "translate-x-5" : "translate-x-0.5"
+                        productForm.hasDetail
+                          ? "translate-x-5"
+                          : "translate-x-0.5"
                       }`}
                     />
                   </button>
@@ -1898,7 +2951,7 @@ const DashboardLayout: React.FC = () => {
                 {productForm.hasDetail && (
                   <textarea
                     rows={3}
-                    placeholder="Tulis detail bonus, estimasi proses, atau syarat produk ini..."
+                    placeholder="Tulis rincian layanan (daily, resin, syarat akun, jaminan manual)..."
                     value={productForm.detailInfo}
                     onChange={(e) =>
                       setProductForm({
@@ -1906,7 +2959,7 @@ const DashboardLayout: React.FC = () => {
                         detailInfo: e.target.value,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
                   />
                 )}
               </div>
@@ -1921,9 +2974,9 @@ const DashboardLayout: React.FC = () => {
                       popular: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 accent-blue-600"
+                  className="w-4 h-4 accent-orange-500"
                 />
-                <span>Tampilkan di seksi Produk Populer</span>
+                <span>Tandai sebagai Layanan Populer</span>
               </label>
 
               <div className="flex justify-end gap-2.5 pt-3">
@@ -1937,7 +2990,7 @@ const DashboardLayout: React.FC = () => {
                 <button type="submit" className="ui-btn-primary px-5">
                   {editingProductId !== null
                     ? "Simpan Perubahan"
-                    : "Simpan Produk"}
+                    : "Simpan Layanan"}
                 </button>
               </div>
             </form>
@@ -1945,24 +2998,29 @@ const DashboardLayout: React.FC = () => {
         </div>
       )}
 
-      {/* Modal Tambah / Edit Kupon */}
+      {/* MODAL TAMBAH / EDIT KUPON */}
       {showCouponModal && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#121215] border border-zinc-800 rounded-md p-6 max-w-md w-full shadow-2xl">
-            <h3 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-4">
+        <div
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => setShowCouponModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-md w-full shadow-2xl"
+          >
+            <h3 className="text-lg font-poppins-semi text-zinc-100 mb-4">
               {editingCouponCode ? "Edit Kode Kupon" : "Tambah Kupon Baru"}
             </h3>
-            <form
-              onSubmit={handleSaveCoupon}
-              className="space-y-3 text-xs sm:text-sm"
-            >
+            <form onSubmit={handleSaveCoupon} className="space-y-3 text-sm">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-zinc-400 mb-1">Kode Kupon</label>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Kode Kupon
+                  </label>
                   <input
                     type="text"
                     required
-                    placeholder="CONTOH: PROMO20"
+                    placeholder="JOKIHEMAT15"
                     value={couponForm.code}
                     onChange={(e) =>
                       setCouponForm({
@@ -1970,11 +3028,13 @@ const DashboardLayout: React.FC = () => {
                         code: e.target.value.toUpperCase(),
                       })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 uppercase focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 uppercase focus:outline-none focus:border-zinc-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-zinc-400 mb-1">Tipe Diskon</label>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Tipe Diskon
+                  </label>
                   <select
                     value={couponForm.type}
                     onChange={(e) =>
@@ -1983,7 +3043,7 @@ const DashboardLayout: React.FC = () => {
                         type: e.target.value as "fixed" | "percent",
                       })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   >
                     <option value="fixed">Nominal (Rp)</option>
                     <option value="percent">Persentase (%)</option>
@@ -1992,22 +3052,24 @@ const DashboardLayout: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Judul Promo</label>
+                <label className="block text-xs text-zinc-400 mb-1">
+                  Judul Promo
+                </label>
                 <input
                   type="text"
                   required
-                  placeholder="Contoh: Promo Weekend HSR"
+                  placeholder="Contoh: Promo Rawat Akun Bulanan"
                   value={couponForm.title}
                   onChange={(e) =>
                     setCouponForm({ ...couponForm, title: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-zinc-400 mb-1">
+                  <label className="block text-xs text-zinc-400 mb-1">
                     {couponForm.type === "percent"
                       ? "Persen Diskon (%)"
                       : "Nominal Diskon (Rp)"}
@@ -2019,12 +3081,12 @@ const DashboardLayout: React.FC = () => {
                     onChange={(e) =>
                       setCouponForm({ ...couponForm, value: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-zinc-400 mb-1">
-                    Min. Belanja (Rp)
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Min. Order (Rp)
                   </label>
                   <input
                     type="number"
@@ -2035,19 +3097,19 @@ const DashboardLayout: React.FC = () => {
                         minSubtotal: e.target.value,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
               </div>
 
               {couponForm.type === "percent" && (
                 <div>
-                  <label className="block text-zinc-400 mb-1">
+                  <label className="block text-xs text-zinc-400 mb-1">
                     Maks. Potongan (Rp, opsional)
                   </label>
                   <input
                     type="number"
-                    placeholder="50000"
+                    placeholder="35000"
                     value={couponForm.maxDiscount}
                     onChange={(e) =>
                       setCouponForm({
@@ -2055,14 +3117,16 @@ const DashboardLayout: React.FC = () => {
                         maxDiscount: e.target.value,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
               )}
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-zinc-400 mb-1">Label Tiket</label>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Label Tiket
+                  </label>
                   <input
                     type="text"
                     placeholder="Rp 15Rb"
@@ -2070,11 +3134,13 @@ const DashboardLayout: React.FC = () => {
                     onChange={(e) =>
                       setCouponForm({ ...couponForm, badge: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-zinc-400 mb-1">Kuota</label>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Kuota
+                  </label>
                   <input
                     type="number"
                     min={1}
@@ -2083,11 +3149,13 @@ const DashboardLayout: React.FC = () => {
                     onChange={(e) =>
                       setCouponForm({ ...couponForm, quota: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-zinc-400 mb-1">Expired</label>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Expired
+                  </label>
                   <input
                     type="date"
                     required
@@ -2098,7 +3166,7 @@ const DashboardLayout: React.FC = () => {
                         expiresAt: e.target.value,
                       })
                     }
-                    className="w-full px-2.5 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-2.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
               </div>
@@ -2110,7 +3178,7 @@ const DashboardLayout: React.FC = () => {
                   onChange={(e) =>
                     setCouponForm({ ...couponForm, active: e.target.checked })
                   }
-                  className="w-4 h-4 accent-blue-600"
+                  className="w-4 h-4 accent-orange-500"
                 />
                 <span>Kupon aktif dan bisa langsung diklaim</span>
               </label>
@@ -2132,22 +3200,27 @@ const DashboardLayout: React.FC = () => {
         </div>
       )}
 
-      {/* Modal Tambah / Edit Banner Carousel */}
+      {/* MODAL TAMBAH / EDIT BANNER CAROUSEL */}
       {showBannerModal && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#121215] border border-zinc-800 rounded-md p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-            <h3 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-4">
+        <div
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => setShowBannerModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+          >
+            <h3 className="text-lg font-poppins-semi text-zinc-100 mb-4">
               {editingBannerId !== null
                 ? "Edit Slide Banner"
                 : "Tambah Slide Banner Baru"}
             </h3>
-            <form
-              onSubmit={handleSaveBanner}
-              className="space-y-3 text-xs sm:text-sm"
-            >
+            <form onSubmit={handleSaveBanner} className="space-y-3 text-sm">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-zinc-400 mb-1">Game</label>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Game
+                  </label>
                   <select
                     value={bannerForm.game}
                     onChange={(e) =>
@@ -2156,81 +3229,87 @@ const DashboardLayout: React.FC = () => {
                         game: e.target.value as BannerSlide["game"],
                       })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   >
-                    <option value="Genshin Impact">Genshin Impact</option>
-                    <option value="Honkai Star Rail">Honkai Star Rail</option>
-                    <option value="Arknights: Endfield">
-                      Arknights: Endfield
-                    </option>
+                    {ALL_GAMES.map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-zinc-400 mb-1">Tag Label</label>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Tag Label
+                  </label>
                   <input
                     type="text"
                     required
-                    placeholder="Misal: Bundle Promo"
+                    placeholder="Misal: Promo Joki"
                     value={bannerForm.tag}
                     onChange={(e) =>
                       setBannerForm({ ...bannerForm, tag: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Judul Banner</label>
+                <label className="block text-xs text-zinc-400 mb-1">
+                  Judul Banner
+                </label>
                 <input
                   type="text"
                   required
-                  placeholder="Contoh: Teyvat Archon Bundle"
+                  placeholder="Contoh: Joki Eksplorasi 100%"
                   value={bannerForm.name}
                   onChange={(e) =>
                     setBannerForm({ ...bannerForm, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">
+                <label className="block text-xs text-zinc-400 mb-1">
                   Deskripsi Singkat
                 </label>
                 <input
                   type="text"
-                  placeholder="Isi paket atau promo singkat..."
+                  placeholder="Rincian singkat layanan joki..."
                   value={bannerForm.subtitle}
                   onChange={(e) =>
                     setBannerForm({ ...bannerForm, subtitle: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1">Harga (Rp)</label>
+                <label className="block text-xs text-zinc-400 mb-1">
+                  Harga (Rp)
+                </label>
                 <input
                   type="number"
                   required
-                  placeholder="795000"
+                  placeholder="185000"
                   value={bannerForm.price}
                   onChange={(e) =>
                     setBannerForm({ ...bannerForm, price: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 mb-1.5">
-                  Gambar Banner (Upload / Preset / URL)
+                <label className="block text-xs text-zinc-400 mb-1.5">
+                  Gambar Banner 16:9 (Upload / Preset / URL)
                 </label>
                 <div className="flex items-start gap-3">
-                  <div className="w-16 h-16 rounded-sm overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+                  <div className="w-20 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
                     <img
-                      src={bannerForm.productImage || "/images/image.png"}
+                      src={bannerForm.productImage || "/images/banner-genshin.jpg"}
                       alt="Preview banner"
                       className="w-full h-full object-cover"
                     />

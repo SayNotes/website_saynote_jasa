@@ -1,17 +1,21 @@
 import React from "react";
 import type { Icon } from "@phosphor-icons/react";
 import {
-  Users,
-  ShoppingBag,
+  PlayCircle,
+  CheckCircle,
   Wallet,
-  TrendUp as TrendingUp,
+  Coins,
 } from "@phosphor-icons/react/dist/ssr";
 
 interface DashboardStatsProps {
-  totalUsers?: number;
-  totalOrders?: number;
-  totalRevenue?: string;
-  growth?: string;
+  activeOrders: number;
+  inProgressOrders: number;
+  completedOrders: number;
+  totalOrders: number;
+  grossRevenue: string;
+  workerCommissionTotal: string;
+  netProfit: string;
+  marginPercent: number;
 }
 
 interface StatCard {
@@ -23,39 +27,43 @@ interface StatCard {
 }
 
 const DashboardStats: React.FC<DashboardStatsProps> = ({
-  totalUsers = 1240,
-  totalOrders = 318,
-  totalRevenue = "Rp 18.450.000",
-  growth = "+24.5%",
+  activeOrders,
+  inProgressOrders,
+  completedOrders,
+  totalOrders,
+  grossRevenue,
+  workerCommissionTotal,
+  netProfit,
+  marginPercent,
 }) => {
   const stats: StatCard[] = [
     {
-      label: "Total Pengguna",
-      value: totalUsers.toLocaleString("id-ID"),
-      sub: "+48 minggu ini",
-      icon: Users,
-      iconColor: "text-blue-400",
-    },
-    {
-      label: "Total Transaksi",
-      value: totalOrders,
-      sub: "98% sukses instan",
-      icon: ShoppingBag,
+      label: "Antrian & Dikerjakan",
+      value: activeOrders,
+      sub: `${inProgressOrders} sedang dikerjakan saat ini`,
+      icon: PlayCircle,
       iconColor: "text-sky-400",
     },
     {
-      label: "Total Pendapatan",
-      value: totalRevenue,
-      sub: "Bulan berjalan",
-      icon: Wallet,
+      label: "Order Joki Selesai",
+      value: completedOrders,
+      sub: `Dari ${totalOrders} total pesanan masuk`,
+      icon: CheckCircle,
       iconColor: "text-emerald-400",
     },
     {
-      label: "Pertumbuhan",
-      value: growth,
-      sub: "Dibanding bulan lalu",
-      icon: TrendingUp,
-      iconColor: "text-indigo-400",
+      label: "Omzet Kotor (Selesai)",
+      value: grossRevenue,
+      sub: `Fee penjoki: ${workerCommissionTotal}`,
+      icon: Wallet,
+      iconColor: "text-zinc-200",
+    },
+    {
+      label: "Profit Bersih Toko",
+      value: netProfit,
+      sub: `Margin bersih ~${marginPercent}%`,
+      icon: Coins,
+      iconColor: "text-amber-400",
     },
   ];
 
@@ -66,21 +74,21 @@ const DashboardStats: React.FC<DashboardStatsProps> = ({
         return (
           <div
             key={i}
-            className="bg-[#121215] border border-zinc-800 hover:border-zinc-700 p-4 sm:p-5 rounded-md transition-colors flex items-start justify-between"
+            className="bg-[#121215] border border-zinc-800/90 hover:border-zinc-700 p-4 sm:p-5 rounded-xl transition-colors flex items-start justify-between gap-3"
           >
-            <div>
-              <h3 className="text-zinc-400 text-xs font-poppins-regular">
+            <div className="min-w-0">
+              <h3 className="text-zinc-400 text-xs font-poppins-medium">
                 {item.label}
               </h3>
-              <p className="text-xl sm:text-2xl font-poppins-semi mt-1 text-zinc-100">
+              <p className="text-xl sm:text-2xl font-poppins-semi mt-1 text-white tabular-nums tracking-tight truncate">
                 {item.value}
               </p>
-              <span className="inline-block text-[11px] text-zinc-500 mt-1">
+              <span className="inline-block text-xs text-zinc-500 mt-1 truncate max-w-full">
                 {item.sub}
               </span>
             </div>
             <div
-              className={`p-2 rounded-md bg-zinc-900 border border-zinc-800 ${item.iconColor}`}
+              className={`p-2 rounded-lg bg-zinc-900 border border-zinc-800 flex-shrink-0 ${item.iconColor}`}
             >
               <Icon className="w-5 h-5" />
             </div>
