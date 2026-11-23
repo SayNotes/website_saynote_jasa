@@ -2,57 +2,14 @@
 
 import React, { useState } from "react";
 import { Ticket, X, Check } from "lucide-react";
+import {
+  CouponData,
+  defaultCoupons,
+  useAppSelector,
+} from "@/store/ReduxProvider";
 
-export interface CouponData {
-  code: string;
-  title: string;
-  description: string;
-  type: "fixed" | "percent";
-  value: number;
-  maxDiscount?: number;
-  minSubtotal: number;
-  badge: string;
-}
-
-export const AVAILABLE_COUPONS: CouponData[] = [
-  {
-    code: "WELCOME10",
-    title: "Diskon Pengguna Baru",
-    description: "Potongan langsung Rp 10.000 tanpa min. belanja",
-    type: "fixed",
-    value: 10000,
-    minSubtotal: 0,
-    badge: "Rp 10Rb",
-  },
-  {
-    code: "HSRHEMAT",
-    title: "Promo Astral Express",
-    description: "Potongan Rp 25.000 (Min. belanja Rp 150.000)",
-    type: "fixed",
-    value: 25000,
-    minSubtotal: 150000,
-    badge: "Rp 25Rb",
-  },
-  {
-    code: "ENDFIELD15",
-    title: "Launch Talos-II 15%",
-    description: "Diskon 15% maks. Rp 50.000 (Min. Rp 200.000)",
-    type: "percent",
-    value: 15,
-    maxDiscount: 50000,
-    minSubtotal: 200000,
-    badge: "15% OFF",
-  },
-  {
-    code: "SULTAN50",
-    title: "Cashback Top-Up Sultan",
-    description: "Potongan Rp 50.000 (Min. belanja Rp 500.000)",
-    type: "fixed",
-    value: 50000,
-    minSubtotal: 500000,
-    badge: "Rp 50Rb",
-  },
-];
+export type { CouponData };
+export const AVAILABLE_COUPONS = defaultCoupons;
 
 export function calculateCouponDiscount(
   coupon: CouponData | null,
@@ -154,6 +111,7 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
   appliedCoupon,
   onApplyCoupon,
 }) => {
+  const coupons = useAppSelector((s) => s.catalog.coupons);
   const [codeInput, setCodeInput] = useState("");
   const [couponError, setCouponError] = useState("");
   const [pointer, setPointer] = useState({ x: 50, y: 50, active: false });
@@ -182,9 +140,22 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
       setCouponError("Masukkan kode kupon terlebih dahulu.");
       return;
     }
-    const found = AVAILABLE_COUPONS.find((c) => c.code === normalized);
+    const found = coupons.find((c) => c.code.toUpperCase() === normalized);
     if (!found) {
       setCouponError(`Kode kupon "${normalized}" tidak ditemukan.`);
+      return;
+    }
+    if (!found.active) {
+      setCouponError(`Kupon ${found.code} sedang tidak aktif.`);
+      return;
+    }
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (found.expiresAt && found.expiresAt < todayStr) {
+      setCouponError(`Kupon ${found.code} sudah kedaluwarsa (${found.expiresAt}).`);
+      return;
+    }
+    if (found.quota > 0 && found.usedCount >= found.quota) {
+      setCouponError(`Kuota kupon ${found.code} sudah habis.`);
       return;
     }
     if (subTotal < found.minSubtotal) {

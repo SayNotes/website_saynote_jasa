@@ -5,6 +5,8 @@ import {
   LayoutDashboard,
   ShoppingBag,
   Gamepad2,
+  Ticket,
+  MessageSquareQuote,
   Users,
   Settings,
   X,
@@ -27,6 +29,8 @@ const navItems: NavItem[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "orders", label: "Transaksi & Order", icon: ShoppingBag },
   { id: "products", label: "Produk & Game", icon: Gamepad2 },
+  { id: "coupons", label: "Kupon & Voucher", icon: Ticket },
+  { id: "testimonials", label: "Testimoni", icon: MessageSquareQuote },
   { id: "users", label: "Manajemen User", icon: Users },
   { id: "settings", label: "Pengaturan Toko", icon: Settings },
 ];

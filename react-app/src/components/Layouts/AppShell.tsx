@@ -9,27 +9,40 @@ import RegisterPage from "@/components/pages/RegisterPage";
 import DashboardPage from "@/components/pages/DashboardPage";
 import TestimoniPage from "@/components/pages/TestimoniPage";
 import RiwayatPage from "@/components/pages/RiwayatPage";
+import ProfilePage from "@/components/pages/ProfilePage";
+import FloatingWhatsApp from "@/components/Elements/FloatingWhatsApp";
 
 function ActiveView() {
   const { view } = useInstantNav();
 
-  switch (view) {
-    case "cart":
-      return <CartPage />;
-    case "login":
-      return <LoginPage />;
-    case "register":
-      return <RegisterPage />;
-    case "dashboard":
-      return <DashboardPage />;
-    case "testimoni":
-      return <TestimoniPage />;
-    case "riwayat":
-      return <RiwayatPage />;
-    case "home":
-    default:
-      return <HomePage />;
-  }
+  const renderPage = () => {
+    switch (view) {
+      case "cart":
+        return <CartPage />;
+      case "login":
+        return <LoginPage />;
+      case "register":
+        return <RegisterPage />;
+      case "dashboard":
+        return <DashboardPage />;
+      case "testimoni":
+        return <TestimoniPage />;
+      case "riwayat":
+        return <RiwayatPage />;
+      case "profil":
+        return <ProfilePage />;
+      case "home":
+      default:
+        return <HomePage />;
+    }
+  };
+
+  return (
+    <>
+      {renderPage()}
+      {view !== "dashboard" && <FloatingWhatsApp />}
+    </>
+  );
 }
 
 export default function AppShell({ initialView }: { initialView?: AppView }) {

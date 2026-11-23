@@ -19,6 +19,8 @@ import {
   Download,
   Star,
   Upload,
+  Ticket,
+  MessageSquareQuote,
 } from "lucide-react";
 import {
   useAppDispatch,
@@ -27,75 +29,18 @@ import {
   updateProduct,
   deleteProduct,
   updateStoreConfig,
+  addCoupon,
+  updateCoupon,
+  deleteCoupon,
+  updateOrderStatus,
+  updateTestimonialStatus,
+  deleteTestimonial,
   ManagedProduct,
   StoreConfigState,
+  CouponData,
 } from "@/store/ReduxProvider";
 import { gameCategoriesMap } from "@/data/products";
 import { InstantLink as Link } from "@/context/InstantNav";
-
-interface OrderItem {
-  id: string;
-  customer: string;
-  uid: string;
-  game: string;
-  item: string;
-  amount: number;
-  status: "Completed" | "Pending" | "Cancelled";
-  date: string;
-}
-
-const initialOrders: OrderItem[] = [
-  {
-    id: "ORD-901",
-    customer: "Sultan Andara",
-    uid: "801234912 (Asia)",
-    game: "Honkai Star Rail",
-    item: "6480 + 1600 Oneiric Shard",
-    amount: 1490000,
-    status: "Completed",
-    date: "Hari ini, 14:20",
-  },
-  {
-    id: "ORD-902",
-    customer: "Endministrator",
-    uid: "550192831 (Global)",
-    game: "Arknights: Endfield",
-    item: "Originium Prime Bundle XL",
-    amount: 750000,
-    status: "Pending",
-    date: "Hari ini, 13:45",
-  },
-  {
-    id: "ORD-903",
-    customer: "Traveler Lumine",
-    uid: "819203844 (Asia)",
-    game: "Genshin Impact",
-    item: "Blessing of the Welkin Moon",
-    amount: 75000,
-    status: "Completed",
-    date: "Hari ini, 12:10",
-  },
-  {
-    id: "ORD-904",
-    customer: "Perlica Talos",
-    uid: "550998123 (Global)",
-    game: "Arknights: Endfield",
-    item: "Talos-II Pioneer Pass",
-    amount: 79000,
-    status: "Completed",
-    date: "Kemarin, 21:15",
-  },
-  {
-    id: "ORD-905",
-    customer: "Kafka Hunter",
-    uid: "805512390 (Asia)",
-    game: "Honkai Star Rail",
-    item: "Express Supply Pass",
-    amount: 75000,
-    status: "Cancelled",
-    date: "Kemarin, 19:00",
-  },
-];
 
 const initialUsers: DashboardUser[] = [
   {
@@ -156,17 +101,53 @@ const DashboardLayout: React.FC = () => {
   const authUser = useAppSelector((s) => s.auth.user);
   const products = useAppSelector((s) => s.catalog.products);
   const globalConfig = useAppSelector((s) => s.catalog.config);
+  const orders = useAppSelector((s) => s.catalog.orders);
+  const coupons = useAppSelector((s) => s.catalog.coupons);
+  const testimonials = useAppSelector((s) => s.catalog.testimonials);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const [orders, setOrders] = useState<OrderItem[]>(initialOrders);
   const [users, setUsers] = useState<DashboardUser[]>(initialUsers);
 
   const [orderGameFilter, setOrderGameFilter] = useState("Semua");
   const [orderStatusFilter, setOrderStatusFilter] = useState("Semua");
   const [productGameFilter, setProductGameFilter] = useState("Semua");
+  const [testimonialStatusFilter, setTestimonialStatusFilter] = useState<
+    "Semua" | "Pending" | "Approved"
+  >("Semua");
+
+  // Modal Tambah / Edit Kupon
+  const [showCouponModal, setShowCouponModal] = useState(false);
+  const [editingCouponCode, setEditingCouponCode] = useState<string | null>(
+    null
+  );
+  const [couponForm, setCouponForm] = useState<{
+    code: string;
+    title: string;
+    description: string;
+    type: "fixed" | "percent";
+    value: string;
+    maxDiscount: string;
+    minSubtotal: string;
+    badge: string;
+    quota: string;
+    expiresAt: string;
+    active: boolean;
+  }>({
+    code: "",
+    title: "",
+    description: "",
+    type: "fixed",
+    value: "15000",
+    maxDiscount: "",
+    minSubtotal: "0",
+    badge: "Rp 15Rb",
+    quota: "50",
+    expiresAt: "2027-12-31",
+    active: true,
+  });
 
   // Modal Tambah / Edit Produk
   const [showProductModal, setShowProductModal] = useState(false);
@@ -296,8 +277,92 @@ const DashboardLayout: React.FC = () => {
     id: string,
     newStatus: "Completed" | "Pending" | "Cancelled"
   ) => {
-    setOrders((prev) =>
-      prev.map((o) => (o.id === id ? { ...o, status: newStatus } : o))
+    dispatch(updateOrderStatus({ id, status: newStatus }));
+  };
+
+  const openAddCouponModal = () => {
+    setEditingCouponCode(null);
+    setCouponForm({
+      code: "",
+      title: "",
+      description: "",
+      type: "fixed",
+      value: "15000",
+      maxDiscount: "",
+      minSubtotal: "0",
+      badge: "Rp 15Rb",
+      quota: "50",
+      expiresAt: "2027-12-31",
+      active: true,
+    });
+    setShowCouponModal(true);
+  };
+
+  const openEditCouponModal = (coupon: CouponData) => {
+    setEditingCouponCode(coupon.code);
+    setCouponForm({
+      code: coupon.code,
+      title: coupon.title,
+      description: coupon.description,
+      type: coupon.type,
+      value: String(coupon.value),
+      maxDiscount: coupon.maxDiscount ? String(coupon.maxDiscount) : "",
+      minSubtotal: String(coupon.minSubtotal),
+      badge: coupon.badge,
+      quota: String(coupon.quota),
+      expiresAt: coupon.expiresAt,
+      active: coupon.active,
+    });
+    setShowCouponModal(true);
+  };
+
+  const handleSaveCoupon = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const cleanCode = couponForm.code.trim().toUpperCase().replace(/\s+/g, "");
+    if (!cleanCode || !couponForm.title.trim() || !couponForm.value) return;
+
+    const existing = coupons.find((c) => c.code === editingCouponCode);
+    const valNum = Number(couponForm.value) || 0;
+    const autoBadge =
+      couponForm.badge.trim() ||
+      (couponForm.type === "percent"
+        ? `${valNum}% OFF`
+        : `Rp ${Math.round(valNum / 1000)}Rb`);
+
+    const payload: CouponData = {
+      code: cleanCode,
+      title: couponForm.title.trim(),
+      description:
+        couponForm.description.trim() ||
+        `Diskon ${autoBadge} untuk top-up pilihan`,
+      type: couponForm.type,
+      value: valNum,
+      maxDiscount:
+        couponForm.type === "percent" && couponForm.maxDiscount
+          ? Number(couponForm.maxDiscount)
+          : undefined,
+      minSubtotal: Number(couponForm.minSubtotal) || 0,
+      badge: autoBadge,
+      quota: Math.max(1, Number(couponForm.quota) || 1),
+      usedCount: existing?.usedCount ?? 0,
+      expiresAt: couponForm.expiresAt || "2027-12-31",
+      active: couponForm.active,
+    };
+
+    if (editingCouponCode) {
+      dispatch(updateCoupon({ originalCode: editingCouponCode, data: payload }));
+    } else {
+      dispatch(addCoupon(payload));
+    }
+    setShowCouponModal(false);
+  };
+
+  const handleToggleCouponActive = (coupon: CouponData) => {
+    dispatch(
+      updateCoupon({
+        originalCode: coupon.code,
+        data: { ...coupon, active: !coupon.active },
+      })
     );
   };
 
@@ -1089,6 +1154,274 @@ const DashboardLayout: React.FC = () => {
               </form>
             </section>
           )}
+
+          {/* TAB 6: MANAJEMEN KUPON & VOUCHER */}
+          {activeTab === "coupons" && (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800 rounded-md p-4">
+                <div>
+                  <h2 className="text-sm sm:text-base font-poppins-semi text-white flex items-center gap-2">
+                    <Ticket className="w-4 h-4 text-blue-400" />
+                    <span>Manajemen Kode Kupon ({coupons.length})</span>
+                  </h2>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Kupon yang aktif otomatis bisa diklaim di tiket holografik keranjang belanja.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={openAddCouponModal}
+                  className="ui-btn-primary h-9 px-4 text-xs gap-1.5"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah Kupon</span>
+                </button>
+              </div>
+
+              <div className="bg-[#121215] border border-zinc-800 rounded-md overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs sm:text-sm text-left text-zinc-200">
+                    <thead className="bg-zinc-900/70 text-[11px] uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
+                      <tr>
+                        <th className="py-3 px-4">Kode Kupon</th>
+                        <th className="py-3 px-4">Potongan</th>
+                        <th className="py-3 px-4">Min. Belanja</th>
+                        <th className="py-3 px-4">Kuota</th>
+                        <th className="py-3 px-4">Kedaluwarsa</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-800">
+                      {coupons.map((c) => {
+                        const isFull = c.usedCount >= c.quota;
+                        return (
+                          <tr key={c.code} className="hover:bg-zinc-900/40">
+                            <td className="py-3 px-4">
+                              <p className="font-poppins-semi text-blue-400 tracking-wider">
+                                {c.code}
+                              </p>
+                              <p className="text-[11px] text-zinc-400">
+                                {c.title}
+                              </p>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="px-2 py-0.5 rounded-sm bg-blue-600/15 border border-blue-500/30 text-blue-300 text-[11px] font-poppins-semi">
+                                {c.type === "percent"
+                                  ? `${c.value}%`
+                                  : formatIDR(c.value)}
+                              </span>
+                              {c.type === "percent" && c.maxDiscount && (
+                                <p className="text-[10px] text-zinc-500 mt-0.5">
+                                  Maks. {formatIDR(c.maxDiscount)}
+                                </p>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 text-zinc-300">
+                              {c.minSubtotal > 0
+                                ? formatIDR(c.minSubtotal)
+                                : "Tanpa min."}
+                            </td>
+                            <td className="py-3 px-4">
+                              <span
+                                className={`text-xs font-poppins-medium ${
+                                  isFull ? "text-rose-400" : "text-zinc-200"
+                                }`}
+                              >
+                                {c.usedCount} / {c.quota}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-xs text-zinc-400">
+                              {c.expiresAt}
+                            </td>
+                            <td className="py-3 px-4">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleCouponActive(c)}
+                                className={`px-2 py-0.5 rounded-sm border text-[11px] font-poppins-medium transition-colors ${
+                                  c.active
+                                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
+                                    : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200"
+                                }`}
+                              >
+                                {c.active ? "Aktif" : "Nonaktif"}
+                              </button>
+                            </td>
+                            <td className="py-3 px-4 text-right">
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => openEditCouponModal(c)}
+                                  className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-blue-500"
+                                  title="Edit kupon"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => dispatch(deleteCoupon(c.code))}
+                                  className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 text-rose-400 hover:bg-rose-600 hover:text-white"
+                                  title="Hapus kupon"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* TAB 7: MODERASI TESTIMONI */}
+          {activeTab === "testimonials" && (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800 rounded-md p-4">
+                <div>
+                  <h2 className="text-sm sm:text-base font-poppins-semi text-white flex items-center gap-2">
+                    <MessageSquareQuote className="w-4 h-4 text-blue-400" />
+                    <span>Moderasi Testimoni Pembeli</span>
+                  </h2>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Setujui ulasan pembeli agar tampil di halaman /testimoni.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {(["Semua", "Pending", "Approved"] as const).map((st) => {
+                    const count =
+                      st === "Semua"
+                        ? testimonials.length
+                        : testimonials.filter((t) => t.status === st).length;
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setTestimonialStatusFilter(st)}
+                        className={`px-3 py-1.5 rounded-md text-xs border font-poppins-medium transition-colors ${
+                          testimonialStatusFilter === st
+                            ? "bg-blue-600 border-blue-500 text-white"
+                            : "bg-zinc-950 border-zinc-800 text-zinc-300 hover:border-zinc-700"
+                        }`}
+                      >
+                        {st} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {testimonials
+                  .filter(
+                    (t) =>
+                      testimonialStatusFilter === "Semua" ||
+                      t.status === testimonialStatusFilter
+                  )
+                  .map((t) => (
+                    <div
+                      key={t.id}
+                      className="bg-[#121215] border border-zinc-800 rounded-md p-4 flex flex-col sm:flex-row gap-3.5"
+                    >
+                      <div className="w-full sm:w-24 h-24 rounded-sm overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+                        <img
+                          src={t.picture || "/images/image.png"}
+                          alt={t.item}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-poppins-semi text-white truncate">
+                              {t.name}
+                            </p>
+                            <span
+                              className={`text-[10px] px-2 py-0.5 rounded-sm border font-poppins-medium flex-shrink-0 ${
+                                t.status === "Approved"
+                                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                                  : "bg-amber-500/10 border-amber-500/30 text-amber-400"
+                              }`}
+                            >
+                              {t.status}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-blue-400">
+                            {t.game} • {t.item}
+                          </p>
+                          <div className="flex items-center gap-0.5 my-1 text-amber-400">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`w-3 h-3 ${
+                                  i < t.rating
+                                    ? "fill-amber-400 text-amber-400"
+                                    : "text-zinc-700"
+                                }`}
+                              />
+                            ))}
+                            <span className="text-[10px] text-zinc-500 ml-1.5">
+                              {t.time}
+                            </span>
+                          </div>
+                          <p className="text-xs text-zinc-300 leading-relaxed">
+                            &ldquo;{t.comment}&rdquo;
+                          </p>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800/80">
+                          {t.status === "Pending" ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                dispatch(
+                                  updateTestimonialStatus({
+                                    id: t.id,
+                                    status: "Approved",
+                                  })
+                                )
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white text-[11px] font-poppins-medium transition-colors"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Setujui</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                dispatch(
+                                  updateTestimonialStatus({
+                                    id: t.id,
+                                    status: "Pending",
+                                  })
+                                )
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white text-[11px] font-poppins-medium transition-colors"
+                            >
+                              <Clock className="w-3.5 h-3.5" />
+                              <span>Sembunyikan</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => dispatch(deleteTestimonial(t.id))}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-[11px] font-poppins-medium transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Hapus</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </section>
+          )}
         </main>
       </div>
 
@@ -1297,6 +1630,193 @@ const DashboardLayout: React.FC = () => {
                   {editingProductId !== null
                     ? "Simpan Perubahan"
                     : "Simpan Produk"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Tambah / Edit Kupon */}
+      {showCouponModal && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[#121215] border border-zinc-800 rounded-md p-6 max-w-md w-full shadow-2xl">
+            <h3 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-4">
+              {editingCouponCode ? "Edit Kode Kupon" : "Tambah Kupon Baru"}
+            </h3>
+            <form
+              onSubmit={handleSaveCoupon}
+              className="space-y-3 text-xs sm:text-sm"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-zinc-400 mb-1">Kode Kupon</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="CONTOH: PROMO20"
+                    value={couponForm.code}
+                    onChange={(e) =>
+                      setCouponForm({
+                        ...couponForm,
+                        code: e.target.value.toUpperCase(),
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 uppercase focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-zinc-400 mb-1">Tipe Diskon</label>
+                  <select
+                    value={couponForm.type}
+                    onChange={(e) =>
+                      setCouponForm({
+                        ...couponForm,
+                        type: e.target.value as "fixed" | "percent",
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="fixed">Nominal (Rp)</option>
+                    <option value="percent">Persentase (%)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-zinc-400 mb-1">Judul Promo</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Contoh: Promo Weekend HSR"
+                  value={couponForm.title}
+                  onChange={(e) =>
+                    setCouponForm({ ...couponForm, title: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-zinc-400 mb-1">
+                    {couponForm.type === "percent"
+                      ? "Persen Diskon (%)"
+                      : "Nominal Diskon (Rp)"}
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    value={couponForm.value}
+                    onChange={(e) =>
+                      setCouponForm({ ...couponForm, value: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-zinc-400 mb-1">
+                    Min. Belanja (Rp)
+                  </label>
+                  <input
+                    type="number"
+                    value={couponForm.minSubtotal}
+                    onChange={(e) =>
+                      setCouponForm({
+                        ...couponForm,
+                        minSubtotal: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              </div>
+
+              {couponForm.type === "percent" && (
+                <div>
+                  <label className="block text-zinc-400 mb-1">
+                    Maks. Potongan (Rp, opsional)
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="50000"
+                    value={couponForm.maxDiscount}
+                    onChange={(e) =>
+                      setCouponForm({
+                        ...couponForm,
+                        maxDiscount: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-zinc-400 mb-1">Label Tiket</label>
+                  <input
+                    type="text"
+                    placeholder="Rp 15Rb"
+                    value={couponForm.badge}
+                    onChange={(e) =>
+                      setCouponForm({ ...couponForm, badge: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-zinc-400 mb-1">Kuota</label>
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={couponForm.quota}
+                    onChange={(e) =>
+                      setCouponForm({ ...couponForm, quota: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-zinc-400 mb-1">Expired</label>
+                  <input
+                    type="date"
+                    required
+                    value={couponForm.expiresAt}
+                    onChange={(e) =>
+                      setCouponForm({
+                        ...couponForm,
+                        expiresAt: e.target.value,
+                      })
+                    }
+                    className="w-full px-2.5 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={couponForm.active}
+                  onChange={(e) =>
+                    setCouponForm({ ...couponForm, active: e.target.checked })
+                  }
+                  className="w-4 h-4 accent-blue-600"
+                />
+                <span>Kupon aktif dan bisa langsung diklaim</span>
+              </label>
+
+              <div className="flex justify-end gap-2.5 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowCouponModal(false)}
+                  className="ui-btn-secondary px-4"
+                >
+                  Batal
+                </button>
+                <button type="submit" className="ui-btn-primary px-5">
+                  {editingCouponCode ? "Simpan Perubahan" : "Simpan Kupon"}
                 </button>
               </div>
             </form>

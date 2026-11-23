@@ -4,6 +4,7 @@ import ListCategory from "@/components/Blocks/ListCategory";
 import ListProduct from "@/components/Blocks/ListProduct";
 import ListBanner from "@/components/Blocks/ListBanner";
 import ListOption from "@/components/Blocks/ListOption";
+import FaqSection from "@/components/Blocks/FaqSection";
 import Footer from "@/components/Blocks/Footer";
 
 const HomeLayout: React.FC = () => {
@@ -25,6 +26,7 @@ const HomeLayout: React.FC = () => {
       <ListCategory />
       <ListProduct title="Top Up & Bundle Populer" onlyPopular={true} />
       <ListProduct title="Semua Katalog Item" />
+      <FaqSection />
       <Footer />
     </>
   );

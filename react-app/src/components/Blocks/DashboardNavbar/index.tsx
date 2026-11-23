@@ -7,6 +7,8 @@ const tabTitles: Record<string, string> = {
   overview: "Dashboard Overview",
   orders: "Manajemen Transaksi & Order",
   products: "Katalog Produk & Game",
+  coupons: "Manajemen Kupon & Voucher",
+  testimonials: "Moderasi Testimoni Pembeli",
   users: "Manajemen Pengguna",
   settings: "Pengaturan Toko",
 };

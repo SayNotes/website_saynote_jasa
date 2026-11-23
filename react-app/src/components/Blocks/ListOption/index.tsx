@@ -1,12 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { ExternalLink, ShoppingBag, ArrowRight } from "lucide-react";
 import { InstantLink as Link } from "@/context/InstantNav";
 import {
   useAppDispatch,
   useAppSelector,
   setSelectedGame,
+  defaultOrders,
 } from "@/store/ReduxProvider";
 
 interface GameOption {
@@ -16,57 +17,19 @@ interface GameOption {
   tag: string;
 }
 
-interface LivePurchaseItem {
-  buyer: string;
-  item: string;
-  game: string;
-  time: string;
-}
-
 const FACEBOOK_TESTIMONI_URL = "https://www.facebook.com";
-
-const livePurchases: LivePurchaseItem[] = [
-  {
-    buyer: "Sultan A.",
-    item: "6480 + 1600 Oneiric Shard",
-    game: "HSR",
-    time: "Baru saja",
-  },
-  {
-    buyer: "Endmin_01",
-    item: "Talos-II Pioneer Pass",
-    game: "Endfield",
-    time: "1m lalu",
-  },
-  {
-    buyer: "Lumine_ID",
-    item: "Blessing of the Welkin Moon",
-    game: "Genshin",
-    time: "2m lalu",
-  },
-  {
-    buyer: "Perlica_T2",
-    item: "3280 Originium Prime",
-    game: "Endfield",
-    time: "4m lalu",
-  },
-  {
-    buyer: "Kafka_H",
-    item: "Express Supply Pass",
-    game: "HSR",
-    time: "5m lalu",
-  },
-  {
-    buyer: "Wriothesley",
-    item: "1980 Genesis Crystal",
-    game: "Genshin",
-    time: "8m lalu",
-  },
-];
 
 const ListOption: React.FC = () => {
   const dispatch = useAppDispatch();
   const selected = useAppSelector((s) => s.filter.selectedGame);
+  const reduxOrders = useAppSelector((s) => s.catalog.orders);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const liveOrders = mounted ? reduxOrders : defaultOrders;
 
   const pic1 = "54795ec619ebda94c86d00184861c96f.webp";
   const pic2 = "e52da5a31de788599378924f0e639557.webp";
@@ -206,21 +169,21 @@ const ListOption: React.FC = () => {
         </div>
 
         <div className="flex-1 min-h-0 max-h-40 lg:max-h-none overflow-y-auto space-y-1.5 pr-1 no-scrollbar">
-          {livePurchases.map((live, idx) => (
+          {liveOrders.slice(0, 12).map((live) => (
             <div
-              key={idx}
+              key={live.id}
               className="flex items-center gap-2 bg-zinc-950 border border-zinc-800/80 rounded-sm px-2 py-1.5"
             >
               <ShoppingBag className="w-3 h-3 text-blue-400 flex-shrink-0" />
               <p className="text-[10px] text-zinc-300 truncate flex-1 text-left">
                 <span className="font-poppins-semi text-white">
-                  {live.buyer}
+                  {live.customer}
                 </span>{" "}
                 beli{" "}
                 <span className="text-blue-400">{live.item}</span>
               </p>
               <span className="text-[9px] text-zinc-500 flex-shrink-0">
-                {live.time}
+                {live.date}
               </span>
             </div>
           ))}

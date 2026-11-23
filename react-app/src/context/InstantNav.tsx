@@ -15,7 +15,8 @@ export type AppView =
   | "register"
   | "dashboard"
   | "testimoni"
-  | "riwayat";
+  | "riwayat"
+  | "profil";
 
 interface NavContextType {
   view: AppView;
@@ -37,6 +38,7 @@ function pathToView(pathname: string): AppView {
   if (clean === "/dashboard") return "dashboard";
   if (clean === "/testimoni") return "testimoni";
   if (clean === "/riwayat") return "riwayat";
+  if (clean === "/profil") return "profil";
   return "home";
 }
 

@@ -1,85 +1,313 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
-import { Star, ArrowLeft, ExternalLink } from "lucide-react";
+import {
+  Star,
+  ArrowLeft,
+  ExternalLink,
+  Plus,
+  Upload,
+  X,
+  CheckCircle2,
+} from "lucide-react";
 import { InstantLink as Link } from "@/context/InstantNav";
+import {
+  useAppDispatch,
+  useAppSelector,
+  addTestimonial,
+  defaultTestimonials,
+} from "@/store/ReduxProvider";
 
-const allTestimonials = [
-  {
-    id: 1,
-    name: "Sultan A.",
-    game: "Honkai Star Rail",
-    item: "6480 + 1600 Oneiric Shard",
-    rating: 5,
-    comment: "Oneiric Shard langsung masuk dalam 30 detik, aman dan terpercaya!",
-    picture: "/images/e52da5a31de788599378924f0e639557.webp",
-    time: "2 menit lalu",
-  },
-  {
-    id: 2,
-    name: "Endmin_01",
-    game: "Arknights: Endfield",
-    item: "Talos-II Pioneer Pass",
-    rating: 5,
-    comment: "Originium Prime aman & proses admin via WA super cepat.",
-    picture: "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
-    time: "15 menit lalu",
-  },
-  {
-    id: 3,
-    name: "Lumine_ID",
-    game: "Genshin Impact",
-    item: "Blessing of the Welkin Moon",
-    rating: 5,
-    comment: "Welkin Moon termurah dan terpercaya, langganan terus di sini.",
-    picture: "/images/54795ec619ebda94c86d00184861c96f.webp",
-    time: "1 jam lalu",
-  },
-  {
-    id: 4,
-    name: "Perlica_T2",
-    game: "Arknights: Endfield",
-    item: "3280 Originium Prime Bundle",
-    rating: 5,
-    comment: "Top-up Endfield pertama kali di sini, langsung masuk tanpa kendala.",
-    picture: "/images/image.png",
-    time: "3 jam lalu",
-  },
-];
+const gameDefaultImages: Record<string, string> = {
+  "Honkai Star Rail": "/images/e52da5a31de788599378924f0e639557.webp",
+  "Genshin Impact": "/images/54795ec619ebda94c86d00184861c96f.webp",
+  "Arknights: Endfield":
+    "/images/the_herta_demo_transparent_by_taemuepuan_diylwj6.png",
+};
 
 const TestimoniPage: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const reduxTestimonials = useAppSelector((s) => s.catalog.testimonials);
+  const authUser = useAppSelector((s) => s.auth.user);
+  const [mounted, setMounted] = useState(false);
+
+  const [showForm, setShowForm] = useState(false);
+  const [submittedNotice, setSubmittedNotice] = useState(false);
+  const [form, setForm] = useState({
+    name: "",
+    game: "Honkai Star Rail",
+    item: "",
+    rating: 5,
+    comment: "",
+    picture: "",
+  });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (authUser?.username && !form.name) {
+      setForm((prev) => ({ ...prev, name: authUser.username }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authUser?.username]);
+
+  const testimonials = (mounted ? reduxTestimonials : defaultTestimonials).filter(
+    (t) => t.status === "Approved"
+  );
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setForm((prev) => ({ ...prev, picture: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.item.trim() || !form.comment.trim()) return;
+
+    dispatch(
+      addTestimonial({
+        id: Date.now(),
+        name: form.name.trim(),
+        game: form.game,
+        item: form.item.trim(),
+        rating: form.rating,
+        comment: form.comment.trim(),
+        picture:
+          form.picture || gameDefaultImages[form.game] || "/images/image.png",
+        time: "Baru saja",
+        status: "Pending",
+      })
+    );
+
+    setForm({
+      name: authUser?.username || "",
+      game: "Honkai Star Rail",
+      item: "",
+      rating: 5,
+      comment: "",
+      picture: "",
+    });
+    setShowForm(false);
+    setSubmittedNotice(true);
+    setTimeout(() => setSubmittedNotice(false), 6000);
+  };
+
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between">
       <Header linked="/cart" iconName="cart" />
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Title>Galeri Picture & Testimoni</Title>
-          <div className="flex items-center gap-2">
+          <div>
+            <Title>Galeri Bukti & Testimoni</Title>
+            <p className="text-xs text-zinc-400 mt-1">
+              Ulasan asli dari pembeli SAYNOTE Top-Up Store.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowForm((prev) => !prev)}
+              className="ui-btn-primary h-9 px-3.5 text-xs gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Tulis Testimoni</span>
+            </button>
             <a
               href="https://www.facebook.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="ui-btn-primary h-9 px-3 text-xs gap-1.5"
+              className="ui-btn-secondary h-9 px-3 text-xs gap-1.5"
             >
-              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <svg
+                className="w-3.5 h-3.5 fill-current text-blue-400"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
               </svg>
               <span>Facebook</span>
               <ExternalLink className="w-3 h-3" />
             </a>
-            <Link href="/home" className="ui-btn-secondary h-9 px-3 text-xs gap-1.5">
+            <Link
+              href="/home"
+              className="ui-btn-secondary h-9 px-3 text-xs gap-1.5"
+            >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Kembali</span>
             </Link>
           </div>
         </div>
 
+        {submittedNotice && (
+          <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-md px-4 py-3 flex items-center gap-2.5 text-xs text-emerald-300">
+            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+            <span>
+              Terima kasih! Testimoni kamu berhasil dikirim dan sedang menunggu persetujuan admin agar tampil di halaman ini.
+            </span>
+          </div>
+        )}
+
+        {/* Form Kirim Testimoni Pembeli */}
+        {showForm && (
+          <div className="bg-[#121215] border border-zinc-800 rounded-md p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <h3 className="text-sm font-poppins-semi text-white">
+                Kirim Testimoni & Bukti Top-Up
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="p-1 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                aria-label="Tutup form"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"
+            >
+              <div>
+                <label className="block text-zinc-400 mb-1">
+                  Nama / Nickname
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Contoh: Trailblazer_ID"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-zinc-400 mb-1">Pilih Game</label>
+                <select
+                  value={form.game}
+                  onChange={(e) => setForm({ ...form, game: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-blue-500"
+                >
+                  <option value="Honkai Star Rail">Honkai Star Rail</option>
+                  <option value="Genshin Impact">Genshin Impact</option>
+                  <option value="Arknights: Endfield">
+                    Arknights: Endfield
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-zinc-400 mb-1">
+                  Item yang Dibeli
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Contoh: Express Supply Pass"
+                  value={form.item}
+                  onChange={(e) => setForm({ ...form, item: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-zinc-400 mb-1">
+                  Rating Pelayanan
+                </label>
+                <div className="flex items-center gap-1.5 h-9">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setForm({ ...form, rating: star })}
+                      className="p-1 rounded-sm hover:bg-zinc-900"
+                      aria-label={`Beri ${star} bintang`}
+                    >
+                      <Star
+                        className={`w-5 h-5 ${
+                          star <= form.rating
+                            ? "fill-amber-400 text-amber-400"
+                            : "text-zinc-700"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                  <span className="text-zinc-400 ml-1">
+                    ({form.rating}/5)
+                  </span>
+                </div>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-zinc-400 mb-1">
+                  Ulasan / Komentar
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  placeholder="Ceritakan pengalaman top-up kamu di sini..."
+                  value={form.comment}
+                  onChange={(e) =>
+                    setForm({ ...form, comment: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <label className="ui-btn-secondary h-9 px-3 text-xs gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload Screenshot Bukti (Opsional)</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                  {form.picture && (
+                    <div className="flex items-center gap-2">
+                      <img
+                        src={form.picture}
+                        alt="Preview bukti"
+                        className="w-9 h-9 rounded-sm object-cover border border-zinc-700"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, picture: "" })}
+                        className="text-rose-400 hover:text-rose-300 text-[11px]"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <button type="submit" className="ui-btn-primary h-9 px-5 text-xs">
+                  Kirim Testimoni
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
-          {allTestimonials.map((t) => (
+          {testimonials.map((t) => (
             <div
               key={t.id}
               className="bg-[#121215] border border-zinc-800 rounded-md p-4 flex flex-col sm:flex-row gap-4"
@@ -98,20 +326,27 @@ const TestimoniPage: React.FC = () => {
                     <h3 className="text-sm font-poppins-semi text-white">
                       {t.name}
                     </h3>
-                    <div className="flex items-center gap-0.5 text-amber-400">
-                      {Array.from({ length: t.rating }).map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                      ))}
-                    </div>
+                    <span className="text-[11px] text-zinc-500">{t.time}</span>
                   </div>
-                  <p className="text-[11px] text-blue-400">
+                  <p className="text-xs text-blue-400 font-poppins-medium mt-0.5">
                     {t.game} • {t.item}
                   </p>
-                  <p className="text-xs text-zinc-300 leading-relaxed mt-2">
+                  <div className="flex items-center gap-0.5 my-1.5 text-amber-400">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-3.5 h-3.5 ${
+                          i < t.rating
+                            ? "fill-amber-400 text-amber-400"
+                            : "text-zinc-700"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs text-zinc-300 leading-relaxed">
                     &ldquo;{t.comment}&rdquo;
                   </p>
                 </div>
-                <p className="text-[11px] text-zinc-500">{t.time}</p>
               </div>
             </div>
           ))}

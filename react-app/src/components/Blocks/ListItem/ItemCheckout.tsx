@@ -6,8 +6,15 @@ import CouponTicketSection, {
   CouponData,
   calculateCouponDiscount,
 } from "./CouponTicket";
-import { MessageCircle } from "lucide-react";
-import { CartItemState, useAppDispatch, clearCart } from "@/store/ReduxProvider";
+import { MessageCircle, UserCheck } from "lucide-react";
+import {
+  CartItemState,
+  useAppDispatch,
+  useAppSelector,
+  clearCart,
+  createOrder,
+  incrementCouponUsage,
+} from "@/store/ReduxProvider";
 
 interface ItemCheckoutProps {
   items?: CartItemState[];
@@ -26,11 +33,26 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   waNumber,
 }) => {
   const dispatch = useAppDispatch();
+  const authUser = useAppSelector((s) => s.auth.user);
+  const existingOrders = useAppSelector((s) => s.catalog.orders);
+
   const [showModal, setShowModal] = useState(false);
   const [uid, setUid] = useState("");
   const [server, setServer] = useState("Asia");
   const [errorMsg, setErrorMsg] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponData | null>(null);
+  const [pendingInvoiceId, setPendingInvoiceId] = useState("");
+
+  // Isi otomatis UID & Server dari profil user jika tersimpan
+  useEffect(() => {
+    if (authUser?.savedUid && !uid) {
+      setUid(authUser.savedUid);
+    }
+    if (authUser?.savedServer) {
+      setServer(authUser.savedServer);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authUser?.savedUid, authUser?.savedServer]);
 
   const sub = Number(subTotal);
   const promoDis = Number(discount);
@@ -45,16 +67,22 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     }
   }, [sub, appliedCoupon]);
 
+  const generateInvoiceId = () => {
+    const nextNum = 1092 + existingOrders.length;
+    return `TRX-${nextNum}`;
+  };
+
   const handleOpenCheckout = () => {
     if (!uid.trim()) {
       setErrorMsg("Masukkan User ID (UID) akun game Anda terlebih dahulu.");
       return;
     }
     setErrorMsg("");
+    setPendingInvoiceId(generateInvoiceId());
     setShowModal(true);
   };
 
-  const buildWhatsAppUrl = () => {
+  const buildWhatsAppUrl = (invoiceId: string) => {
     const itemLines = items
       .map(
         (it, idx) =>
@@ -67,6 +95,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     const messageLines = [
       `Halo Admin SAYNOTE, saya ingin order Top-Up:`,
       ``,
+      `*Invoice:* ${invoiceId}`,
       `*UID:* ${uid.trim()}`,
       `*Server:* ${server}`,
       ``,
@@ -90,11 +119,73 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     )}`;
   };
 
+  const handleConfirmOrder = () => {
+    const invoiceId = pendingInvoiceId || generateInvoiceId();
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const mainItem = items[0];
+    const itemSummary =
+      items.length > 1
+        ? `${mainItem.name} (+${items.length - 1} item)`
+        : mainItem?.name || "Top-Up Game";
+
+    dispatch(
+      createOrder({
+        id: invoiceId,
+        customer: authUser?.username || `Guest_${uid.trim().slice(-3)}`,
+        uid: uid.trim(),
+        server,
+        game: mainItem?.game || "Honkai Star Rail",
+        item: itemSummary,
+        itemsDetail: items.map((it) => ({
+          name: it.name,
+          game: it.game,
+          qty: it.qty,
+          price: it.price,
+        })),
+        subTotal: sub,
+        discount: totalDiscount,
+        couponCode: appliedCoupon?.code,
+        amount: total,
+        status: "Pending",
+        date: `Hari ini, ${hh}:${mm}`,
+        userEmail: authUser?.email,
+      })
+    );
+
+    if (appliedCoupon && couponDis > 0) {
+      dispatch(incrementCouponUsage(appliedCoupon.code));
+    }
+
+    setTimeout(() => {
+      setShowModal(false);
+      setAppliedCoupon(null);
+      dispatch(clearCart());
+    }, 200);
+  };
+
   return (
     <div className="w-full bg-[#121215] border border-zinc-800 p-5 flex flex-col gap-4 rounded-md">
-      <h3 className="text-sm sm:text-base font-poppins-semi text-zinc-100 border-b border-zinc-800 pb-3 text-left">
-        Data Akun & Ringkasan
-      </h3>
+      <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 className="text-sm sm:text-base font-poppins-semi text-zinc-100 text-left">
+          Data Akun & Ringkasan
+        </h3>
+        {authUser?.savedUid && (
+          <button
+            type="button"
+            onClick={() => {
+              setUid(authUser.savedUid || "");
+              if (authUser.savedServer) setServer(authUser.savedServer);
+            }}
+            className="inline-flex items-center gap-1 text-[10px] text-blue-400 hover:text-blue-300 font-poppins-medium"
+            title="Isi dari profil tersimpan"
+          >
+            <UserCheck className="w-3.5 h-3.5" />
+            <span>Isi dari Profil</span>
+          </button>
+        )}
+      </div>
 
       {/* Form UID & Server */}
       <div className="space-y-3 text-left">
@@ -181,13 +272,16 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       {showModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/75 backdrop-blur-sm z-50 px-4">
           <div className="bg-[#121215] border border-zinc-800 text-zinc-100 p-6 rounded-md shadow-xl max-w-sm w-full text-center">
-            <h4 className="text-base font-poppins-semi mb-2 text-white">
+            <h4 className="text-base font-poppins-semi mb-1 text-white">
               Konfirmasi Pesanan
             </h4>
+            <p className="text-[11px] font-poppins-semi text-blue-400 mb-3">
+              Invoice: {pendingInvoiceId}
+            </p>
             <p className="text-xs sm:text-sm text-zinc-400 mb-6">
               Pesanan untuk UID{" "}
               <span className="text-zinc-100 font-poppins-semi">{uid}</span> (
-              {server}) akan dikirim ke WhatsApp admin.
+              {server}) akan dicatat ke Riwayat dan dikirim ke WhatsApp admin.
             </p>
             <div className="flex justify-center gap-3">
               <button
@@ -198,15 +292,10 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                 Batal
               </button>
               <a
-                href={buildWhatsAppUrl()}
+                href={buildWhatsAppUrl(pendingInvoiceId)}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => {
-                  setTimeout(() => {
-                    setShowModal(false);
-                    dispatch(clearCart());
-                  }, 200);
-                }}
+                onClick={handleConfirmOrder}
                 className="flex-1 ui-btn-primary"
               >
                 Lanjutkan

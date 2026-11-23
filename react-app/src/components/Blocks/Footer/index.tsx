@@ -24,8 +24,14 @@ const Footer: React.FC = () => {
           <Link href="/cart" className="hover:text-white transition-colors">
             Keranjang
           </Link>
-          <Link href="/login" className="hover:text-white transition-colors">
-            Masuk
+          <Link href="/riwayat" className="hover:text-white transition-colors">
+            Lacak Pesanan
+          </Link>
+          <Link href="/testimoni" className="hover:text-white transition-colors">
+            Testimoni
+          </Link>
+          <Link href="/profil" className="hover:text-white transition-colors">
+            Profil
           </Link>
           <Link href="/dashboard" className="hover:text-white transition-colors">
             Dashboard Admin

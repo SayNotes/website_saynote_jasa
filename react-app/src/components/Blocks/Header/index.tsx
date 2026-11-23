@@ -56,13 +56,21 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
   return (
     <nav className="fixed top-0 z-50 left-0 w-full bg-[#09090b]/90 backdrop-blur-md border-b border-zinc-800">
       <div className="flex justify-between items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link
-            href={displayUser?.role === "Admin" ? "/dashboard" : "/login"}
+            href={
+              displayUser
+                ? displayUser.role === "Admin"
+                  ? "/dashboard"
+                  : "/profil"
+                : "/login"
+            }
             className="p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors flex items-center gap-2"
             title={
               displayUser
-                ? `Masuk sebagai ${displayUser.username}`
+                ? displayUser.role === "Admin"
+                  ? `Dashboard Admin (${displayUser.username})`
+                  : `Profil ${displayUser.username}`
                 : "Account / Login"
             }
           >
@@ -77,6 +85,15 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
               </span>
             )}
           </Link>
+          {displayUser?.role === "Admin" && (
+            <Link
+              href="/profil"
+              className="p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors"
+              title="Profil & UID Tersimpan"
+            >
+              <UserCircle className="h-5 w-5" />
+            </Link>
+          )}
           <Link href="/home" className="nav-logo flex items-center">
             <img className="h-5 sm:h-6 object-contain" src="/images/logo.png" alt="Logo" />
           </Link>
