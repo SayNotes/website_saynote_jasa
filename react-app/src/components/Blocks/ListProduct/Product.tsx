@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import ImageCart from "@/components/Elements/ImageCart";
+import AppImage from "@/components/Elements/AppImage";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import ProductPrice from "./ProductPrice";
 import { useAppDispatch, addToCart, pushToast } from "@/store/ReduxProvider";
@@ -422,17 +423,19 @@ const Product: React.FC<ProductProps> = ({
             {/* Header Modal */}
             <div className="flex items-start justify-between gap-3 border-b border-zinc-800 p-5 flex-none">
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-14 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 flex items-center justify-center">
-                  <img
+                <div className="w-14 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 flex items-center justify-center relative">
+                  <AppImage
                     src={(isPerUnit && activeSingleVariant?.image) || image || "/images/image.png"}
                     alt={children}
-                    className={`w-full h-full ${
+                    fill
+                    sizes="56px"
+                    className={
                       ((isPerUnit && activeSingleVariant?.image) || image || "").includes(
                         "/images/materials/"
                       )
                         ? "object-contain p-1.5"
                         : "object-cover"
-                    }`}
+                    }
                   />
                 </div>
                 <div className="min-w-0">
@@ -552,15 +555,16 @@ const Product: React.FC<ProductProps> = ({
                               )}
                               {v.image && (
                                 <div
-                                  className={`rounded-md bg-zinc-900/90 border border-zinc-800 flex items-center justify-center overflow-hidden flex-shrink-0 ${
+                                  className={`rounded-md bg-zinc-900/90 border border-zinc-800 flex items-center justify-center overflow-hidden flex-shrink-0 relative ${
                                     isPerUnit ? "w-12 h-12 p-1" : "w-9 h-9 p-0.5"
                                   }`}
                                 >
-                                  <img
+                                  <AppImage
                                     src={v.image}
                                     alt={v.label}
-                                    className="w-full h-full object-contain"
-                                    loading="lazy"
+                                    fill
+                                    sizes={isPerUnit ? "48px" : "36px"}
+                                    className="object-contain p-1"
                                   />
                                 </div>
                               )}
@@ -726,4 +730,4 @@ const Product: React.FC<ProductProps> = ({
   );
 };
 
-export default Product;
+export default React.memo(Product);

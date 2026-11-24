@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
+import AppImage from "@/components/Elements/AppImage";
 import {
   ArrowLeft,
   Clock,
@@ -241,9 +242,12 @@ const RiwayatPage: React.FC = () => {
                   className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-900/45 transition-colors"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <img
+                    <AppImage
                       src={iconSrc}
                       alt={trx.game}
+                      width={40}
+                      height={40}
+                      sizes="40px"
                       className="w-10 h-10 rounded-lg object-cover border border-zinc-800 flex-shrink-0"
                     />
                     <div className="min-w-0 space-y-1">

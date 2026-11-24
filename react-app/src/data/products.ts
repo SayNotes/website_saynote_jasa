@@ -243,9 +243,28 @@ export const storeProducts: StoreProduct[] = [
     detailInfo:
       "• Kuota terbatas MAX. 2 Slot agar pengerjaan tetap fokus dan aman.\n• Berpengalaman 2+ tahun, 100% manual tanpa cheat sama sekali.\n• Pilih paket Harian, Mingguan, atau Bulanan.",
     variants: [
-      { id: "gi-rawat-harian", label: "Harian (1 Hari)", price: 5000 },
-      { id: "gi-rawat-mingguan", label: "Mingguan (7 Hari)", price: 35000 },
-      { id: "gi-rawat-bulanan", label: "Bulanan (30 Hari)", price: 125000, badge: "Max 2 Slot" },
+      {
+        id: "gi-rawat-harian",
+        label: "Harian (1 Hari)",
+        price: 5000,
+        description:
+          "✔️ 4 Daily Commission + Klaim Katheryne\n✔️ Habiskan 160–200 Original Resin (Bebas Request)\n✔️ Expedition Harian & Daily Battle Pass\n❌ Weekly Boss & Weekly Battle Pass\n❌ Spiral Abyss / Imaginarium Theater\n❌ Event Terbatas & Eksplorasi Map",
+      },
+      {
+        id: "gi-rawat-mingguan",
+        label: "Mingguan (7 Hari)",
+        price: 35000,
+        description:
+          "✔️ 4 Daily Commission + Klaim Katheryne\n✔️ Habiskan 160–200 Original Resin (Bebas Request)\n✔️ Expedition Harian & Daily Battle Pass\n✔️ 3× Weekly Boss & Weekly Battle Pass\n✔️ Klaim Serenitea Pot & Parametric Transformer\n❌ Spiral Abyss / Imaginarium Theater",
+      },
+      {
+        id: "gi-rawat-bulanan",
+        label: "Bulanan (30 Hari)",
+        price: 125000,
+        badge: "Max 2 Slot",
+        description:
+          "✔️ 4 Daily Commission + Klaim Katheryne\n✔️ Habiskan 160–200 Original Resin (Bebas Request)\n✔️ Expedition Harian & Daily Battle Pass\n✔️ Weekly Boss, Weekly BP & Serenitea Pot\n✔️ Clear Semua Event Terbatas Patch Aktif\n✔️ Laporan Screenshot Progres Berkala",
+      },
     ],
   },
   {
@@ -738,9 +757,28 @@ export const storeProducts: StoreProduct[] = [
     detailInfo:
       "• Rawat akun harian, mingguan, dan bulanan Talos-II.\n• Daily quest, habiskan stamina, pengelolaan AIC Factory & event harian 100% manual.",
     variants: [
-      { id: "ef-rawat-harian", label: "Harian (1 Hari)", price: 5000 },
-      { id: "ef-rawat-mingguan", label: "Mingguan (7 Hari)", price: 25000 },
-      { id: "ef-rawat-bulanan", label: "Bulanan (30 Hari)", price: 80000, badge: "Hemat" },
+      {
+        id: "ef-rawat-harian",
+        label: "Harian (1 Hari)",
+        price: 5000,
+        description:
+          "✔️ Daily Protocol Mission & Login Harian\n✔️ Habiskan Stamina / Sanity Harian (Bebas Request)\n✔️ Cek & Klaim Produksi AIC Factory\n❌ Weekly Mission & Target Mingguan\n❌ Clear Event Terbatas & Eksplorasi Zona",
+      },
+      {
+        id: "ef-rawat-mingguan",
+        label: "Mingguan (7 Hari)",
+        price: 25000,
+        description:
+          "✔️ Daily Protocol Mission & Login Harian\n✔️ Habiskan Stamina / Sanity Harian (Bebas Request)\n✔️ Optimasi & Klaim Produksi AIC Factory\n✔️ Weekly Mission & Target Mingguan\n❌ Clear Event Terbatas & Eksplorasi Zona",
+      },
+      {
+        id: "ef-rawat-bulanan",
+        label: "Bulanan (30 Hari)",
+        price: 80000,
+        badge: "Hemat",
+        description:
+          "✔️ Daily Protocol Mission & Login Harian\n✔️ Habiskan Stamina / Sanity Harian (Bebas Request)\n✔️ Optimasi & Klaim Produksi AIC Factory\n✔️ Weekly Mission & Target Mingguan\n✔️ Clear Semua Event Terbatas Selama 30 Hari\n✔️ Laporan Screenshot Progres Berkala",
+      },
     ],
   },
   {

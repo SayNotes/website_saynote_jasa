@@ -73,3 +73,39 @@
     background-size: 220% 220%;
     animation: holo-sheen-sweep 5s ease-in-out infinite;
 }
+
+
+@keyframes bannerProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.banner-progress-bar {
+  transform-origin: left center;
+  animation-name: bannerProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 360px;
+}
+
+
+/* Hilangkan panah spinner putih bawaan browser di input number agar konsisten dark mode */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
+import AppImage from "@/components/Elements/AppImage";
 import {
   Star,
   ArrowLeft,
@@ -284,9 +285,12 @@ const TestimoniPage: React.FC = () => {
                   </label>
                   {form.picture && (
                     <div className="flex items-center gap-2">
-                      <img
+                      <AppImage
                         src={form.picture}
                         alt="Preview bukti"
+                        width={40}
+                        height={40}
+                        sizes="40px"
                         className="w-10 h-10 rounded object-cover border border-zinc-700"
                       />
                       <button
@@ -314,11 +318,13 @@ const TestimoniPage: React.FC = () => {
               key={t.id}
               className="bg-[#121215] border border-zinc-800/90 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4"
             >
-              <div className="w-full sm:w-32 h-32 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
-                <img
+              <div className="w-full sm:w-32 h-32 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 relative">
+                <AppImage
                   src={t.picture}
                   alt={`Bukti ${t.item}`}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 640px) 100vw, 128px"
+                  className="object-cover"
                 />
               </div>
 

@@ -17,6 +17,7 @@ import {
   defaultBanners,
   BannerSlide,
 } from "@/store/ReduxProvider";
+import AppImage, { DARK_BLUR_DATA_URL } from "@/components/Elements/AppImage";
 
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(num);
@@ -51,8 +52,14 @@ const ListBanner: React.FC = () => {
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [activeDotIndex, setActiveDotIndex] = useState(0);
-  const [progress, setProgress] = useState(0);
   const [addedSlideId, setAddedSlideId] = useState<number | null>(null);
+  const [isTabVisible, setIsTabVisible] = useState(true);
+
+  useEffect(() => {
+    const onVisibility = () => setIsTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   useEffect(() => {
     setIsTransitioning(false);
@@ -137,30 +144,10 @@ const ListBanner: React.FC = () => {
   };
 
   useEffect(() => {
-    let progressInterval: ReturnType<typeof setInterval>;
-    if (isAutoPlaying && !isTransitioning) {
-      const startTime = Date.now();
-      progressInterval = setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const newProgress = (elapsed / DelaySlide) * 100;
-        if (newProgress >= 100) {
-          setProgress(0);
-          clearInterval(progressInterval);
-        } else {
-          setProgress(newProgress);
-        }
-      }, 16);
-    }
-    return () => clearInterval(progressInterval);
-  }, [isAutoPlaying, currentIndex, isTransitioning]);
-
-  useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
-    if (isAutoPlaying) {
-      interval = setInterval(nextSlide, DelaySlide);
-    }
+    if (!isAutoPlaying || !isTabVisible) return;
+    const interval = setInterval(nextSlide, DelaySlide);
     return () => clearInterval(interval);
-  }, [isAutoPlaying, nextSlide]);
+  }, [isAutoPlaying, isTabVisible, nextSlide]);
 
   return (
     <div className="w-full">
@@ -175,20 +162,27 @@ const ListBanner: React.FC = () => {
           }}
           onTransitionEnd={handleTransitionEnd}
         >
-          {extendedSlides.map((slide) => {
+          {extendedSlides.map((slide, slideIdx) => {
             const isAdded = addedSlideId === slide.productId;
             const bgSrc = slide.bannerImage || slide.productImage;
+            const isPrioritySlide = slideIdx === 1;
 
             return (
               <div
                 key={slide.id}
                 className="flex-shrink-0 w-full h-full relative overflow-hidden"
               >
-                {/* Artwork 16:9 Full-Bleed */}
-                <img
+                {/* Artwork 16:9 Full-Bleed via next/image (AVIF/WebP + LCP Priority) */}
+                <AppImage
                   src={bgSrc}
                   alt={slide.name}
-                  className="absolute inset-0 w-full h-full object-cover object-center"
+                  fill
+                  priority={isPrioritySlide}
+                  sizes="(max-width: 1024px) 100vw, 75vw"
+                  quality={82}
+                  placeholder="blur"
+                  blurDataURL={DARK_BLUR_DATA_URL}
+                  className="object-cover object-center"
                 />
 
                 {/* Scrim kiri & bawah yang lembut agar artwork kanan tetap bersinar penuh */}
@@ -294,16 +288,19 @@ const ListBanner: React.FC = () => {
           </button>
         </div>
 
-        {/* Progress Bar Tipis di Bawah */}
+        {/* Progress Bar Tipis di Bawah (Pure GPU CSS Transform, 0 Re-render) */}
         <div className="absolute bottom-0 left-0 w-full z-20">
           <div className="w-full h-[2px] bg-white/10 overflow-hidden">
-            <div
-              className="h-full bg-white/90"
-              style={{
-                width: `${progress}%`,
-                transition: isAutoPlaying ? "width 16ms linear" : "none",
-              }}
-            />
+            {isAutoPlaying && isTabVisible && (
+              <div
+                key={`prog-${activeDotIndex}-${currentIndex}`}
+                className="h-full w-full bg-white/90 banner-progress-bar"
+                style={{
+                  animationDuration: `${DelaySlide}ms`,
+                  animationPlayState: isTransitioning ? "paused" : "running",
+                }}
+              />
+            )}
           </div>
         </div>
       </div>

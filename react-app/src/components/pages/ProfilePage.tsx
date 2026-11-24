@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
+import AppImage from "@/components/Elements/AppImage";
 import {
   UserCircle,
   FloppyDisk as Save,
@@ -469,12 +470,14 @@ const ProfilePage: React.FC = () => {
               {(proofModalOrder.proofImages || []).map((img, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950 aspect-video"
+                  className="rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950 aspect-video relative"
                 >
-                  <img
+                  <AppImage
                     src={img}
                     alt={`Bukti progres ${idx + 1}`}
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 640px) 100vw, 320px"
+                    className="object-cover"
                   />
                 </div>
               ))}

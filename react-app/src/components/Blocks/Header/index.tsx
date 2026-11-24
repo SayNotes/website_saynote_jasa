@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import { InstantLink as Link } from "@/context/InstantNav";
 import type { Icon } from "@phosphor-icons/react";
 import {
@@ -80,10 +81,14 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
           </button>
 
           <Link href="/home" className="nav-logo flex items-center flex-shrink-0">
-            <img
-              className="h-5 sm:h-[22px] object-contain"
+            <Image
               src="/images/logo.png"
-              alt="Logo"
+              alt="SAYNOTE JOKI"
+              width={278}
+              height={74}
+              priority
+              sizes="110px"
+              className="h-5 sm:h-[22px] w-auto object-contain"
             />
           </Link>
 

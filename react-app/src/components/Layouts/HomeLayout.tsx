@@ -1,13 +1,18 @@
 import React from "react";
+import dynamic from "next/dynamic";
 import Header from "@/components/Blocks/Header";
 import ListCategory from "@/components/Blocks/ListCategory";
 import ListProduct from "@/components/Blocks/ListProduct";
 import ListBanner from "@/components/Blocks/ListBanner";
 import ListOption from "@/components/Blocks/ListOption";
-import FaqSection from "@/components/Blocks/FaqSection";
 import Footer from "@/components/Blocks/Footer";
 import GameBitmapBackground from "@/components/Elements/GameBitmapBackground";
 import AnnouncementBar from "@/components/Elements/AnnouncementBar";
+
+// Below-the-fold FAQ di-lazy-load agar hydration hero & katalog lebih cepat
+const FaqSection = dynamic(() => import("@/components/Blocks/FaqSection"), {
+  loading: () => <div className="h-64 w-full" aria-hidden="true" />,
+});
 
 const HomeLayout: React.FC = () => {
   return (
@@ -33,7 +38,9 @@ const HomeLayout: React.FC = () => {
 
       <ListCategory />
       <ListProduct />
-      <FaqSection />
+      <div className="cv-auto">
+        <FaqSection />
+      </div>
       <Footer />
     </>
   );

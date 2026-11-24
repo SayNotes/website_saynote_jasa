@@ -18,6 +18,15 @@ const BAYER_4X4 = [
   [15, 7, 13, 5],
 ];
 
+const COLS = 128;
+const ROWS = 68;
+const CELL = 6;
+const CANVAS_W = COLS * CELL;
+const CANVAS_H = ROWS * CELL;
+
+// Cache hasil dithering per URL gambar agar pindah game tidak hitung ulang 8.704+ piksel
+const ditherCache = new Map<string, ImageData>();
+
 const GameBitmapBackground: React.FC = () => {
   const selectedGame = useAppSelector((s) => s.filter.selectedGame);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -29,79 +38,130 @@ const GameBitmapBackground: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    setReady(false);
 
-    const img = new window.Image();
-    img.crossOrigin = "anonymous";
-    img.src = imageSrc;
-
-    img.onload = () => {
-      if (cancelled || !canvasRef.current) return;
+    const paintFromCache = (cached: ImageData) => {
       const canvas = canvasRef.current;
+      if (!canvas) return;
+      canvas.width = CANVAS_W;
+      canvas.height = CANVAS_H;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-
-      const cols = 156;
-      const rows = 84;
-      const cell = 6;
-
-      canvas.width = cols * cell;
-      canvas.height = rows * cell;
-
-      const off = document.createElement("canvas");
-      off.width = cols;
-      off.height = rows;
-      const offCtx = off.getContext("2d");
-      if (!offCtx) return;
-
-      const imgAspect = img.naturalWidth / Math.max(1, img.naturalHeight);
-      const gridAspect = cols / rows;
-      let drawW = cols;
-      let drawH = rows;
-      let offsetX = 0;
-      let offsetY = 0;
-
-      if (imgAspect > gridAspect) {
-        drawH = rows;
-        drawW = rows * imgAspect;
-        offsetX = (cols - drawW) / 2;
-      } else {
-        drawW = cols;
-        drawH = cols / imgAspect;
-        offsetY = (rows - drawH) * 0.16;
-      }
-
-      offCtx.clearRect(0, 0, cols, rows);
-      offCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
-
-      const { data } = offCtx.getImageData(0, 0, cols, rows);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Monokrom zinc/putih halus bergaya shadcn/ui (minimalis, tidak norak)
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const i = (y * cols + x) * 4;
-          const a = data[i + 3] / 255;
-          if (a < 0.15) continue;
-
-          const rawLum =
-            (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-          const lum = Math.max(0, Math.min(1, (rawLum - 0.14) * 1.25)) * a;
-          const threshold = (BAYER_4X4[y % 4][x % 4] + 0.5) / 16;
-
-          if (lum > threshold) {
-            const pixelAlpha = 0.06 + lum * 0.11;
-            ctx.fillStyle = `rgba(244, 244, 245, ${pixelAlpha.toFixed(3)})`;
-            ctx.fillRect(x * cell, y * cell, cell - 2, cell - 2);
-          }
-        }
-      }
-
+      ctx.putImageData(cached, 0, 0);
       setReady(true);
     };
 
+    const cached = ditherCache.get(imageSrc);
+    if (cached) {
+      paintFromCache(cached);
+      return;
+    }
+
+    setReady(false);
+
+    const scheduleIdle = (cb: () => void) => {
+      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+        const id = (
+          window as Window & {
+            requestIdleCallback: (fn: () => void, opts?: { timeout: number }) => number;
+          }
+        ).requestIdleCallback(cb, { timeout: 300 });
+        return () =>
+          (
+            window as Window & { cancelIdleCallback?: (id: number) => void }
+          ).cancelIdleCallback?.(id);
+      }
+      const timer = setTimeout(cb, 32);
+      return () => clearTimeout(timer);
+    };
+
+    const cancelSchedule = scheduleIdle(() => {
+      if (cancelled) return;
+      const img = new window.Image();
+      img.crossOrigin = "anonymous";
+      img.decoding = "async";
+      img.src = imageSrc;
+
+      img.onload = () => {
+        if (cancelled || !canvasRef.current) return;
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        canvas.width = CANVAS_W;
+        canvas.height = CANVAS_H;
+
+        const off = document.createElement("canvas");
+        off.width = COLS;
+        off.height = ROWS;
+        const offCtx = off.getContext("2d", { willReadFrequently: true });
+        if (!offCtx) return;
+
+        const imgAspect = img.naturalWidth / Math.max(1, img.naturalHeight);
+        const gridAspect = COLS / ROWS;
+        let drawW = COLS;
+        let drawH = ROWS;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        if (imgAspect > gridAspect) {
+          drawH = ROWS;
+          drawW = ROWS * imgAspect;
+          offsetX = (COLS - drawW) / 2;
+        } else {
+          drawW = COLS;
+          drawH = COLS / imgAspect;
+          offsetY = (ROWS - drawH) * 0.16;
+        }
+
+        offCtx.clearRect(0, 0, COLS, ROWS);
+        offCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+        const { data } = offCtx.getImageData(0, 0, COLS, ROWS);
+
+        // Tulis langsung ke ImageData buffer (1x putImageData vs ribuan fillRect)
+        const out = ctx.createImageData(CANVAS_W, CANVAS_H);
+        const buf = out.data;
+        const dotSize = CELL - 2;
+
+        for (let y = 0; y < ROWS; y++) {
+          const bayerRow = BAYER_4X4[y & 3];
+          const baseY = y * CELL;
+          for (let x = 0; x < COLS; x++) {
+            const i = (y * COLS + x) * 4;
+            const a = data[i + 3] / 255;
+            if (a < 0.15) continue;
+
+            const rawLum =
+              (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+            const lum = Math.max(0, Math.min(1, (rawLum - 0.14) * 1.25)) * a;
+            const threshold = (bayerRow[x & 3] + 0.5) / 16;
+
+            if (lum > threshold) {
+              const alphaByte = Math.round((0.06 + lum * 0.11) * 255);
+              const baseX = x * CELL;
+              for (let dy = 0; dy < dotSize; dy++) {
+                let rowOffset = ((baseY + dy) * CANVAS_W + baseX) * 4;
+                for (let dx = 0; dx < dotSize; dx++) {
+                  buf[rowOffset] = 244;
+                  buf[rowOffset + 1] = 244;
+                  buf[rowOffset + 2] = 245;
+                  buf[rowOffset + 3] = alphaByte;
+                  rowOffset += 4;
+                }
+              }
+            }
+          }
+        }
+
+        ditherCache.set(imageSrc, out);
+        ctx.putImageData(out, 0, 0);
+        setReady(true);
+      };
+    });
+
     return () => {
       cancelled = true;
+      cancelSchedule();
     };
   }, [imageSrc]);
 
@@ -164,4 +224,4 @@ const GameBitmapBackground: React.FC = () => {
   );
 };
 
-export default GameBitmapBackground;
+export default React.memo(GameBitmapBackground);

@@ -5,7 +5,7 @@ import { Provider, useDispatch, useSelector } from "react-redux";
 import { configureStore, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { storeProducts, StoreProduct, GameTitle } from "@/data/products";
 
-const SCHEMA_VERSION = "joki-v7";
+const SCHEMA_VERSION = "joki-v8";
 
 export interface CartItemState {
   id: number;
@@ -973,6 +973,36 @@ export const useAppDispatch = () => useDispatch<AppDispatch>();
 export const useAppSelector = <T,>(selector: (state: RootState) => T): T =>
   useSelector(selector);
 
+function useDebouncedLocalStorage<T>(
+  key: string,
+  value: T,
+  enabled: boolean,
+  delayMs = 250
+) {
+  const skipFirstRef = React.useRef(true);
+
+  useEffect(() => {
+    if (!enabled) return;
+    if (skipFirstRef.current) {
+      skipFirstRef.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      try {
+        if (value === null || value === undefined) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, JSON.stringify(value));
+        }
+      } catch {
+        // ignore quota errors
+      }
+    }, delayMs);
+
+    return () => clearTimeout(timer);
+  }, [key, value, enabled, delayMs]);
+}
+
 function StorageSync() {
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector((s) => s.cart.items);
@@ -1049,7 +1079,7 @@ function StorageSync() {
           );
         }
       } else {
-        // Migrasi otomatis ke skema Jasa Joki v2 (Wuthering Waves + Varian & Per-Item)
+        // Migrasi otomatis ke skema terbaru
         localStorage.removeItem("saynote_cart");
         localStorage.removeItem("saynote_products");
         localStorage.removeItem("saynote_banners");
@@ -1072,56 +1102,17 @@ function StorageSync() {
     }
   }, [dispatch]);
 
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem("saynote_cart", JSON.stringify(cartItems));
-    } catch {
-      // ignore quota errors
-    }
-  }, [cartItems, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem("saynote_schema_version", SCHEMA_VERSION);
-      localStorage.setItem("saynote_products", JSON.stringify(products));
-      localStorage.setItem("saynote_config", JSON.stringify(storeConfig));
-      localStorage.setItem("saynote_banners", JSON.stringify(banners));
-      localStorage.setItem("saynote_coupons", JSON.stringify(coupons));
-      localStorage.setItem("saynote_orders", JSON.stringify(orders));
-      localStorage.setItem("saynote_workers", JSON.stringify(workers));
-      localStorage.setItem("saynote_testimonials", JSON.stringify(testimonials));
-    } catch {
-      // ignore quota errors
-    }
-  }, [
-    products,
-    storeConfig,
-    banners,
-    coupons,
-    orders,
-    workers,
-    testimonials,
-    hydrated,
-  ]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      if (authUser) {
-        localStorage.setItem("saynote_user", JSON.stringify(authUser));
-      } else {
-        localStorage.removeItem("saynote_user");
-      }
-      localStorage.setItem(
-        "saynote_registered_users",
-        JSON.stringify(registeredUsers)
-      );
-    } catch {
-      // ignore quota errors
-    }
-  }, [authUser, registeredUsers, hydrated]);
+  // Simpan per slice secara granular + debounce (tidak men-stringify semua 7 key sekaligus)
+  useDebouncedLocalStorage("saynote_cart", cartItems, hydrated, 150);
+  useDebouncedLocalStorage("saynote_products", products, hydrated, 300);
+  useDebouncedLocalStorage("saynote_config", storeConfig, hydrated, 250);
+  useDebouncedLocalStorage("saynote_banners", banners, hydrated, 250);
+  useDebouncedLocalStorage("saynote_coupons", coupons, hydrated, 250);
+  useDebouncedLocalStorage("saynote_orders", orders, hydrated, 200);
+  useDebouncedLocalStorage("saynote_workers", workers, hydrated, 250);
+  useDebouncedLocalStorage("saynote_testimonials", testimonials, hydrated, 250);
+  useDebouncedLocalStorage("saynote_user", authUser, hydrated, 100);
+  useDebouncedLocalStorage("saynote_registered_users", registeredUsers, hydrated, 250);
 
   return null;
 }

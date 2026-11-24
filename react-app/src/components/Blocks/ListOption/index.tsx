@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import AppImage from "@/components/Elements/AppImage";
 import {
   ArrowSquareOut as ExternalLink,
   ArrowRight,
@@ -157,14 +158,17 @@ const ListOption: React.FC = () => {
                     </>
                   )}
 
-                  <img
+                  <AppImage
+                    src={game.icon}
+                    alt={game.name}
+                    width={36}
+                    height={36}
+                    sizes="36px"
                     className={`relative z-10 h-9 w-9 rounded-md object-cover flex-shrink-0 border ${
                       isActive
                         ? "border-white/40 shadow-sm"
                         : "border-zinc-800 opacity-75"
                     }`}
-                    src={game.icon}
-                    alt={game.name}
                   />
                   <div className="relative z-10 min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1.5">
@@ -271,9 +275,12 @@ const ListOption: React.FC = () => {
                   className="flex items-center gap-2.5 bg-zinc-950/90 border border-zinc-800/80 hover:border-zinc-700/90 rounded-md px-2.5 py-2 transition-colors"
                 >
                   <div className="relative flex-shrink-0">
-                    <img
+                    <AppImage
                       src={iconSrc}
                       alt={live.game}
+                      width={28}
+                      height={28}
+                      sizes="28px"
                       className="w-7 h-7 rounded-md object-cover border border-zinc-800"
                     />
                     <span

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useDeferredValue } from "react";
 import Product from "./Product";
 import ScrollX from "@/components/Elements/ScrollX";
 import ProductLabel from "./ProductLabel";
@@ -12,12 +12,17 @@ import {
 } from "@/store/ReduxProvider";
 import { ArrowCounterClockwise as RotateCcw } from "@phosphor-icons/react/dist/ssr";
 
+const PREFERRED_CATEGORY_ORDER = (gameCategoriesMap["Semua"] || []).filter(
+  (c) => c !== "Semua Layanan" && c !== "Semua Item"
+);
+
 const ListProduct: React.FC = () => {
   const dispatch = useAppDispatch();
   const reduxProducts = useAppSelector((s) => s.catalog.products);
-  const { selectedGame, selectedCategory, searchQuery } = useAppSelector(
-    (s) => s.filter
-  );
+  const selectedGame = useAppSelector((s) => s.filter.selectedGame);
+  const selectedCategory = useAppSelector((s) => s.filter.selectedCategory);
+  const searchQuery = useAppSelector((s) => s.filter.searchQuery);
+  const deferredSearch = useDeferredValue(searchQuery);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -26,33 +31,52 @@ const ListProduct: React.FC = () => {
 
   const products = mounted ? reduxProducts : storeProducts;
 
-  const filteredProducts = products.filter((p) => {
-    const matchGame = selectedGame === "Semua" || p.game === selectedGame;
-    const matchCategory =
-      selectedCategory === "Semua Layanan" ||
-      selectedCategory === "Semua Item" ||
-      p.category === selectedCategory;
-    const matchSearch =
-      !searchQuery ||
-      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.game.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.category.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchGame && matchCategory && matchSearch;
-  });
+  const { groupedByCategory, orderedCategories, totalFiltered } = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    const map = new Map<string, typeof products>();
+    let count = 0;
 
-  // Kelompokkan layanan per kategori secara berurutan ke bawah
-  const preferredOrder = (gameCategoriesMap["Semua"] || []).filter(
-    (c) => c !== "Semua Layanan" && c !== "Semua Item"
-  );
-  const presentCategories = Array.from(
-    new Set(filteredProducts.map((p) => p.category))
-  );
-  const orderedCategories = [
-    ...preferredOrder.filter((c) => presentCategories.includes(c)),
-    ...presentCategories.filter((c) => !preferredOrder.includes(c)),
-  ];
+    for (const p of products) {
+      if (selectedGame !== "Semua" && p.game !== selectedGame) continue;
+      if (
+        selectedCategory !== "Semua Layanan" &&
+        selectedCategory !== "Semua Item" &&
+        p.category !== selectedCategory
+      ) {
+        continue;
+      }
+      if (
+        q &&
+        !p.name.toLowerCase().includes(q) &&
+        !p.game.toLowerCase().includes(q) &&
+        !p.category.toLowerCase().includes(q)
+      ) {
+        continue;
+      }
 
-  if (filteredProducts.length === 0) {
+      count++;
+      const bucket = map.get(p.category);
+      if (bucket) {
+        bucket.push(p);
+      } else {
+        map.set(p.category, [p]);
+      }
+    }
+
+    const present = Array.from(map.keys());
+    const ordered = [
+      ...PREFERRED_CATEGORY_ORDER.filter((c) => map.has(c)),
+      ...present.filter((c) => !PREFERRED_CATEGORY_ORDER.includes(c)),
+    ];
+
+    return {
+      groupedByCategory: map,
+      orderedCategories: ordered,
+      totalFiltered: count,
+    };
+  }, [products, selectedGame, selectedCategory, deferredSearch]);
+
+  if (totalFiltered === 0) {
     return (
       <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 gap-section">
         <div className="bg-[#121215] border border-zinc-800 rounded-md p-8 text-center flex flex-col items-center gap-3">
@@ -74,21 +98,21 @@ const ListProduct: React.FC = () => {
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-10">
-      {orderedCategories.map((categoryName) => {
-        const categoryProducts = filteredProducts.filter(
-          (p) => p.category === categoryName
-        );
-        const labelTitle = categoryName;
+      {orderedCategories.map((categoryName, rowIdx) => {
+        const categoryProducts = groupedByCategory.get(categoryName) || [];
 
         return (
-          <div key={categoryName} className="flex flex-col gap-3.5">
+          <div
+            key={categoryName}
+            className={`flex flex-col gap-3.5 ${rowIdx > 0 ? "cv-auto" : ""}`}
+          >
             <ProductLabel
               categoryName={categoryName}
               count={categoryProducts.length}
               source={`/kategori?c=${encodeURIComponent(categoryName)}`}
               actionLabel="Lihat semua"
             >
-              {labelTitle}
+              {categoryName}
             </ProductLabel>
 
             <ScrollX classname="gap-3 sm:gap-4 flex items-stretch w-full font-poppins-regular py-0.5">

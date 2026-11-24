@@ -1,4 +1,5 @@
 import React from "react";
+import AppImage from "@/components/Elements/AppImage";
 
 interface BannerImageProps {
   image: string;
@@ -6,11 +7,13 @@ interface BannerImageProps {
 
 const BannerImage: React.FC<BannerImageProps> = ({ image }) => {
   return (
-    <div className="w-full aspect-video rounded-md border-2 border-black shadow-neo">
-      <img
+    <div className="relative w-full h-full">
+      <AppImage
         src={image}
-        alt="Banner"
-        className="w-full h-full object-cover rounded-md"
+        alt="Banner Promo"
+        fill
+        sizes="(max-width: 1024px) 100vw, 75vw"
+        className="object-cover rounded-lg"
       />
     </div>
   );

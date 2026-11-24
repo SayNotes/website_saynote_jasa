@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { InstantLink as Link } from "@/context/InstantNav";
 import { X } from "@phosphor-icons/react/dist/ssr";
 
@@ -14,10 +15,13 @@ const Footer: React.FC = () => {
       <footer className="w-full border-t border-zinc-800/80 bg-[#09090b]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-2.5">
-            <img
+            <Image
               src="/images/logo.png"
-              alt="Logo"
-              className="h-5 object-contain opacity-90"
+              alt="SAYNOTE JOKI"
+              width={278}
+              height={74}
+              sizes="90px"
+              className="h-5 w-auto object-contain opacity-90"
             />
             <p className="text-sm text-zinc-400 max-w-md leading-relaxed">
               Jasa joki 100% manual, aman, & transparan untuk Honkai Star Rail,

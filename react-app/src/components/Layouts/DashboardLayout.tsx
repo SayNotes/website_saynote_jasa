@@ -1,11 +1,35 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import DashboardSidebar from "@/components/Blocks/DashboardSidebar";
 import DashboardNavbar from "@/components/Blocks/DashboardNavbar";
 import DashboardStats from "@/components/Blocks/DashboardStats";
-import DashboardTable, { DashboardUser } from "@/components/Blocks/DashboardTable";
-import DashboardChart from "@/components/Blocks/DashboardChart";
+import type { DashboardUser } from "@/components/Blocks/DashboardTable";
+import AppImage from "@/components/Elements/AppImage";
+import {
+  ProductNotesSidePanel,
+  OrderNotesSidePanel,
+  BannerPreviewSidePanel,
+} from "@/components/Blocks/DashboardSidePanels";
+
+const DashboardTable = dynamic(
+  () => import("@/components/Blocks/DashboardTable"),
+  {
+    loading: () => (
+      <div className="h-48 rounded-xl bg-zinc-900/60 border border-zinc-800 animate-pulse" />
+    ),
+  }
+);
+
+const DashboardChart = dynamic(
+  () => import("@/components/Blocks/DashboardChart"),
+  {
+    loading: () => (
+      <div className="h-64 rounded-xl bg-zinc-900/60 border border-zinc-800 animate-pulse" />
+    ),
+  }
+);
 import {
   Plus,
   Trash as Trash2,
@@ -31,6 +55,8 @@ import {
   Copy,
   ListChecks,
   ClipboardText,
+  NotePencil,
+  MagnifyingGlass,
 } from "@phosphor-icons/react/dist/ssr";
 import {
   useAppDispatch,
@@ -67,6 +93,7 @@ import {
   ProductVariant,
 } from "@/data/products";
 import { parsePricelistText } from "@/utils/pricelistParser";
+import { compressImageFile } from "@/utils/imageCompress";
 import { InstantLink as Link } from "@/context/InstantNav";
 
 const ALL_GAMES: Array<GameTitle> = [
@@ -238,9 +265,14 @@ const DashboardLayout: React.FC = () => {
   const [orderGameFilter, setOrderGameFilter] = useState("Semua");
   const [orderStatusFilter, setOrderStatusFilter] = useState("Semua");
   const [productGameFilter, setProductGameFilter] = useState("Semua");
+  const [productCategoryFilter, setProductCategoryFilter] = useState("Semua");
+  const [productSearchLocal, setProductSearchLocal] = useState("");
   const [testimonialStatusFilter, setTestimonialStatusFilter] = useState<
     "Semua" | "Pending" | "Approved"
   >("Semua");
+  const [productSideEditor, setProductSideEditor] = useState<
+    { mode: "variant"; index: number } | { mode: "detail" } | null
+  >(null);
 
   // Modal Kelola Order Joki (Status, Assign Penjoki, Catatan, Bukti Screenshot)
   const [managingOrder, setManagingOrder] = useState<StoreOrder | null>(null);
@@ -536,6 +568,7 @@ const DashboardLayout: React.FC = () => {
     setEditingProductId(null);
     setBulkPricelistText("");
     setShowBulkImporter(false);
+    setProductSideEditor(null);
     setProductForm({
       name: "",
       game: "Wuthering Waves",
@@ -562,6 +595,7 @@ const DashboardLayout: React.FC = () => {
     setEditingProductId(prod.id);
     setBulkPricelistText("");
     setShowBulkImporter(false);
+    setProductSideEditor(null);
     setProductForm({
       name: prod.name,
       game: prod.game,
@@ -589,6 +623,7 @@ const DashboardLayout: React.FC = () => {
     setEditingProductId(null);
     setBulkPricelistText("");
     setShowBulkImporter(false);
+    setProductSideEditor(null);
     setProductForm({
       name: `${prod.name} (Salinan)`,
       game: prod.game,
@@ -684,6 +719,12 @@ const DashboardLayout: React.FC = () => {
       ...prev,
       variants: prev.variants.filter((_, i) => i !== idx),
     }));
+    setProductSideEditor((prev) => {
+      if (!prev || prev.mode !== "variant") return prev;
+      if (prev.index === idx) return null;
+      if (prev.index > idx) return { mode: "variant", index: prev.index - 1 };
+      return prev;
+    });
   };
 
   const handleSaveProduct = (e: React.FormEvent<HTMLFormElement>) => {
@@ -810,16 +851,53 @@ const DashboardLayout: React.FC = () => {
     dispatch(updateProduct({ ...prod, stock: nextStock }));
   };
 
-  const handleProductImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleProductImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setProductForm((prev) => ({ ...prev, image: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageFile(file, {
+        maxSize: 640,
+        quality: 0.84,
+      });
+      setProductForm((prev) => ({ ...prev, image: compressed }));
+      dispatch(
+        pushToast({
+          message: "Gambar layanan berhasil diupload & dikompres WebP",
+          type: "success",
+        })
+      );
+    } catch {
+      dispatch(pushToast({ message: "Gagal memproses gambar", type: "error" }));
+    } finally {
+      e.target.value = "";
+    }
+  };
+
+  const handleVariantImageUpload = async (
+    idx: number,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageFile(file, {
+        maxSize: 256,
+        quality: 0.85,
+      });
+      handleUpdateVariantField(idx, { image: compressed });
+      dispatch(
+        pushToast({
+          message: "Ikon material/varian berhasil diupload (WebP)",
+          type: "success",
+        })
+      );
+    } catch {
+      dispatch(pushToast({ message: "Gagal upload gambar varian", type: "error" }));
+    } finally {
+      e.target.value = "";
+    }
   };
 
   const handleTogglePopular = (prod: ManagedProduct) => {
@@ -950,19 +1028,31 @@ const DashboardLayout: React.FC = () => {
     setShowBannerModal(true);
   };
 
-  const handleBannerImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBannerImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setBannerForm((prev) => ({
-          ...prev,
-          productImage: reader.result as string,
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageFile(file, {
+        maxSize: 1280,
+        quality: 0.84,
+      });
+      setBannerForm((prev) => ({
+        ...prev,
+        productImage: compressed,
+      }));
+      dispatch(
+        pushToast({
+          message: "Banner berhasil diupload & dikompres WebP",
+          type: "success",
+        })
+      );
+    } catch {
+      dispatch(pushToast({ message: "Gagal memproses banner", type: "error" }));
+    } finally {
+      e.target.value = "";
+    }
   };
 
   const handleSaveBanner = (e: React.FormEvent<HTMLFormElement>) => {
@@ -1098,14 +1188,29 @@ const DashboardLayout: React.FC = () => {
   const filteredProducts = products.filter((p) => {
     const matchGame =
       productGameFilter === "Semua" || p.game === productGameFilter;
-    const q = searchQuery.toLowerCase();
+    const matchCat =
+      productCategoryFilter === "Semua" || p.category === productCategoryFilter;
+    const q = (productSearchLocal || searchQuery).trim().toLowerCase();
     const matchSearch =
       !q ||
       p.name.toLowerCase().includes(q) ||
       p.game.toLowerCase().includes(q) ||
       p.category.toLowerCase().includes(q);
-    return matchGame && matchSearch;
+    return matchGame && matchCat && matchSearch;
   });
+
+  const productFilterCategories = [
+    "Semua",
+    ...Array.from(
+      new Set(
+        products
+          .filter(
+            (p) => productGameFilter === "Semua" || p.game === productGameFilter
+          )
+          .map((p) => p.category)
+      )
+    ),
+  ];
 
   const gameList = [
     "Semua",
@@ -1647,7 +1752,10 @@ const DashboardLayout: React.FC = () => {
                     <button
                       key={g}
                       type="button"
-                      onClick={() => setProductGameFilter(g)}
+                      onClick={() => {
+                        setProductGameFilter(g);
+                        setProductCategoryFilter("Semua");
+                      }}
                       className={`px-3 h-9 rounded-md text-xs border font-poppins-medium transition-colors ${
                         productGameFilter === g
                           ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
@@ -1668,6 +1776,36 @@ const DashboardLayout: React.FC = () => {
                 </div>
               </div>
 
+              {/* Filter Kategori + Pencarian Cepat Tab Layanan */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
+                <div className="relative flex-1 max-w-sm">
+                  <MagnifyingGlass className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={productSearchLocal}
+                    onChange={(e) => setProductSearchLocal(e.target.value)}
+                    placeholder="Cari nama layanan / region / kategori..."
+                    className="w-full h-9 pl-9 pr-3 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {productFilterCategories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setProductCategoryFilter(cat)}
+                      className={`px-2.5 h-8 rounded-md text-[11px] border font-poppins-medium transition-colors ${
+                        productCategoryFilter === cat
+                          ? "bg-zinc-800 border-zinc-600 text-white"
+                          : "bg-zinc-950 border-zinc-800/80 text-zinc-400 hover:text-zinc-200"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredProducts.map((prod) => (
                   <div
@@ -1675,10 +1813,17 @@ const DashboardLayout: React.FC = () => {
                     className="bg-zinc-950 border border-zinc-800 hover:border-zinc-700 rounded-xl p-4 flex flex-col justify-between gap-3.5 transition-colors"
                   >
                     <div className="flex gap-3 items-start">
-                      <img
+                      <AppImage
                         src={prod.image}
                         alt={prod.name}
-                        className="w-14 h-14 rounded-md object-cover border border-zinc-800 flex-shrink-0"
+                        width={56}
+                        height={56}
+                        sizes="56px"
+                        className={`w-14 h-14 rounded-md border border-zinc-800 flex-shrink-0 bg-zinc-900 ${
+                          prod.image.includes("/images/materials/")
+                            ? "object-contain p-1"
+                            : "object-cover"
+                        }`}
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1.5 mb-1">
@@ -1882,11 +2027,13 @@ const DashboardLayout: React.FC = () => {
                     key={b.id}
                     className="bg-[#121215] border border-zinc-800/90 rounded-xl p-4 flex flex-col sm:flex-row gap-4"
                   >
-                    <div className="w-full sm:w-36 h-24 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
-                      <img
+                    <div className="w-full sm:w-36 h-24 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 relative">
+                      <AppImage
                         src={b.bannerImage || b.productImage}
                         alt={b.name}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="(max-width: 640px) 100vw, 144px"
+                        className="object-cover"
                       />
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
@@ -2101,11 +2248,13 @@ const DashboardLayout: React.FC = () => {
                       key={t.id}
                       className="bg-[#121215] border border-zinc-800/90 rounded-xl p-4 flex flex-col sm:flex-row gap-3.5"
                     >
-                      <div className="w-full sm:w-24 h-24 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
-                        <img
+                      <div className="w-full sm:w-24 h-24 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 relative">
+                        <AppImage
                           src={t.picture || "/images/image.png"}
                           alt={t.item}
-                          className="w-full h-full object-cover"
+                          fill
+                          sizes="(max-width: 640px) 100vw, 96px"
+                          className="object-cover"
                         />
                       </div>
                       <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
@@ -2472,16 +2621,17 @@ const DashboardLayout: React.FC = () => {
         </main>
       </div>
 
-      {/* MODAL KELOLA ORDER JOKI (Status, Penjoki, Catatan, Bukti Screenshot) */}
+      {/* MODAL KELOLA ORDER JOKI (Status, Penjoki, Catatan + Side Panel Preview /cek-order) */}
       {managingOrder && (
         <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setManagingOrder(null)}
         >
           <div
+            className="flex flex-col lg:flex-row items-stretch justify-center gap-4 w-full max-w-5xl my-auto"
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-5"
           >
+            <div className="bg-[#121215] border border-zinc-800 rounded-xl p-6 flex-1 min-w-0 max-h-[90vh] overflow-y-auto shadow-2xl space-y-5">
             <div className="flex items-start justify-between gap-3 border-b border-zinc-800 pb-4">
               <div>
                 <p className="text-xs font-poppins-semi text-orange-400 tabular-nums">
@@ -2648,10 +2798,12 @@ const DashboardLayout: React.FC = () => {
                       key={idx}
                       className="relative rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 aspect-video group"
                     >
-                      <img
+                      <AppImage
                         src={img}
                         alt={`Bukti ${idx + 1}`}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="180px"
+                        className="object-cover"
                       />
                       <button
                         type="button"
@@ -2704,6 +2856,18 @@ const DashboardLayout: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+
+          <OrderNotesSidePanel
+            order={managingOrder}
+            status={orderEditForm.status}
+            workerName={selectedModalWorker?.name || managingOrder.workerName || ""}
+            deadline={orderEditForm.deadline}
+            progressNote={orderEditForm.progressNote}
+            onChangeNote={(val) =>
+              setOrderEditForm((prev) => ({ ...prev, progressNote: val }))
+            }
+          />
           </div>
         </div>
       )}
@@ -2853,22 +3017,42 @@ const DashboardLayout: React.FC = () => {
         </div>
       )}
 
-      {/* MODAL TAMBAH / EDIT LAYANAN JOKI */}
+      {/* MODAL TAMBAH / EDIT LAYANAN JOKI + PANEL EDITOR CATATAN & PREVIEW DI SAMPING */}
       {showProductModal && (
         <div
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setShowProductModal(false)}
         >
           <div
+            className="flex flex-col lg:flex-row items-stretch justify-center gap-4 w-full max-w-5xl my-auto"
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
           >
-            <h3 className="text-lg font-poppins-semi text-zinc-100 mb-4">
-              {editingProductId !== null
-                ? "Edit Layanan Joki"
-                : "Tambah Layanan Joki Baru"}
-            </h3>
-            <form onSubmit={handleSaveProduct} className="space-y-3.5 text-sm">
+            <div className="bg-[#121215] border border-zinc-800 rounded-xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between gap-3 flex-none bg-zinc-950/60">
+                <div>
+                  <h3 className="text-base sm:text-lg font-poppins-semi text-zinc-100">
+                    {editingProductId !== null
+                      ? "Edit Layanan Joki"
+                      : "Tambah Layanan Joki Baru"}
+                  </h3>
+                  <p className="text-[11px] text-zinc-500">
+                    Klik tombol Catatan / Checklist di varian untuk membuka editor lega & live preview di samping.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowProductModal(false)}
+                  className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white flex-shrink-0"
+                  aria-label="Tutup modal layanan"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <form
+                id="product-editor-form"
+                onSubmit={handleSaveProduct}
+                className="p-6 overflow-y-auto space-y-3.5 text-sm flex-1"
+              >
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-zinc-400 mb-1">
@@ -3193,24 +3377,56 @@ const DashboardLayout: React.FC = () => {
                         </div>
 
                         <div className="grid grid-cols-12 gap-2 items-center">
-                          <div className="col-span-4 flex items-center gap-1.5">
+                          <div className="col-span-5 flex items-center gap-1.5 min-w-0">
                             {v.image && (
-                              <img
-                                src={v.image}
-                                alt={v.label || "Varian"}
-                                className="w-7 h-7 rounded bg-zinc-950 border border-zinc-800 object-contain p-0.5 flex-shrink-0"
-                              />
+                              <div className="relative flex-shrink-0 group">
+                                <AppImage
+                                  src={v.image}
+                                  alt={v.label || "Varian"}
+                                  width={32}
+                                  height={32}
+                                  sizes="32px"
+                                  className="w-8 h-8 rounded bg-zinc-950 border border-zinc-800 object-contain p-0.5"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleUpdateVariantField(idx, { image: "" })
+                                  }
+                                  className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-rose-400 hidden group-hover:flex items-center justify-center"
+                                  title="Hapus gambar varian"
+                                >
+                                  <X className="w-2.5 h-2.5" />
+                                </button>
+                              </div>
                             )}
+                            <label
+                              className="h-8 px-2 rounded bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-[11px] text-zinc-200 font-poppins-medium inline-flex items-center gap-1 cursor-pointer flex-shrink-0 transition-colors"
+                              title="Upload gambar / ikon material (auto-kompres WebP)"
+                            >
+                              <Upload className="w-3.5 h-3.5 text-emerald-400" />
+                              <span>Upload</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => handleVariantImageUpload(idx, e)}
+                                className="hidden"
+                              />
+                            </label>
                             <input
                               type="text"
-                              placeholder="URL gambar (ops.)"
-                              value={v.image || ""}
+                              placeholder={
+                                v.image?.startsWith("data:")
+                                  ? "Gambar terupload ✓"
+                                  : "Atau URL gambar..."
+                              }
+                              value={v.image?.startsWith("data:") ? "" : v.image || ""}
                               onChange={(e) =>
                                 handleUpdateVariantField(idx, {
                                   image: e.target.value,
                                 })
                               }
-                              className="w-full h-7 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
+                              className="w-full min-w-0 h-8 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
                             />
                           </div>
                           <input
@@ -3222,19 +3438,48 @@ const DashboardLayout: React.FC = () => {
                                 badge: e.target.value,
                               })
                             }
-                            className="col-span-3 h-7 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
+                            className="col-span-2 h-8 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
                           />
-                          <input
-                            type="text"
-                            placeholder="Catatan / Checklist benefit (pakai ✔️ / ❌)"
-                            value={(v.description || "").replace(/\n/g, " | ")}
-                            onChange={(e) =>
-                              handleUpdateVariantField(idx, {
-                                description: e.target.value.replace(/\s*\|\s*/g, "\n"),
-                              })
-                            }
-                            className="col-span-5 h-7 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
-                          />
+                          {(() => {
+                            const lineCount = (v.description || "")
+                              .split(/\r?\n/)
+                              .map((l) => l.trim())
+                              .filter(Boolean).length;
+                            const isEditingThis =
+                              productSideEditor?.mode === "variant" &&
+                              productSideEditor.index === idx;
+                            return (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setProductSideEditor(
+                                    isEditingThis
+                                      ? null
+                                      : { mode: "variant", index: idx }
+                                  )
+                                }
+                                className={`col-span-5 h-8 px-2.5 rounded border text-[11px] font-poppins-medium inline-flex items-center justify-between gap-1.5 transition-colors ${
+                                  isEditingThis
+                                    ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-300"
+                                    : lineCount > 0
+                                    ? "bg-zinc-900 border-zinc-700 text-zinc-100 hover:border-zinc-500"
+                                    : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:border-zinc-600"
+                                }`}
+                              >
+                                <span className="inline-flex items-center gap-1.5 truncate">
+                                  <NotePencil className="w-3.5 h-3.5 flex-shrink-0" />
+                                  <span className="truncate">
+                                    {lineCount > 0
+                                      ? `Checklist / Catatan (${lineCount})`
+                                      : "Tulis Catatan / Checklist"}
+                                  </span>
+                                </span>
+                                <span className="text-[10px] opacity-75 flex-shrink-0">
+                                  {isEditingThis ? "Aktif" : "Edit →"}
+                                </span>
+                              </button>
+                            );
+                          })()}
                         </div>
                       </div>
                     ))}
@@ -3361,11 +3606,17 @@ const DashboardLayout: React.FC = () => {
                   Gambar Layanan (Upload / URL / Preset)
                 </label>
                 <div className="flex items-start gap-3">
-                  <div className="w-16 h-16 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
-                    <img
+                  <div className="w-16 h-16 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 relative">
+                    <AppImage
                       src={productForm.image || "/images/image.png"}
                       alt="Preview"
-                      className="w-full h-full object-cover"
+                      fill
+                      sizes="64px"
+                      className={
+                        (productForm.image || "").includes("/images/materials/")
+                          ? "object-contain p-1.5"
+                          : "object-cover"
+                      }
                     />
                   </div>
                   <div className="flex-1 space-y-2 min-w-0">
@@ -3460,18 +3711,41 @@ const DashboardLayout: React.FC = () => {
                 </div>
 
                 {productForm.hasDetail && (
-                  <textarea
-                    rows={3}
-                    placeholder="Tulis rincian layanan (daily, resin, syarat akun, jaminan manual)..."
-                    value={productForm.detailInfo}
-                    onChange={(e) =>
-                      setProductForm({
-                        ...productForm,
-                        detailInfo: e.target.value,
-                      })
-                    }
-                    className="w-full px-3 py-2 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
-                  />
+                  <div className="space-y-2">
+                    <textarea
+                      rows={3}
+                      onFocus={() => setProductSideEditor({ mode: "detail" })}
+                      placeholder="Tulis rincian layanan (daily, resin, syarat akun, jaminan manual)..."
+                      value={productForm.detailInfo}
+                      onChange={(e) =>
+                        setProductForm({
+                          ...productForm,
+                          detailInfo: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProductSideEditor((prev) =>
+                          prev?.mode === "detail" ? null : { mode: "detail" }
+                        )
+                      }
+                      className={`inline-flex items-center gap-1.5 px-2.5 h-7 rounded border text-[11px] font-poppins-medium transition-colors ${
+                        productSideEditor?.mode === "detail"
+                          ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-300"
+                          : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-600"
+                      }`}
+                    >
+                      <NotePencil className="w-3.5 h-3.5" />
+                      <span>
+                        {productSideEditor?.mode === "detail"
+                          ? "Editor & Preview Aktif di Samping"
+                          : "Buka Editor Lega & Preview di Samping →"}
+                      </span>
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -3489,8 +3763,9 @@ const DashboardLayout: React.FC = () => {
                 />
                 <span>Tandai sebagai Layanan Populer</span>
               </label>
+              </form>
 
-              <div className="flex justify-end gap-2.5 pt-3">
+              <div className="px-6 py-3.5 border-t border-zinc-800 bg-zinc-950/70 flex justify-end gap-2.5 flex-none">
                 <button
                   type="button"
                   onClick={() => setShowProductModal(false)}
@@ -3498,13 +3773,53 @@ const DashboardLayout: React.FC = () => {
                 >
                   Batal
                 </button>
-                <button type="submit" className="ui-btn-primary px-5">
+                <button
+                  type="submit"
+                  form="product-editor-form"
+                  className="ui-btn-primary px-5"
+                >
                   {editingProductId !== null
                     ? "Simpan Perubahan"
                     : "Simpan Layanan"}
                 </button>
               </div>
-            </form>
+            </div>
+
+            {productSideEditor && (
+              <ProductNotesSidePanel
+                mode={productSideEditor.mode}
+                game={productForm.game}
+                productName={productForm.name}
+                variant={
+                  productSideEditor.mode === "variant"
+                    ? productForm.variants[productSideEditor.index]
+                    : undefined
+                }
+                variantIndex={
+                  productSideEditor.mode === "variant"
+                    ? productSideEditor.index
+                    : undefined
+                }
+                value={
+                  productSideEditor.mode === "variant"
+                    ? productForm.variants[productSideEditor.index]?.description || ""
+                    : productForm.detailInfo
+                }
+                onChange={(nextVal) => {
+                  if (productSideEditor.mode === "variant") {
+                    handleUpdateVariantField(productSideEditor.index, {
+                      description: nextVal,
+                    });
+                  } else {
+                    setProductForm((prev) => ({
+                      ...prev,
+                      detailInfo: nextVal,
+                    }));
+                  }
+                }}
+                onClose={() => setProductSideEditor(null)}
+              />
+            )}
           </div>
         </div>
       )}
@@ -3711,21 +4026,32 @@ const DashboardLayout: React.FC = () => {
         </div>
       )}
 
-      {/* MODAL TAMBAH / EDIT BANNER CAROUSEL */}
+      {/* MODAL TAMBAH / EDIT BANNER CAROUSEL + LIVE PREVIEW 16:9 DI SAMPING */}
       {showBannerModal && (
         <div
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setShowBannerModal(false)}
         >
           <div
+            className="flex flex-col lg:flex-row items-stretch justify-center gap-4 w-full max-w-5xl my-auto"
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
           >
-            <h3 className="text-lg font-poppins-semi text-zinc-100 mb-4">
-              {editingBannerId !== null
-                ? "Edit Slide Banner"
-                : "Tambah Slide Banner Baru"}
-            </h3>
+            <div className="bg-[#121215] border border-zinc-800 rounded-xl p-6 flex-1 min-w-0 max-h-[90vh] overflow-y-auto shadow-2xl">
+              <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-800">
+                <h3 className="text-lg font-poppins-semi text-zinc-100">
+                  {editingBannerId !== null
+                    ? "Edit Slide Banner"
+                    : "Tambah Slide Banner Baru"}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowBannerModal(false)}
+                  className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                  aria-label="Tutup modal banner"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             <form onSubmit={handleSaveBanner} className="space-y-3 text-sm">
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -3818,11 +4144,13 @@ const DashboardLayout: React.FC = () => {
                   Gambar Banner 16:9 (Upload / Preset / URL)
                 </label>
                 <div className="flex items-start gap-3">
-                  <div className="w-20 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
-                    <img
+                  <div className="w-20 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 relative">
+                    <AppImage
                       src={bannerForm.productImage || "/images/banner-genshin.jpg"}
                       alt="Preview banner"
-                      className="w-full h-full object-cover"
+                      fill
+                      sizes="80px"
+                      className="object-cover"
                     />
                   </div>
                   <div className="flex-1 space-y-2 min-w-0">
@@ -3898,6 +4226,18 @@ const DashboardLayout: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+
+          <BannerPreviewSidePanel
+            name={bannerForm.name}
+            subtitle={bannerForm.subtitle}
+            tag={bannerForm.tag}
+            price={bannerForm.price}
+            image={bannerForm.productImage}
+            onChangeSubtitle={(val) =>
+              setBannerForm((prev) => ({ ...prev, subtitle: val }))
+            }
+          />
           </div>
         </div>
       )}

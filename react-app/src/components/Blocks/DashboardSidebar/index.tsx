@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import type { Icon } from "@phosphor-icons/react";
 import {
   SquaresFour as LayoutDashboard,
@@ -77,10 +78,13 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         <div>
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-zinc-800/80">
             <Link href="/home" className="flex items-center">
-              <img
+              <Image
                 src="/images/logo.png"
-                alt="Logo"
-                className="h-5 sm:h-6 object-contain"
+                alt="SAYNOTE JOKI"
+                width={278}
+                height={74}
+                sizes="110px"
+                className="h-5 sm:h-6 w-auto object-contain"
               />
             </Link>
             <button
