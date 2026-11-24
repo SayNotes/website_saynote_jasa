@@ -28,6 +28,9 @@ import {
   UsersThree,
   SlidersHorizontal,
   X,
+  Copy,
+  ListChecks,
+  ClipboardText,
 } from "@phosphor-icons/react/dist/ssr";
 import {
   useAppDispatch,
@@ -57,14 +60,24 @@ import {
   StoreOrder,
   OrderStatus,
 } from "@/store/ReduxProvider";
-import { gameCategoriesMap } from "@/data/products";
+import {
+  gameCategoriesMap,
+  GameTitle,
+  ProductPricingMode,
+  ProductVariant,
+} from "@/data/products";
+import { parsePricelistText } from "@/utils/pricelistParser";
 import { InstantLink as Link } from "@/context/InstantNav";
 
-const ALL_GAMES: Array<
-  "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield"
-> = ["Genshin Impact", "Honkai Star Rail", "Arknights: Endfield"];
+const ALL_GAMES: Array<GameTitle> = [
+  "Wuthering Waves",
+  "Genshin Impact",
+  "Honkai Star Rail",
+  "Arknights: Endfield",
+];
 
 const GAME_BADGE_CLASS: Record<string, string> = {
+  "Wuthering Waves": "bg-teal-500/10 border-teal-400/30 text-teal-300",
   "Genshin Impact": "bg-indigo-500/10 border-indigo-400/30 text-indigo-300",
   "Honkai Star Rail": "bg-pink-500/10 border-pink-400/30 text-pink-300",
   "Arknights: Endfield": "bg-yellow-500/10 border-yellow-400/30 text-yellow-300",
@@ -107,6 +120,10 @@ const initialUsers: DashboardUser[] = [
 
 const imagePresets = [
   {
+    label: "Wuthering Waves",
+    url: "/images/wuwa-icon.jpg",
+  },
+  {
     label: "Honkai Star Rail",
     url: "/images/e52da5a31de788599378924f0e639557.webp",
   },
@@ -118,6 +135,7 @@ const imagePresets = [
     label: "Arknights: Endfield",
     url: "/images/endfield-icon.jpg",
   },
+  { label: "Banner WuWa 16:9", url: "/images/banner-wuwa.jpg" },
   { label: "Banner Genshin 16:9", url: "/images/banner-genshin.jpg" },
   { label: "Banner HSR 16:9", url: "/images/banner-hsr.jpg" },
   { label: "Banner Endfield 16:9", url: "/images/banner-endfield.jpg" },
@@ -241,7 +259,7 @@ const DashboardLayout: React.FC = () => {
   const [workerForm, setWorkerForm] = useState<{
     name: string;
     handle: string;
-    games: Array<"Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield">;
+    games: Array<GameTitle>;
     commissionRate: string;
     maxSlots: string;
     status: JokiWorker["status"];
@@ -257,11 +275,19 @@ const DashboardLayout: React.FC = () => {
   // Modal Tambah / Edit Layanan Joki
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
+  const [bulkPricelistText, setBulkPricelistText] = useState("");
+  const [showBulkImporter, setShowBulkImporter] = useState(false);
   const [productForm, setProductForm] = useState<{
     name: string;
-    game: "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield";
+    game: GameTitle;
     category: string;
     price: string;
+    pricingMode: ProductPricingMode;
+    allowMultiSelect: boolean;
+    unitLabel: string;
+    minQty: string;
+    variants: ProductVariant[];
+    hasEstimatedTime: boolean;
     estimatedTime: string;
     hasSlot: boolean;
     stock: number;
@@ -274,6 +300,12 @@ const DashboardLayout: React.FC = () => {
     game: "Genshin Impact",
     category: "Rawat Akun",
     price: "",
+    pricingMode: "fixed",
+    allowMultiSelect: false,
+    unitLabel: "Item",
+    minQty: "10",
+    variants: [],
+    hasEstimatedTime: true,
     estimatedTime: "30 Hari",
     hasSlot: true,
     stock: 5,
@@ -289,7 +321,7 @@ const DashboardLayout: React.FC = () => {
   const [bannerForm, setBannerForm] = useState<{
     name: string;
     subtitle: string;
-    game: "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield";
+    game: GameTitle;
     tag: string;
     price: string;
     productImage: string;
@@ -444,9 +476,7 @@ const DashboardLayout: React.FC = () => {
     setShowWorkerModal(true);
   };
 
-  const handleToggleWorkerGame = (
-    game: "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield"
-  ) => {
+  const handleToggleWorkerGame = (game: GameTitle) => {
     setWorkerForm((prev) => {
       const exists = prev.games.includes(game);
       if (exists && prev.games.length === 1) return prev;
@@ -499,15 +529,23 @@ const DashboardLayout: React.FC = () => {
   // --- Handlers Layanan & Slot ---
   const openAddModal = () => {
     setEditingProductId(null);
+    setBulkPricelistText("");
+    setShowBulkImporter(false);
     setProductForm({
       name: "",
-      game: "Genshin Impact",
+      game: "Wuthering Waves",
       category: "Rawat Akun",
       price: "",
-      estimatedTime: "30 Hari",
-      hasSlot: true,
+      pricingMode: "fixed",
+      allowMultiSelect: false,
+      unitLabel: "Item",
+      minQty: "10",
+      variants: [],
+      hasEstimatedTime: false,
+      estimatedTime: "",
+      hasSlot: false,
       stock: 5,
-      image: "/images/54795ec619ebda94c86d00184861c96f.webp",
+      image: "/images/wuwa-icon.jpg",
       popular: false,
       hasDetail: false,
       detailInfo: "",
@@ -517,12 +555,21 @@ const DashboardLayout: React.FC = () => {
 
   const openEditModal = (prod: ManagedProduct) => {
     setEditingProductId(prod.id);
+    setBulkPricelistText("");
+    setShowBulkImporter(false);
     setProductForm({
       name: prod.name,
       game: prod.game,
       category: prod.category,
       price: String(prod.price),
-      estimatedTime: prod.estimatedTime || "1–2 Hari",
+      pricingMode: prod.pricingMode || "fixed",
+      allowMultiSelect: Boolean(prod.allowMultiSelect),
+      unitLabel: prod.unitLabel || "Item",
+      minQty: String(prod.minQty ?? 10),
+      variants: (prod.variants || []).map((v) => ({ ...v })),
+      hasEstimatedTime:
+        typeof prod.hasEstimatedTime === "boolean" ? prod.hasEstimatedTime : true,
+      estimatedTime: prod.estimatedTime || "",
       hasSlot: Boolean(prod.hasSlot),
       stock: prod.stock,
       image: prod.image,
@@ -533,17 +580,175 @@ const DashboardLayout: React.FC = () => {
     setShowProductModal(true);
   };
 
+  const openDuplicateModal = (prod: ManagedProduct) => {
+    setEditingProductId(null);
+    setBulkPricelistText("");
+    setShowBulkImporter(false);
+    setProductForm({
+      name: `${prod.name} (Salinan)`,
+      game: prod.game,
+      category: prod.category,
+      price: String(prod.price),
+      pricingMode: prod.pricingMode || "fixed",
+      allowMultiSelect: Boolean(prod.allowMultiSelect),
+      unitLabel: prod.unitLabel || "Item",
+      minQty: String(prod.minQty ?? 10),
+      variants: (prod.variants || []).map((v, idx) => ({
+        ...v,
+        id: `v-${Date.now()}-${idx + 1}`,
+      })),
+      hasEstimatedTime:
+        typeof prod.hasEstimatedTime === "boolean" ? prod.hasEstimatedTime : true,
+      estimatedTime: prod.estimatedTime || "",
+      hasSlot: Boolean(prod.hasSlot),
+      stock: prod.stock,
+      image: prod.image,
+      popular: false,
+      hasDetail: Boolean(prod.hasDetail),
+      detailInfo: prod.detailInfo || "",
+    });
+    setShowProductModal(true);
+    dispatch(
+      pushToast({
+        message: "Layanan disalin — sesuaikan nama/harga lalu simpan",
+        type: "info",
+      })
+    );
+  };
+
+  const handleImportBulkPricelist = (replaceExisting: boolean) => {
+    const parsed = parsePricelistText(bulkPricelistText);
+    if (parsed.length === 0) {
+      dispatch(
+        pushToast({
+          message:
+            "Format tidak terbaca. Gunakan contoh: Act 1: Rp 15.000 atau Daily = 7k",
+          type: "error",
+        })
+      );
+      return;
+    }
+    const detectedUnit = parsed.find((v) => v.unitLabel)?.unitLabel;
+    setProductForm((prev) => ({
+      ...prev,
+      pricingMode:
+        prev.pricingMode === "fixed"
+          ? detectedUnit
+            ? "per_unit"
+            : "variants"
+          : prev.pricingMode,
+      unitLabel: detectedUnit || prev.unitLabel,
+      variants: replaceExisting ? parsed : [...prev.variants, ...parsed],
+    }));
+    setBulkPricelistText("");
+    setShowBulkImporter(false);
+    dispatch(
+      pushToast({
+        message: `${parsed.length} varian berhasil diimpor dari teks pricelist`,
+        type: "success",
+      })
+    );
+  };
+
+  const handleAddEmptyVariant = () => {
+    setProductForm((prev) => ({
+      ...prev,
+      variants: [
+        ...prev.variants,
+        {
+          id: `v-${Date.now()}-${prev.variants.length + 1}`,
+          label: "",
+          price: 0,
+        },
+      ],
+    }));
+  };
+
+  const handleUpdateVariantField = (
+    idx: number,
+    patch: Partial<ProductVariant>
+  ) => {
+    setProductForm((prev) => ({
+      ...prev,
+      variants: prev.variants.map((v, i) => (i === idx ? { ...v, ...patch } : v)),
+    }));
+  };
+
+  const handleRemoveVariant = (idx: number) => {
+    setProductForm((prev) => ({
+      ...prev,
+      variants: prev.variants.filter((_, i) => i !== idx),
+    }));
+  };
+
   const handleSaveProduct = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!productForm.name.trim() || !productForm.price) return;
+    if (!productForm.name.trim()) return;
+
+    const cleanVariants =
+      productForm.pricingMode !== "fixed"
+        ? productForm.variants
+            .map((v, idx) => ({
+              ...v,
+              id: v.id || `v-${Date.now()}-${idx + 1}`,
+              label: v.label.trim(),
+              price: Math.max(0, Number(v.price) || 0),
+              maxPrice:
+                v.maxPrice && Number(v.maxPrice) > Number(v.price)
+                  ? Number(v.maxPrice)
+                  : undefined,
+              badge: v.badge?.trim() || undefined,
+              description: v.description?.trim() || undefined,
+              unitLabel:
+                productForm.pricingMode === "per_unit"
+                  ? v.unitLabel?.trim() || productForm.unitLabel.trim() || "Item"
+                  : undefined,
+            }))
+            .filter((v) => v.label && v.price > 0)
+        : undefined;
+
+    if (
+      productForm.pricingMode !== "fixed" &&
+      (!cleanVariants || cleanVariants.length === 0)
+    ) {
+      dispatch(
+        pushToast({
+          message: "Tambahkan minimal 1 varian dengan nama dan harga valid",
+          type: "error",
+        })
+      );
+      return;
+    }
+
+    const computedPrice =
+      cleanVariants && cleanVariants.length > 0
+        ? Math.min(...cleanVariants.map((v) => v.price))
+        : Number(productForm.price) || 0;
+
+    if (computedPrice <= 0) return;
 
     const payload: ManagedProduct = {
       id: editingProductId ?? Date.now(),
       name: productForm.name.trim(),
       game: productForm.game,
       category: productForm.category,
-      price: Number(productForm.price),
-      estimatedTime: productForm.estimatedTime.trim() || "1–2 Hari",
+      price: computedPrice,
+      pricingMode: productForm.pricingMode,
+      allowMultiSelect:
+        productForm.pricingMode === "variants"
+          ? productForm.allowMultiSelect
+          : false,
+      unitLabel:
+        productForm.pricingMode === "per_unit"
+          ? productForm.unitLabel.trim() || "Item"
+          : undefined,
+      minQty:
+        productForm.pricingMode === "per_unit"
+          ? Math.max(1, Number(productForm.minQty) || 1)
+          : undefined,
+      variants: cleanVariants,
+      hasEstimatedTime: productForm.hasEstimatedTime,
+      estimatedTime: productForm.estimatedTime.trim(),
       hasSlot: productForm.hasSlot,
       stock: productForm.hasSlot ? Math.max(0, Number(productForm.stock) || 0) : 0,
       image: productForm.image,
@@ -562,6 +767,17 @@ const DashboardLayout: React.FC = () => {
 
     setShowProductModal(false);
     setActiveTab("products");
+  };
+
+  const handleToggleProductEstimatedTime = (prod: ManagedProduct) => {
+    const currentOn =
+      typeof prod.hasEstimatedTime === "boolean" ? prod.hasEstimatedTime : true;
+    const nextOn = !currentOn;
+    if (nextOn && !prod.estimatedTime?.trim()) {
+      openEditModal({ ...prod, hasEstimatedTime: true });
+      return;
+    }
+    dispatch(updateProduct({ ...prod, hasEstimatedTime: nextOn }));
   };
 
   const handleToggleProductSlot = (prod: ManagedProduct) => {
@@ -748,6 +964,8 @@ const DashboardLayout: React.FC = () => {
     if (!bannerForm.name.trim() || !bannerForm.price) return;
 
     const glowMap: Record<BannerSlide["game"], string> = {
+      "Wuthering Waves":
+        "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(45, 212, 191, 0.30) 0%, rgba(56, 189, 248, 0.14) 45%, transparent 78%)",
       "Genshin Impact":
         "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(129, 140, 248, 0.32) 0%, rgba(59, 130, 246, 0.12) 45%, transparent 78%)",
       "Honkai Star Rail":
@@ -885,6 +1103,7 @@ const DashboardLayout: React.FC = () => {
 
   const gameList = [
     "Semua",
+    "Wuthering Waves",
     "Genshin Impact",
     "Honkai Star Rail",
     "Arknights: Endfield",
@@ -1461,6 +1680,25 @@ const DashboardLayout: React.FC = () => {
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
+                              onClick={() => handleToggleProductEstimatedTime(prod)}
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-poppins-medium transition-colors ${
+                                (prod.hasEstimatedTime ?? true)
+                                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
+                                  : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-zinc-200"
+                              }`}
+                              title={
+                                (prod.hasEstimatedTime ?? true)
+                                  ? "Sembunyikan estimasi pengerjaan"
+                                  : "Tampilkan estimasi pengerjaan"
+                              }
+                            >
+                              <Clock className="w-3 h-3" />
+                              <span>
+                                {(prod.hasEstimatedTime ?? true) ? "Est ON" : "Est OFF"}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => handleToggleProductDetail(prod)}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-poppins-medium transition-colors ${
                                 prod.hasDetail
@@ -1492,11 +1730,27 @@ const DashboardLayout: React.FC = () => {
                           {prod.name}
                         </h3>
                         <p className="text-xs text-zinc-400">
-                          {prod.category} / Est. {prod.estimatedTime || "1–2 Hari"}
+                          {prod.category}
+                          {(prod.hasEstimatedTime ?? true) && prod.estimatedTime
+                            ? ` / Est. ${prod.estimatedTime}`
+                            : ""}
                         </p>
-                        <p className="text-sm font-poppins-semi text-white mt-1 tabular-nums">
-                          {formatIDR(prod.price)}
-                        </p>
+                        <div className="flex items-center gap-2 flex-wrap mt-1">
+                          <p className="text-sm font-poppins-semi text-white tabular-nums">
+                            {prod.variants && prod.variants.length > 0
+                              ? `Mulai ${formatIDR(prod.price)}`
+                              : formatIDR(prod.price)}
+                            {prod.pricingMode === "per_unit"
+                              ? ` / ${prod.unitLabel || "Item"}`
+                              : ""}
+                          </p>
+                          {prod.variants && prod.variants.length > 0 && (
+                            <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300">
+                              <ListChecks className="w-3 h-3 text-emerald-400" />
+                              {prod.variants.length} varian
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -1553,6 +1807,14 @@ const DashboardLayout: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openDuplicateModal(prod)}
+                          className="p-1.5 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 transition-colors"
+                          title="Duplikat Layanan"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => openEditModal(prod)}
@@ -2585,7 +2847,7 @@ const DashboardLayout: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
           >
             <h3 className="text-lg font-poppins-semi text-zinc-100 mb-4">
               {editingProductId !== null
@@ -2662,7 +2924,51 @@ const DashboardLayout: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              {/* Mode Harga: Tetap / Varian / Per-Satuan */}
+              <div className="space-y-2.5">
+                <label className="block text-xs text-zinc-400">
+                  Mode Harga Layanan
+                </label>
+                <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-zinc-950 border border-zinc-800">
+                  {(
+                    [
+                      { id: "fixed", label: "Harga Tetap" },
+                      { id: "variants", label: "Varian / Act" },
+                      { id: "per_unit", label: "Per Satuan" },
+                    ] as Array<{ id: ProductPricingMode; label: string }>
+                  ).map((mode) => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() =>
+                        setProductForm((prev) => ({
+                          ...prev,
+                          pricingMode: mode.id,
+                          variants:
+                            mode.id !== "fixed" && prev.variants.length === 0
+                              ? [
+                                  {
+                                    id: `v-${Date.now()}-1`,
+                                    label: "",
+                                    price: Number(prev.price) || 0,
+                                  },
+                                ]
+                              : prev.variants,
+                        }))
+                      }
+                      className={`h-8 rounded-md text-xs font-poppins-medium transition-colors ${
+                        productForm.pricingMode === mode.id
+                          ? "bg-zinc-100 text-zinc-950 font-poppins-semi"
+                          : "text-zinc-400 hover:text-zinc-100"
+                      }`}
+                    >
+                      {mode.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {productForm.pricingMode === "fixed" ? (
                 <div>
                   <label className="block text-xs text-zinc-400 mb-1">
                     Harga (Rp)
@@ -2678,23 +2984,284 @@ const DashboardLayout: React.FC = () => {
                     className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">
-                    Estimasi Durasi
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="30 Hari / 2–6 Jam"
-                    value={productForm.estimatedTime}
-                    onChange={(e) =>
-                      setProductForm({
-                        ...productForm,
-                        estimatedTime: e.target.value,
-                      })
-                    }
-                    className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
-                  />
+              ) : (
+                <div className="p-3.5 rounded-lg bg-zinc-950 border border-zinc-800 space-y-3">
+                  {/* Opsi spesifik mode Varian vs Per-Satuan */}
+                  {productForm.pricingMode === "variants" ? (
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80">
+                      <div>
+                        <p className="text-xs font-poppins-medium text-zinc-100">
+                          Izinkan Multi-Pilih Varian
+                        </p>
+                        <p className="text-[11px] text-zinc-500">
+                          Cocok untuk Quest Act / Mancing agar pembeli bisa centang banyak paket sekaligus.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={productForm.allowMultiSelect}
+                        onClick={() =>
+                          setProductForm((prev) => ({
+                            ...prev,
+                            allowMultiSelect: !prev.allowMultiSelect,
+                          }))
+                        }
+                        className={`w-10 h-5 rounded-full transition-colors relative flex-shrink-0 ${
+                          productForm.allowMultiSelect
+                            ? "bg-emerald-500"
+                            : "bg-zinc-700"
+                        }`}
+                      >
+                        <span
+                          className={`block w-4 h-4 rounded-full bg-white transition-transform absolute top-0.5 ${
+                            productForm.allowMultiSelect
+                              ? "translate-x-5"
+                              : "translate-x-0.5"
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2.5 pb-2.5 border-b border-zinc-800/80">
+                      <div>
+                        <label className="block text-[11px] text-zinc-400 mb-1">
+                          Nama Satuan (mis. Item / Level)
+                        </label>
+                        <input
+                          type="text"
+                          value={productForm.unitLabel}
+                          onChange={(e) =>
+                            setProductForm({
+                              ...productForm,
+                              unitLabel: e.target.value,
+                            })
+                          }
+                          placeholder="Item"
+                          className="w-full h-9 px-2.5 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-zinc-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-zinc-400 mb-1">
+                          Minimal Order
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          value={productForm.minQty}
+                          onChange={(e) =>
+                            setProductForm({
+                              ...productForm,
+                              minQty: e.target.value,
+                            })
+                          }
+                          placeholder="10"
+                          className="w-full h-9 px-2.5 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-zinc-500"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Toolbar Daftar Varian + Import Cepat Teks Pricelist */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-poppins-medium text-zinc-200">
+                      Daftar Varian ({productForm.variants.length})
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowBulkImporter((v) => !v)}
+                        className="inline-flex items-center gap-1 px-2.5 h-7 rounded bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-[11px] text-zinc-200 font-poppins-medium transition-colors"
+                      >
+                        <ClipboardText className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Import Teks Pricelist</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleAddEmptyVariant}
+                        className="inline-flex items-center gap-1 px-2.5 h-7 rounded bg-zinc-100 hover:bg-white text-[11px] text-zinc-950 font-poppins-semi transition-colors"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Tambah Baris</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Box Import Cepat dari Teks Pricelist */}
+                  {showBulkImporter && (
+                    <div className="p-3 rounded-md bg-[#121215] border border-zinc-700/80 space-y-2">
+                      <p className="text-[11px] text-zinc-400 leading-relaxed">
+                        Tempel langsung daftar harga (mendukung format{" "}
+                        <code className="text-zinc-200">Act 1: Rp 15.000</code>,{" "}
+                        <code className="text-zinc-200">Daily = 7k</code>,{" "}
+                        <code className="text-zinc-200">Main Quest = 20k - 30k</code>,{" "}
+                        <code className="text-zinc-200">Liyue: Rp 80 / Item</code>, atau format 2 baris{" "}
+                        <code className="text-zinc-200">Harga: Rp 7.000</code>):
+                      </p>
+                      <textarea
+                        rows={4}
+                        value={bulkPricelistText}
+                        onChange={(e) => setBulkPricelistText(e.target.value)}
+                        placeholder={
+                          "Act 1: Rp. 15.000\nAct 2: Rp. 20.000\nAct 3: Rp. 25.000"
+                        }
+                        className="w-full p-2.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 font-mono focus:outline-none focus:border-zinc-500"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleImportBulkPricelist(false)}
+                          className="h-7 px-3 rounded bg-zinc-100 hover:bg-white text-zinc-950 text-[11px] font-poppins-semi"
+                        >
+                          Tambahkan ke Daftar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleImportBulkPricelist(true)}
+                          className="h-7 px-3 rounded bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-zinc-200 text-[11px] font-poppins-medium"
+                        >
+                          Ganti Semua Varian
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Baris-baris Varian */}
+                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    {productForm.variants.map((v, idx) => (
+                      <div
+                        key={v.id || idx}
+                        className="p-2.5 rounded-md bg-[#121215] border border-zinc-800 space-y-2"
+                      >
+                        <div className="grid grid-cols-12 gap-2 items-center">
+                          <input
+                            type="text"
+                            placeholder="Nama varian / Act / Region"
+                            value={v.label}
+                            onChange={(e) =>
+                              handleUpdateVariantField(idx, {
+                                label: e.target.value,
+                              })
+                            }
+                            className="col-span-6 h-8 px-2.5 rounded bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-zinc-500"
+                          />
+                          <input
+                            type="number"
+                            placeholder="Harga"
+                            value={v.price || ""}
+                            onChange={(e) =>
+                              handleUpdateVariantField(idx, {
+                                price: Number(e.target.value) || 0,
+                              })
+                            }
+                            className="col-span-3 h-8 px-2 rounded bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 tabular-nums focus:outline-none focus:border-zinc-500"
+                          />
+                          <input
+                            type="number"
+                            placeholder="Maks (ops.)"
+                            value={v.maxPrice || ""}
+                            onChange={(e) =>
+                              handleUpdateVariantField(idx, {
+                                maxPrice: Number(e.target.value) || undefined,
+                              })
+                            }
+                            className="col-span-2 h-8 px-2 rounded bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 tabular-nums focus:outline-none focus:border-zinc-500"
+                            title="Opsional: harga maksimal untuk rentang harga"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveVariant(idx)}
+                            className="col-span-1 h-8 rounded bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:text-white text-zinc-400 flex items-center justify-center"
+                            title="Hapus varian"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-12 gap-2">
+                          <input
+                            type="text"
+                            placeholder="Badge opsional (mis. Populer / Hemat)"
+                            value={v.badge || ""}
+                            onChange={(e) =>
+                              handleUpdateVariantField(idx, {
+                                badge: e.target.value,
+                              })
+                            }
+                            className="col-span-4 h-7 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Catatan / Checklist benefit (opsional, pakai ✔️ / ❌)"
+                            value={(v.description || "").replace(/\n/g, " | ")}
+                            onChange={(e) =>
+                              handleUpdateVariantField(idx, {
+                                description: e.target.value.replace(/\s*\|\s*/g, "\n"),
+                              })
+                            }
+                            className="col-span-8 h-7 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
+              )}
+
+              {/* Opsi Aktif / Nonaktif Estimasi Pengerjaan */}
+              <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-poppins-medium text-zinc-100">
+                      Tampilkan Estimasi Pengerjaan
+                    </p>
+                    <p className="text-[11px] text-zinc-500">
+                      Matikan jika layanan ini tidak menampilkan badge estimasi durasi.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={productForm.hasEstimatedTime}
+                    onClick={() =>
+                      setProductForm((prev) => ({
+                        ...prev,
+                        hasEstimatedTime: !prev.hasEstimatedTime,
+                      }))
+                    }
+                    className={`w-10 h-5 rounded-full transition-colors relative flex-shrink-0 ${
+                      productForm.hasEstimatedTime ? "bg-emerald-500" : "bg-zinc-700"
+                    }`}
+                  >
+                    <span
+                      className={`block w-4 h-4 rounded-full bg-white transition-transform absolute top-0.5 ${
+                        productForm.hasEstimatedTime
+                          ? "translate-x-5"
+                          : "translate-x-0.5"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {productForm.hasEstimatedTime && (
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">
+                      Estimasi Durasi
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="30 Hari / 2–6 Jam"
+                      value={productForm.estimatedTime}
+                      onChange={(e) =>
+                        setProductForm({
+                          ...productForm,
+                          estimatedTime: e.target.value,
+                        })
+                      }
+                      className="w-full h-9 px-3 rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Opsi Aktif / Nonaktif Batas Slot (Khusus Paket Bulanan) */}
@@ -3118,7 +3685,7 @@ const DashboardLayout: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
           >
             <h3 className="text-lg font-poppins-semi text-zinc-100 mb-4">
               {editingBannerId !== null

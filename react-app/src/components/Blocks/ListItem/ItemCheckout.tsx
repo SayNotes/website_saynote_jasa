@@ -119,7 +119,23 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 
   const primaryGame = items[0]?.game || "Honkai Star Rail";
   const requiresNineDigits =
-    primaryGame === "Honkai Star Rail" || primaryGame === "Genshin Impact";
+    primaryGame === "Honkai Star Rail" ||
+    primaryGame === "Genshin Impact" ||
+    primaryGame === "Wuthering Waves";
+
+  useEffect(() => {
+    if (primaryGame === "Wuthering Waves") {
+      setServer((prev) => (prev === "Asia" ? "SEA" : prev));
+      setLoginMethod((prev) =>
+        prev === "HoYoverse Account" ? "Kuro Games Account" : prev
+      );
+    } else if (primaryGame === "Arknights: Endfield") {
+      setServer((prev) => (prev === "Asia" ? "Global" : prev));
+      setLoginMethod((prev) =>
+        prev === "HoYoverse Account" ? "Gryphline Account" : prev
+      );
+    }
+  }, [primaryGame]);
 
   const selectedPayment =
     PAYMENT_METHODS.find((m) => m.id === paymentId) || PAYMENT_METHODS[0];
@@ -264,7 +280,12 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 
     dispatch(createOrder(newOrder));
     dispatch(
-      decrementProductStocks(items.map((it) => ({ id: it.id, qty: it.qty })))
+      decrementProductStocks(
+        items.map((it) => ({
+          id: it.productId ?? it.id,
+          qty: it.unitLabel ? 1 : it.qty,
+        }))
+      )
     );
 
     if (appliedCoupon && couponDis > 0) {
@@ -342,7 +363,8 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
               className="w-full h-10 px-3 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500 transition-colors"
             >
               <option value="Asia">Asia</option>
-              <option value="Global">Global</option>
+              <option value="SEA">SEA (Wuthering Waves)</option>
+              <option value="Global">Global (Endfield)</option>
               <option value="America">America</option>
               <option value="Europe">Europe</option>
               <option value="TW, HK, MO">TW, HK, MO</option>
@@ -368,6 +390,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
               className="w-full h-10 px-3 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500 transition-colors"
             >
               <option value="HoYoverse Account">HoYoverse Account</option>
+              <option value="Kuro Games Account">Kuro Games Account (WuWa)</option>
               <option value="QR Code Login">QR Code Login</option>
               <option value="Google Login">Google Login</option>
               <option value="Gryphline Account">Gryphline Account (Endfield)</option>

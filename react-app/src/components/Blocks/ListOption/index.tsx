@@ -42,8 +42,22 @@ const ListOption: React.FC = () => {
   const pic1 = "54795ec619ebda94c86d00184861c96f.webp";
   const pic2 = "e52da5a31de788599378924f0e639557.webp";
   const pic3 = "endfield-icon.jpg";
+  const pic4 = "wuwa-icon.jpg";
 
   const games: GameOption[] = [
+    {
+      name: "Wuthering Waves",
+      icon: `/images/${pic4}`,
+      subtitle: "Solaris-3 World",
+      tag: "Action RPG",
+      // Base warna ikon WuWa: Abyssal Teal-Obsidian ke Luminous Cyan-Turquoise + Silver-Gold
+      activeClass:
+        "border-teal-400/55 text-white shadow-[0_6px_20px_rgba(45,212,191,0.22)]",
+      baseGradient:
+        "linear-gradient(115deg, #071114 0%, #0d232a 38%, #134e5e 60%, #0e7490 78%, #2dd4bf 91%, #ccfbf1 100%)",
+      glowGradient:
+        "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(204, 251, 241, 0.85) 0%, rgba(45, 212, 191, 0.52) 38%, transparent 72%), radial-gradient(ellipse 46% 90% at 74% 0%, rgba(251, 191, 36, 0.24) 0%, transparent 62%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(14, 116, 144, 0.36) 0%, transparent 65%)",
+    },
     {
       name: "Genshin Impact",
       icon: `/images/${pic1}`,
@@ -107,7 +121,7 @@ const ListOption: React.FC = () => {
           </button>
         </div>
 
-        <ul className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2 font-poppins-regular">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 font-poppins-regular">
           {games.map((game, index) => {
             const isActive = isAllActive || selected === game.name;
             return (

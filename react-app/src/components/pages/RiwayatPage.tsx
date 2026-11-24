@@ -25,6 +25,11 @@ const GAME_META: Record<
   string,
   { icon: string; badgeClass: string; dotClass: string }
 > = {
+  "Wuthering Waves": {
+    icon: "/images/wuwa-icon.jpg",
+    badgeClass: "bg-teal-500/10 border-teal-400/30 text-teal-300",
+    dotClass: "bg-teal-400",
+  },
   "Genshin Impact": {
     icon: "/images/54795ec619ebda94c86d00184861c96f.webp",
     badgeClass: "bg-indigo-500/10 border-indigo-400/30 text-indigo-300",
@@ -167,6 +172,7 @@ const RiwayatPage: React.FC = () => {
           <div className="flex flex-wrap gap-2">
             {[
               "Semua",
+              "Wuthering Waves",
               "Genshin Impact",
               "Honkai Star Rail",
               "Arknights: Endfield",

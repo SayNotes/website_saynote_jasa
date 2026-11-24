@@ -233,6 +233,7 @@ const ProfilePage: React.FC = () => {
                       onChange={(e) => setFavoriteGame(e.target.value)}
                       className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                     >
+                      <option value="Wuthering Waves">Wuthering Waves</option>
                       <option value="Honkai Star Rail">Honkai Star Rail</option>
                       <option value="Genshin Impact">Genshin Impact</option>
                       <option value="Arknights: Endfield">
@@ -264,6 +265,7 @@ const ProfilePage: React.FC = () => {
                       className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                     >
                       <option value="Asia">Asia</option>
+                      <option value="SEA">SEA (Wuthering Waves)</option>
                       <option value="Global">Global (Arknights: Endfield)</option>
                       <option value="America">America</option>
                       <option value="Europe">Europe</option>

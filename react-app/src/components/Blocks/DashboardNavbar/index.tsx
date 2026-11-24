@@ -51,7 +51,7 @@ const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
             {tabTitles[activeTab] || "Dashboard Overview"}
           </h1>
           <p className="text-xs text-zinc-500 hidden sm:block">
-            Panel Operasional Jasa Joki Genshin Impact, Honkai Star Rail & Arknights: Endfield
+            Panel Operasional Jasa Joki Wuthering Waves, Genshin Impact, Honkai Star Rail & Arknights: Endfield
           </p>
         </div>
       </div>

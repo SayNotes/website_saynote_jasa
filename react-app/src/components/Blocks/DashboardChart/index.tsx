@@ -22,6 +22,14 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
 
   const gameBars = [
     {
+      label: "Wuthering Waves",
+      short: "WuWa",
+      color: "bg-teal-400/85 group-hover:bg-teal-400",
+      orders: orders.filter(
+        (o) => o.game === "Wuthering Waves" && o.status !== "Cancelled"
+      ),
+    },
+    {
       label: "Genshin Impact",
       short: "Genshin",
       color: "bg-indigo-400/85 group-hover:bg-indigo-400",

@@ -3,17 +3,19 @@
 import React, { useEffect } from "react";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { configureStore, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { storeProducts, StoreProduct } from "@/data/products";
+import { storeProducts, StoreProduct, GameTitle } from "@/data/products";
 
-const SCHEMA_VERSION = "joki-v1";
+const SCHEMA_VERSION = "joki-v6";
 
 export interface CartItemState {
   id: number;
+  productId?: number;
   name: string;
   game: string;
   price: number;
   image: string;
   qty: number;
+  unitLabel?: string;
 }
 
 export interface AuthUser {
@@ -26,6 +28,8 @@ export interface AuthUser {
 }
 
 export interface ManagedProduct extends StoreProduct {
+  /** Apakah estimasi pengerjaan ditampilkan di katalog storefront (ON/OFF) */
+  hasEstimatedTime: boolean;
   /** Apakah layanan ini menggunakan batas slot (mis. paket bulanan 30 hari) */
   hasSlot: boolean;
   /** Jumlah slot antrian joki yang tersedia saat hasSlot aktif (0 = Slot Penuh) */
@@ -47,7 +51,7 @@ export interface BannerSlide {
   productId: number;
   name: string;
   subtitle: string;
-  game: "Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield";
+  game: GameTitle;
   price: number;
   productImage: string;
   bannerImage?: string;
@@ -81,7 +85,7 @@ export interface JokiWorker {
   id: number;
   name: string;
   handle: string;
-  games: Array<"Honkai Star Rail" | "Genshin Impact" | "Arknights: Endfield">;
+  games: Array<GameTitle>;
   commissionRate: number; // % untuk penjoki, misal 70
   maxSlots: number;
   status: "Tersedia" | "Sibuk" | "Libur";
@@ -178,8 +182,9 @@ export const defaultManagedProducts: ManagedProduct[] = storeProducts.map(
         p.estimatedTime.toLowerCase().includes("30 hari"));
     return {
       ...p,
+      hasEstimatedTime: p.hasEstimatedTime ?? true,
       hasSlot: isMonthlySlot,
-      stock: isMonthlySlot ? 5 : 0,
+      stock: isMonthlySlot ? (p.defaultStock ?? 5) : 0,
     };
   }
 );
@@ -222,16 +227,38 @@ export const defaultWorkers: JokiWorker[] = [
     maxSlots: 4,
     status: "Tersedia",
   },
+  {
+    id: 4,
+    name: "Dika Rover",
+    handle: "@dika_wuwa",
+    games: ["Wuthering Waves", "Genshin Impact"],
+    commissionRate: 70,
+    maxSlots: 5,
+    status: "Tersedia",
+  },
 ];
 
 export const defaultBanners: BannerSlide[] = [
   {
+    id: 4,
+    productId: 201,
+    name: "Rawat Akun & Main Quest Wuthering Waves",
+    subtitle: "Progress Harian, Mingguan, Bulanan PLUS & Act 1–11 manual tanpa cheat",
+    game: "Wuthering Waves",
+    price: 7000,
+    productImage: "/images/wuwa-icon.jpg",
+    bannerImage: "/images/banner-wuwa.jpg",
+    tag: "Baru: Wuthering Waves",
+    accentGlow:
+      "radial-gradient(ellipse 65% 85% at 85% 25%, rgba(45, 212, 191, 0.30) 0%, rgba(56, 189, 248, 0.14) 45%, transparent 78%)",
+  },
+  {
     id: 1,
-    productId: 8,
-    name: "Joki Eksplorasi 100% + Oculus",
-    subtitle: "Chest, Seelie, Puzzle & Oculus dikerjakan manual tanpa cheat",
+    productId: 101,
+    name: "Joki Genshin Impact (2+ Thn Aman)",
+    subtitle: "Rawat Akun (Max 2 Slot), Quest Archon Mondstadt–Natlan, Mancing R5 & Crystal Core",
     game: "Genshin Impact",
-    price: 185000,
+    price: 5000,
     productImage: "/images/54795ec619ebda94c86d00184861c96f.webp",
     bannerImage: "/images/banner-genshin.jpg",
     tag: "Joki Favorit Genshin",
@@ -253,11 +280,11 @@ export const defaultBanners: BannerSlide[] = [
   },
   {
     id: 3,
-    productId: 11,
-    name: "Rawat Akun Talos-II (30 Hari)",
-    subtitle: "Daily, stamina, AIC Factory & event harian dikelola penjoki pro",
+    productId: 301,
+    name: "Rawat Akun Arknights: Endfield",
+    subtitle: "Paket Harian 5rb, Mingguan 25rb, Bulanan 80rb — dikelola penjoki pro",
     game: "Arknights: Endfield",
-    price: 155000,
+    price: 5000,
     productImage: "/images/endfield-icon.jpg",
     bannerImage: "/images/banner-endfield.jpg",
     tag: "Open Slot Endfield",
@@ -323,6 +350,30 @@ export const defaultCoupons: CouponData[] = [
 ];
 
 export const defaultOrders: StoreOrder[] = [
+  {
+    id: "JOK-1092",
+    customer: "Rover Solaris",
+    uid: "901458221",
+    server: "SEA",
+    game: "Wuthering Waves",
+    item: "Rawat Akun Wuthering Waves — Progress Bulanan (Monthly)",
+    subTotal: 150000,
+    discount: 10000,
+    paymentMethod: "QRIS",
+    paymentFee: 980,
+    amount: 140980,
+    status: "InProgress",
+    date: "Hari ini, 15:05",
+    loginMethod: "Kuro Games Account",
+    safePlayHours: "22:00 – 07:00 WIB",
+    requestNotes: "240 Waveplate fokus Tacet Field Havoc, jangan pakai Crystal Solvent.",
+    workerId: 4,
+    workerName: "Dika Rover",
+    workerCommission: 98686,
+    progressNote: "Daily 100 poin, Battle Pass, & Fantasies of the Thousand Gateways mingguan aman beres.",
+    deadline: "Hari ke-9 / 30",
+    proofImages: ["/images/banner-wuwa.jpg"],
+  },
   {
     id: "JOK-1091",
     customer: "Sultan Andara",
@@ -524,12 +575,16 @@ const cartSlice = createSlice({
     hydrateCart: (state, action: PayloadAction<CartItemState[]>) => {
       state.items = action.payload;
     },
-    addToCart: (state, action: PayloadAction<Omit<CartItemState, "qty">>) => {
+    addToCart: (
+      state,
+      action: PayloadAction<Omit<CartItemState, "qty"> & { qty?: number }>
+    ) => {
+      const addQty = Math.max(1, Number(action.payload.qty) || 1);
       const existing = state.items.find((i) => i.id === action.payload.id);
       if (existing) {
-        existing.qty += 1;
+        existing.qty += addQty;
       } else {
-        state.items.push({ ...action.payload, qty: 1 });
+        state.items.push({ ...action.payload, qty: addQty });
       }
     },
     updateCartQty: (
@@ -960,12 +1015,19 @@ function StorageSync() {
         ) {
           const parsedProducts: ManagedProduct[] | undefined = savedProducts
             ? (JSON.parse(savedProducts) as ManagedProduct[]).map((p) => {
-                if (typeof p.hasSlot === "boolean") return p;
+                const hasEstimatedTime =
+                  typeof p.hasEstimatedTime === "boolean"
+                    ? p.hasEstimatedTime
+                    : true;
+                if (typeof p.hasSlot === "boolean") {
+                  return { ...p, hasEstimatedTime };
+                }
                 const isMonthly =
                   p.category === "Rawat Akun" ||
                   (p.estimatedTime || "").toLowerCase().includes("30 hari");
                 return {
                   ...p,
+                  hasEstimatedTime,
                   hasSlot: isMonthly,
                   stock: isMonthly ? p.stock || 5 : 0,
                 };
@@ -987,8 +1049,11 @@ function StorageSync() {
           );
         }
       } else {
-        // Migrasi otomatis dari skema lama (Top-Up) ke skema Jasa Joki v1
+        // Migrasi otomatis ke skema Jasa Joki v2 (Wuthering Waves + Varian & Per-Item)
         localStorage.removeItem("saynote_cart");
+        localStorage.removeItem("saynote_products");
+        localStorage.removeItem("saynote_banners");
+        localStorage.removeItem("saynote_workers");
         localStorage.setItem("saynote_schema_version", SCHEMA_VERSION);
       }
 

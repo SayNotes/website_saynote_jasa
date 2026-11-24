@@ -177,6 +177,17 @@ const CategoryPage: React.FC = () => {
                 category={product.category}
                 image={product.image}
                 price={product.price}
+                pricingMode={product.pricingMode}
+                allowMultiSelect={product.allowMultiSelect}
+                unitLabel={product.unitLabel}
+                minQty={product.minQty}
+                variants={product.variants}
+                hasEstimatedTime={
+                  "hasEstimatedTime" in product &&
+                  typeof product.hasEstimatedTime === "boolean"
+                    ? product.hasEstimatedTime
+                    : true
+                }
                 estimatedTime={product.estimatedTime}
                 hasSlot={
                   "hasSlot" in product && typeof product.hasSlot === "boolean"

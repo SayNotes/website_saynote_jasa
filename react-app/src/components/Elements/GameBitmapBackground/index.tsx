@@ -4,10 +4,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { useAppSelector } from "@/store/ReduxProvider";
 
 const GAME_CHARACTER_IMAGES: Record<string, string> = {
+  "Wuthering Waves": "/images/wuwa-icon.jpg",
   "Genshin Impact": "/images/54795ec619ebda94c86d00184861c96f.webp",
   "Honkai Star Rail": "/images/e52da5a31de788599378924f0e639557.webp",
   "Arknights: Endfield": "/images/endfield-icon.jpg",
-  Semua: "/images/endfield-icon.jpg",
+  Semua: "/images/wuwa-icon.jpg",
 };
 
 const BAYER_4X4 = [

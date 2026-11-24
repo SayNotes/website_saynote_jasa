@@ -11,6 +11,7 @@ interface ItemProps {
   name: string;
   game?: string;
   price: number;
+  unitLabel?: string;
   image?: string;
   initialQuantity?: number;
   onDelete: (id: number) => void;
@@ -22,6 +23,7 @@ const Item: React.FC<ItemProps> = ({
   name,
   game,
   price,
+  unitLabel,
   image = "/images/image.png",
   initialQuantity = 1,
   onDelete,
@@ -56,11 +58,16 @@ const Item: React.FC<ItemProps> = ({
             <h3 className="text-sm sm:text-base font-poppins-medium text-zinc-100 truncate">
               {name}
             </h3>
-            <div className="flex items-center gap-2 pt-1">
-              <ItemPrice className="text-white text-sm sm:text-base">{price}</ItemPrice>
+            <div className="flex items-center flex-wrap gap-2 pt-1">
+              <div className="flex items-baseline gap-1">
+                <ItemPrice className="text-white text-sm sm:text-base">{price}</ItemPrice>
+                {unitLabel && (
+                  <span className="text-xs text-zinc-400">/ {unitLabel}</span>
+                )}
+              </div>
               {initialQuantity > 1 && (
                 <span className="text-xs text-zinc-400 tabular-nums">
-                  (Subtotal Rp{" "}
+                  ({initialQuantity}{unitLabel ? ` ${unitLabel}` : "x"} = Rp{" "}
                   {new Intl.NumberFormat("id-ID").format(
                     price * initialQuantity
                   )}

@@ -26,7 +26,7 @@ const poppins = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "SAYNOTE JOKI | Jasa Joki Honkai Star Rail, Genshin Impact & Arknights: Endfield",
+  title: "SAYNOTE JOKI | Jasa Joki Wuthering Waves, Genshin Impact, Honkai Star Rail & Arknights: Endfield",
   description: "Jasa Joki Game 100% Manual, Aman, & Transparan",
 };
 

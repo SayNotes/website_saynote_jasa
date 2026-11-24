@@ -22,6 +22,7 @@ import {
 } from "@/store/ReduxProvider";
 
 const gameDefaultImages: Record<string, string> = {
+  "Wuthering Waves": "/images/wuwa-icon.jpg",
   "Honkai Star Rail": "/images/e52da5a31de788599378924f0e639557.webp",
   "Genshin Impact": "/images/54795ec619ebda94c86d00184861c96f.webp",
   "Arknights: Endfield": "/images/endfield-icon.jpg",
@@ -201,6 +202,7 @@ const TestimoniPage: React.FC = () => {
                   onChange={(e) => setForm({ ...form, game: e.target.value })}
                   className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                 >
+                  <option value="Wuthering Waves">Wuthering Waves</option>
                   <option value="Honkai Star Rail">Honkai Star Rail</option>
                   <option value="Genshin Impact">Genshin Impact</option>
                   <option value="Arknights: Endfield">

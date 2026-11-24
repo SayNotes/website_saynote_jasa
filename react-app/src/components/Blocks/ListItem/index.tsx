@@ -213,6 +213,7 @@ const ListItem: React.FC = () => {
                 name={it.name}
                 game={it.game}
                 price={it.price}
+                unitLabel={it.unitLabel}
                 image={it.image}
                 initialQuantity={it.qty}
                 onDelete={(id) => {

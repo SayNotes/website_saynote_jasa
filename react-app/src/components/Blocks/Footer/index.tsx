@@ -21,7 +21,7 @@ const Footer: React.FC = () => {
             />
             <p className="text-sm text-zinc-400 max-w-md leading-relaxed">
               Jasa joki 100% manual, aman, & transparan untuk Honkai Star Rail,
-              Genshin Impact, dan Arknights: Endfield.
+              Genshin Impact, Wuthering Waves, dan Arknights: Endfield.
             </p>
             <div className="flex items-center gap-4 pt-1 text-xs text-zinc-400">
               <button
