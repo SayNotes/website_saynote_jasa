@@ -219,19 +219,17 @@ const DashboardLayout: React.FC = () => {
     "Semua" | "Pending" | "Approved"
   >("Semua");
 
-  // Modal Kelola Order Joki (Status, Assign Penjoki, Progres 0-100%, Catatan, Bukti Screenshot)
+  // Modal Kelola Order Joki (Status, Assign Penjoki, Catatan, Bukti Screenshot)
   const [managingOrder, setManagingOrder] = useState<StoreOrder | null>(null);
   const [orderEditForm, setOrderEditForm] = useState<{
     status: OrderStatus;
     workerId: string;
-    progress: number;
     progressNote: string;
     deadline: string;
     proofImages: string[];
   }>({
     status: "Queued",
     workerId: "",
-    progress: 0,
     progressNote: "",
     deadline: "",
     proofImages: [],
@@ -360,7 +358,6 @@ const DashboardLayout: React.FC = () => {
     setOrderEditForm({
       status: order.status,
       workerId: order.workerId ? String(order.workerId) : "",
-      progress: order.progress ?? 0,
       progressNote: order.progressNote || "",
       deadline: order.deadline || "",
       proofImages: order.proofImages ? [...order.proofImages] : [],
@@ -397,13 +394,6 @@ const DashboardLayout: React.FC = () => {
       ? Math.round((managingOrder.amount * rate) / 100)
       : undefined;
 
-    const finalProgress =
-      orderEditForm.status === "Completed"
-        ? 100
-        : orderEditForm.status === "WaitingPayment"
-        ? 0
-        : orderEditForm.progress;
-
     dispatch(
       updateOrderDetails({
         id: managingOrder.id,
@@ -412,7 +402,6 @@ const DashboardLayout: React.FC = () => {
           workerId: assignedWorker?.id,
           workerName: assignedWorker?.name,
           workerCommission: computedCommission,
-          progress: finalProgress,
           progressNote: orderEditForm.progressNote.trim() || undefined,
           deadline: orderEditForm.deadline.trim() || undefined,
           proofImages: orderEditForm.proofImages,
@@ -421,7 +410,7 @@ const DashboardLayout: React.FC = () => {
     );
     dispatch(
       pushToast({
-        message: `Progres order ${managingOrder.id} diperbarui (${finalProgress}%)`,
+        message: `Order ${managingOrder.id} diperbarui (${STATUS_LABEL[orderEditForm.status]})`,
         type: "success",
       })
     );
@@ -797,12 +786,12 @@ const DashboardLayout: React.FC = () => {
   // --- Export CSV Operasional Joki ---
   const handleExportCSV = () => {
     const headers = [
-      "ID,Customer,UID,Server,Game,Layanan,LoginMethod,SafeHours,Penjoki,Progress,Status,Amount,KomisiWorker,ProfitToko,Date",
+      "ID,Customer,UID,Server,Game,Layanan,LoginMethod,SafeHours,Penjoki,Status,Amount,KomisiWorker,ProfitToko,Date",
     ];
     const rows = filteredOrders.map((o) => {
       const fee = o.workerCommission ?? 0;
       const profit = o.amount - fee;
-      return `"${o.id}","${o.customer}","${o.uid}","${o.server}","${o.game}","${o.item}","${o.loginMethod || "-"}","${o.safePlayHours || "-"}","${o.workerName || "Belum"}",${o.progress ?? 0}%,"${STATUS_LABEL[o.status]}",${o.amount},${fee},${profit},"${o.date}"`;
+      return `"${o.id}","${o.customer}","${o.uid}","${o.server}","${o.game}","${o.item}","${o.loginMethod || "-"}","${o.safePlayHours || "-"}","${o.workerName || "Belum"}","${STATUS_LABEL[o.status]}",${o.amount},${fee},${profit},"${o.date}"`;
     });
     const blob = new Blob([headers.concat(rows).join("\n")], {
       type: "text/csv;charset=utf-8;",
@@ -1038,7 +1027,7 @@ const DashboardLayout: React.FC = () => {
                       Antrian & Pengerjaan Joki Terbaru
                     </h2>
                     <p className="text-xs text-zinc-400">
-                      Klik Kelola untuk assign penjoki, update progres 0–100%, atau upload bukti screenshot
+                      Klik Kelola untuk assign penjoki, ubah status tahap, update catatan harian, atau upload bukti screenshot
                     </p>
                   </div>
                   <button
@@ -1057,70 +1046,60 @@ const DashboardLayout: React.FC = () => {
                         <th className="py-3 px-2">Invoice</th>
                         <th className="py-3 px-2">Pelanggan & Layanan</th>
                         <th className="py-3 px-2">Penjoki</th>
-                        <th className="py-3 px-2">Progres</th>
+                        <th className="py-3 px-2">Bukti & Target</th>
                         <th className="py-3 px-2">Status</th>
                         <th className="py-3 px-2 text-right">Aksi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-800/60">
-                      {orders.slice(0, 5).map((ord) => {
-                        const pct = Math.max(0, Math.min(100, ord.progress ?? 0));
-                        return (
-                          <tr
-                            key={ord.id}
-                            className="hover:bg-zinc-900/50 transition-colors"
-                          >
-                            <td className="py-3 px-2 font-poppins-semi text-orange-400 tabular-nums">
-                              {ord.id}
-                            </td>
-                            <td className="py-3 px-2">
-                              <p className="font-poppins-medium text-zinc-100">
-                                {ord.customer} — {ord.item}
-                              </p>
-                              <p className="text-xs text-zinc-500">
-                                {ord.game} / UID {ord.uid} ({ord.server})
-                              </p>
-                            </td>
-                            <td className="py-3 px-2 text-xs text-zinc-300">
-                              {ord.workerName || (
-                                <span className="text-zinc-500 italic">
-                                  Belum ditugaskan
-                                </span>
-                              )}
-                            </td>
-                            <td className="py-3 px-2 min-w-[120px]">
-                              <div className="flex items-center gap-2">
-                                <div className="flex-1 h-1.5 rounded-full bg-zinc-900 overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full ${
-                                      ord.status === "Completed"
-                                        ? "bg-emerald-400"
-                                        : "bg-sky-400"
-                                    }`}
-                                    style={{ width: `${pct}%` }}
-                                  />
-                                </div>
-                                <span className="text-xs text-zinc-300 tabular-nums w-8 text-right">
-                                  {pct}%
-                                </span>
-                              </div>
-                            </td>
-                            <td className="py-3 px-2">
-                              {renderStatusPill(ord.status)}
-                            </td>
-                            <td className="py-3 px-2 text-right">
-                              <button
-                                type="button"
-                                onClick={() => openManageOrderModal(ord)}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-200 text-xs font-poppins-medium transition-colors"
-                              >
-                                <SlidersHorizontal className="w-3.5 h-3.5" />
-                                <span>Kelola</span>
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
+                      {orders.slice(0, 5).map((ord) => (
+                        <tr
+                          key={ord.id}
+                          className="hover:bg-zinc-900/50 transition-colors"
+                        >
+                          <td className="py-3 px-2 font-poppins-semi text-orange-400 tabular-nums">
+                            {ord.id}
+                          </td>
+                          <td className="py-3 px-2">
+                            <p className="font-poppins-medium text-zinc-100">
+                              {ord.customer} — {ord.item}
+                            </p>
+                            <p className="text-xs text-zinc-500">
+                              {ord.game} / UID {ord.uid} ({ord.server})
+                            </p>
+                          </td>
+                          <td className="py-3 px-2 text-xs text-zinc-300">
+                            {ord.workerName || (
+                              <span className="text-zinc-500 italic">
+                                Belum ditugaskan
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-2 text-xs text-zinc-400">
+                            <p className="text-zinc-200">
+                              {ord.deadline || "Sesuai estimasi"}
+                            </p>
+                            <p className="text-[11px] text-zinc-500">
+                              {ord.proofImages?.length
+                                ? `${ord.proofImages.length} bukti terlampir`
+                                : "Belum ada bukti"}
+                            </p>
+                          </td>
+                          <td className="py-3 px-2">
+                            {renderStatusPill(ord.status)}
+                          </td>
+                          <td className="py-3 px-2 text-right">
+                            <button
+                              type="button"
+                              onClick={() => openManageOrderModal(ord)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-200 text-xs font-poppins-medium transition-colors"
+                            >
+                              <SlidersHorizontal className="w-3.5 h-3.5" />
+                              <span>Kelola</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -1137,7 +1116,7 @@ const DashboardLayout: React.FC = () => {
                     Order & Antrian Joki ({filteredOrders.length})
                   </h2>
                   <p className="text-xs text-zinc-400">
-                    Kelola tahapan pengerjaan, assign penjoki, progres 0–100%, catatan harian, dan bukti screenshot
+                    Kelola tahapan pengerjaan, assign penjoki, catatan harian, dan bukti screenshot
                   </p>
                 </div>
 
@@ -1187,115 +1166,96 @@ const DashboardLayout: React.FC = () => {
                       <th className="py-3 px-2">Pelanggan & Login</th>
                       <th className="py-3 px-2">Layanan Joki</th>
                       <th className="py-3 px-2">Penjoki</th>
-                      <th className="py-3 px-2">Progres</th>
+                      <th className="py-3 px-2">Target & Bukti</th>
                       <th className="py-3 px-2">Nominal</th>
                       <th className="py-3 px-2">Status</th>
                       <th className="py-3 px-2 text-right">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-800/60">
-                    {filteredOrders.map((ord) => {
-                      const pct = Math.max(0, Math.min(100, ord.progress ?? 0));
-                      return (
-                        <tr
-                          key={ord.id}
-                          className="hover:bg-zinc-900/50 transition-colors"
-                        >
-                          <td className="py-3.5 px-2">
-                            <p className="font-poppins-semi text-orange-400 tabular-nums">
-                              {ord.id}
+                    {filteredOrders.map((ord) => (
+                      <tr
+                        key={ord.id}
+                        className="hover:bg-zinc-900/50 transition-colors"
+                      >
+                        <td className="py-3.5 px-2">
+                          <p className="font-poppins-semi text-orange-400 tabular-nums">
+                            {ord.id}
+                          </p>
+                          <p className="text-xs text-zinc-500">{ord.date}</p>
+                        </td>
+                        <td className="py-3.5 px-2">
+                          <p className="font-poppins-medium text-zinc-100">
+                            {ord.customer}
+                          </p>
+                          <p className="text-xs text-zinc-400 tabular-nums">
+                            UID {ord.uid} ({ord.server})
+                          </p>
+                          {ord.loginMethod && (
+                            <p className="text-[11px] text-zinc-500">
+                              {ord.loginMethod} / {ord.safePlayHours || "Bebas"}
                             </p>
-                            <p className="text-xs text-zinc-500">{ord.date}</p>
-                          </td>
-                          <td className="py-3.5 px-2">
-                            <p className="font-poppins-medium text-zinc-100">
-                              {ord.customer}
-                            </p>
-                            <p className="text-xs text-zinc-400 tabular-nums">
-                              UID {ord.uid} ({ord.server})
-                            </p>
-                            {ord.loginMethod && (
-                              <p className="text-[11px] text-zinc-500">
-                                {ord.loginMethod} / {ord.safePlayHours || "Bebas"}
+                          )}
+                        </td>
+                        <td className="py-3.5 px-2">
+                          <p className="text-zinc-100 font-poppins-medium">
+                            {ord.item}
+                          </p>
+                          <span
+                            className={`inline-block mt-1 text-[11px] px-2 py-0.5 rounded border ${
+                              GAME_BADGE_CLASS[ord.game] ||
+                              "bg-zinc-900 border-zinc-800 text-zinc-300"
+                            }`}
+                          >
+                            {ord.game}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-2 text-xs">
+                          {ord.workerName ? (
+                            <div>
+                              <p className="text-zinc-100 font-poppins-medium">
+                                {ord.workerName}
                               </p>
-                            )}
-                          </td>
-                          <td className="py-3.5 px-2">
-                            <p className="text-zinc-100 font-poppins-medium">
-                              {ord.item}
-                            </p>
-                            <span
-                              className={`inline-block mt-1 text-[11px] px-2 py-0.5 rounded border ${
-                                GAME_BADGE_CLASS[ord.game] ||
-                                "bg-zinc-900 border-zinc-800 text-zinc-300"
-                              }`}
-                            >
-                              {ord.game}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-2 text-xs">
-                            {ord.workerName ? (
-                              <div>
-                                <p className="text-zinc-100 font-poppins-medium">
-                                  {ord.workerName}
+                              {typeof ord.workerCommission === "number" && (
+                                <p className="text-[11px] text-zinc-500 tabular-nums">
+                                  Fee: {formatIDR(ord.workerCommission)}
                                 </p>
-                                {typeof ord.workerCommission === "number" && (
-                                  <p className="text-[11px] text-zinc-500 tabular-nums">
-                                    Fee: {formatIDR(ord.workerCommission)}
-                                  </p>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-zinc-500 italic">
-                                Belum di-assign
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3.5 px-2 min-w-[130px]">
-                            <div className="space-y-1">
-                              <div className="flex items-center justify-between text-xs">
-                                <span className="text-zinc-400">
-                                  {ord.proofImages?.length
-                                    ? `${ord.proofImages.length} bukti`
-                                    : "Belum ada bukti"}
-                                </span>
-                                <span className="font-poppins-semi text-zinc-100 tabular-nums">
-                                  {pct}%
-                                </span>
-                              </div>
-                              <div className="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
-                                <div
-                                  className={`h-full rounded-full ${
-                                    ord.status === "Completed"
-                                      ? "bg-emerald-400"
-                                      : ord.status === "Cancelled"
-                                      ? "bg-rose-500"
-                                      : "bg-sky-400"
-                                  }`}
-                                  style={{ width: `${pct}%` }}
-                                />
-                              </div>
+                              )}
                             </div>
-                          </td>
-                          <td className="py-3.5 px-2 font-poppins-semi text-zinc-100 tabular-nums whitespace-nowrap">
-                            {formatIDR(ord.amount)}
-                          </td>
-                          <td className="py-3.5 px-2">
-                            {renderStatusPill(ord.status)}
-                          </td>
-                          <td className="py-3.5 px-2 text-right">
-                            <button
-                              type="button"
-                              onClick={() => openManageOrderModal(ord)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-poppins-semi transition-colors"
-                            >
-                              <SlidersHorizontal className="w-3.5 h-3.5" />
-                              <span>Kelola Joki</span>
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
+                          ) : (
+                            <span className="text-zinc-500 italic">
+                              Belum di-assign
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-2 text-xs">
+                          <p className="text-zinc-200">
+                            {ord.deadline || "Sesuai estimasi"}
+                          </p>
+                          <p className="text-[11px] text-zinc-500">
+                            {ord.proofImages?.length
+                              ? `${ord.proofImages.length} bukti screenshot`
+                              : "Belum ada bukti"}
+                          </p>
+                        </td>
+                        <td className="py-3.5 px-2 font-poppins-semi text-zinc-100 tabular-nums whitespace-nowrap">
+                          {formatIDR(ord.amount)}
+                        </td>
+                        <td className="py-3.5 px-2">
+                          {renderStatusPill(ord.status)}
+                        </td>
+                        <td className="py-3.5 px-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => openManageOrderModal(ord)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-poppins-semi transition-colors"
+                          >
+                            <SlidersHorizontal className="w-3.5 h-3.5" />
+                            <span>Kelola Joki</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -2236,7 +2196,7 @@ const DashboardLayout: React.FC = () => {
         </main>
       </div>
 
-      {/* MODAL KELOLA ORDER JOKI (Status, Penjoki, Progres 0-100%, Catatan, Bukti Screenshot) */}
+      {/* MODAL KELOLA ORDER JOKI (Status, Penjoki, Catatan, Bukti Screenshot) */}
       {managingOrder && (
         <div
           className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
@@ -2307,12 +2267,6 @@ const DashboardLayout: React.FC = () => {
                       setOrderEditForm((prev) => ({
                         ...prev,
                         status: next,
-                        progress:
-                          next === "Completed"
-                            ? 100
-                            : next === "WaitingPayment"
-                            ? 0
-                            : prev.progress,
                       }));
                     }}
                     className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
@@ -2373,50 +2327,6 @@ const DashboardLayout: React.FC = () => {
                   <p className="font-poppins-semi text-emerald-400 tabular-nums mt-0.5">
                     {formatIDR(modalPreviewProfit)}
                   </p>
-                </div>
-              </div>
-
-              {/* Progress Bar Slider */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <label className="text-zinc-300 font-poppins-medium">
-                    Progres Pengerjaan
-                  </label>
-                  <span className="font-poppins-semi text-white tabular-nums">
-                    {orderEditForm.progress}%
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={5}
-                  value={orderEditForm.progress}
-                  onChange={(e) =>
-                    setOrderEditForm({
-                      ...orderEditForm,
-                      progress: Number(e.target.value),
-                    })
-                  }
-                  className="w-full accent-zinc-100"
-                />
-                <div className="flex items-center gap-1.5">
-                  {[0, 25, 50, 75, 100].map((val) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() =>
-                        setOrderEditForm({ ...orderEditForm, progress: val })
-                      }
-                      className={`px-2 py-0.5 rounded text-xs border tabular-nums ${
-                        orderEditForm.progress === val
-                          ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
-                          : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"
-                      }`}
-                    >
-                      {val}%
-                    </button>
-                  ))}
                 </div>
               </div>
 

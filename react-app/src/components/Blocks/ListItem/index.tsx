@@ -179,11 +179,11 @@ const ListItem: React.FC = () => {
               <span>Buka WhatsApp Admin</span>
             </a>
             <Link
-              href="/profil"
+              href={`/cek-order?id=${encodeURIComponent(completedOrder.order.id)}`}
               className="ui-btn-secondary h-10 px-4 text-sm gap-2"
             >
               <UserCircle className="w-4 h-4" />
-              <span>Lihat Profil</span>
+              <span>Lacak Pesanan</span>
             </Link>
           </div>
         </div>

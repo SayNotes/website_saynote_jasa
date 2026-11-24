@@ -320,9 +320,17 @@ const ProfilePage: React.FC = () => {
                 ) : (
                   <div className="divide-y divide-zinc-800">
                     {personalOrders.map((o) => {
-                      const pct = Math.max(0, Math.min(100, o.progress ?? 0));
                       const hasProofs = Boolean(
                         o.proofImages && o.proofImages.length > 0
+                      );
+                      const stages: Array<{ key: OrderStatus; label: string }> = [
+                        { key: "WaitingPayment", label: "Bayar" },
+                        { key: "Queued", label: "Antrian" },
+                        { key: "InProgress", label: "Dikerjakan" },
+                        { key: "Completed", label: "Selesai" },
+                      ];
+                      const currentIdx = stages.findIndex(
+                        (s) => s.key === o.status
                       );
 
                       return (
@@ -356,29 +364,29 @@ const ProfilePage: React.FC = () => {
                             </div>
                           </div>
 
-                          {/* Progress Bar Pengerjaan */}
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="text-zinc-400">
-                                Progres Pengerjaan
-                              </span>
-                              <span className="font-poppins-semi text-zinc-100 tabular-nums">
-                                {pct}%
-                              </span>
+                          {/* Tahap Pengerjaan (Tanpa Persentase) */}
+                          {o.status !== "Cancelled" && (
+                            <div className="grid grid-cols-4 gap-2">
+                              {stages.map((st, idx) => {
+                                const isDone = currentIdx >= idx;
+                                const isCurrent = currentIdx === idx;
+                                return (
+                                  <div
+                                    key={st.key}
+                                    className={`px-2.5 py-2 rounded-md border text-center text-xs font-poppins-medium transition-colors ${
+                                      isCurrent
+                                        ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
+                                        : isDone
+                                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                                        : "bg-zinc-950 border-zinc-800/80 text-zinc-500"
+                                    }`}
+                                  >
+                                    {st.label}
+                                  </div>
+                                );
+                              })}
                             </div>
-                            <div className="w-full h-2 rounded-full bg-zinc-900 border border-zinc-800 overflow-hidden">
-                              <div
-                                className={`h-full rounded-full transition-all duration-300 ${
-                                  o.status === "Completed"
-                                    ? "bg-emerald-400"
-                                    : o.status === "Cancelled"
-                                    ? "bg-rose-500"
-                                    : "bg-sky-400"
-                                }`}
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
+                          )}
 
                           {o.progressNote && (
                             <p className="text-xs text-zinc-300 bg-zinc-950 border border-zinc-800/80 rounded-md px-3.5 py-2.5 leading-relaxed">

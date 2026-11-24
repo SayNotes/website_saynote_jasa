@@ -111,7 +111,6 @@ export interface StoreOrder {
   workerId?: number;
   workerName?: string;
   workerCommission?: number;
-  progress?: number; // 0 - 100
   progressNote?: string;
   deadline?: string;
   proofImages?: string[];
@@ -344,7 +343,6 @@ export const defaultOrders: StoreOrder[] = [
     workerId: 1,
     workerName: "Raka Pratama",
     workerCommission: 153300,
-    progress: 65,
     progressNote: "MoC 12 clear 36★, Daily hari ke-18 lancar.",
     deadline: "Hari ke-18 / 30",
     proofImages: ["/images/banner-hsr.jpg"],
@@ -369,8 +367,7 @@ export const defaultOrders: StoreOrder[] = [
     workerId: 3,
     workerName: "Fajar Endmin",
     workerCommission: 98183,
-    progress: 40,
-    progressNote: "Zona 1 & 2 sudah 100%, lanjut pasang Zipline Zona 3.",
+    progressNote: "Zona 1 & 2 sudah beres, lanjut pasang Zipline Zona 3.",
     deadline: "Est. 2 Hari",
     proofImages: ["/images/banner-endfield.jpg"],
   },
@@ -394,8 +391,7 @@ export const defaultOrders: StoreOrder[] = [
     workerId: 2,
     workerName: "Nadia Kusuma",
     workerCommission: 123358,
-    progress: 100,
-    progressNote: "Eksplorasi Natlan 100% selesai + semua Pyroculus terkumpul.",
+    progressNote: "Eksplorasi Natlan selesai bersih + semua Pyroculus terkumpul.",
     deadline: "Selesai",
     proofImages: ["/images/banner-genshin.jpg"],
   },
@@ -419,7 +415,6 @@ export const defaultOrders: StoreOrder[] = [
     workerId: 3,
     workerName: "Fajar Endmin",
     workerCommission: 110381,
-    progress: 10,
     progressNote: "Masuk antrian, mulai login malam ini pukul 23:00 WIB.",
     deadline: "Est. 30 Hari",
     proofImages: [],
@@ -441,7 +436,6 @@ export const defaultOrders: StoreOrder[] = [
     loginMethod: "QR Code Login",
     safePlayHours: "19:00 – 22:00 WIB",
     requestNotes: "Clear MoC 12 saja pakai tim Firefly & Acheron.",
-    progress: 0,
     progressNote: "Menunggu konfirmasi pembayaran via WhatsApp.",
     deadline: "Est. 3 Jam",
     proofImages: [],
@@ -466,7 +460,6 @@ export const defaultOrders: StoreOrder[] = [
     workerId: 2,
     workerName: "Nadia Kusuma",
     workerCommission: 32130,
-    progress: 100,
     progressNote: "Spiral Abyss Floor 9–12 selesai 36★ bersih dalam 40 menit.",
     deadline: "Selesai",
     proofImages: ["/images/banner-genshin.jpg"],
@@ -720,11 +713,6 @@ const catalogSlice = createSlice({
       const target = state.orders.find((o) => o.id === action.payload.id);
       if (target) {
         target.status = action.payload.status;
-        if (action.payload.status === "Completed") {
-          target.progress = 100;
-        } else if (action.payload.status === "WaitingPayment") {
-          target.progress = 0;
-        }
       }
     },
     updateOrderDetails: (

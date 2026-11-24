@@ -91,6 +91,9 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             <Link href="/home" className="hover:text-zinc-100 transition-colors">
               Katalog
             </Link>
+            <Link href="/cek-order" className="hover:text-zinc-100 transition-colors">
+              Cek Order
+            </Link>
             <Link href="/riwayat" className="hover:text-zinc-100 transition-colors">
               Live Pembelian
             </Link>
@@ -179,6 +182,13 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             className="block px-3 py-2.5 rounded-md text-zinc-200 hover:bg-zinc-900"
           >
             Katalog Toko
+          </Link>
+          <Link
+            href="/cek-order"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="block px-3 py-2.5 rounded-md text-zinc-200 hover:bg-zinc-900"
+          >
+            Cek Order
           </Link>
           <Link
             href="/riwayat"

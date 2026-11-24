@@ -257,7 +257,6 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       loginMethod,
       safePlayHours,
       requestNotes: requestNotes.trim() || undefined,
-      progress: 0,
       progressNote: "Menunggu konfirmasi pembayaran & koordinasi login via WhatsApp.",
       deadline: "Menunggu jadwal",
       proofImages: [],

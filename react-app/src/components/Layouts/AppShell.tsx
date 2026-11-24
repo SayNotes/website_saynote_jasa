@@ -14,6 +14,7 @@ import RegisterPage from "@/components/pages/RegisterPage";
 import DashboardPage from "@/components/pages/DashboardPage";
 import TestimoniPage from "@/components/pages/TestimoniPage";
 import RiwayatPage from "@/components/pages/RiwayatPage";
+import CekOrderPage from "@/components/pages/CekOrderPage";
 import ProfilePage from "@/components/pages/ProfilePage";
 import CategoryPage from "@/components/pages/CategoryPage";
 import FloatingWhatsApp from "@/components/Elements/FloatingWhatsApp";
@@ -97,6 +98,8 @@ function ActiveView() {
         return <TestimoniPage />;
       case "riwayat":
         return <RiwayatPage />;
+      case "cek-order":
+        return <CekOrderPage />;
       case "profil":
         return <ProfilePage />;
       case "kategori":

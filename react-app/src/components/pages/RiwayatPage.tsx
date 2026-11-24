@@ -42,7 +42,7 @@ const GAME_META: Record<
   },
 };
 
-const renderStatusPill = (status: OrderStatus, progress?: number) => {
+const renderStatusPill = (status: OrderStatus) => {
   if (status === "Completed") {
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 text-xs font-poppins-medium">
@@ -53,9 +53,9 @@ const renderStatusPill = (status: OrderStatus, progress?: number) => {
   }
   if (status === "InProgress") {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-sky-500/10 border-sky-500/30 text-sky-400 text-xs font-poppins-medium tabular-nums">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-sky-500/10 border-sky-500/30 text-sky-400 text-xs font-poppins-medium">
         <PlayCircle className="w-3.5 h-3.5" weight="fill" />
-        <span>Dikerjakan {typeof progress === "number" ? `${progress}%` : ""}</span>
+        <span>Dikerjakan</span>
       </span>
     );
   }
@@ -272,7 +272,7 @@ const RiwayatPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-3 pl-[54px] sm:pl-0 flex-shrink-0">
-                    {renderStatusPill(trx.status, trx.progress)}
+                    {renderStatusPill(trx.status)}
 
                     <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400 tabular-nums whitespace-nowrap">
                       <Clock className="w-3.5 h-3.5 text-zinc-500" />

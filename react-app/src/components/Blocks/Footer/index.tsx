@@ -48,6 +48,9 @@ const Footer: React.FC = () => {
             <Link href="/cart" className="hover:text-zinc-100 transition-colors">
               Keranjang
             </Link>
+            <Link href="/cek-order" className="hover:text-zinc-100 transition-colors">
+              Cek Order
+            </Link>
             <Link href="/riwayat" className="hover:text-zinc-100 transition-colors">
               Live Pembelian
             </Link>

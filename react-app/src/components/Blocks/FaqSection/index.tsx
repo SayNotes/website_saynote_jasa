@@ -21,8 +21,8 @@ const steps = [
   },
   {
     num: "04",
-    title: "Pantau progres & bukti screenshot",
-    desc: "Cek persentase pengerjaan, catatan harian penjoki, dan screenshot before–after langsung di halaman Profil.",
+    title: "Pantau status & bukti screenshot",
+    desc: "Lacak tahap pengerjaan, catatan harian penjoki, dan screenshot before–after lewat halaman Cek Order atau Profil.",
   },
 ];
 
@@ -40,8 +40,8 @@ const faqs = [
     a: "Kamu cukup cantumkan Jam Aman Login saat checkout (misal 22.00–07.00 WIB). Penjoki hanya login di jam tersebut dan akan konfirmasi sebelum masuk agar tidak tabrakan.",
   },
   {
-    q: "Di mana saya bisa melihat progres dan bukti pengerjaan joki?",
-    a: "Setelah login ke akun SAYNOTE, buka halaman Profil. Setiap pesanan joki menampilkan status antrian, progress bar 0–100%, nama penjoki, catatan progres, dan screenshot hasil pengerjaan.",
+    q: "Di mana saya bisa melihat status dan bukti pengerjaan joki?",
+    a: "Kamu bisa langsung membuka menu Cek Order (tanpa login, cukup masukkan kode Invoice JOK-xxxx atau UID) atau halaman Profil untuk melihat tahap pengerjaan, nama penjoki, catatan update, dan bukti screenshot.",
   },
 ];
 

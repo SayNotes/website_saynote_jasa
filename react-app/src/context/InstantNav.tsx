@@ -16,6 +16,7 @@ export type AppView =
   | "dashboard"
   | "testimoni"
   | "riwayat"
+  | "cek-order"
   | "profil"
   | "kategori";
 
@@ -41,6 +42,7 @@ function pathToView(pathname: string): AppView {
   if (clean === "/dashboard") return "dashboard";
   if (clean === "/testimoni") return "testimoni";
   if (clean === "/riwayat") return "riwayat";
+  if (clean === "/cek-order") return "cek-order";
   if (clean === "/profil") return "profil";
   if (clean === "/kategori") return "kategori";
   return "home";
