@@ -50,13 +50,13 @@ const ListOption: React.FC = () => {
       icon: `/images/${pic4}`,
       subtitle: "Solaris-3 World",
       tag: "Action RPG",
-      // Base warna ikon WuWa: Abyssal Teal-Obsidian ke Luminous Cyan-Turquoise + Silver-Gold
+      // Base warna ikon resmi Yangyang: Midnight Obsidian-Slate ke Sapphire Blue & Cool Silver Mist
       activeClass:
-        "border-teal-400/55 text-white shadow-[0_6px_20px_rgba(45,212,191,0.22)]",
+        "border-sky-400/55 text-white shadow-[0_6px_20px_rgba(56,189,248,0.22)]",
       baseGradient:
-        "linear-gradient(115deg, #071114 0%, #0d232a 38%, #134e5e 60%, #0e7490 78%, #2dd4bf 91%, #ccfbf1 100%)",
+        "linear-gradient(115deg, #0b0e14 0%, #151e30 38%, #1f3564 60%, #2f559e 78%, #7aa7e8 91%, #e2ecfb 100%)",
       glowGradient:
-        "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(204, 251, 241, 0.85) 0%, rgba(45, 212, 191, 0.52) 38%, transparent 72%), radial-gradient(ellipse 46% 90% at 74% 0%, rgba(251, 191, 36, 0.24) 0%, transparent 62%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(14, 116, 144, 0.36) 0%, transparent 65%)",
+        "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(226, 236, 251, 0.88) 0%, rgba(122, 167, 232, 0.50) 38%, transparent 72%), radial-gradient(ellipse 46% 90% at 74% 0%, rgba(56, 189, 248, 0.32) 0%, transparent 62%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(30, 58, 138, 0.36) 0%, transparent 65%)",
     },
     {
       name: "Genshin Impact",

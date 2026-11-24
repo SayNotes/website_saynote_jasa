@@ -229,7 +229,7 @@ const Product: React.FC<ProductProps> = ({
           name: `${children} — ${activeSingleVariant.label}`,
           game,
           price: activeSingleVariant.price,
-          image,
+          image: activeSingleVariant.image || image,
           qty: safeQty,
           unitLabel: uLabel,
         })
@@ -263,7 +263,7 @@ const Product: React.FC<ProductProps> = ({
           name: `${children} — ${v.label}`,
           game,
           price: v.price,
-          image,
+          image: v.image || image,
           qty: 1,
         })
       );
@@ -422,11 +422,17 @@ const Product: React.FC<ProductProps> = ({
             {/* Header Modal */}
             <div className="flex items-start justify-between gap-3 border-b border-zinc-800 p-5 flex-none">
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-14 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
+                <div className="w-14 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 flex items-center justify-center">
                   <img
-                    src={image || "/images/image.png"}
+                    src={(isPerUnit && activeSingleVariant?.image) || image || "/images/image.png"}
                     alt={children}
-                    className="w-full h-full object-cover"
+                    className={`w-full h-full ${
+                      ((isPerUnit && activeSingleVariant?.image) || image || "").includes(
+                        "/images/materials/"
+                      )
+                        ? "object-contain p-1.5"
+                        : "object-cover"
+                    }`}
                   />
                 </div>
                 <div className="min-w-0">
@@ -475,7 +481,7 @@ const Product: React.FC<ProductProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-poppins-medium uppercase tracking-wider text-zinc-400">
                       {isPerUnit
-                        ? "1. Pilih Region / Tarif Per Satuan"
+                        ? `1. Pilih Material / Item (${variants.length} tersedia)`
                         : allowMultiSelect
                         ? `Pilih Paket (${selectedVariants.length} dipilih — bisa lebih dari 1)`
                         : "Pilih Paket Layanan"}
@@ -524,7 +530,11 @@ const Product: React.FC<ProductProps> = ({
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2.5">
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div
+                              className={`flex items-center gap-2.5 min-w-0 ${
+                                isPerUnit && v.image ? "flex-col text-center w-full gap-1.5" : ""
+                              }`}
+                            >
                               {!isPerUnit && (
                                 <span
                                   className={`w-4 h-4 flex items-center justify-center flex-shrink-0 border ${
@@ -540,8 +550,26 @@ const Product: React.FC<ProductProps> = ({
                                   )}
                                 </span>
                               )}
+                              {v.image && (
+                                <div
+                                  className={`rounded-md bg-zinc-900/90 border border-zinc-800 flex items-center justify-center overflow-hidden flex-shrink-0 ${
+                                    isPerUnit ? "w-12 h-12 p-1" : "w-9 h-9 p-0.5"
+                                  }`}
+                                >
+                                  <img
+                                    src={v.image}
+                                    alt={v.label}
+                                    className="w-full h-full object-contain"
+                                    loading="lazy"
+                                  />
+                                </div>
+                              )}
                               <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 flex-wrap">
+                                <div
+                                  className={`flex items-center gap-1.5 flex-wrap ${
+                                    isPerUnit && v.image ? "justify-center" : ""
+                                  }`}
+                                >
                                   <span className="text-xs sm:text-sm font-poppins-medium leading-snug">
                                     {v.label}
                                   </span>
@@ -552,7 +580,7 @@ const Product: React.FC<ProductProps> = ({
                                   )}
                                 </div>
                                 {isPerUnit && (
-                                  <p className="text-xs font-poppins-semi text-zinc-100 tabular-nums mt-0.5">
+                                  <p className="text-[11px] font-poppins-semi text-zinc-300 tabular-nums mt-0.5">
                                     {formatIDR(v.price)} / {uLabel}
                                   </p>
                                 )}

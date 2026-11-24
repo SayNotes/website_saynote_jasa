@@ -205,10 +205,15 @@ const DashboardLayout: React.FC = () => {
   const coupons = useAppSelector((s) => s.catalog.coupons);
   const testimonials = useAppSelector((s) => s.catalog.testimonials);
 
+  const [mounted, setMounted] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
   const [users, setUsers] = useState<DashboardUser[]>(initialUsers);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Sinkronisasi otomatis user yang baru mendaftar lewat /register ke tabel Pelanggan
   useEffect(() => {
@@ -698,6 +703,7 @@ const DashboardLayout: React.FC = () => {
                   ? Number(v.maxPrice)
                   : undefined,
               badge: v.badge?.trim() || undefined,
+              image: v.image?.trim() || undefined,
               description: v.description?.trim() || undefined,
               unitLabel:
                 productForm.pricingMode === "per_unit"
@@ -1122,6 +1128,14 @@ const DashboardLayout: React.FC = () => {
   const modalPreviewProfit = managingOrder
     ? Math.max(0, managingOrder.amount - modalPreviewCommission)
     : 0;
+
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-[#09090b] text-zinc-400 flex items-center justify-center px-4 text-sm">
+        Memuat dashboard...
+      </div>
+    );
+  }
 
   if (!authUser || authUser.role !== "Admin") {
     return (
@@ -3178,28 +3192,48 @@ const DashboardLayout: React.FC = () => {
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-12 gap-2">
+                        <div className="grid grid-cols-12 gap-2 items-center">
+                          <div className="col-span-4 flex items-center gap-1.5">
+                            {v.image && (
+                              <img
+                                src={v.image}
+                                alt={v.label || "Varian"}
+                                className="w-7 h-7 rounded bg-zinc-950 border border-zinc-800 object-contain p-0.5 flex-shrink-0"
+                              />
+                            )}
+                            <input
+                              type="text"
+                              placeholder="URL gambar (ops.)"
+                              value={v.image || ""}
+                              onChange={(e) =>
+                                handleUpdateVariantField(idx, {
+                                  image: e.target.value,
+                                })
+                              }
+                              className="w-full h-7 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
+                            />
+                          </div>
                           <input
                             type="text"
-                            placeholder="Badge opsional (mis. Populer / Hemat)"
+                            placeholder="Badge (ops.)"
                             value={v.badge || ""}
                             onChange={(e) =>
                               handleUpdateVariantField(idx, {
                                 badge: e.target.value,
                               })
                             }
-                            className="col-span-4 h-7 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
+                            className="col-span-3 h-7 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
                           />
                           <input
                             type="text"
-                            placeholder="Catatan / Checklist benefit (opsional, pakai ✔️ / ❌)"
+                            placeholder="Catatan / Checklist benefit (pakai ✔️ / ❌)"
                             value={(v.description || "").replace(/\n/g, " | ")}
                             onChange={(e) =>
                               handleUpdateVariantField(idx, {
                                 description: e.target.value.replace(/\s*\|\s*/g, "\n"),
                               })
                             }
-                            className="col-span-8 h-7 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
+                            className="col-span-5 h-7 px-2 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-200 focus:outline-none focus:border-zinc-500"
                           />
                         </div>
                       </div>

@@ -5,7 +5,7 @@ import { Provider, useDispatch, useSelector } from "react-redux";
 import { configureStore, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { storeProducts, StoreProduct, GameTitle } from "@/data/products";
 
-const SCHEMA_VERSION = "joki-v6";
+const SCHEMA_VERSION = "joki-v7";
 
 export interface CartItemState {
   id: number;
