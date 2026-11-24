@@ -9,6 +9,7 @@ import {
   useAppDispatch,
   useAppSelector,
   resetFilters,
+  defaultGameAvailability,
 } from "@/store/ReduxProvider";
 import { ArrowCounterClockwise as RotateCcw } from "@phosphor-icons/react/dist/ssr";
 
@@ -19,6 +20,9 @@ const PREFERRED_CATEGORY_ORDER = (gameCategoriesMap["Semua"] || []).filter(
 const ListProduct: React.FC = () => {
   const dispatch = useAppDispatch();
   const reduxProducts = useAppSelector((s) => s.catalog.products);
+  const reduxAvailability = useAppSelector(
+    (s) => s.catalog.config.gameAvailability
+  );
   const selectedGame = useAppSelector((s) => s.filter.selectedGame);
   const selectedCategory = useAppSelector((s) => s.filter.selectedCategory);
   const searchQuery = useAppSelector((s) => s.filter.searchQuery);
@@ -30,6 +34,9 @@ const ListProduct: React.FC = () => {
   }, []);
 
   const products = mounted ? reduxProducts : storeProducts;
+  const gameAvailability = mounted
+    ? reduxAvailability || defaultGameAvailability
+    : defaultGameAvailability;
 
   const { groupedByCategory, orderedCategories, totalFiltered } = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase();
@@ -37,6 +44,7 @@ const ListProduct: React.FC = () => {
     let count = 0;
 
     for (const p of products) {
+      if ((gameAvailability[p.game] || "active") === "hidden") continue;
       if (selectedGame !== "Semua" && p.game !== selectedGame) continue;
       if (
         selectedCategory !== "Semua Layanan" &&
@@ -74,7 +82,7 @@ const ListProduct: React.FC = () => {
       orderedCategories: ordered,
       totalFiltered: count,
     };
-  }, [products, selectedGame, selectedCategory, deferredSearch]);
+  }, [products, gameAvailability, selectedGame, selectedCategory, deferredSearch]);
 
   if (totalFiltered === 0) {
     return (
@@ -149,6 +157,9 @@ const ListProduct: React.FC = () => {
                   }
                   hasDetail={product.hasDetail}
                   detailInfo={product.detailInfo}
+                  isUnavailable={
+                    (gameAvailability[product.game] || "active") === "unavailable"
+                  }
                 >
                   {product.name}
                 </Product>

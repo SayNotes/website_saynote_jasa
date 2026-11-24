@@ -36,6 +36,15 @@ export interface ManagedProduct extends StoreProduct {
   stock: number;
 }
 
+export type GameAvailabilityMode = "active" | "unavailable" | "hidden";
+
+export const defaultGameAvailability: Record<GameTitle, GameAvailabilityMode> = {
+  "Wuthering Waves": "active",
+  "Genshin Impact": "active",
+  "Honkai Star Rail": "active",
+  "Arknights: Endfield": "active",
+};
+
 export interface StoreConfigState {
   storeName: string;
   waNumber: string;
@@ -44,6 +53,8 @@ export interface StoreConfigState {
   maintenanceMode: boolean;
   /** Persentase komisi default untuk penjoki/worker (mis. 70%) */
   defaultWorkerCommission: number;
+  /** Status layanan per game: active (buka), unavailable (abu-abu / tutup), hidden (sembunyikan) */
+  gameAvailability?: Record<GameTitle, GameAvailabilityMode>;
 }
 
 export interface BannerSlide {
@@ -197,6 +208,7 @@ export const defaultStoreConfig: StoreConfigState = {
     "Open Slot Joki Patch Terbaru — Rawat Akun, Endgame Clear & Eksplorasi 100% Manual! Gunakan kupon JOKIHEMAT15.",
   maintenanceMode: false,
   defaultWorkerCommission: 70,
+  gameAvailability: { ...defaultGameAvailability },
 };
 
 export const defaultWorkers: JokiWorker[] = [
@@ -659,7 +671,14 @@ const catalogSlice = createSlice({
         state.products = action.payload.products;
       }
       if (action.payload.config) {
-        state.config = { ...defaultStoreConfig, ...action.payload.config };
+        state.config = {
+          ...defaultStoreConfig,
+          ...action.payload.config,
+          gameAvailability: {
+            ...defaultGameAvailability,
+            ...(action.payload.config.gameAvailability || {}),
+          },
+        };
       }
       if (action.payload.banners && action.payload.banners.length > 0) {
         state.banners = action.payload.banners;
@@ -704,7 +723,24 @@ const catalogSlice = createSlice({
       });
     },
     updateStoreConfig: (state, action: PayloadAction<StoreConfigState>) => {
-      state.config = action.payload;
+      state.config = {
+        ...action.payload,
+        gameAvailability: {
+          ...defaultGameAvailability,
+          ...(state.config.gameAvailability || {}),
+          ...(action.payload.gameAvailability || {}),
+        },
+      };
+    },
+    setGameAvailability: (
+      state,
+      action: PayloadAction<{ game: GameTitle; mode: GameAvailabilityMode }>
+    ) => {
+      state.config.gameAvailability = {
+        ...defaultGameAvailability,
+        ...(state.config.gameAvailability || {}),
+        [action.payload.game]: action.payload.mode,
+      };
     },
     // CRUD Banner Carousel
     addBanner: (state, action: PayloadAction<BannerSlide>) => {
@@ -927,6 +963,7 @@ export const {
   deleteProduct,
   decrementProductStocks,
   updateStoreConfig,
+  setGameAvailability,
   addBanner,
   updateBanner,
   deleteBanner,

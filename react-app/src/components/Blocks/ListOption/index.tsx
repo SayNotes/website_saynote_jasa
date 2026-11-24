@@ -13,10 +13,12 @@ import {
   useAppSelector,
   setSelectedGame,
   defaultOrders,
+  defaultGameAvailability,
 } from "@/store/ReduxProvider";
+import type { GameTitle } from "@/data/products";
 
 interface GameOption {
-  name: string;
+  name: GameTitle;
   icon: string;
   subtitle: string;
   tag: string;
@@ -31,11 +33,28 @@ const ListOption: React.FC = () => {
   const dispatch = useAppDispatch();
   const selected = useAppSelector((s) => s.filter.selectedGame);
   const reduxOrders = useAppSelector((s) => s.catalog.orders);
+  const reduxAvailability = useAppSelector(
+    (s) => s.catalog.config.gameAvailability
+  );
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const gameAvailability = mounted
+    ? reduxAvailability || defaultGameAvailability
+    : defaultGameAvailability;
+
+  useEffect(() => {
+    if (
+      mounted &&
+      selected !== "Semua" &&
+      gameAvailability[selected as GameTitle] === "hidden"
+    ) {
+      dispatch(setSelectedGame("Semua"));
+    }
+  }, [mounted, selected, gameAvailability, dispatch]);
 
   const liveOrders = mounted ? reduxOrders : defaultOrders;
   const isAllActive = selected === "Semua";
@@ -123,86 +142,109 @@ const ListOption: React.FC = () => {
         </div>
 
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 font-poppins-regular">
-          {games.map((game, index) => {
-            const isActive = isAllActive || selected === game.name;
-            return (
-              <li key={index} className="w-full">
-                <button
-                  type="button"
-                  onClick={() =>
-                    dispatch(
-                      setSelectedGame(
-                        selected === game.name ? "Semua" : game.name
+          {games
+            .filter((g) => (gameAvailability[g.name] || "active") !== "hidden")
+            .map((game) => {
+              const mode = gameAvailability[game.name] || "active";
+              const isUnavailable = mode === "unavailable";
+              const isActive = !isUnavailable && (isAllActive || selected === game.name);
+              const isSelectedUnavailable = isUnavailable && selected === game.name;
+              return (
+                <li key={game.name} className="w-full">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      dispatch(
+                        setSelectedGame(
+                          selected === game.name ? "Semua" : game.name
+                        )
                       )
-                    )
-                  }
-                  className={`relative overflow-hidden w-full px-2.5 py-2 rounded-md border flex items-center gap-2.5 transition-all duration-200 text-left ${
-                    isActive
-                      ? game.activeClass
-                      : "bg-zinc-950/80 border-zinc-800/80 text-zinc-400 hover:bg-zinc-900/60 hover:border-zinc-700 hover:text-zinc-200"
-                  }`}
-                >
-                  {/* Gradasi Sesuai Base Warna Ikon & Prinsip Harmoni Warna */}
-                  {isActive && (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="block absolute inset-0 pointer-events-none"
-                        style={{ background: game.baseGradient }}
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="block absolute inset-0 pointer-events-none"
-                        style={{ background: game.glowGradient }}
-                      />
-                    </>
-                  )}
-
-                  <AppImage
-                    src={game.icon}
-                    alt={game.name}
-                    width={36}
-                    height={36}
-                    sizes="36px"
-                    className={`relative z-10 h-9 w-9 rounded-md object-cover flex-shrink-0 border ${
-                      isActive
-                        ? "border-white/40 shadow-sm"
-                        : "border-zinc-800 opacity-75"
+                    }
+                    className={`relative overflow-hidden w-full px-2.5 py-2 rounded-md border flex items-center gap-2.5 transition-all duration-200 text-left ${
+                      isUnavailable
+                        ? isSelectedUnavailable
+                          ? "bg-zinc-900/90 border-zinc-600 text-zinc-400"
+                          : "bg-zinc-950/70 border-zinc-800/70 text-zinc-500 hover:border-zinc-700"
+                        : isActive
+                        ? game.activeClass
+                        : "bg-zinc-950/80 border-zinc-800/80 text-zinc-400 hover:bg-zinc-900/60 hover:border-zinc-700 hover:text-zinc-200"
                     }`}
-                  />
-                  <div className="relative z-10 min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-1.5">
-                      <h3
-                        className={`text-[13px] font-poppins-semi truncate leading-snug ${
-                          isActive ? "text-white" : "text-zinc-300"
-                        }`}
-                      >
-                        {game.name}
-                      </h3>
-                      <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-poppins-medium flex-shrink-0 ${
-                          isActive
-                            ? "bg-black/55 backdrop-blur-sm text-white border-white/25"
-                            : "bg-zinc-900/80 text-zinc-400 border-zinc-800"
-                        }`}
-                      >
-                        {game.tag}
-                      </span>
-                    </div>
-                    <p
-                      className={`text-xs truncate leading-snug mt-0.5 ${
-                        isActive
-                          ? "text-zinc-100/90 font-poppins-medium"
-                          : "text-zinc-500"
+                  >
+                    {/* Gradasi Sesuai Base Warna Ikon & Prinsip Harmoni Warna */}
+                    {isActive && (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="block absolute inset-0 pointer-events-none"
+                          style={{ background: game.baseGradient }}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="block absolute inset-0 pointer-events-none"
+                          style={{ background: game.glowGradient }}
+                        />
+                      </>
+                    )}
+
+                    <AppImage
+                      src={game.icon}
+                      alt={game.name}
+                      width={36}
+                      height={36}
+                      sizes="36px"
+                      className={`relative z-10 h-9 w-9 rounded-md object-cover flex-shrink-0 border ${
+                        isUnavailable
+                          ? "border-zinc-800 grayscale opacity-50"
+                          : isActive
+                          ? "border-white/40 shadow-sm"
+                          : "border-zinc-800 opacity-75"
                       }`}
-                    >
-                      {isActive ? "Aktif" : game.subtitle}
-                    </p>
-                  </div>
-                </button>
-              </li>
-            );
-          })}
+                    />
+                    <div className="relative z-10 min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <h3
+                          className={`text-[13px] font-poppins-semi truncate leading-snug ${
+                            isUnavailable
+                              ? "text-zinc-400"
+                              : isActive
+                              ? "text-white"
+                              : "text-zinc-300"
+                          }`}
+                        >
+                          {game.name}
+                        </h3>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded border font-poppins-medium flex-shrink-0 ${
+                            isUnavailable
+                              ? "bg-zinc-900 text-zinc-500 border-zinc-800"
+                              : isActive
+                              ? "bg-black/55 backdrop-blur-sm text-white border-white/25"
+                              : "bg-zinc-900/80 text-zinc-400 border-zinc-800"
+                          }`}
+                        >
+                          {isUnavailable ? "Tutup" : game.tag}
+                        </span>
+                      </div>
+                      <p
+                        className={`text-xs truncate leading-snug mt-0.5 ${
+                          isUnavailable
+                            ? "text-zinc-500"
+                            : isActive
+                            ? "text-zinc-100/90 font-poppins-medium"
+                            : "text-zinc-500"
+                        }`}
+                      >
+                        {isUnavailable
+                          ? "Layanan sedang tutup"
+                          : isActive
+                          ? "Aktif"
+                          : game.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
         </ul>
       </div>
 

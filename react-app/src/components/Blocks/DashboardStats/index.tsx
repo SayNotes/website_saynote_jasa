@@ -23,7 +23,6 @@ interface StatCard {
   value: string | number;
   sub: string;
   icon: Icon;
-  iconColor: string;
 }
 
 const DashboardStats: React.FC<DashboardStatsProps> = ({
@@ -40,57 +39,51 @@ const DashboardStats: React.FC<DashboardStatsProps> = ({
     {
       label: "Antrian & Dikerjakan",
       value: activeOrders,
-      sub: `${inProgressOrders} sedang dikerjakan saat ini`,
+      sub: `${inProgressOrders} sedang dikerjakan`,
       icon: PlayCircle,
-      iconColor: "text-sky-400",
     },
     {
-      label: "Order Joki Selesai",
+      label: "Order Selesai",
       value: completedOrders,
-      sub: `Dari ${totalOrders} total pesanan masuk`,
+      sub: `Dari ${totalOrders} total pesanan`,
       icon: CheckCircle,
-      iconColor: "text-emerald-400",
     },
     {
-      label: "Omzet Kotor (Selesai)",
+      label: "Omzet Kotor",
       value: grossRevenue,
-      sub: `Fee penjoki: ${workerCommissionTotal}`,
+      sub: `Komisi penjoki ${workerCommissionTotal}`,
       icon: Wallet,
-      iconColor: "text-zinc-200",
     },
     {
       label: "Profit Bersih Toko",
       value: netProfit,
       sub: `Margin bersih ~${marginPercent}%`,
       icon: Coins,
-      iconColor: "text-amber-400",
     },
   ];
 
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
       {stats.map((item, i) => {
         const Icon = item.icon;
         return (
           <div
             key={i}
-            className="bg-[#121215] border border-zinc-800/90 hover:border-zinc-700 p-4 sm:p-5 rounded-xl transition-colors flex items-start justify-between gap-3"
+            className="bg-[#111114] border border-zinc-800/80 p-4 rounded-xl flex flex-col justify-between gap-2.5"
           >
-            <div className="min-w-0">
-              <h3 className="text-zinc-400 text-xs font-poppins-medium">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-zinc-400 text-xs font-poppins-medium">
                 {item.label}
-              </h3>
-              <p className="text-xl sm:text-2xl font-poppins-semi mt-1 text-white tabular-nums tracking-tight truncate">
+              </span>
+              <Icon className="w-4 h-4 text-zinc-500 flex-shrink-0" />
+            </div>
+            <div>
+              <p className="text-xl font-poppins-semi text-white tabular-nums tracking-tight truncate">
                 {item.value}
               </p>
-              <span className="inline-block text-xs text-zinc-500 mt-1 truncate max-w-full">
+              <p className="text-xs text-zinc-500 mt-0.5 truncate">
                 {item.sub}
-              </span>
-            </div>
-            <div
-              className={`p-2 rounded-lg bg-zinc-900 border border-zinc-800 flex-shrink-0 ${item.iconColor}`}
-            >
-              <Icon className="w-5 h-5" />
+              </p>
             </div>
           </div>
         );

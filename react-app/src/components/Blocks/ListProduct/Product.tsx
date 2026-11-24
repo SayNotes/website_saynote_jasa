@@ -34,6 +34,7 @@ interface ProductProps {
   stock?: number;
   hasDetail?: boolean;
   detailInfo?: string;
+  isUnavailable?: boolean;
   fullWidth?: boolean;
 }
 
@@ -107,6 +108,7 @@ const Product: React.FC<ProductProps> = ({
   stock,
   hasDetail = false,
   detailInfo,
+  isUnavailable = false,
   fullWidth = false,
 }) => {
   const dispatch = useAppDispatch();
@@ -127,6 +129,7 @@ const Product: React.FC<ProductProps> = ({
   );
 
   const isOutOfStock = hasSlot && typeof stock === "number" && stock <= 0;
+  const isDisabledForOrder = isUnavailable || isOutOfStock;
   const canOpenModal =
     hasVariants || Boolean(hasDetail && detailInfo && detailInfo.trim());
 
@@ -183,7 +186,10 @@ const Product: React.FC<ProductProps> = ({
   };
 
   const handleDirectAdd = () => {
-    if (isOutOfStock) return;
+    if (isDisabledForOrder) {
+      if (isUnavailable && canOpenModal) openModal();
+      return;
+    }
     if (hasVariants) {
       openModal();
       return;
@@ -210,7 +216,7 @@ const Product: React.FC<ProductProps> = ({
   };
 
   const handleConfirmModalAdd = () => {
-    if (isOutOfStock) return;
+    if (isDisabledForOrder) return;
 
     if (!hasVariants) {
       handleDirectAdd();
@@ -287,7 +293,11 @@ const Product: React.FC<ProductProps> = ({
   return (
     <>
       <div
-        className={`flex flex-col bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 p-3.5 rounded-xl transition-colors duration-150 justify-between gap-3.5 ${
+        className={`flex flex-col bg-[#111114] border p-3.5 rounded-xl transition-colors duration-150 justify-between gap-3.5 ${
+          isUnavailable
+            ? "border-zinc-800/60 opacity-65"
+            : "border-zinc-800/80 hover:border-zinc-700"
+        } ${
           fullWidth ? "w-full" : "flex-shrink-0 w-48 sm:w-52 md:w-[224px]"
         }`}
       >
@@ -299,16 +309,16 @@ const Product: React.FC<ProductProps> = ({
             if (canOpenModal) openModal();
           }}
         >
-          <div className="relative">
+          <div className={`relative ${isUnavailable ? "grayscale" : ""}`}>
             <ImageCart images={image} />
-            {isOutOfStock && (
+            {(isUnavailable || isOutOfStock) && (
               <div className="absolute inset-0 bg-black/65 backdrop-blur-[1px] rounded-md flex items-center justify-center">
                 <span className="px-2.5 py-1 rounded bg-zinc-950/90 border border-zinc-700 text-xs font-poppins-semi text-zinc-200 uppercase tracking-wider">
-                  Slot Penuh
+                  {isUnavailable ? "Sedang Tutup" : "Slot Penuh"}
                 </span>
               </div>
             )}
-            {hasVariants && !isOutOfStock && (
+            {hasVariants && !isDisabledForOrder && (
               <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-zinc-950/90 border border-zinc-700/80 text-[10px] font-poppins-medium text-zinc-200 inline-flex items-center gap-1 backdrop-blur-sm">
                 {isPerUnit ? (
                   <>
@@ -365,14 +375,16 @@ const Product: React.FC<ProductProps> = ({
           <ButtonFit
             onClick={handleDirectAdd}
             classname={`flex-1 h-10 text-xs sm:text-sm font-poppins-medium rounded-md border transition-colors flex items-center justify-center gap-1.5 ${
-              isOutOfStock
-                ? "bg-zinc-900 border-zinc-800 text-zinc-500 cursor-not-allowed opacity-70"
+              isDisabledForOrder
+                ? "bg-zinc-900 border-zinc-800 text-zinc-500 cursor-not-allowed opacity-75"
                 : added
                 ? "bg-emerald-500 border-emerald-400 text-zinc-950 font-poppins-semi"
                 : "bg-zinc-800/90 hover:bg-zinc-100 border-zinc-700 hover:border-zinc-100 text-zinc-100 hover:text-zinc-950"
             }`}
           >
-            {isOutOfStock ? (
+            {isUnavailable ? (
+              <span>Tidak Tersedia</span>
+            ) : isOutOfStock ? (
               <span>Slot Penuh</span>
             ) : added ? (
               <>
@@ -705,13 +717,17 @@ const Product: React.FC<ProductProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  disabled={isOutOfStock || (hasVariants && selectedVariants.length === 0)}
+                  disabled={isDisabledForOrder || (hasVariants && selectedVariants.length === 0)}
                   onClick={handleConfirmModalAdd}
                   className="flex-1 sm:flex-none h-10 px-5 rounded-md bg-zinc-100 hover:bg-white disabled:bg-zinc-800 disabled:text-zinc-500 text-zinc-950 text-sm font-poppins-semi inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>
-                    {isOutOfStock ? "Slot Penuh" : "Tambah ke Keranjang"}
+                    {isUnavailable
+                      ? "Layanan Sedang Tutup"
+                      : isOutOfStock
+                      ? "Slot Penuh"
+                      : "Tambah ke Keranjang"}
                   </span>
                 </button>
                 <button

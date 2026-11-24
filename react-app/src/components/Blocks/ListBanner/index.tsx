@@ -15,6 +15,7 @@ import {
   addToCart,
   pushToast,
   defaultBanners,
+  defaultGameAvailability,
   BannerSlide,
 } from "@/store/ReduxProvider";
 import AppImage, { DARK_BLUR_DATA_URL } from "@/components/Elements/AppImage";
@@ -25,6 +26,9 @@ const formatIDR = (num: number) =>
 const ListBanner: React.FC = () => {
   const dispatch = useAppDispatch();
   const reduxBanners = useAppSelector((s) => s.catalog.banners);
+  const reduxAvailability = useAppSelector(
+    (s) => s.catalog.config.gameAvailability
+  );
   const [mounted, setMounted] = useState(false);
   const DelaySlide = 5000;
 
@@ -32,11 +36,18 @@ const ListBanner: React.FC = () => {
     setMounted(true);
   }, []);
 
-  const slides: BannerSlide[] = useMemo(
-    () =>
-      mounted && reduxBanners.length > 0 ? reduxBanners : defaultBanners,
-    [mounted, reduxBanners]
-  );
+  const gameAvailability = mounted
+    ? reduxAvailability || defaultGameAvailability
+    : defaultGameAvailability;
+
+  const slides: BannerSlide[] = useMemo(() => {
+    const base =
+      mounted && reduxBanners.length > 0 ? reduxBanners : defaultBanners;
+    const visible = base.filter(
+      (b) => (gameAvailability[b.game] || "active") !== "hidden"
+    );
+    return visible.length > 0 ? visible : base;
+  }, [mounted, reduxBanners, gameAvailability]);
 
   // Mekanisme infinite seamless loop asli (clone slide terakhir di depan & slide pertama di belakang)
   const extendedSlides = useMemo(
@@ -166,6 +177,8 @@ const ListBanner: React.FC = () => {
             const isAdded = addedSlideId === slide.productId;
             const bgSrc = slide.bannerImage || slide.productImage;
             const isPrioritySlide = slideIdx === 1;
+            const isSlideUnavailable =
+              (gameAvailability[slide.game] || "active") === "unavailable";
 
             return (
               <div
@@ -182,7 +195,9 @@ const ListBanner: React.FC = () => {
                   quality={82}
                   placeholder="blur"
                   blurDataURL={DARK_BLUR_DATA_URL}
-                  className="object-cover object-center"
+                  className={`object-cover object-center ${
+                    isSlideUnavailable ? "grayscale opacity-60" : ""
+                  }`}
                 />
 
                 {/* Scrim kiri & bawah yang lembut agar artwork kanan tetap bersinar penuh */}
@@ -213,14 +228,21 @@ const ListBanner: React.FC = () => {
                       </span>
                       <button
                         type="button"
-                        onClick={() => handleAddFeaturedToCart(slide)}
+                        disabled={isSlideUnavailable}
+                        onClick={() => {
+                          if (!isSlideUnavailable) handleAddFeaturedToCart(slide);
+                        }}
                         className={`h-10 px-4 sm:px-5 rounded-md text-xs sm:text-sm font-poppins-semi inline-flex items-center gap-2 transition-colors shadow-md ${
-                          isAdded
+                          isSlideUnavailable
+                            ? "bg-zinc-900/90 border border-zinc-700 text-zinc-400 cursor-not-allowed"
+                            : isAdded
                             ? "bg-emerald-500 text-zinc-950"
                             : "bg-zinc-100 hover:bg-white text-zinc-950"
                         }`}
                       >
-                        {isAdded ? (
+                        {isSlideUnavailable ? (
+                          <span>Layanan Tutup</span>
+                        ) : isAdded ? (
                           <>
                             <Check className="w-4 h-4" weight="bold" />
                             <span>Ditambahkan</span>

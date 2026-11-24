@@ -24,7 +24,7 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
     {
       label: "Wuthering Waves",
       short: "WuWa",
-      color: "bg-teal-400/85 group-hover:bg-teal-400",
+      color: "bg-zinc-200/85 group-hover:bg-white",
       orders: orders.filter(
         (o) => o.game === "Wuthering Waves" && o.status !== "Cancelled"
       ),
@@ -32,7 +32,7 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
     {
       label: "Genshin Impact",
       short: "Genshin",
-      color: "bg-indigo-400/85 group-hover:bg-indigo-400",
+      color: "bg-zinc-300/80 group-hover:bg-white",
       orders: orders.filter(
         (o) => o.game === "Genshin Impact" && o.status !== "Cancelled"
       ),
@@ -40,7 +40,7 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
     {
       label: "Honkai Star Rail",
       short: "HSR",
-      color: "bg-pink-400/85 group-hover:bg-pink-400",
+      color: "bg-zinc-400/80 group-hover:bg-zinc-100",
       orders: orders.filter(
         (o) => o.game === "Honkai Star Rail" && o.status !== "Cancelled"
       ),
@@ -48,7 +48,7 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
     {
       label: "Arknights: Endfield",
       short: "Endfield",
-      color: "bg-yellow-400/85 group-hover:bg-yellow-400",
+      color: "bg-zinc-500/80 group-hover:bg-zinc-200",
       orders: orders.filter(
         (o) => o.game === "Arknights: Endfield" && o.status !== "Cancelled"
       ),
@@ -103,28 +103,28 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
 
   return (
     <section
-      className={`bg-[#121215] p-5 sm:p-6 rounded-xl border border-zinc-800/90 flex flex-col justify-between ${className}`}
+      className={`bg-[#111114] p-5 sm:p-6 rounded-xl border border-zinc-800/80 flex flex-col justify-between ${className}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
-          <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 tracking-tight">
+          <h2 className="text-base font-poppins-semi text-zinc-100 tracking-tight">
             {mode === "game"
-              ? "Distribusi Omzet Joki per Game"
-              : "Distribusi Status Antrian Joki"}
+              ? "Distribusi Omzet per Game"
+              : "Distribusi Status Antrian"}
           </h2>
-          <p className="text-xs text-zinc-400 mt-0.5">
-            Dihitung langsung dari {orders.length} data pesanan aktif di sistem
+          <p className="text-xs text-zinc-500 mt-0.5 tabular-nums">
+            Dihitung dari {orders.length} data pesanan di sistem
           </p>
         </div>
 
-        <div className="flex gap-1.5">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-zinc-950 border border-zinc-800 w-fit">
           <button
             type="button"
             onClick={() => setMode("game")}
-            className={`text-xs px-3 py-1.5 rounded-md border font-poppins-medium transition-colors ${
+            className={`text-xs px-3 h-7 rounded-md font-poppins-medium transition-colors ${
               mode === "game"
-                ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
-                : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
+                ? "bg-zinc-800 text-white"
+                : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
             Per Game
@@ -132,10 +132,10 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
           <button
             type="button"
             onClick={() => setMode("status")}
-            className={`text-xs px-3 py-1.5 rounded-md border font-poppins-medium transition-colors ${
+            className={`text-xs px-3 h-7 rounded-md font-poppins-medium transition-colors ${
               mode === "status"
-                ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
-                : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
+                ? "bg-zinc-800 text-white"
+                : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
             Per Status

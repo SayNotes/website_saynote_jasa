@@ -11,7 +11,10 @@ import {
   ArrowsDownUp,
 } from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
-import { useAppSelector } from "@/store/ReduxProvider";
+import {
+  useAppSelector,
+  defaultGameAvailability,
+} from "@/store/ReduxProvider";
 import { storeProducts } from "@/data/products";
 
 type SortMode = "default" | "price_asc" | "price_desc" | "name_asc";
@@ -19,6 +22,9 @@ type SortMode = "default" | "price_asc" | "price_desc" | "name_asc";
 const CategoryPage: React.FC = () => {
   const { query } = useInstantNav();
   const reduxProducts = useAppSelector((s) => s.catalog.products);
+  const reduxAvailability = useAppSelector(
+    (s) => s.catalog.config.gameAvailability
+  );
   const [mounted, setMounted] = useState(false);
   const [gameFilter, setGameFilter] = useState("Semua");
   const [localSearch, setLocalSearch] = useState("");
@@ -39,7 +45,15 @@ const CategoryPage: React.FC = () => {
     setSortBy("default");
   }, [categoryName]);
 
-  const categoryProducts = products.filter((p) => p.category === categoryName);
+  const gameAvailability = mounted
+    ? reduxAvailability || defaultGameAvailability
+    : defaultGameAvailability;
+
+  const categoryProducts = products.filter(
+    (p) =>
+      p.category === categoryName &&
+      (gameAvailability[p.game] || "active") !== "hidden"
+  );
 
   const availableGames = Array.from(
     new Set(categoryProducts.map((p) => p.game))
@@ -202,6 +216,9 @@ const CategoryPage: React.FC = () => {
                 }
                 hasDetail={product.hasDetail}
                 detailInfo={product.detailInfo}
+                isUnavailable={
+                  (gameAvailability[product.game] || "active") === "unavailable"
+                }
                 fullWidth
               >
                 {product.name}

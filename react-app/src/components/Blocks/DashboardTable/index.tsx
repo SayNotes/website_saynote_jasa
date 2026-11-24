@@ -54,13 +54,13 @@ const DashboardTable: React.FC<DashboardTableProps> = ({
   onToggleStatus,
 }) => {
   return (
-    <section className="bg-[#121215] p-5 sm:p-6 rounded-md border border-zinc-800 overflow-hidden">
+    <section className="bg-[#111114] p-5 sm:p-6 rounded-xl border border-zinc-800/80 overflow-hidden">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 text-left">
-          Pengguna Terbaru
+        <h2 className="text-base font-poppins-semi text-zinc-100 text-left tracking-tight">
+          Pelanggan Terbaru
         </h2>
-        <span className="text-xs px-2 py-0.5 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-400">
-          {users.length} Akun
+        <span className="text-xs px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 tabular-nums">
+          {users.length} akun
         </span>
       </div>
       <div className="overflow-x-auto">
