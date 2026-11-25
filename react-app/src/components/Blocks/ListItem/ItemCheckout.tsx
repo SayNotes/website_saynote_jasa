@@ -83,6 +83,16 @@ interface ItemCheckoutProps {
   onOrderSuccess?: (summary: CompletedOrderSummary) => void;
 }
 
+const getDefaultGameAccount = (gameName: string) => {
+  if (gameName === "Wuthering Waves") {
+    return { uid: "", server: "SEA", loginMethod: "Kuro Games Account" };
+  }
+  if (gameName === "Arknights: Endfield") {
+    return { uid: "", server: "Global", loginMethod: "Gryphline Account" };
+  }
+  return { uid: "", server: "Asia", loginMethod: "HoYoverse Account" };
+};
+
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
 
@@ -107,6 +117,9 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const [errorMsg, setErrorMsg] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponData | null>(null);
   const [submittingOrder, setSubmittingOrder] = useState(false);
+  const [extraAccounts, setExtraAccounts] = useState<
+    Record<string, { uid: string; server: string; loginMethod: string }>
+  >({});
 
   useEffect(() => {
     if (authUser?.savedUid && !uid) {
@@ -118,11 +131,31 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authUser?.savedUid, authUser?.savedServer]);
 
-  const primaryGame = items[0]?.game || "Honkai Star Rail";
+  const distinctGames = Array.from(
+    new Set(items.map((it) => it.game).filter(Boolean))
+  );
+  const primaryGame = distinctGames[0] || "Honkai Star Rail";
+  const secondaryGames = distinctGames.slice(1);
   const requiresNineDigits =
     primaryGame === "Honkai Star Rail" ||
     primaryGame === "Genshin Impact" ||
     primaryGame === "Wuthering Waves";
+
+  useEffect(() => {
+    if (secondaryGames.length === 0) return;
+    setExtraAccounts((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      secondaryGames.forEach((g) => {
+        if (!next[g]) {
+          next[g] = getDefaultGameAccount(g);
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secondaryGames.join("|")]);
 
   useEffect(() => {
     if (primaryGame === "Wuthering Waves") {
@@ -171,25 +204,37 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     return `JOK-${nextNum}`;
   };
 
-  const validateUid = (rawUid: string): string | null => {
+  const validateGameUid = (gameName: string, rawUid: string): string | null => {
     const clean = rawUid.trim();
+    const nineDigits =
+      gameName === "Honkai Star Rail" ||
+      gameName === "Genshin Impact" ||
+      gameName === "Wuthering Waves";
     if (!clean) {
-      return "Masukkan User ID (UID) akun game Anda terlebih dahulu.";
+      return `Masukkan User ID (UID) akun ${gameName} Anda terlebih dahulu.`;
     }
-    if (requiresNineDigits && !/^\d{9}$/.test(clean)) {
-      return `UID ${primaryGame} harus terdiri dari tepat 9 digit angka (contoh: 801234912).`;
+    if (nineDigits && !/^\d{9}$/.test(clean)) {
+      return `UID ${gameName} harus terdiri dari tepat 9 digit angka (contoh: 801234912).`;
     }
-    if (!requiresNineDigits && !/^[A-Za-z0-9]{6,14}$/.test(clean)) {
-      return `UID ${primaryGame} harus terdiri dari 6–14 karakter huruf/angka tanpa spasi.`;
+    if (!nineDigits && !/^[A-Za-z0-9]{6,14}$/.test(clean)) {
+      return `UID ${gameName} harus terdiri dari 6–14 karakter huruf/angka tanpa spasi.`;
     }
     return null;
   };
 
   const handleOpenCheckout = () => {
-    const uidError = validateUid(uid);
+    const uidError = validateGameUid(primaryGame, uid);
     if (uidError) {
       setErrorMsg(uidError);
       return;
+    }
+    for (const g of secondaryGames) {
+      const acc = extraAccounts[g] || getDefaultGameAccount(g);
+      const secErr = validateGameUid(g, acc.uid);
+      if (secErr) {
+        setErrorMsg(secErr);
+        return;
+      }
     }
     setErrorMsg("");
     setShowModal(true);
@@ -211,13 +256,19 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       )
       .join("\n");
 
+    const extraAccountLines = secondaryGames.map((g) => {
+      const acc = extraAccounts[g] || getDefaultGameAccount(g);
+      return `*Akun ${g}:* UID ${acc.uid.trim()} (${acc.server}) / ${acc.loginMethod}`;
+    });
+
     const messageLines = [
       `Halo Admin SAYNOTE JOKI, saya ingin order Jasa Joki:`,
       ``,
       `*Invoice:* ${invoiceId}`,
-      `*UID:* ${uid.trim()}`,
+      `*UID (${primaryGame}):* ${uid.trim()}`,
       `*Server:* ${server}`,
       `*Metode Login:* ${loginMethod}`,
+      ...extraAccountLines,
       `*Jam Aman Login:* ${safePlayHours}`,
       `*Catatan / Pantangan:* ${requestNotes.trim() || "Tidak ada catatan khusus"}`,
       `*Metode Bayar:* ${selectedPayment.label}`,
@@ -258,6 +309,16 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       const customerLabel =
         authUser?.username || `Guest_${uid.trim().slice(-4)}`;
 
+      const extraNotesText = secondaryGames
+        .map((g) => {
+          const acc = extraAccounts[g] || getDefaultGameAccount(g);
+          return `[Akun ${g}: UID ${acc.uid.trim()} (${acc.server}, ${acc.loginMethod})]`;
+        })
+        .join(" ");
+      const combinedNotes = [requestNotes.trim(), extraNotesText]
+        .filter(Boolean)
+        .join(" | ");
+
       const created = await placeValidatedOrderDb({
         customerName: customerLabel,
         userEmail: authUser?.email,
@@ -265,7 +326,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         gameServer: server,
         loginMethod,
         safePlayHours,
-        notes: requestNotes.trim() || undefined,
+        notes: combinedNotes || undefined,
         paymentMethod: selectedPayment.label,
         couponCode: appliedCoupon?.code,
         items: items.map((it) => ({
@@ -313,7 +374,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         userEmail: authUser?.email,
         loginMethod,
         safePlayHours,
-        requestNotes: requestNotes.trim() || undefined,
+        requestNotes: combinedNotes || undefined,
         progressNote:
           "Pesanan diterima, menunggu konfirmasi pembayaran & koordinasi login di WhatsApp.",
         deadline: "Sesuai estimasi layanan",
@@ -385,10 +446,19 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 
       {/* Form UID & Server + Validasi Format */}
       <div className="space-y-2.5 text-left">
+        {secondaryGames.length > 0 && (
+          <div className="px-3 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-300">
+            Keranjang berisi{" "}
+            <span className="text-white font-poppins-semi">
+              {distinctGames.length} game berbeda
+            </span>{" "}
+            — lengkapi UID &amp; server untuk masing-masing game di bawah.
+          </div>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
           <div className="sm:col-span-3">
             <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
-              User ID (UID) Game
+              User ID (UID){secondaryGames.length > 0 ? ` — ${primaryGame}` : " Game"}
             </label>
             <input
               type="text"
@@ -465,6 +535,83 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             </select>
           </div>
         </div>
+
+        {/* Input Tambahan Otomatis Jika Keranjang Campur Game Lain */}
+        {secondaryGames.map((g) => {
+          const acc = extraAccounts[g] || getDefaultGameAccount(g);
+          const isNine =
+            g === "Honkai Star Rail" ||
+            g === "Genshin Impact" ||
+            g === "Wuthering Waves";
+          return (
+            <div
+              key={g}
+              className="p-3 rounded-lg bg-zinc-950/70 border border-zinc-800/90 space-y-2.5 mt-2"
+            >
+              <p className="text-xs font-poppins-semi text-zinc-200">
+                Akun {g}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input
+                  type="text"
+                  inputMode={isNine ? "numeric" : "text"}
+                  value={acc.uid}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setExtraAccounts((prev) => ({
+                      ...prev,
+                      [g]: { ...(prev[g] || getDefaultGameAccount(g)), uid: val },
+                    }));
+                    if (errorMsg) setErrorMsg("");
+                  }}
+                  placeholder={isNine ? "UID (9 digit)" : "UID Game"}
+                  className="h-9 px-3 text-xs rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
+                />
+                <select
+                  value={acc.server}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setExtraAccounts((prev) => ({
+                      ...prev,
+                      [g]: {
+                        ...(prev[g] || getDefaultGameAccount(g)),
+                        server: val,
+                      },
+                    }));
+                  }}
+                  className="h-9 px-2.5 text-xs rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                >
+                  <option value="Asia">Asia</option>
+                  <option value="SEA">SEA (WuWa)</option>
+                  <option value="Global">Global (Endfield)</option>
+                  <option value="America">America</option>
+                  <option value="Europe">Europe</option>
+                  <option value="TW, HK, MO">TW, HK, MO</option>
+                </select>
+                <select
+                  value={acc.loginMethod}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setExtraAccounts((prev) => ({
+                      ...prev,
+                      [g]: {
+                        ...(prev[g] || getDefaultGameAccount(g)),
+                        loginMethod: val,
+                      },
+                    }));
+                  }}
+                  className="h-9 px-2.5 text-xs rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                >
+                  <option value="HoYoverse Account">HoYoverse Account</option>
+                  <option value="Kuro Games Account">Kuro Games Account</option>
+                  <option value="Gryphline Account">Gryphline Account</option>
+                  <option value="Google Login">Google Login</option>
+                  <option value="QR Code Login">QR Code Login</option>
+                </select>
+              </div>
+            </div>
+          );
+        })}
 
         <div className="pt-1">
           <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
