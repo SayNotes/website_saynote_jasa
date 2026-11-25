@@ -78,8 +78,7 @@ import {
   deleteWorker,
   updateOrderStatus,
   updateOrderDetails,
-  updateTestimonialStatus,
-  deleteTestimonial,
+  hydrateCatalog,
   pushToast,
   ManagedProduct,
   StoreConfigState,
@@ -97,7 +96,20 @@ import {
   ProductVariant,
 } from "@/data/products";
 import { parsePricelistText } from "@/utils/pricelistParser";
-import { compressImageFile } from "@/utils/imageCompress";
+import { uploadImageToStorage } from "@/lib/supabase/storage";
+import {
+  deleteBannerDb,
+  deleteCouponDb,
+  deleteServiceDb,
+  deleteWorkerDb,
+  saveStoreSettingsDb,
+  updateOrderDb,
+  updateProfileAdminStatusDb,
+  upsertBannerDb,
+  upsertCouponDb,
+  upsertServiceDb,
+  upsertWorkerDb,
+} from "@/lib/supabase/api";
 import { InstantLink as Link } from "@/context/InstantNav";
 
 const ALL_GAMES: Array<GameTitle> = [
@@ -105,48 +117,6 @@ const ALL_GAMES: Array<GameTitle> = [
   "Genshin Impact",
   "Honkai Star Rail",
   "Arknights: Endfield",
-];
-
-const GAME_BADGE_CLASS: Record<string, string> = {
-  "Wuthering Waves": "bg-teal-500/10 border-teal-400/30 text-teal-300",
-  "Genshin Impact": "bg-indigo-500/10 border-indigo-400/30 text-indigo-300",
-  "Honkai Star Rail": "bg-pink-500/10 border-pink-400/30 text-pink-300",
-  "Arknights: Endfield": "bg-yellow-500/10 border-yellow-400/30 text-yellow-300",
-};
-
-const initialUsers: DashboardUser[] = [
-  {
-    id: 1,
-    name: "Sultan Andara",
-    email: "sultan@gmail.com",
-    game: "Honkai Star Rail",
-    role: "VIP",
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "Endministrator",
-    email: "endmin@talos.io",
-    game: "Arknights: Endfield",
-    role: "User",
-    status: "Active",
-  },
-  {
-    id: 3,
-    name: "Traveler Lumine",
-    email: "lumine@teyvat.gg",
-    game: "Genshin Impact",
-    role: "User",
-    status: "Active",
-  },
-  {
-    id: 4,
-    name: "Kafka Hunter",
-    email: "kafka@stellaron.org",
-    game: "Honkai Star Rail",
-    role: "Admin",
-    status: "Inactive",
-  },
 ];
 
 const imagePresets = [
@@ -227,39 +197,23 @@ const renderStatusPill = (status: OrderStatus) => {
 const DashboardLayout: React.FC = () => {
   const dispatch = useAppDispatch();
   const authUser = useAppSelector((s) => s.auth.user);
-  const registeredUsers = useAppSelector((s) => s.auth.registeredUsers);
   const products = useAppSelector((s) => s.catalog.products);
   const globalConfig = useAppSelector((s) => s.catalog.config);
   const banners = useAppSelector((s) => s.catalog.banners);
   const orders = useAppSelector((s) => s.catalog.orders);
   const workers = useAppSelector((s) => s.catalog.workers);
   const coupons = useAppSelector((s) => s.catalog.coupons);
-  const testimonials = useAppSelector((s) => s.catalog.testimonials);
+  const dbCustomers = useAppSelector((s) => s.catalog.customers);
   const hydrated = useAppSelector((s) => s.ui.hydrated);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
-  const [users, setUsers] = useState<DashboardUser[]>(initialUsers);
+  const [users, setUsers] = useState<DashboardUser[]>(dbCustomers);
 
-  // Sinkronisasi otomatis user yang baru mendaftar lewat /register ke tabel Pelanggan
   useEffect(() => {
-    if (!registeredUsers || registeredUsers.length === 0) return;
-    setUsers((prev) => {
-      const existingEmails = new Set(prev.map((u) => u.email.toLowerCase()));
-      const newlyRegistered = registeredUsers
-        .filter((ru) => !existingEmails.has(ru.email.toLowerCase()))
-        .map((ru, idx) => ({
-          id: 1000 + idx + prev.length,
-          name: ru.username,
-          email: ru.email,
-          game: ru.favoriteGame || "Genshin Impact",
-          role: "User",
-          status: "Active" as const,
-        }));
-      return newlyRegistered.length > 0 ? [...newlyRegistered, ...prev] : prev;
-    });
-  }, [registeredUsers]);
+    setUsers(dbCustomers);
+  }, [dbCustomers]);
 
   // Filter states
   const [orderGameFilter, setOrderGameFilter] = useState("Semua");
@@ -267,9 +221,6 @@ const DashboardLayout: React.FC = () => {
   const [productGameFilter, setProductGameFilter] = useState("Semua");
   const [productCategoryFilter, setProductCategoryFilter] = useState("Semua");
   const [productSearchLocal, setProductSearchLocal] = useState("");
-  const [testimonialStatusFilter, setTestimonialStatusFilter] = useState<
-    "Semua" | "Pending" | "Approved"
-  >("Semua");
   const [productSideEditor, setProductSideEditor] = useState<
     { mode: "variant"; index: number } | { mode: "detail" } | null
   >(null);
@@ -433,23 +384,34 @@ const DashboardLayout: React.FC = () => {
     });
   };
 
-  const handleProofUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleProofUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setOrderEditForm((prev) => ({
-          ...prev,
-          proofImages: [...prev.proofImages, reader.result as string],
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
+    try {
+      const publicUrl = await uploadImageToStorage(file, "proofs", {
+        maxSize: 1280,
+        quality: 0.84,
+      });
+      setOrderEditForm((prev) => ({
+        ...prev,
+        proofImages: [...prev.proofImages, publicUrl],
+      }));
+      dispatch(
+        pushToast({
+          message: "Bukti screenshot berhasil diunggah ke Storage",
+          type: "success",
+        })
+      );
+    } catch {
+      dispatch(
+        pushToast({ message: "Gagal mengunggah bukti screenshot", type: "error" })
+      );
+    } finally {
+      e.target.value = "";
+    }
   };
 
-  const handleSaveOrderManagement = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSaveOrderManagement = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!managingOrder) return;
 
@@ -463,27 +425,64 @@ const DashboardLayout: React.FC = () => {
       ? Math.round((managingOrder.amount * rate) / 100)
       : undefined;
 
-    dispatch(
-      updateOrderDetails({
-        id: managingOrder.id,
-        updates: {
-          status: orderEditForm.status,
-          workerId: assignedWorker?.id,
-          workerName: assignedWorker?.name,
-          workerCommission: computedCommission,
-          progressNote: orderEditForm.progressNote.trim() || undefined,
-          deadline: orderEditForm.deadline.trim() || undefined,
-          proofImages: orderEditForm.proofImages,
-        },
-      })
-    );
-    dispatch(
-      pushToast({
-        message: `Order ${managingOrder.id} diperbarui (${STATUS_LABEL[orderEditForm.status]})`,
-        type: "success",
-      })
-    );
-    setManagingOrder(null);
+    const updates = {
+      status: orderEditForm.status,
+      workerId: assignedWorker?.id,
+      workerName: assignedWorker?.name,
+      workerCommission: computedCommission,
+      progressNote: orderEditForm.progressNote.trim() || undefined,
+      deadline: orderEditForm.deadline.trim() || undefined,
+      proofImages: orderEditForm.proofImages,
+    };
+
+    try {
+      await updateOrderDb(managingOrder.id, {
+        status: updates.status,
+        workerId: assignedWorker?.id ?? null,
+        workerName: assignedWorker?.name ?? null,
+        workerCommission: computedCommission ?? null,
+        progressNote: updates.progressNote ?? null,
+        deadline: updates.deadline ?? null,
+        proofImages: updates.proofImages,
+      });
+      dispatch(
+        updateOrderDetails({
+          id: managingOrder.id,
+          updates,
+        })
+      );
+      dispatch(
+        pushToast({
+          message: `Order ${managingOrder.id} diperbarui (${STATUS_LABEL[orderEditForm.status]})`,
+          type: "success",
+        })
+      );
+      setManagingOrder(null);
+    } catch {
+      dispatch(
+        pushToast({ message: "Gagal menyimpan update order ke database", type: "error" })
+      );
+    }
+  };
+
+  const handleQuickOrderStatusChange = async (
+    orderId: string,
+    nextStatus: OrderStatus
+  ) => {
+    dispatch(updateOrderStatus({ id: orderId, status: nextStatus }));
+    try {
+      await updateOrderDb(orderId, { status: nextStatus });
+      dispatch(
+        pushToast({
+          message: `Order ${orderId} diubah ke ${STATUS_LABEL[nextStatus]}`,
+          type: "info",
+        })
+      );
+    } catch {
+      dispatch(
+        pushToast({ message: "Gagal menyimpan perubahan status order", type: "error" })
+      );
+    }
   };
 
   // --- Handlers Tim Penjoki (Worker) ---
@@ -526,11 +525,12 @@ const DashboardLayout: React.FC = () => {
     });
   };
 
-  const handleSaveWorker = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSaveWorker = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!workerForm.name.trim()) return;
+    const isNew = editingWorkerId === null;
     const payload: JokiWorker = {
-      id: editingWorkerId ?? Date.now(),
+      id: editingWorkerId ?? 0,
       name: workerForm.name.trim(),
       handle:
         workerForm.handle.trim() ||
@@ -543,24 +543,36 @@ const DashboardLayout: React.FC = () => {
       maxSlots: Math.max(1, Number(workerForm.maxSlots) || 4),
       status: workerForm.status,
     };
-    if (editingWorkerId !== null) {
-      dispatch(updateWorker(payload));
-      dispatch(pushToast({ message: `Data penjoki ${payload.name} diperbarui`, type: "success" }));
-    } else {
-      dispatch(addWorker(payload));
-      dispatch(pushToast({ message: `Penjoki ${payload.name} ditambahkan`, type: "success" }));
+    try {
+      const saved = await upsertWorkerDb(payload, isNew);
+      if (!isNew) {
+        dispatch(updateWorker(saved));
+        dispatch(pushToast({ message: `Data penjoki ${saved.name} diperbarui`, type: "success" }));
+      } else {
+        dispatch(addWorker(saved));
+        dispatch(pushToast({ message: `Penjoki ${saved.name} ditambahkan`, type: "success" }));
+      }
+      setShowWorkerModal(false);
+    } catch {
+      dispatch(pushToast({ message: "Gagal menyimpan data penjoki", type: "error" }));
     }
-    setShowWorkerModal(false);
   };
 
-  const handleCycleWorkerStatus = (w: JokiWorker) => {
+  const handleCycleWorkerStatus = async (w: JokiWorker) => {
     const nextStatus: JokiWorker["status"] =
       w.status === "Tersedia"
         ? "Sibuk"
         : w.status === "Sibuk"
         ? "Libur"
         : "Tersedia";
-    dispatch(updateWorker({ ...w, status: nextStatus }));
+    const next = { ...w, status: nextStatus };
+    dispatch(updateWorker(next));
+    upsertWorkerDb(next, false).catch(() => {});
+  };
+
+  const handleDeleteWorker = async (id: number) => {
+    dispatch(deleteWorker(id));
+    deleteWorkerDb(id).catch(() => {});
   };
 
   // --- Handlers Layanan & Slot ---
@@ -727,7 +739,7 @@ const DashboardLayout: React.FC = () => {
     });
   };
 
-  const handleSaveProduct = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSaveProduct = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!productForm.name.trim()) return;
 
@@ -804,21 +816,33 @@ const DashboardLayout: React.FC = () => {
       detailInfo: productForm.detailInfo.trim() || undefined,
     };
 
-    if (editingProductId !== null) {
-      dispatch(updateProduct(payload));
-      dispatch(pushToast({ message: "Layanan joki diperbarui", type: "success" }));
-    } else {
-      dispatch(addProduct(payload));
-      dispatch(pushToast({ message: "Layanan joki baru ditambahkan", type: "success" }));
+    const isNew = editingProductId === null;
+    try {
+      const saved = await upsertServiceDb(payload, isNew);
+      if (!isNew) {
+        dispatch(updateProduct(saved));
+        dispatch(pushToast({ message: "Layanan joki diperbarui", type: "success" }));
+      } else {
+        dispatch(addProduct(saved));
+        dispatch(pushToast({ message: "Layanan joki baru ditambahkan", type: "success" }));
+      }
+      setShowProductModal(false);
+      setActiveTab("products");
+    } catch {
+      dispatch(pushToast({ message: "Gagal menyimpan layanan ke database", type: "error" }));
     }
-
-    setShowProductModal(false);
-    setActiveTab("products");
   };
 
   const handleAdjustStock = (prod: ManagedProduct, delta: number) => {
     const nextStock = Math.max(0, prod.stock + delta);
-    dispatch(updateProduct({ ...prod, stock: nextStock }));
+    const next = { ...prod, stock: nextStock };
+    dispatch(updateProduct(next));
+    upsertServiceDb(next, false).catch(() => {});
+  };
+
+  const handleDeleteProduct = (id: number) => {
+    dispatch(deleteProduct(id));
+    deleteServiceDb(id).catch(() => {});
   };
 
   const handleProductImageUpload = async (
@@ -827,19 +851,19 @@ const DashboardLayout: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const compressed = await compressImageFile(file, {
+      const publicUrl = await uploadImageToStorage(file, "services", {
         maxSize: 640,
         quality: 0.84,
       });
-      setProductForm((prev) => ({ ...prev, image: compressed }));
+      setProductForm((prev) => ({ ...prev, image: publicUrl }));
       dispatch(
         pushToast({
-          message: "Gambar layanan berhasil diupload & dikompres WebP",
+          message: "Gambar layanan berhasil diunggah ke Storage",
           type: "success",
         })
       );
     } catch {
-      dispatch(pushToast({ message: "Gagal memproses gambar", type: "error" }));
+      dispatch(pushToast({ message: "Gagal mengunggah gambar layanan", type: "error" }));
     } finally {
       e.target.value = "";
     }
@@ -852,35 +876,40 @@ const DashboardLayout: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const compressed = await compressImageFile(file, {
+      const publicUrl = await uploadImageToStorage(file, "variants", {
         maxSize: 256,
         quality: 0.85,
       });
-      handleUpdateVariantField(idx, { image: compressed });
+      handleUpdateVariantField(idx, { image: publicUrl });
       dispatch(
         pushToast({
-          message: "Ikon material/varian berhasil diupload (WebP)",
+          message: "Ikon material/varian berhasil diunggah ke Storage",
           type: "success",
         })
       );
     } catch {
-      dispatch(pushToast({ message: "Gagal upload gambar varian", type: "error" }));
+      dispatch(pushToast({ message: "Gagal mengunggah gambar varian", type: "error" }));
     } finally {
       e.target.value = "";
     }
   };
 
   const handleTogglePopular = (prod: ManagedProduct) => {
-    dispatch(updateProduct({ ...prod, popular: !prod.popular }));
+    const next = { ...prod, popular: !prod.popular };
+    dispatch(updateProduct(next));
+    upsertServiceDb(next, false).catch(() => {});
   };
 
   const handleToggleUserStatus = (id: number) => {
     setUsers((prev) =>
-      prev.map((u) =>
-        u.id === id
-          ? { ...u, status: u.status === "Active" ? "Inactive" : "Active" }
-          : u
-      )
+      prev.map((u) => {
+        if (u.id !== id) return u;
+        const nextStatus = u.status === "Active" ? "Inactive" : "Active";
+        if (u.uidUuid) {
+          updateProfileAdminStatusDb(u.uidUuid, nextStatus === "Active").catch(() => {});
+        }
+        return { ...u, status: nextStatus };
+      })
     );
   };
 
@@ -921,7 +950,7 @@ const DashboardLayout: React.FC = () => {
     setShowCouponModal(true);
   };
 
-  const handleSaveCoupon = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSaveCoupon = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const cleanCode = couponForm.code.trim().toUpperCase().replace(/\s+/g, "");
     if (!cleanCode || !couponForm.title.trim() || !couponForm.value) return;
@@ -954,21 +983,37 @@ const DashboardLayout: React.FC = () => {
       active: couponForm.active,
     };
 
-    if (editingCouponCode) {
-      dispatch(updateCoupon({ originalCode: editingCouponCode, data: payload }));
-    } else {
-      dispatch(addCoupon(payload));
+    try {
+      if (editingCouponCode && editingCouponCode !== cleanCode) {
+        await deleteCouponDb(editingCouponCode);
+      }
+      await upsertCouponDb(payload);
+      if (editingCouponCode) {
+        dispatch(updateCoupon({ originalCode: editingCouponCode, data: payload }));
+      } else {
+        dispatch(addCoupon(payload));
+      }
+      setShowCouponModal(false);
+      dispatch(pushToast({ message: `Kupon ${cleanCode} disimpan`, type: "success" }));
+    } catch {
+      dispatch(pushToast({ message: "Gagal menyimpan kupon ke database", type: "error" }));
     }
-    setShowCouponModal(false);
   };
 
   const handleToggleCouponActive = (coupon: CouponData) => {
+    const next = { ...coupon, active: !coupon.active };
     dispatch(
       updateCoupon({
         originalCode: coupon.code,
-        data: { ...coupon, active: !coupon.active },
+        data: next,
       })
     );
+    upsertCouponDb(next).catch(() => {});
+  };
+
+  const handleDeleteCoupon = (code: string) => {
+    dispatch(deleteCoupon(code));
+    deleteCouponDb(code).catch(() => {});
   };
 
   // --- Handlers Banner ---
@@ -1004,28 +1049,28 @@ const DashboardLayout: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const compressed = await compressImageFile(file, {
+      const publicUrl = await uploadImageToStorage(file, "banners", {
         maxSize: 1280,
         quality: 0.84,
       });
       setBannerForm((prev) => ({
         ...prev,
-        productImage: compressed,
+        productImage: publicUrl,
       }));
       dispatch(
         pushToast({
-          message: "Banner berhasil diupload & dikompres WebP",
+          message: "Banner berhasil diunggah ke Storage",
           type: "success",
         })
       );
     } catch {
-      dispatch(pushToast({ message: "Gagal memproses banner", type: "error" }));
+      dispatch(pushToast({ message: "Gagal mengunggah banner", type: "error" }));
     } finally {
       e.target.value = "";
     }
   };
 
-  const handleSaveBanner = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSaveBanner = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!bannerForm.name.trim() || !bannerForm.price) return;
 
@@ -1041,10 +1086,10 @@ const DashboardLayout: React.FC = () => {
     };
 
     const existing = banners.find((b) => b.id === editingBannerId);
-    const id = editingBannerId ?? Date.now();
+    const isNew = editingBannerId === null;
     const imgSrc = bannerForm.productImage || "/images/banner-genshin.jpg";
     const payload: BannerSlide = {
-      id,
+      id: editingBannerId ?? 0,
       productId: existing?.productId ?? 200 + banners.length + 1,
       name: bannerForm.name.trim(),
       subtitle:
@@ -1057,14 +1102,24 @@ const DashboardLayout: React.FC = () => {
       accentGlow: glowMap[bannerForm.game],
     };
 
-    if (editingBannerId !== null) {
-      dispatch(updateBanner(payload));
-      dispatch(pushToast({ message: "Banner carousel diperbarui", type: "success" }));
-    } else {
-      dispatch(addBanner(payload));
-      dispatch(pushToast({ message: "Banner carousel baru ditambahkan", type: "success" }));
+    try {
+      const saved = await upsertBannerDb(payload, isNew);
+      if (!isNew) {
+        dispatch(updateBanner(saved));
+        dispatch(pushToast({ message: "Banner carousel diperbarui", type: "success" }));
+      } else {
+        dispatch(addBanner(saved));
+        dispatch(pushToast({ message: "Banner carousel baru ditambahkan", type: "success" }));
+      }
+      setShowBannerModal(false);
+    } catch {
+      dispatch(pushToast({ message: "Gagal menyimpan banner ke database", type: "error" }));
     }
-    setShowBannerModal(false);
+  };
+
+  const handleDeleteBanner = (id: number) => {
+    dispatch(deleteBanner(id));
+    deleteBannerDb(id).catch(() => {});
   };
 
   // --- Export CSV Operasional Joki ---
@@ -1111,12 +1166,17 @@ const DashboardLayout: React.FC = () => {
     setUsers((prev) => prev.filter((u) => u.id !== id));
   };
 
-  const handleSaveSettings = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSaveSettings = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    dispatch(updateStoreConfig(storeConfig));
-    dispatch(pushToast({ message: "Pengaturan layanan joki disimpan", type: "success" }));
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 2500);
+    try {
+      await saveStoreSettingsDb(storeConfig);
+      dispatch(updateStoreConfig(storeConfig));
+      dispatch(pushToast({ message: "Pengaturan toko disimpan ke database", type: "success" }));
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 2500);
+    } catch {
+      dispatch(pushToast({ message: "Gagal menyimpan pengaturan toko", type: "error" }));
+    }
   };
 
   // --- Live Computed Metrics (100% Real, Zero Fake Offsets) ---
@@ -1238,9 +1298,6 @@ const DashboardLayout: React.FC = () => {
   const activeGameCount = ALL_GAMES.filter(
     (g) => (globalConfig.gameAvailability?.[g] || "active") === "active"
   ).length;
-  const pendingTestimonialCount = testimonials.filter(
-    (t) => t.status === "Pending"
-  ).length;
 
   const navPrimaryAction: { label?: string; handler?: () => void } =
     activeTab === "products" || activeTab === "overview"
@@ -1261,7 +1318,6 @@ const DashboardLayout: React.FC = () => {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         activeJobCount={activeOrdersList.length}
-        pendingTestimonialCount={pendingTestimonialCount}
         activeGameCount={activeGameCount}
         maintenanceMode={globalConfig.maintenanceMode}
       />
@@ -1424,21 +1480,12 @@ const DashboardLayout: React.FC = () => {
                           <td className="py-3 px-2">
                             <select
                               value={ord.status}
-                              onChange={(e) => {
-                                const nextStatus = e.target.value as OrderStatus;
-                                dispatch(
-                                  updateOrderStatus({
-                                    id: ord.id,
-                                    status: nextStatus,
-                                  })
-                                );
-                                dispatch(
-                                  pushToast({
-                                    message: `Order ${ord.id} diubah ke ${STATUS_LABEL[nextStatus]}`,
-                                    type: "info",
-                                  })
-                                );
-                              }}
+                              onChange={(e) =>
+                                handleQuickOrderStatusChange(
+                                  ord.id,
+                                  e.target.value as OrderStatus
+                                )
+                              }
                               className={`h-7 px-2 rounded-md border text-xs font-poppins-medium focus:outline-none cursor-pointer ${
                                 ord.status === "Completed"
                                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
@@ -1610,21 +1657,12 @@ const DashboardLayout: React.FC = () => {
                         <td className="py-3.5 px-2 whitespace-nowrap">
                           <select
                             value={ord.status}
-                            onChange={(e) => {
-                              const nextStatus = e.target.value as OrderStatus;
-                              dispatch(
-                                updateOrderStatus({
-                                  id: ord.id,
-                                  status: nextStatus,
-                                })
-                              );
-                              dispatch(
-                                pushToast({
-                                  message: `Order ${ord.id} diubah ke ${STATUS_LABEL[nextStatus]}`,
-                                  type: "info",
-                                })
-                              );
-                            }}
+                            onChange={(e) =>
+                              handleQuickOrderStatusChange(
+                                ord.id,
+                                e.target.value as OrderStatus
+                              )
+                            }
                             className={`h-8 px-2.5 rounded-md border text-xs font-poppins-medium focus:outline-none cursor-pointer ${
                               ord.status === "Completed"
                                 ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
@@ -1769,7 +1807,7 @@ const DashboardLayout: React.FC = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => dispatch(deleteWorker(w.id))}
+                          onClick={() => handleDeleteWorker(w.id)}
                           className="p-2 h-8 w-8 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-400 hover:text-white flex items-center justify-center transition-colors"
                           title="Hapus penjoki"
                         >
@@ -1804,7 +1842,16 @@ const DashboardLayout: React.FC = () => {
                       defaultGameAvailability[game] ||
                       "active";
                     const handleModeChange = (mode: GameAvailabilityMode) => {
+                      const nextAvail = {
+                        ...defaultGameAvailability,
+                        ...(globalConfig.gameAvailability || {}),
+                        [game]: mode,
+                      };
                       dispatch(setGameAvailability({ game, mode }));
+                      saveStoreSettingsDb({
+                        ...globalConfig,
+                        gameAvailability: nextAvail,
+                      }).catch(() => {});
                       const label =
                         mode === "active"
                           ? "dibuka"
@@ -2026,7 +2073,7 @@ const DashboardLayout: React.FC = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => dispatch(deleteProduct(prod.id))}
+                            onClick={() => handleDeleteProduct(prod.id)}
                             className="h-7 w-7 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-500 hover:text-white flex items-center justify-center transition-colors"
                             title="Hapus Layanan"
                           >
@@ -2087,7 +2134,7 @@ const DashboardLayout: React.FC = () => {
                         <button
                           type="button"
                           disabled={banners.length <= 1}
-                          onClick={() => dispatch(deleteBanner(b.id))}
+                          onClick={() => handleDeleteBanner(b.id)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs font-poppins-medium transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -2183,7 +2230,7 @@ const DashboardLayout: React.FC = () => {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => dispatch(deleteCoupon(c.code))}
+                                  onClick={() => handleDeleteCoupon(c.code)}
                                   className="p-1.5 rounded bg-zinc-900 border border-zinc-800 text-rose-400 hover:bg-rose-600 hover:text-white"
                                   title="Hapus kupon"
                                 >
@@ -2197,145 +2244,6 @@ const DashboardLayout: React.FC = () => {
                     </tbody>
                   </table>
                 </div>
-              </div>
-            </section>
-          )}
-
-          {/* TAB 7: MODERASI TESTIMONI */}
-          {activeTab === "testimonials" && (
-            <section className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-1 p-1 rounded-lg bg-[#111114] border border-zinc-800/80 w-fit">
-                  {(["Semua", "Pending", "Approved"] as const).map((st) => {
-                    const count =
-                      st === "Semua"
-                        ? testimonials.length
-                        : testimonials.filter((t) => t.status === st).length;
-                    return (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => setTestimonialStatusFilter(st)}
-                        className={`px-3 h-8 rounded-md text-xs font-poppins-medium transition-colors tabular-nums ${
-                          testimonialStatusFilter === st
-                            ? "bg-zinc-800 text-white"
-                            : "text-zinc-400 hover:text-zinc-200"
-                        }`}
-                      >
-                        {st} ({count})
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {testimonials
-                  .filter(
-                    (t) =>
-                      testimonialStatusFilter === "Semua" ||
-                      t.status === testimonialStatusFilter
-                  )
-                  .map((t) => (
-                    <div
-                      key={t.id}
-                      className="bg-[#111114] border border-zinc-800/80 rounded-xl p-4 flex flex-col sm:flex-row gap-3.5"
-                    >
-                      <div className="w-full sm:w-24 h-24 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 relative">
-                        <AppImage
-                          src={t.picture || "/images/image.png"}
-                          alt={t.item}
-                          fill
-                          sizes="(max-width: 640px) 100vw, 96px"
-                          className="object-cover"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-poppins-semi text-white truncate">
-                              {t.name}
-                            </p>
-                            <span
-                              className={`text-[11px] px-2 py-0.5 rounded border font-poppins-medium flex-shrink-0 ${
-                                t.status === "Approved"
-                                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                                  : "bg-amber-500/10 border-amber-500/30 text-amber-400"
-                              }`}
-                            >
-                              {t.status}
-                            </span>
-                          </div>
-                          <p className="text-xs text-zinc-400">
-                            {t.game} / {t.item}
-                          </p>
-                          <div className="flex items-center gap-0.5 my-1 text-amber-400">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <Star
-                                key={i}
-                                weight={i < t.rating ? "fill" : "regular"}
-                                className={`w-3.5 h-3.5 ${
-                                  i < t.rating
-                                    ? "text-amber-400"
-                                    : "text-zinc-700"
-                                }`}
-                              />
-                            ))}
-                            <span className="text-[11px] text-zinc-500 ml-1.5">
-                              {t.time}
-                            </span>
-                          </div>
-                          <p className="text-xs text-zinc-300 leading-relaxed">
-                            &ldquo;{t.comment}&rdquo;
-                          </p>
-                        </div>
-
-                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800/80">
-                          {t.status === "Pending" ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                dispatch(
-                                  updateTestimonialStatus({
-                                    id: t.id,
-                                    status: "Approved",
-                                  })
-                                )
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-poppins-medium transition-colors"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Setujui</span>
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                dispatch(
-                                  updateTestimonialStatus({
-                                    id: t.id,
-                                    status: "Pending",
-                                  })
-                                )
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white text-xs font-poppins-medium transition-colors"
-                            >
-                              <Clock className="w-3.5 h-3.5" />
-                              <span>Sembunyikan</span>
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => dispatch(deleteTestimonial(t.id))}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-poppins-medium transition-colors"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Hapus</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
               </div>
             </section>
           )}
@@ -2556,6 +2464,27 @@ const DashboardLayout: React.FC = () => {
                       className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">
+                    Link Testimoni Facebook
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://www.facebook.com/..."
+                    value={storeConfig.facebookUrl || ""}
+                    onChange={(e) =>
+                      setStoreConfig({
+                        ...storeConfig,
+                        facebookUrl: e.target.value,
+                      })
+                    }
+                    className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                  />
+                  <p className="text-[11px] text-zinc-500 mt-1">
+                    Digunakan pada tombol Testimoni Facebook di halaman utama & footer toko.
+                  </p>
                 </div>
 
                 <div>

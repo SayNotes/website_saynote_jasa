@@ -1,0 +1,674 @@
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import type {
+  AuthUser,
+  BannerSlide,
+  CouponData,
+  GameAvailabilityMode,
+  JokiWorker,
+  ManagedProduct,
+  OrderStatus,
+  StoreConfigState,
+  StoreOrder,
+} from "@/store/ReduxProvider";
+import { defaultGameAvailability } from "@/store/ReduxProvider";
+import type { GameTitle, ProductPricingMode, ProductVariant } from "@/data/products";
+import type { DashboardUser } from "@/components/Blocks/DashboardTable";
+
+function formatOrderTimestamp(iso?: string | null): string {
+  if (!iso) return "Baru saja";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
+}
+
+const DB_TO_UI_WORKER_STATUS: Record<string, JokiWorker["status"]> = {
+  Available: "Tersedia",
+  Busy: "Sibuk",
+  Off: "Libur",
+  Tersedia: "Tersedia",
+  Sibuk: "Sibuk",
+  Libur: "Libur",
+};
+
+const UI_TO_DB_WORKER_STATUS: Record<JokiWorker["status"], string> = {
+  Tersedia: "Available",
+  Sibuk: "Busy",
+  Libur: "Off",
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mapServiceRow(row: any): ManagedProduct {
+  return {
+    id: Number(row.id),
+    name: String(row.name || ""),
+    game: (row.game || "Wuthering Waves") as GameTitle,
+    category: String(row.category || "Rawat Akun"),
+    pricingMode: (row.pricing_mode || "fixed") as ProductPricingMode,
+    allowMultiSelect: Boolean(row.allow_multi_select),
+    unitLabel: row.unit_label || undefined,
+    minQty: Number(row.min_qty) || 1,
+    price: Number(row.price) || 0,
+    hasEstimatedTime:
+      typeof row.has_estimated_time === "boolean" ? row.has_estimated_time : true,
+    estimatedTime: String(row.estimated_time || ""),
+    image: String(row.image_url || "/images/image.png"),
+    popular: Boolean(row.is_popular),
+    hasSlot: Boolean(row.has_slot),
+    stock: Number(row.slot_stock) || 0,
+    hasDetail: Boolean(row.has_detail),
+    detailInfo: row.detail_info || undefined,
+    variants: Array.isArray(row.variants)
+      ? (row.variants as ProductVariant[])
+      : [],
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mapBannerRow(row: any): BannerSlide {
+  return {
+    id: Number(row.id),
+    productId: Number(row.product_id) || 201,
+    name: String(row.name || ""),
+    subtitle: String(row.subtitle || ""),
+    game: (row.game || "Wuthering Waves") as GameTitle,
+    price: Number(row.price) || 0,
+    productImage: String(row.product_image || "/images/banner-wuwa.jpg"),
+    bannerImage: row.banner_image || row.product_image || "/images/banner-wuwa.jpg",
+    tag: String(row.tag || row.game || ""),
+    accentGlow: String(row.accent_glow || ""),
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mapCouponRow(row: any): CouponData {
+  return {
+    code: String(row.code || "").toUpperCase(),
+    title: String(row.title || ""),
+    description: String(row.description || ""),
+    type: row.discount_type === "percent" ? "percent" : "fixed",
+    value: Number(row.discount_value) || 0,
+    maxDiscount:
+      row.max_discount !== null && row.max_discount !== undefined
+        ? Number(row.max_discount)
+        : undefined,
+    minSubtotal: Number(row.min_subtotal) || 0,
+    badge: String(row.badge || ""),
+    quota: Number(row.quota) || 0,
+    usedCount: Number(row.used_count) || 0,
+    expiresAt: String(row.expires_at || "2027-12-31"),
+    active: Boolean(row.is_active),
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mapWorkerRow(row: any): JokiWorker {
+  return {
+    id: Number(row.id),
+    name: String(row.name || ""),
+    handle: String(row.handle || ""),
+    games: Array.isArray(row.games) ? (row.games as GameTitle[]) : [],
+    commissionRate: Number(row.commission_rate) || 70,
+    maxSlots: Number(row.max_slots) || 5,
+    status: DB_TO_UI_WORKER_STATUS[String(row.status)] || "Tersedia",
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mapSettingsRow(row: any): StoreConfigState {
+  const rawAvail =
+    row?.game_availability && typeof row.game_availability === "object"
+      ? row.game_availability
+      : {};
+  return {
+    storeName: String(row?.store_name || "SAYNOTE JOKI"),
+    waNumber: String(row?.wa_number || "6285156540163"),
+    facebookUrl: String(row?.facebook_url || "https://www.facebook.com"),
+    promoDiscount: Number(row?.promo_discount ?? 10000),
+    announcement: String(row?.announcement ?? ""),
+    maintenanceMode: Boolean(row?.maintenance_mode),
+    defaultWorkerCommission: Number(row?.default_worker_commission ?? 70),
+    gameAvailability: {
+      ...defaultGameAvailability,
+      ...(rawAvail as Partial<Record<GameTitle, GameAvailabilityMode>>),
+    },
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mapOrderRow(row: any): StoreOrder {
+  const rawProofs = Array.isArray(row.proof_images) ? row.proof_images : [];
+  const rawItems = Array.isArray(row.items) ? row.items : undefined;
+  return {
+    id: String(row.invoice_code || row.id),
+    customer: String(row.customer_name || row.customer_masked || "Pelanggan"),
+    uid: String(row.game_uid || "-"),
+    server: String(row.game_server || "Asia"),
+    game: String(row.game || "Wuthering Waves"),
+    item: String(row.item_summary || ""),
+    itemsDetail: rawItems,
+    subTotal: Number(row.subtotal ?? row.amount ?? 0),
+    discount: Number(row.discount_amount ?? 0),
+    couponCode: row.coupon_code || undefined,
+    paymentMethod: row.payment_method || undefined,
+    paymentFee: Number(row.payment_fee ?? 0),
+    amount: Number(row.amount ?? 0),
+    status: (row.status || "WaitingPayment") as OrderStatus,
+    date: formatOrderTimestamp(row.created_at),
+    userEmail: row.user_email || undefined,
+    loginMethod: row.login_method || undefined,
+    safePlayHours: row.safe_play_hours || undefined,
+    requestNotes: row.notes || undefined,
+    workerId:
+      row.worker_id !== null && row.worker_id !== undefined
+        ? Number(row.worker_id)
+        : undefined,
+    workerName: row.worker_name || undefined,
+    workerCommission:
+      row.worker_commission !== null && row.worker_commission !== undefined
+        ? Number(row.worker_commission)
+        : undefined,
+    progressNote: row.progress_note || undefined,
+    deadline: row.deadline || undefined,
+    proofImages: rawProofs.map(String),
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mapProfileToAuthUser(row: any): AuthUser {
+  const roleVal = String(row.role || "User");
+  return {
+    id: String(row.id),
+    username: String(row.username || "User"),
+    email: String(row.email || ""),
+    role:
+      roleVal === "Admin" || roleVal === "VIP" ? roleVal : "User",
+    savedUid: row.saved_uid || undefined,
+    savedServer: row.saved_server || "Asia",
+    favoriteGame: row.favorite_game || "Wuthering Waves",
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mapProfileToDashboardUser(row: any, idx: number): DashboardUser {
+  return {
+    id: idx + 1,
+    uidUuid: String(row.id),
+    name: String(row.username || "User"),
+    email: String(row.email || ""),
+    game: String(row.favorite_game || "Wuthering Waves"),
+    status: row.is_active === false ? "Inactive" : "Active",
+    role: String(row.role || "User"),
+  };
+}
+
+/**
+ * Parallel bootstrap of all public storefront data (1 roundtrip via Promise.all)
+ */
+export async function fetchStorefrontBootstrap() {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return null;
+
+  const [settingsRes, servicesRes, bannersRes, couponsRes, recentOrdersRes] =
+    await Promise.all([
+      supabase.from("store_settings").select("*").eq("id", 1).maybeSingle(),
+      supabase
+        .from("services")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true }),
+      supabase
+        .from("banners")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true }),
+      supabase
+        .from("coupons")
+        .select("*")
+        .order("created_at", { ascending: false }),
+      supabase.rpc("get_recent_public_orders", { p_limit: 25 }),
+    ]);
+
+  return {
+    config: settingsRes.data ? mapSettingsRow(settingsRes.data) : undefined,
+    products:
+      servicesRes.data && servicesRes.data.length > 0
+        ? servicesRes.data.map(mapServiceRow)
+        : undefined,
+    banners:
+      bannersRes.data && bannersRes.data.length > 0
+        ? bannersRes.data.map(mapBannerRow)
+        : undefined,
+    coupons: couponsRes.data ? couponsRes.data.map(mapCouponRow) : undefined,
+    orders: recentOrdersRes.data
+      ? recentOrdersRes.data.map(mapOrderRow)
+      : undefined,
+  };
+}
+
+/**
+ * Fetch full operational data for Admin Dashboard (orders, workers, customer profiles)
+ */
+export async function fetchAdminBootstrap() {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return null;
+
+  const [ordersRes, workersRes, profilesRes] = await Promise.all([
+    supabase
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(250),
+    supabase
+      .from("joki_workers")
+      .select("*")
+      .order("id", { ascending: true }),
+    supabase
+      .from("profiles")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200),
+  ]);
+
+  return {
+    orders: ordersRes.data ? ordersRes.data.map(mapOrderRow) : undefined,
+    workers: workersRes.data ? workersRes.data.map(mapWorkerRow) : undefined,
+    customers: profilesRes.data
+      ? profilesRes.data.map(mapProfileToDashboardUser)
+      : undefined,
+  };
+}
+
+export async function fetchCurrentUserProfile(): Promise<AuthUser | null> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return null;
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profile) {
+    return mapProfileToAuthUser(profile);
+  }
+
+  return {
+    id: user.id,
+    username:
+      String(user.user_metadata?.username || "").trim() ||
+      (user.email ? user.email.split("@")[0] : "User"),
+    email: user.email || "",
+    role: "User",
+  };
+}
+
+export async function fetchUserPersonalOrders(userId: string): Promise<StoreOrder[]> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("orders")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  return data ? data.map(mapOrderRow) : [];
+}
+
+export async function lookupPublicOrdersDb(keyword: string): Promise<StoreOrder[]> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase || keyword.trim().length < 4) return [];
+
+  const { data, error } = await supabase.rpc("lookup_public_order", {
+    p_keyword: keyword.trim(),
+  });
+  if (error || !data) return [];
+  return data.map(mapOrderRow);
+}
+
+export interface PlaceOrderPayload {
+  customerName: string;
+  userEmail?: string;
+  gameUid: string;
+  gameServer: string;
+  loginMethod: string;
+  safePlayHours: string;
+  notes?: string;
+  paymentMethod: string;
+  couponCode?: string;
+  items: Array<{
+    id: number;
+    productId?: number;
+    name: string;
+    qty: number;
+    variantId?: string;
+  }>;
+}
+
+export async function placeValidatedOrderDb(payload: PlaceOrderPayload) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) {
+    throw new Error("Koneksi database belum terkonfigurasi.");
+  }
+
+  const { data, error } = await supabase.rpc("place_joki_order", {
+    p_customer_name: payload.customerName,
+    p_user_email: payload.userEmail || null,
+    p_game_uid: payload.gameUid,
+    p_game_server: payload.gameServer,
+    p_login_method: payload.loginMethod,
+    p_safe_play_hours: payload.safePlayHours,
+    p_notes: payload.notes || null,
+    p_payment_method: payload.paymentMethod,
+    p_coupon_code: payload.couponCode || null,
+    p_items: payload.items,
+  });
+
+  if (error) {
+    throw new Error(error.message || "Gagal memproses pesanan di server.");
+  }
+
+  return data as {
+    invoice_code: string;
+    subtotal: number;
+    discount_amount: number;
+    payment_fee: number;
+    amount: number;
+    coupon_code?: string | null;
+    item_summary: string;
+    items: Array<{ name: string; game: string; qty: number; price: number }>;
+    game: string;
+    created_at: string;
+  };
+}
+
+// --- Admin CRUD Persistence Helpers ---
+
+export async function saveStoreSettingsDb(config: StoreConfigState) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const { error } = await supabase.from("store_settings").upsert({
+    id: 1,
+    store_name: config.storeName,
+    wa_number: config.waNumber,
+    facebook_url: config.facebookUrl || "https://www.facebook.com",
+    promo_discount: Math.max(0, Math.round(config.promoDiscount || 0)),
+    announcement: config.announcement || "",
+    maintenance_mode: Boolean(config.maintenanceMode),
+    default_worker_commission: config.defaultWorkerCommission || 70,
+    game_availability: config.gameAvailability || defaultGameAvailability,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function upsertServiceDb(
+  prod: ManagedProduct,
+  isNew = false
+): Promise<ManagedProduct> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return prod;
+
+  const rowPayload: Record<string, unknown> = {
+    name: prod.name,
+    game: prod.game,
+    category: prod.category,
+    pricing_mode: prod.pricingMode || "fixed",
+    allow_multi_select: Boolean(prod.allowMultiSelect),
+    unit_label: prod.unitLabel || null,
+    min_qty: prod.minQty || 1,
+    price: Math.max(0, Math.round(prod.price || 0)),
+    has_estimated_time: prod.hasEstimatedTime ?? true,
+    estimated_time: prod.estimatedTime || "",
+    image_url: prod.image || "/images/image.png",
+    is_popular: Boolean(prod.popular),
+    has_slot: Boolean(prod.hasSlot),
+    slot_stock: Math.max(0, Math.round(prod.stock || 0)),
+    has_detail: Boolean(prod.hasDetail),
+    detail_info: prod.detailInfo || null,
+    variants: prod.variants || [],
+    is_active: true,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (!isNew && prod.id) {
+    const { data, error } = await supabase
+      .from("services")
+      .update(rowPayload)
+      .eq("id", prod.id)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return mapServiceRow(data);
+  }
+
+  const { data, error } = await supabase
+    .from("services")
+    .insert(rowPayload)
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  return mapServiceRow(data);
+}
+
+export async function deleteServiceDb(id: number) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const { error } = await supabase.from("services").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export async function upsertBannerDb(
+  banner: BannerSlide,
+  isNew = false
+): Promise<BannerSlide> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return banner;
+
+  const rowPayload: Record<string, unknown> = {
+    product_id: banner.productId || 201,
+    name: banner.name,
+    subtitle: banner.subtitle || "",
+    game: banner.game,
+    price: Math.max(0, Math.round(banner.price || 0)),
+    product_image: banner.productImage,
+    banner_image: banner.bannerImage || banner.productImage,
+    tag: banner.tag,
+    accent_glow: banner.accentGlow,
+    is_active: true,
+  };
+
+  if (!isNew && banner.id) {
+    const { data, error } = await supabase
+      .from("banners")
+      .update(rowPayload)
+      .eq("id", banner.id)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return mapBannerRow(data);
+  }
+
+  const { data, error } = await supabase
+    .from("banners")
+    .insert(rowPayload)
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  return mapBannerRow(data);
+}
+
+export async function deleteBannerDb(id: number) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const { error } = await supabase.from("banners").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export async function upsertCouponDb(coupon: CouponData) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const { error } = await supabase.from("coupons").upsert({
+    code: coupon.code.toUpperCase(),
+    title: coupon.title,
+    description: coupon.description || "",
+    discount_type: coupon.type,
+    discount_value: Math.max(0, Math.round(coupon.value || 0)),
+    max_discount:
+      coupon.maxDiscount && coupon.maxDiscount > 0
+        ? Math.round(coupon.maxDiscount)
+        : null,
+    min_subtotal: Math.max(0, Math.round(coupon.minSubtotal || 0)),
+    badge: coupon.badge || "",
+    quota: Math.max(1, Math.round(coupon.quota || 50)),
+    used_count: Math.max(0, Math.round(coupon.usedCount || 0)),
+    expires_at: coupon.expiresAt || "2027-12-31",
+    is_active: Boolean(coupon.active),
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteCouponDb(code: string) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const { error } = await supabase.from("coupons").delete().eq("code", code);
+  if (error) throw new Error(error.message);
+}
+
+export async function upsertWorkerDb(
+  worker: JokiWorker,
+  isNew = false
+): Promise<JokiWorker> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return worker;
+
+  const rowPayload = {
+    name: worker.name,
+    handle: worker.handle,
+    games: worker.games,
+    commission_rate: Math.min(100, Math.max(0, Math.round(worker.commissionRate))),
+    max_slots: Math.max(1, Math.round(worker.maxSlots || 5)),
+    status: UI_TO_DB_WORKER_STATUS[worker.status] || "Available",
+  };
+
+  if (!isNew && worker.id) {
+    const { data, error } = await supabase
+      .from("joki_workers")
+      .update(rowPayload)
+      .eq("id", worker.id)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return mapWorkerRow(data);
+  }
+
+  const { data, error } = await supabase
+    .from("joki_workers")
+    .insert(rowPayload)
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  return mapWorkerRow(data);
+}
+
+export async function deleteWorkerDb(id: number) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const { error } = await supabase.from("joki_workers").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export async function updateOrderDb(
+  invoiceCode: string,
+  patch: {
+    status?: OrderStatus;
+    workerId?: number | null;
+    workerName?: string | null;
+    workerCommission?: number | null;
+    progressNote?: string | null;
+    deadline?: string | null;
+    proofImages?: string[];
+  }
+) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+
+  const dbPatch: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  };
+  if (patch.status !== undefined) dbPatch.status = patch.status;
+  if (patch.workerId !== undefined) dbPatch.worker_id = patch.workerId;
+  if (patch.workerName !== undefined) dbPatch.worker_name = patch.workerName;
+  if (patch.workerCommission !== undefined)
+    dbPatch.worker_commission = patch.workerCommission;
+  if (patch.progressNote !== undefined) dbPatch.progress_note = patch.progressNote;
+  if (patch.deadline !== undefined) dbPatch.deadline = patch.deadline;
+  if (patch.proofImages !== undefined) dbPatch.proof_images = patch.proofImages;
+
+  const { error } = await supabase
+    .from("orders")
+    .update(dbPatch)
+    .eq("invoice_code", invoiceCode);
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteOrderDb(invoiceCode: string) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const { error } = await supabase
+    .from("orders")
+    .delete()
+    .eq("invoice_code", invoiceCode);
+  if (error) throw new Error(error.message);
+}
+
+export async function updateOwnProfileDb(
+  userId: string,
+  patch: {
+    username?: string;
+    savedUid?: string;
+    savedServer?: string;
+    favoriteGame?: string;
+  }
+) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      username: patch.username,
+      saved_uid: patch.savedUid ?? null,
+      saved_server: patch.savedServer ?? "Asia",
+      favorite_game: patch.favoriteGame ?? "Wuthering Waves",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", userId);
+  if (error) throw new Error(error.message);
+}
+
+export async function updateProfileAdminStatusDb(
+  profileUuid: string,
+  isActive: boolean
+) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const { error } = await supabase
+    .from("profiles")
+    .update({ is_active: isActive, updated_at: new Date().toISOString() })
+    .eq("id", profileUuid);
+  if (error) throw new Error(error.message);
+}

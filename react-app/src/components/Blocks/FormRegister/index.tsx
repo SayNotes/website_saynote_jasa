@@ -9,33 +9,81 @@ import {
   Key as KeyRound,
   EnvelopeSimple as Mail,
 } from "@phosphor-icons/react/dist/ssr";
-import { useAppDispatch, registerUser } from "@/store/ReduxProvider";
+import { useAppDispatch, loginUser, pushToast } from "@/store/ReduxProvider";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { fetchCurrentUserProfile } from "@/lib/supabase/api";
 
 const FormRegister: React.FC = () => {
   const dispatch = useAppDispatch();
   const { navigate } = useInstantNav();
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [error, setError] = useState("");
+  const [infoMessage, setInfoMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.id]: e.target.value });
     if (error) setError("");
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!form.username.trim() || !form.email.trim() || form.password.length < 4) {
-      setError("Lengkapi username, email, dan password minimal 4 karakter.");
+    const username = form.username.trim();
+    const email = form.email.trim();
+    const password = form.password;
+
+    if (!username || !email || password.length < 6) {
+      setError("Lengkapi username, email valid, dan password minimal 6 karakter.");
       return;
     }
-    dispatch(
-      registerUser({
-        username: form.username.trim(),
-        email: form.email.trim(),
-        password: form.password,
-      })
-    );
-    navigate("/home");
+
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setError("Layanan pendaftaran belum terkonfigurasi.");
+      return;
+    }
+
+    setSubmitting(true);
+    setError("");
+    setInfoMessage("");
+    try {
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username },
+        },
+      });
+
+      if (signUpError) {
+        setError(signUpError.message || "Gagal mendaftarkan akun.");
+        return;
+      }
+
+      if (data.session) {
+        const profile = await fetchCurrentUserProfile();
+        if (profile) {
+          dispatch(loginUser(profile));
+        }
+        dispatch(
+          pushToast({
+            message: `Akun ${username} berhasil dibuat`,
+            type: "success",
+          })
+        );
+        navigate("/home");
+        return;
+      }
+
+      setInfoMessage(
+        "Pendaftaran berhasil! Silakan periksa kotak masuk email Anda untuk konfirmasi akun sebelum masuk."
+      );
+      setForm({ username: "", email: "", password: "" });
+    } catch {
+      setError("Terjadi gangguan jaringan saat mendaftar.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -61,7 +109,7 @@ const FormRegister: React.FC = () => {
           <InputField
             id="email"
             type="email"
-            placeholder="Masukkan Email"
+            placeholder="Masukkan Email Aktif"
             value={form.email}
             onChange={handleChange}
           />
@@ -74,7 +122,7 @@ const FormRegister: React.FC = () => {
           <InputField
             id="password"
             type="password"
-            placeholder="Masukkan Password"
+            placeholder="Password (min. 6 karakter)"
             value={form.password}
             onChange={handleChange}
           />
@@ -85,13 +133,19 @@ const FormRegister: React.FC = () => {
         <p className="mt-3 text-xs text-rose-400 font-poppins-medium">{error}</p>
       )}
 
+      {infoMessage && (
+        <div className="mt-3 p-3 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 leading-relaxed">
+          {infoMessage}
+        </div>
+      )}
+
       <div className="mt-7 flex flex-col sm:flex-row justify-between gap-2.5">
         <ButtonFit type="submit" classname="ui-btn-primary w-full">
-          Daftar Sekarang
+          {submitting ? "Mendaftarkan..." : "Daftar Sekarang"}
         </ButtonFit>
         <Link href="/login" className="w-full">
           <ButtonFit type="button" classname="ui-btn-secondary w-full">
-            Sign In
+            Masuk
           </ButtonFit>
         </Link>
       </div>

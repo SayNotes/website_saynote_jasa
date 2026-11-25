@@ -10,7 +10,6 @@ import {
   GameController as Gamepad2,
   Images,
   Ticket,
-  ChatCenteredText as MessageSquareQuote,
   Users,
   GearSix as Settings,
   X,
@@ -19,6 +18,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import { useAppDispatch, logoutUser } from "@/store/ReduxProvider";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface NavItem {
   id: string;
@@ -46,7 +46,6 @@ const navGroups: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Toko",
     items: [
-      { id: "testimonials", label: "Testimoni", icon: MessageSquareQuote },
       { id: "users", label: "Pelanggan", icon: Users },
       { id: "settings", label: "Pengaturan", icon: Settings },
     ],
@@ -59,7 +58,6 @@ interface DashboardSidebarProps {
   activeTab?: string;
   onSelectTab?: (tab: string) => void;
   activeJobCount?: number;
-  pendingTestimonialCount?: number;
   activeGameCount?: number;
   maintenanceMode?: boolean;
 }
@@ -70,14 +68,17 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   activeTab = "overview",
   onSelectTab,
   activeJobCount = 0,
-  pendingTestimonialCount = 0,
   activeGameCount = 4,
   maintenanceMode = false,
 }) => {
   const dispatch = useAppDispatch();
   const { navigate } = useInstantNav();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.auth.signOut().catch(() => {});
+    }
     dispatch(logoutUser());
     navigate("/login");
   };
@@ -129,11 +130,7 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                     const Icon = item.icon;
                     const isActive = activeTab === item.id;
                     const badgeCount =
-                      item.id === "orders"
-                        ? activeJobCount
-                        : item.id === "testimonials"
-                        ? pendingTestimonialCount
-                        : 0;
+                      item.id === "orders" ? activeJobCount : 0;
 
                     return (
                       <button

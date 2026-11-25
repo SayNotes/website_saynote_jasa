@@ -4,8 +4,10 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { InstantLink as Link } from "@/context/InstantNav";
 import { X } from "@phosphor-icons/react/dist/ssr";
+import { useAppSelector } from "@/store/ReduxProvider";
 
 const Footer: React.FC = () => {
+  const facebookUrl = useAppSelector((s) => s.catalog.config.facebookUrl);
   const [legalModal, setLegalModal] = useState<"terms" | "privacy" | null>(
     null
   );
@@ -58,9 +60,14 @@ const Footer: React.FC = () => {
             <Link href="/riwayat" className="hover:text-zinc-100 transition-colors">
               Live Pembelian
             </Link>
-            <Link href="/testimoni" className="hover:text-zinc-100 transition-colors">
-              Testimoni
-            </Link>
+            <a
+              href={facebookUrl || "https://www.facebook.com"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-zinc-100 transition-colors"
+            >
+              Testimoni Facebook
+            </a>
             <Link href="/profil" className="hover:text-zinc-100 transition-colors">
               Profil
             </Link>

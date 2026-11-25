@@ -98,9 +98,6 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             <Link href="/riwayat" className="hover:text-zinc-100 transition-colors">
               Live Pembelian
             </Link>
-            <Link href="/testimoni" className="hover:text-zinc-100 transition-colors">
-              Testimoni
-            </Link>
           </div>
         </div>
 
@@ -197,13 +194,6 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             className="block px-3 py-2.5 rounded-md text-zinc-200 hover:bg-zinc-900"
           >
             Live Pembelian
-          </Link>
-          <Link
-            href="/testimoni"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="block px-3 py-2.5 rounded-md text-zinc-200 hover:bg-zinc-900"
-          >
-            Testimoni
           </Link>
           <Link
             href="/cart"

@@ -27,7 +27,7 @@ interface GameOption {
   glowGradient: string;
 }
 
-const FACEBOOK_TESTIMONI_URL = "https://www.facebook.com";
+const DEFAULT_FACEBOOK_URL = "https://www.facebook.com";
 
 const ListOption: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -36,7 +36,12 @@ const ListOption: React.FC = () => {
   const reduxAvailability = useAppSelector(
     (s) => s.catalog.config.gameAvailability
   );
+  const reduxFacebookUrl = useAppSelector(
+    (s) => s.catalog.config.facebookUrl
+  );
   const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const facebookUrl =
+    (hydrated && reduxFacebookUrl?.trim()) || DEFAULT_FACEBOOK_URL;
 
   const gameAvailability = hydrated
     ? reduxAvailability || defaultGameAvailability
@@ -246,7 +251,7 @@ const ListOption: React.FC = () => {
 
       {/* Tombol Testimoni Facebook */}
       <a
-        href={FACEBOOK_TESTIMONI_URL}
+        href={facebookUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="w-full flex-none bg-[#121215]/95 border border-zinc-800/90 hover:border-zinc-700 hover:bg-zinc-900 rounded-lg px-3 py-2.5 flex items-center justify-between gap-2.5 transition-colors group"
@@ -293,60 +298,70 @@ const ListOption: React.FC = () => {
         </div>
 
         <div className="relative flex-1 min-h-0 overflow-hidden">
-          <div className="h-full max-h-48 lg:max-h-none overflow-y-auto space-y-1.5 pr-0.5 pb-5 no-scrollbar">
-            {liveOrders.slice(0, 12).map((live) => {
-              const matchedGame = games.find((g) => g.name === live.game);
-              const iconSrc = matchedGame?.icon || `/images/${pic2}`;
-              const shortTime = live.date.replace(/^Hari ini,\s*/i, "");
-              const dotColor =
-                live.status === "Completed"
-                  ? "bg-emerald-400"
-                  : live.status === "InProgress"
-                  ? "bg-sky-400"
-                  : live.status === "Cancelled"
-                  ? "bg-rose-400"
-                  : "bg-amber-400";
+          {liveOrders.length === 0 ? (
+            <div className="h-full flex items-center justify-center text-center px-3 py-6">
+              <p className="text-xs text-zinc-500 leading-relaxed">
+                Transaksi terbaru pelanggan akan tampil otomatis secara real-time di sini.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="h-full max-h-48 lg:max-h-none overflow-y-auto space-y-1.5 pr-0.5 pb-5 no-scrollbar">
+                {liveOrders.slice(0, 12).map((live) => {
+                  const matchedGame = games.find((g) => g.name === live.game);
+                  const iconSrc = matchedGame?.icon || `/images/${pic2}`;
+                  const shortTime = live.date.replace(/^Hari ini,\s*/i, "");
+                  const dotColor =
+                    live.status === "Completed"
+                      ? "bg-emerald-400"
+                      : live.status === "InProgress"
+                      ? "bg-sky-400"
+                      : live.status === "Cancelled"
+                      ? "bg-rose-400"
+                      : "bg-amber-400";
 
-              return (
-                <div
-                  key={live.id}
-                  className="flex items-center gap-2.5 bg-zinc-950/90 border border-zinc-800/80 hover:border-zinc-700/90 rounded-md px-2.5 py-2 transition-colors"
-                >
-                  <div className="relative flex-shrink-0">
-                    <AppImage
-                      src={iconSrc}
-                      alt={live.game}
-                      width={28}
-                      height={28}
-                      sizes="28px"
-                      className="w-7 h-7 rounded-md object-cover border border-zinc-800"
-                    />
-                    <span
-                      className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${dotColor} ring-2 ring-zinc-950`}
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1 text-left">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-poppins-semi text-zinc-100 truncate leading-snug">
-                        {live.customer}
-                      </span>
-                      <span className="text-[11px] text-zinc-500 flex-shrink-0 tabular-nums">
-                        {shortTime}
-                      </span>
+                  return (
+                    <div
+                      key={live.id}
+                      className="flex items-center gap-2.5 bg-zinc-950/90 border border-zinc-800/80 hover:border-zinc-700/90 rounded-md px-2.5 py-2 transition-colors"
+                    >
+                      <div className="relative flex-shrink-0">
+                        <AppImage
+                          src={iconSrc}
+                          alt={live.game}
+                          width={28}
+                          height={28}
+                          sizes="28px"
+                          className="w-7 h-7 rounded-md object-cover border border-zinc-800"
+                        />
+                        <span
+                          className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${dotColor} ring-2 ring-zinc-950`}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 text-left">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-poppins-semi text-zinc-100 truncate leading-snug">
+                            {live.customer}
+                          </span>
+                          <span className="text-[11px] text-zinc-500 flex-shrink-0 tabular-nums">
+                            {shortTime}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-zinc-400 truncate leading-snug">
+                          {live.item}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-[11px] text-zinc-400 truncate leading-snug">
-                      {live.item}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {/* Soft fade di tepi bawah agar daftar tidak terpotong kasar */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#121215] via-[#121215]/75 to-transparent"
-          />
+                  );
+                })}
+              </div>
+              {/* Soft fade di tepi bawah agar daftar tidak terpotong kasar */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#121215] via-[#121215]/75 to-transparent"
+              />
+            </>
+          )}
         </div>
       </Link>
     </div>

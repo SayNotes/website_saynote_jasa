@@ -12,7 +12,6 @@ import HomePage from "@/components/pages/HomePage";
 import CartPage from "@/components/pages/CartPage";
 import LoginPage from "@/components/pages/LoginPage";
 import RegisterPage from "@/components/pages/RegisterPage";
-import TestimoniPage from "@/components/pages/TestimoniPage";
 import RiwayatPage from "@/components/pages/RiwayatPage";
 import CekOrderPage from "@/components/pages/CekOrderPage";
 import ProfilePage from "@/components/pages/ProfilePage";
@@ -107,8 +106,6 @@ function ActiveView() {
         return <RegisterPage />;
       case "dashboard":
         return <DashboardPage />;
-      case "testimoni":
-        return <TestimoniPage />;
       case "riwayat":
         return <RiwayatPage />;
       case "cek-order":

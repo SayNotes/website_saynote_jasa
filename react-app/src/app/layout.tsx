@@ -25,9 +25,56 @@ const poppins = localFont({
   display: "swap",
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://saynotejoki.com";
+
 export const metadata: Metadata = {
-  title: "SAYNOTE JOKI | Jasa Joki Wuthering Waves, Genshin Impact, Honkai Star Rail & Arknights: Endfield",
-  description: "Jasa Joki Game 100% Manual, Aman, & Transparan",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default:
+      "SAYNOTE JOKI | Jasa Joki Wuthering Waves, Genshin Impact, Honkai Star Rail & Arknights: Endfield",
+    template: "%s | SAYNOTE JOKI",
+  },
+  description:
+    "Jasa Joki Game 100% Manual, Aman, & Transparan untuk Wuthering Waves, Genshin Impact, Honkai Star Rail, dan Arknights: Endfield. Rawat akun, quest, eksplorasi map, & farming material.",
+  keywords: [
+    "jasa joki wuthering waves",
+    "jasa joki genshin impact",
+    "jasa joki honkai star rail",
+    "jasa joki arknights endfield",
+    "rawat akun genshin",
+    "rawat akun wuwa",
+    "saynote joki",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: siteUrl,
+    siteName: "SAYNOTE JOKI",
+    title:
+      "SAYNOTE JOKI — Jasa Joki Game 100% Manual, Aman & Transparan",
+    description:
+      "Rawat akun harian/bulanan, Archon & Main Quest, Endgame Clear, dan Farming Material dengan pelacakan status real-time.",
+    images: [
+      {
+        url: "/images/banner-wuwa.jpg",
+        width: 1920,
+        height: 1080,
+        alt: "SAYNOTE JOKI — Layanan Joki Game",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SAYNOTE JOKI — Jasa Joki Game 100% Manual",
+    description:
+      "Layanan joki Wuthering Waves, Genshin Impact, Honkai Star Rail, & Arknights: Endfield dengan lacak order real-time.",
+    images: ["/images/banner-wuwa.jpg"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

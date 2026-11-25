@@ -5,54 +5,73 @@ import InputField from "@/components/Elements/InputField";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import { UserCircle, Key as KeyRound } from "@phosphor-icons/react/dist/ssr";
-import {
-  useAppDispatch,
-  useAppSelector,
-  loginUser,
-} from "@/store/ReduxProvider";
+import { useAppDispatch, loginUser, pushToast } from "@/store/ReduxProvider";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { fetchCurrentUserProfile } from "@/lib/supabase/api";
 
 const FormLogin: React.FC = () => {
   const dispatch = useAppDispatch();
-  const registeredUsers = useAppSelector((s) => s.auth.registeredUsers);
   const { navigate } = useInstantNav();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.id]: e.target.value });
     if (error) setError("");
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (form.email === "sultan@gmail.com" && form.password === "12345") {
-      dispatch(
-        loginUser({
-          username: "Admin Sultan",
-          email: form.email,
-          role: "Admin",
-        })
-      );
-      navigate("/dashboard");
+    const email = form.email.trim();
+    const password = form.password;
+    if (!email || !password) {
+      setError("Masukkan email dan password Anda.");
       return;
     }
 
-    const matched = registeredUsers.find(
-      (u) => u.email === form.email && u.password === form.password
-    );
-    if (matched) {
-      dispatch(
-        loginUser({
-          username: matched.username,
-          email: matched.email,
-          role: "User",
-        })
-      );
-      navigate("/home");
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setError("Layanan autentikasi belum terkonfigurasi.");
       return;
     }
 
-    setError("Email atau password salah. Gunakan sultan@gmail.com / 12345 untuk Admin.");
+    setSubmitting(true);
+    setError("");
+    try {
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (signInError) {
+        if (signInError.message.toLowerCase().includes("email not confirmed")) {
+          setError("Email belum diverifikasi. Silakan cek kotak masuk email Anda.");
+        } else {
+          setError("Email atau password tidak sesuai.");
+        }
+        return;
+      }
+
+      const profile = await fetchCurrentUserProfile();
+      if (!profile) {
+        setError("Gagal memuat profil pengguna.");
+        return;
+      }
+
+      dispatch(loginUser(profile));
+      dispatch(
+        pushToast({
+          message: `Selamat datang kembali, ${profile.username}`,
+          type: "success",
+        })
+      );
+      navigate(profile.role === "Admin" ? "/dashboard" : "/home");
+    } catch {
+      setError("Terjadi gangguan jaringan saat masuk. Silakan coba lagi.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -65,7 +84,7 @@ const FormLogin: React.FC = () => {
           <InputField
             id="email"
             type="email"
-            placeholder="Email (sultan@gmail.com)"
+            placeholder="Alamat Email"
             value={form.email}
             onChange={handleChange}
           />
@@ -78,7 +97,7 @@ const FormLogin: React.FC = () => {
           <InputField
             id="password"
             type="password"
-            placeholder="Password (12345)"
+            placeholder="Password"
             value={form.password}
             onChange={handleChange}
           />
@@ -89,20 +108,19 @@ const FormLogin: React.FC = () => {
         <p className="mt-3 text-xs text-rose-400 font-poppins-medium">{error}</p>
       )}
 
-      <div className="mt-3 flex justify-between items-center text-xs">
-        <span className="text-zinc-500">Admin: sultan@gmail.com / 12345</span>
-        <Link className="text-blue-400 hover:text-blue-300" href="/register">
-          Buat Akun Baru
+      <div className="mt-3 flex justify-end items-center text-xs">
+        <Link className="text-zinc-300 hover:text-white underline underline-offset-2" href="/register">
+          Belum punya akun? Buat Akun Baru
         </Link>
       </div>
 
       <div className="mt-7 flex flex-col sm:flex-row justify-between gap-2.5">
         <ButtonFit type="submit" classname="ui-btn-primary w-full">
-          Sign In
+          {submitting ? "Memproses..." : "Masuk"}
         </ButtonFit>
         <Link href="/register" className="w-full">
           <ButtonFit type="button" classname="ui-btn-secondary w-full">
-            Sign Up
+            Daftar
           </ButtonFit>
         </Link>
       </div>

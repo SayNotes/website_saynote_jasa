@@ -22,6 +22,7 @@ import {
   decrementProductStocks,
   pushToast,
 } from "@/store/ReduxProvider";
+import { placeValidatedOrderDb } from "@/lib/supabase/api";
 
 export interface CompletedOrderSummary {
   order: StoreOrder;
@@ -105,7 +106,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const [paymentId, setPaymentId] = useState("qris");
   const [errorMsg, setErrorMsg] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponData | null>(null);
-  const [pendingInvoiceId, setPendingInvoiceId] = useState("");
+  const [submittingOrder, setSubmittingOrder] = useState(false);
 
   useEffect(() => {
     if (authUser?.savedUid && !uid) {
@@ -185,11 +186,16 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       return;
     }
     setErrorMsg("");
-    setPendingInvoiceId(generateInvoiceId());
     setShowModal(true);
   };
 
-  const buildWhatsAppUrl = (invoiceId: string) => {
+  const buildWhatsAppUrl = (
+    invoiceId: string,
+    finalSub = sub,
+    finalDiscount = totalDiscount,
+    finalFee = paymentFee,
+    finalTotal = total
+  ) => {
     const itemLines = items
       .map(
         (it, idx) =>
@@ -213,98 +219,140 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       `*Daftar Layanan Joki:*`,
       itemLines,
       ``,
-      `Sub Total: ${formatIDR(sub)}`,
-      `Diskon Promo: -${formatIDR(promoDis)}`,
+      `Sub Total: ${formatIDR(finalSub)}`,
+      `Total Potongan: -${formatIDR(finalDiscount)}`,
     ];
 
-    if (appliedCoupon && couponDis > 0) {
+    if (appliedCoupon) {
+      messageLines.push(`Kode Kupon: ${appliedCoupon.code}`);
+    }
+
+    if (finalFee > 0) {
       messageLines.push(
-        `Kupon (${appliedCoupon.code}): -${formatIDR(couponDis)}`
+        `Biaya Admin (${selectedPayment.label}): +${formatIDR(finalFee)}`
       );
     }
 
-    if (paymentFee > 0) {
-      messageLines.push(
-        `Biaya Admin (${selectedPayment.label}): +${formatIDR(paymentFee)}`
-      );
-    }
-
-    messageLines.push(`*Total Bayar: ${formatIDR(total)}*`);
+    messageLines.push(`*Total Bayar: ${formatIDR(finalTotal)}*`);
 
     return `https://wa.me/${waNumber}?text=${encodeURIComponent(
       messageLines.join("\n")
     )}`;
   };
 
-  const handleConfirmOrder = () => {
-    const invoiceId = pendingInvoiceId || generateInvoiceId();
-    const waUrl = buildWhatsAppUrl(invoiceId);
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, "0");
-    const mm = String(now.getMinutes()).padStart(2, "0");
-    const mainItem = items[0];
-    const itemSummary =
-      items.length > 1
-        ? `${mainItem.name} (+${items.length - 1} item)`
-        : mainItem?.name || "Top-Up Game";
+  const handleConfirmOrder = async () => {
+    if (submittingOrder) return;
+    setSubmittingOrder(true);
+    setErrorMsg("");
 
-    const newOrder: StoreOrder = {
-      id: invoiceId,
-      customer: authUser?.username || `Guest_${uid.trim().slice(-3)}`,
-      uid: uid.trim(),
-      server,
-      game: mainItem?.game || "Honkai Star Rail",
-      item: itemSummary,
-      itemsDetail: items.map((it) => ({
-        name: it.name,
-        game: it.game,
-        qty: it.qty,
-        price: it.price,
-      })),
-      subTotal: sub,
-      discount: totalDiscount,
-      couponCode: appliedCoupon?.code,
-      paymentMethod: selectedPayment.label,
-      paymentFee,
-      amount: total,
-      status: "WaitingPayment",
-      date: `Hari ini, ${hh}:${mm}`,
-      userEmail: authUser?.email,
-      loginMethod,
-      safePlayHours,
-      requestNotes: requestNotes.trim() || undefined,
-      progressNote: "Menunggu konfirmasi pembayaran & koordinasi login via WhatsApp.",
-      deadline: "Menunggu jadwal",
-      proofImages: [],
-    };
+    const waWindow =
+      typeof window !== "undefined" ? window.open("about:blank", "_blank") : null;
 
-    dispatch(createOrder(newOrder));
-    dispatch(
-      decrementProductStocks(
-        items.map((it) => ({
-          id: it.productId ?? it.id,
-          qty: it.unitLabel ? 1 : it.qty,
-        }))
-      )
-    );
+    try {
+      const customerLabel =
+        authUser?.username || `Guest_${uid.trim().slice(-4)}`;
 
-    if (appliedCoupon && couponDis > 0) {
-      dispatch(incrementCouponUsage(appliedCoupon.code));
-    }
+      const created = await placeValidatedOrderDb({
+        customerName: customerLabel,
+        userEmail: authUser?.email,
+        gameUid: uid.trim(),
+        gameServer: server,
+        loginMethod,
+        safePlayHours,
+        notes: requestNotes.trim() || undefined,
+        paymentMethod: selectedPayment.label,
+        couponCode: appliedCoupon?.code,
+        items: items.map((it) => ({
+          id: it.id,
+          productId: it.productId ?? it.id,
+          variantId: it.variantId,
+          name: it.name,
+          qty: it.qty,
+        })),
+      });
 
-    dispatch(
-      pushToast({
-        message: `Pesanan ${invoiceId} berhasil dibuat!`,
-        type: "success",
-      })
-    );
+      const invoiceId = created.invoice_code;
+      const waUrl = buildWhatsAppUrl(
+        invoiceId,
+        Number(created.subtotal),
+        Number(created.discount_amount),
+        Number(created.payment_fee),
+        Number(created.amount)
+      );
 
-    setTimeout(() => {
+      if (waWindow && !waWindow.closed) {
+        waWindow.location.href = waUrl;
+      }
+
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+
+      const newOrder: StoreOrder = {
+        id: invoiceId,
+        customer: customerLabel,
+        uid: uid.trim(),
+        server,
+        game: created.game || items[0]?.game || "Wuthering Waves",
+        item: created.item_summary,
+        itemsDetail: created.items,
+        subTotal: Number(created.subtotal),
+        discount: Number(created.discount_amount),
+        couponCode: created.coupon_code || undefined,
+        paymentMethod: selectedPayment.label,
+        paymentFee: Number(created.payment_fee),
+        amount: Number(created.amount),
+        status: "WaitingPayment",
+        date: `Hari ini, ${hh}:${mm}`,
+        userEmail: authUser?.email,
+        loginMethod,
+        safePlayHours,
+        requestNotes: requestNotes.trim() || undefined,
+        progressNote:
+          "Pesanan diterima, menunggu konfirmasi pembayaran & koordinasi login di WhatsApp.",
+        deadline: "Sesuai estimasi layanan",
+        proofImages: [],
+      };
+
+      dispatch(createOrder(newOrder));
+      dispatch(
+        decrementProductStocks(
+          items.map((it) => ({
+            id: it.productId ?? it.id,
+            qty: 1,
+          }))
+        )
+      );
+
+      if (appliedCoupon && created.coupon_code) {
+        dispatch(incrementCouponUsage(appliedCoupon.code));
+      }
+
+      dispatch(
+        pushToast({
+          message: `Pesanan ${invoiceId} berhasil dicatat!`,
+          type: "success",
+        })
+      );
+
       setShowModal(false);
       setAppliedCoupon(null);
       dispatch(clearCart());
       onOrderSuccess?.({ order: newOrder, waUrl });
-    }, 180);
+    } catch (err) {
+      if (waWindow && !waWindow.closed) {
+        waWindow.close();
+      }
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Gagal memproses pesanan. Silakan coba lagi.";
+      setErrorMsg(msg);
+      dispatch(pushToast({ message: msg, type: "error" }));
+      setShowModal(false);
+    } finally {
+      setSubmittingOrder(false);
+    }
   };
 
   return (
@@ -534,13 +582,13 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       </button>
 
       {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/75 backdrop-blur-sm z-50 px-4">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/75 backdrop-blur-sm z-[100] px-4">
           <div className="bg-[#121215] border border-zinc-800 text-zinc-100 p-6 rounded-xl shadow-xl max-w-sm w-full text-center">
             <h4 className="text-lg font-poppins-semi mb-1 text-white">
               Konfirmasi Pesanan
             </h4>
-            <p className="text-xs font-poppins-medium text-zinc-400 mb-3 tabular-nums">
-              Invoice: <span className="text-zinc-100">{pendingInvoiceId}</span>
+            <p className="text-xs font-poppins-medium text-zinc-400 mb-3">
+              Kode Invoice resmi akan dibuat otomatis oleh sistem
             </p>
             <p className="text-sm text-zinc-300 mb-6 leading-relaxed">
               Pesanan untuk UID{" "}
@@ -550,28 +598,28 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                 {selectedPayment.label}
               </span>{" "}
               senilai{" "}
-              <span className="text-zinc-100 font-poppins-semi">
+              <span className="text-zinc-100 font-poppins-semi tabular-nums">
                 {formatIDR(total)}
               </span>{" "}
-              akan dikirim ke WhatsApp admin.
+              akan dicatat ke sistem & diteruskan ke WhatsApp admin.
             </p>
             <div className="flex justify-center gap-2.5">
               <button
                 type="button"
+                disabled={submittingOrder}
                 onClick={() => setShowModal(false)}
                 className="flex-1 ui-btn-secondary"
               >
                 Batal
               </button>
-              <a
-                href={buildWhatsAppUrl(pendingInvoiceId)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                disabled={submittingOrder}
                 onClick={handleConfirmOrder}
                 className="flex-1 ui-btn-primary"
               >
-                Lanjutkan
-              </a>
+                {submittingOrder ? "Memproses..." : "Lanjutkan"}
+              </button>
             </div>
           </div>
         </div>

@@ -21,10 +21,10 @@ import {
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import {
   useAppSelector,
-  defaultOrders,
   StoreOrder,
   OrderStatus,
 } from "@/store/ReduxProvider";
+import { lookupPublicOrdersDb } from "@/lib/supabase/api";
 
 const GAME_ICON: Record<string, string> = {
   "Wuthering Waves": "/images/wuwa-icon.jpg",
@@ -86,47 +86,44 @@ const renderStatusBadge = (status: OrderStatus) => {
 
 const CekOrderPage: React.FC = () => {
   const { query } = useInstantNav();
-  const reduxOrders = useAppSelector((s) => s.catalog.orders);
   const waNumber = useAppSelector((s) => s.catalog.config.waNumber);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
   const [keyword, setKeyword] = useState("");
   const [submittedKeyword, setSubmittedKeyword] = useState("");
+  const [matchedOrders, setMatchedOrders] = useState<StoreOrder[]>([]);
+  const [searching, setSearching] = useState(false);
   const [proofModalOrder, setProofModalOrder] = useState<StoreOrder | null>(
     null
   );
+
+  const runLookup = async (rawKw: string) => {
+    const clean = rawKw.trim();
+    setSubmittedKeyword(clean);
+    if (!clean) {
+      setMatchedOrders([]);
+      return;
+    }
+    setSearching(true);
+    try {
+      const results = await lookupPublicOrdersDb(clean);
+      setMatchedOrders(results);
+    } finally {
+      setSearching(false);
+    }
+  };
 
   useEffect(() => {
     const params = new URLSearchParams(query);
     const presetId = params.get("id");
     if (presetId) {
       setKeyword(presetId);
-      setSubmittedKeyword(presetId.trim());
+      runLookup(presetId);
     }
   }, [query]);
 
-  const orders = hydrated ? reduxOrders : defaultOrders;
-
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmittedKeyword(keyword.trim());
+    runLookup(keyword);
   };
-
-  const handleQuickLookup = (code: string) => {
-    setKeyword(code);
-    setSubmittedKeyword(code);
-  };
-
-  const normalized = submittedKeyword.toLowerCase();
-  const matchedOrders = normalized
-    ? orders.filter(
-        (o) =>
-          o.id.toLowerCase() === normalized ||
-          o.id.toLowerCase().includes(normalized) ||
-          o.uid.toLowerCase() === normalized
-      )
-    : [];
-
-  const quickSamples = orders.slice(0, 3).map((o) => o.id);
 
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between">
@@ -178,26 +175,13 @@ const CekOrderPage: React.FC = () => {
             </div>
             <button
               type="submit"
+              disabled={searching}
               className="ui-btn-primary h-11 px-6 text-sm gap-2 flex-shrink-0"
             >
               <Search className="w-4 h-4" />
-              <span>Lacak Order</span>
+              <span>{searching ? "Mencari..." : "Lacak Order"}</span>
             </button>
           </form>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-zinc-500">Contoh kode invoice:</span>
-            {quickSamples.map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => handleQuickLookup(code)}
-                className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-300 hover:text-white font-poppins-medium tabular-nums transition-colors"
-              >
-                {code}
-              </button>
-            ))}
-          </div>
         </section>
 
         {/* Hasil Pelacakan */}
@@ -210,8 +194,12 @@ const CekOrderPage: React.FC = () => {
               Masukkan Kode Invoice atau UID Kamu
             </h2>
             <p className="text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-              Kode Invoice (contoh <span className="text-zinc-200 font-poppins-medium">JOK-1091</span>) diberikan langsung setelah kamu checkout di halaman Keranjang.
+              Kode Invoice (contoh <span className="text-zinc-200 font-poppins-medium">JOK-A1B2C3</span>) diberikan otomatis setelah kamu melakukan checkout di halaman Keranjang.
             </p>
+          </div>
+        ) : searching ? (
+          <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-10 text-center text-sm text-zinc-400">
+            Memeriksa status pesanan di database...
           </div>
         ) : matchedOrders.length === 0 ? (
           <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">

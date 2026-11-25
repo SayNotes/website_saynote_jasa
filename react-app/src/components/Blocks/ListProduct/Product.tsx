@@ -248,6 +248,7 @@ const Product: React.FC<ProductProps> = ({
         addToCart({
           id: cartLineId,
           productId: id,
+          variantId: activeSingleVariant.id,
           name: `${children} — ${activeSingleVariant.label}`,
           game,
           price: activeSingleVariant.price,
@@ -282,6 +283,7 @@ const Product: React.FC<ProductProps> = ({
         addToCart({
           id: cartLineId,
           productId: id,
+          variantId: v.id,
           name: `${children} — ${v.label}`,
           game,
           price: v.price,

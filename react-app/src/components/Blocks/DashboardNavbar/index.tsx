@@ -31,10 +31,6 @@ const tabMeta: Record<string, { title: string; desc: string }> = {
     title: "Kupon Diskon",
     desc: "Kelola kode voucher potongan harga dan batas kuota klaim",
   },
-  testimonials: {
-    title: "Moderasi Testimoni",
-    desc: "Setujui atau sembunyikan ulasan pelanggan sebelum tampil publik",
-  },
   users: {
     title: "Data Pelanggan",
     desc: "Daftar akun pelanggan terdaftar dan pengaturan role akses",

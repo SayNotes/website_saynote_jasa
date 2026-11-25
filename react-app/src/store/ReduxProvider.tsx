@@ -4,12 +4,18 @@ import React, { useEffect } from "react";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { configureStore, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { storeProducts, StoreProduct, GameTitle } from "@/data/products";
-
-const SCHEMA_VERSION = "joki-v8";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import {
+  fetchAdminBootstrap,
+  fetchCurrentUserProfile,
+  fetchStorefrontBootstrap,
+} from "@/lib/supabase/api";
+import type { DashboardUser } from "@/components/Blocks/DashboardTable";
 
 export interface CartItemState {
   id: number;
   productId?: number;
+  variantId?: string;
   name: string;
   game: string;
   price: number;
@@ -19,6 +25,7 @@ export interface CartItemState {
 }
 
 export interface AuthUser {
+  id?: string;
   username: string;
   email: string;
   role: "Admin" | "User" | "VIP";
@@ -48,6 +55,7 @@ export const defaultGameAvailability: Record<GameTitle, GameAvailabilityMode> = 
 export interface StoreConfigState {
   storeName: string;
   waNumber: string;
+  facebookUrl?: string;
   promoDiscount: number;
   announcement: string;
   maintenanceMode: boolean;
@@ -97,7 +105,7 @@ export interface JokiWorker {
   name: string;
   handle: string;
   games: Array<GameTitle>;
-  commissionRate: number; // % untuk penjoki, misal 70
+  commissionRate: number;
   maxSlots: number;
   status: "Tersedia" | "Sibuk" | "Libur";
 }
@@ -119,7 +127,6 @@ export interface StoreOrder {
   status: OrderStatus;
   date: string;
   userEmail?: string;
-  // Field khusus operasional Jasa Joki
   loginMethod?: string;
   safePlayHours?: string;
   requestNotes?: string;
@@ -129,18 +136,6 @@ export interface StoreOrder {
   progressNote?: string;
   deadline?: string;
   proofImages?: string[];
-}
-
-export interface TestimonialItem {
-  id: number;
-  name: string;
-  game: string;
-  item: string;
-  rating: number;
-  comment: string;
-  picture: string;
-  time: string;
-  status: "Approved" | "Pending";
 }
 
 export interface ToastItem {
@@ -161,14 +156,6 @@ interface FilterSliceState {
 
 interface AuthSliceState {
   user: AuthUser | null;
-  registeredUsers: Array<{
-    username: string;
-    email: string;
-    password: string;
-    savedUid?: string;
-    savedServer?: string;
-    favoriteGame?: string;
-  }>;
 }
 
 interface CatalogSliceState {
@@ -178,7 +165,7 @@ interface CatalogSliceState {
   coupons: CouponData[];
   orders: StoreOrder[];
   workers: JokiWorker[];
-  testimonials: TestimonialItem[];
+  customers: DashboardUser[];
 }
 
 interface UiSliceState {
@@ -204,6 +191,7 @@ export const defaultManagedProducts: ManagedProduct[] = storeProducts.map(
 export const defaultStoreConfig: StoreConfigState = {
   storeName: "SAYNOTE JOKI",
   waNumber: "6285156540163",
+  facebookUrl: "https://www.facebook.com",
   promoDiscount: 10000,
   announcement:
     "Open Slot Joki Patch Terbaru — Rawat Akun, Endgame Clear & Eksplorasi 100% Manual! Gunakan kupon JOKIHEMAT15.",
@@ -316,7 +304,7 @@ export const defaultCoupons: CouponData[] = [
     minSubtotal: 0,
     badge: "Rp 10Rb",
     quota: 100,
-    usedCount: 18,
+    usedCount: 0,
     expiresAt: "2027-12-31",
     active: true,
   },
@@ -329,7 +317,7 @@ export const defaultCoupons: CouponData[] = [
     minSubtotal: 120000,
     badge: "Rp 15Rb",
     quota: 60,
-    usedCount: 14,
+    usedCount: 0,
     expiresAt: "2027-12-31",
     active: true,
   },
@@ -343,7 +331,7 @@ export const defaultCoupons: CouponData[] = [
     minSubtotal: 150000,
     badge: "15% OFF",
     quota: 75,
-    usedCount: 9,
+    usedCount: 0,
     expiresAt: "2027-12-31",
     active: true,
   },
@@ -356,230 +344,14 @@ export const defaultCoupons: CouponData[] = [
     minSubtotal: 200000,
     badge: "Rp 25Rb",
     quota: 40,
-    usedCount: 6,
+    usedCount: 0,
     expiresAt: "2027-12-31",
     active: true,
   },
 ];
 
-export const defaultOrders: StoreOrder[] = [
-  {
-    id: "JOK-1092",
-    customer: "Rover Solaris",
-    uid: "901458221",
-    server: "SEA",
-    game: "Wuthering Waves",
-    item: "Rawat Akun Wuthering Waves — Progress Bulanan (Monthly)",
-    subTotal: 150000,
-    discount: 10000,
-    paymentMethod: "QRIS",
-    paymentFee: 980,
-    amount: 140980,
-    status: "InProgress",
-    date: "Hari ini, 15:05",
-    loginMethod: "Kuro Games Account",
-    safePlayHours: "22:00 – 07:00 WIB",
-    requestNotes: "240 Waveplate fokus Tacet Field Havoc, jangan pakai Crystal Solvent.",
-    workerId: 4,
-    workerName: "Dika Rover",
-    workerCommission: 98686,
-    progressNote: "Daily 100 poin, Battle Pass, & Fantasies of the Thousand Gateways mingguan aman beres.",
-    deadline: "Hari ke-9 / 30",
-    proofImages: ["/images/banner-wuwa.jpg"],
-  },
-  {
-    id: "JOK-1091",
-    customer: "Sultan Andara",
-    uid: "801234912",
-    server: "Asia",
-    game: "Honkai Star Rail",
-    item: "Paket Combo Rawat + All Endgame",
-    subTotal: 225000,
-    discount: 10000,
-    paymentMethod: "BCA VA",
-    paymentFee: 4000,
-    amount: 219000,
-    status: "InProgress",
-    date: "Hari ini, 14:20",
-    loginMethod: "HoYoverse Account",
-    safePlayHours: "22:00 – 07:00 WIB",
-    requestNotes: "Jangan pakai Fuel & jangan gacha banner karakter.",
-    workerId: 1,
-    workerName: "Raka Pratama",
-    workerCommission: 153300,
-    progressNote: "MoC 12 clear 36★, Daily hari ke-18 lancar.",
-    deadline: "Hari ke-18 / 30",
-    proofImages: ["/images/banner-hsr.jpg"],
-  },
-  {
-    id: "JOK-1090",
-    customer: "Endministrator",
-    uid: "550192831",
-    server: "Global",
-    game: "Arknights: Endfield",
-    item: "Eksplorasi Zona & Zipline 100%",
-    subTotal: 140000,
-    discount: 10000,
-    paymentMethod: "QRIS",
-    paymentFee: 910,
-    amount: 130910,
-    status: "InProgress",
-    date: "Hari ini, 13:45",
-    loginMethod: "Gryphline Account",
-    safePlayHours: "Bebas (Konfirmasi WA dulu)",
-    requestNotes: "Fokus buka semua jalur Zipline & relay utama.",
-    workerId: 3,
-    workerName: "Fajar Endmin",
-    workerCommission: 98183,
-    progressNote: "Zona 1 & 2 sudah beres, lanjut pasang Zipline Zona 3.",
-    deadline: "Est. 2 Hari",
-    proofImages: ["/images/banner-endfield.jpg"],
-  },
-  {
-    id: "JOK-1089",
-    customer: "Traveler Lumine",
-    uid: "819203844",
-    server: "Asia",
-    game: "Genshin Impact",
-    item: "Eksplorasi Map 100% + Oculus",
-    subTotal: 185000,
-    discount: 10000,
-    paymentMethod: "QRIS",
-    paymentFee: 1225,
-    amount: 176225,
-    status: "Completed",
-    date: "Hari ini, 12:10",
-    loginMethod: "HoYoverse Account",
-    safePlayHours: "09:00 – 17:00 WIB",
-    requestNotes: "Primogem jangan dipakai, simpan semua.",
-    workerId: 2,
-    workerName: "Nadia Kusuma",
-    workerCommission: 123358,
-    progressNote: "Eksplorasi Natlan selesai bersih + semua Pyroculus terkumpul.",
-    deadline: "Selesai",
-    proofImages: ["/images/banner-genshin.jpg"],
-  },
-  {
-    id: "JOK-1088",
-    customer: "Perlica Talos",
-    uid: "550998123",
-    server: "Global",
-    game: "Arknights: Endfield",
-    item: "Rawat Akun Talos-II (30 Hari)",
-    subTotal: 155000,
-    discount: 10000,
-    paymentMethod: "DANA",
-    paymentFee: 2175,
-    amount: 147175,
-    status: "Queued",
-    date: "Kemarin, 21:15",
-    loginMethod: "Gryphline Account",
-    safePlayHours: "23:00 – 06:00 WIB",
-    requestNotes: "Optimalkan factory & habiskan stamina harian.",
-    workerId: 3,
-    workerName: "Fajar Endmin",
-    workerCommission: 110381,
-    progressNote: "Masuk antrian, mulai login malam ini pukul 23:00 WIB.",
-    deadline: "Est. 30 Hari",
-    proofImages: [],
-  },
-  {
-    id: "JOK-1087",
-    customer: "Kafka Hunter",
-    uid: "805512390",
-    server: "Asia",
-    game: "Honkai Star Rail",
-    item: "Full Clear MoC 12 / PF / AS",
-    subTotal: 65000,
-    discount: 10000,
-    paymentMethod: "QRIS",
-    paymentFee: 385,
-    amount: 55385,
-    status: "WaitingPayment",
-    date: "Kemarin, 19:00",
-    loginMethod: "QR Code Login",
-    safePlayHours: "19:00 – 22:00 WIB",
-    requestNotes: "Clear MoC 12 saja pakai tim Firefly & Acheron.",
-    progressNote: "Menunggu konfirmasi pembayaran via WhatsApp.",
-    deadline: "Est. 3 Jam",
-    proofImages: [],
-  },
-  {
-    id: "JOK-1086",
-    customer: "Wriothesley",
-    uid: "811442204",
-    server: "Asia",
-    game: "Genshin Impact",
-    item: "Full Clear Spiral Abyss 36★",
-    subTotal: 55000,
-    discount: 10000,
-    paymentMethod: "OVO / GoPay",
-    paymentFee: 900,
-    amount: 45900,
-    status: "Completed",
-    date: "Kemarin, 16:40",
-    loginMethod: "HoYoverse Account",
-    safePlayHours: "Bebas",
-    requestNotes: "Usahakan full 36 bintang tanpa ganti build utama.",
-    workerId: 2,
-    workerName: "Nadia Kusuma",
-    workerCommission: 32130,
-    progressNote: "Spiral Abyss Floor 9–12 selesai 36★ bersih dalam 40 menit.",
-    deadline: "Selesai",
-    proofImages: ["/images/banner-genshin.jpg"],
-  },
-];
-
-export const defaultTestimonials: TestimonialItem[] = [
-  {
-    id: 1,
-    name: "Sultan A.",
-    game: "Honkai Star Rail",
-    item: "Paket Combo Rawat + All Endgame",
-    rating: 5,
-    comment:
-      "MoC 12 sama Pure Fiction langsung 36★ bersih, laporan progres harian rapi dan akun 100% aman!",
-    picture: "/images/e52da5a31de788599378924f0e639557.webp",
-    time: "2 menit lalu",
-    status: "Approved",
-  },
-  {
-    id: 2,
-    name: "Endmin_09",
-    game: "Arknights: Endfield",
-    item: "Eksplorasi Zona & Zipline 100%",
-    rating: 5,
-    comment:
-      "Jalur Zipline rapi banget, eksplorasi 100% selesai lebih cepat dari estimasi. Penjokinya komunikatif!",
-    picture: "/images/endfield-icon.jpg",
-    time: "18 menit lalu",
-    status: "Approved",
-  },
-  {
-    id: 3,
-    name: "Lumine ID",
-    game: "Genshin Impact",
-    item: "Eksplorasi Map 100% + Oculus",
-    rating: 5,
-    comment:
-      "Natlan 100% manual tanpa cheat, Primogem utuh gak disentuh sama sekali. Langganan rawat akun di sini!",
-    picture: "/images/54795ec619ebda94c86d00184861c96f.webp",
-    time: "1 jam lalu",
-    status: "Approved",
-  },
-  {
-    id: 4,
-    name: "KafkaLover",
-    game: "Honkai Star Rail",
-    item: "Full Clear MoC 12 / PF / AS",
-    rating: 5,
-    comment:
-      "Proses cepat banget gak sampai 2 jam udah clear semua endgame, langsung dikasih bukti screenshot.",
-    picture: "/images/e52da5a31de788599378924f0e639557.webp",
-    time: "3 jam lalu",
-    status: "Approved",
-  },
-];
+// Production clean state: 0 fake dummy orders
+export const defaultOrders: StoreOrder[] = [];
 
 const cartSlice = createSlice({
   name: "cart",
@@ -653,7 +425,7 @@ const catalogSlice = createSlice({
     coupons: defaultCoupons,
     orders: defaultOrders,
     workers: defaultWorkers,
-    testimonials: defaultTestimonials,
+    customers: [],
   } as CatalogSliceState,
   reducers: {
     hydrateCatalog: (
@@ -665,7 +437,7 @@ const catalogSlice = createSlice({
         coupons?: CouponData[];
         orders?: StoreOrder[];
         workers?: JokiWorker[];
-        testimonials?: TestimonialItem[];
+        customers?: DashboardUser[];
       }>
     ) => {
       if (action.payload.products && action.payload.products.length > 0) {
@@ -684,20 +456,17 @@ const catalogSlice = createSlice({
       if (action.payload.banners && action.payload.banners.length > 0) {
         state.banners = action.payload.banners;
       }
-      if (action.payload.coupons && action.payload.coupons.length > 0) {
+      if (action.payload.coupons) {
         state.coupons = action.payload.coupons;
       }
-      if (action.payload.orders && action.payload.orders.length > 0) {
+      if (action.payload.orders) {
         state.orders = action.payload.orders;
       }
       if (action.payload.workers && action.payload.workers.length > 0) {
         state.workers = action.payload.workers;
       }
-      if (
-        action.payload.testimonials &&
-        action.payload.testimonials.length > 0
-      ) {
-        state.testimonials = action.payload.testimonials;
+      if (action.payload.customers) {
+        state.customers = action.payload.customers;
       }
     },
     addProduct: (state, action: PayloadAction<ManagedProduct>) => {
@@ -743,7 +512,6 @@ const catalogSlice = createSlice({
         [action.payload.game]: action.payload.mode,
       };
     },
-    // CRUD Banner Carousel
     addBanner: (state, action: PayloadAction<BannerSlide>) => {
       state.banners.unshift(action.payload);
     },
@@ -757,7 +525,6 @@ const catalogSlice = createSlice({
       if (state.banners.length <= 1) return;
       state.banners = state.banners.filter((b) => b.id !== action.payload);
     },
-    // CRUD Kupon
     addCoupon: (state, action: PayloadAction<CouponData>) => {
       state.coupons.unshift(action.payload);
     },
@@ -781,7 +548,6 @@ const catalogSlice = createSlice({
         target.usedCount += 1;
       }
     },
-    // CRUD Tim Penjoki / Worker
     addWorker: (state, action: PayloadAction<JokiWorker>) => {
       state.workers.unshift(action.payload);
     },
@@ -794,7 +560,6 @@ const catalogSlice = createSlice({
     deleteWorker: (state, action: PayloadAction<number>) => {
       state.workers = state.workers.filter((w) => w.id !== action.payload);
     },
-    // Orders
     createOrder: (state, action: PayloadAction<StoreOrder>) => {
       state.orders.unshift(action.payload);
     },
@@ -819,24 +584,6 @@ const catalogSlice = createSlice({
     deleteOrder: (state, action: PayloadAction<string>) => {
       state.orders = state.orders.filter((o) => o.id !== action.payload);
     },
-    // Testimoni
-    addTestimonial: (state, action: PayloadAction<TestimonialItem>) => {
-      state.testimonials.unshift(action.payload);
-    },
-    updateTestimonialStatus: (
-      state,
-      action: PayloadAction<{ id: number; status: "Approved" | "Pending" }>
-    ) => {
-      const target = state.testimonials.find((t) => t.id === action.payload.id);
-      if (target) {
-        target.status = action.payload.status;
-      }
-    },
-    deleteTestimonial: (state, action: PayloadAction<number>) => {
-      state.testimonials = state.testimonials.filter(
-        (t) => t.id !== action.payload
-      );
-    },
   },
 });
 
@@ -844,44 +591,13 @@ const authSlice = createSlice({
   name: "auth",
   initialState: {
     user: null,
-    registeredUsers: [],
   } as AuthSliceState,
   reducers: {
-    hydrateAuth: (
-      state,
-      action: PayloadAction<{
-        user: AuthUser | null;
-        registeredUsers: AuthSliceState["registeredUsers"];
-      }>
-    ) => {
-      state.user = action.payload.user;
-      state.registeredUsers = action.payload.registeredUsers;
+    hydrateAuth: (state, action: PayloadAction<AuthUser | null>) => {
+      state.user = action.payload;
     },
     loginUser: (state, action: PayloadAction<AuthUser>) => {
-      const match = state.registeredUsers.find(
-        (u) => u.email.toLowerCase() === action.payload.email.toLowerCase()
-      );
-      state.user = {
-        ...action.payload,
-        savedUid: action.payload.savedUid ?? match?.savedUid,
-        savedServer: action.payload.savedServer ?? match?.savedServer,
-        favoriteGame: action.payload.favoriteGame ?? match?.favoriteGame,
-      };
-    },
-    registerUser: (
-      state,
-      action: PayloadAction<{
-        username: string;
-        email: string;
-        password: string;
-      }>
-    ) => {
-      state.registeredUsers.push(action.payload);
-      state.user = {
-        username: action.payload.username,
-        email: action.payload.email,
-        role: "User",
-      };
+      state.user = action.payload;
     },
     updateUserProfile: (
       state,
@@ -894,18 +610,6 @@ const authSlice = createSlice({
     ) => {
       if (!state.user) return;
       state.user = { ...state.user, ...action.payload };
-      const idx = state.registeredUsers.findIndex(
-        (u) => u.email.toLowerCase() === state.user?.email.toLowerCase()
-      );
-      if (idx !== -1) {
-        state.registeredUsers[idx] = {
-          ...state.registeredUsers[idx],
-          username: state.user.username,
-          savedUid: state.user.savedUid,
-          savedServer: state.user.savedServer,
-          favoriteGame: state.user.favoriteGame,
-        };
-      }
     },
     logoutUser: (state) => {
       state.user = null;
@@ -982,15 +686,11 @@ export const {
   updateOrderStatus,
   updateOrderDetails,
   deleteOrder,
-  addTestimonial,
-  updateTestimonialStatus,
-  deleteTestimonial,
 } = catalogSlice.actions;
 
 export const {
   hydrateAuth,
   loginUser,
-  registerUser,
   updateUserProfile,
   logoutUser,
 } = authSlice.actions;
@@ -1014,147 +714,120 @@ export const useAppDispatch = () => useDispatch<AppDispatch>();
 export const useAppSelector = <T,>(selector: (state: RootState) => T): T =>
   useSelector(selector);
 
-function useDebouncedLocalStorage<T>(
-  key: string,
-  value: T,
-  enabled: boolean,
-  delayMs = 250
-) {
-  const skipFirstRef = React.useRef(true);
+function SupabaseSync() {
+  const dispatch = useAppDispatch();
+  const cartItems = useAppSelector((s) => s.cart.items);
+  const authRole = useAppSelector((s) => s.auth.user?.role);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const skipFirstCartSave = React.useRef(true);
 
+  // 1. Hydrate local guest shopping cart & fetch live Supabase catalog + session
   useEffect(() => {
-    if (!enabled) return;
-    if (skipFirstRef.current) {
-      skipFirstRef.current = false;
+    let active = true;
+
+    try {
+      // Bersihkan sisa key localStorage lama dari versi non-database
+      [
+        "saynote_products",
+        "saynote_config",
+        "saynote_banners",
+        "saynote_coupons",
+        "saynote_orders",
+        "saynote_workers",
+        "saynote_testimonials",
+        "saynote_user",
+        "saynote_registered_users",
+      ].forEach((legacyKey) => localStorage.removeItem(legacyKey));
+
+      const savedCart = localStorage.getItem("saynote_cart_v1");
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart);
+        if (Array.isArray(parsed)) {
+          dispatch(hydrateCart(parsed));
+        }
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      dispatch(markStoreHydrated());
+    }
+
+    (async () => {
+      try {
+        const [boot, profile] = await Promise.all([
+          fetchStorefrontBootstrap(),
+          fetchCurrentUserProfile(),
+        ]);
+        if (!active) return;
+
+        if (boot) {
+          dispatch(hydrateCatalog(boot));
+        }
+        dispatch(hydrateAuth(profile));
+
+        if (profile?.role === "Admin") {
+          const adminBoot = await fetchAdminBootstrap();
+          if (active && adminBoot) {
+            dispatch(hydrateCatalog(adminBoot));
+          }
+        }
+      } catch {
+        // Keep static fallback catalog if offline
+      }
+    })();
+
+    const supabase = getSupabaseBrowserClient();
+    const sub = supabase?.auth.onAuthStateChange(async (event) => {
+      if (!active) return;
+      if (event === "SIGNED_OUT") {
+        dispatch(hydrateAuth(null));
+        return;
+      }
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        const profile = await fetchCurrentUserProfile();
+        if (!active) return;
+        dispatch(hydrateAuth(profile));
+      }
+    });
+
+    return () => {
+      active = false;
+      sub?.data.subscription.unsubscribe();
+    };
+  }, [dispatch]);
+
+  // 2. Load full Admin dataset whenever Admin logs in
+  useEffect(() => {
+    if (authRole !== "Admin") return;
+    let active = true;
+    fetchAdminBootstrap()
+      .then((adminBoot) => {
+        if (active && adminBoot) {
+          dispatch(hydrateCatalog(adminBoot));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [authRole, dispatch]);
+
+  // 3. Persist only shopping cart in browser localStorage
+  useEffect(() => {
+    if (!hydrated) return;
+    if (skipFirstCartSave.current) {
+      skipFirstCartSave.current = false;
       return;
     }
     const timer = setTimeout(() => {
       try {
-        if (value === null || value === undefined) {
-          localStorage.removeItem(key);
-        } else {
-          localStorage.setItem(key, JSON.stringify(value));
-        }
+        localStorage.setItem("saynote_cart_v1", JSON.stringify(cartItems));
       } catch {
-        // ignore quota errors
+        // ignore quota
       }
-    }, delayMs);
-
+    }, 150);
     return () => clearTimeout(timer);
-  }, [key, value, enabled, delayMs]);
-}
-
-function StorageSync() {
-  const dispatch = useAppDispatch();
-  const cartItems = useAppSelector((s) => s.cart.items);
-  const authUser = useAppSelector((s) => s.auth.user);
-  const registeredUsers = useAppSelector((s) => s.auth.registeredUsers);
-  const products = useAppSelector((s) => s.catalog.products);
-  const storeConfig = useAppSelector((s) => s.catalog.config);
-  const banners = useAppSelector((s) => s.catalog.banners);
-  const coupons = useAppSelector((s) => s.catalog.coupons);
-  const orders = useAppSelector((s) => s.catalog.orders);
-  const workers = useAppSelector((s) => s.catalog.workers);
-  const testimonials = useAppSelector((s) => s.catalog.testimonials);
-  const [hydrated, setHydrated] = React.useState(false);
-
-  useEffect(() => {
-    try {
-      const savedSchema = localStorage.getItem("saynote_schema_version");
-      const isFreshJokiSchema = savedSchema === SCHEMA_VERSION;
-
-      if (isFreshJokiSchema) {
-        const savedCart = localStorage.getItem("saynote_cart");
-        if (savedCart) {
-          dispatch(hydrateCart(JSON.parse(savedCart)));
-        }
-        const savedProducts = localStorage.getItem("saynote_products");
-        const savedConfig = localStorage.getItem("saynote_config");
-        const savedBanners = localStorage.getItem("saynote_banners");
-        const savedCoupons = localStorage.getItem("saynote_coupons");
-        const savedOrders = localStorage.getItem("saynote_orders");
-        const savedWorkers = localStorage.getItem("saynote_workers");
-        const savedTestimonials = localStorage.getItem("saynote_testimonials");
-        if (
-          savedProducts ||
-          savedConfig ||
-          savedBanners ||
-          savedCoupons ||
-          savedOrders ||
-          savedWorkers ||
-          savedTestimonials
-        ) {
-          const parsedProducts: ManagedProduct[] | undefined = savedProducts
-            ? (JSON.parse(savedProducts) as ManagedProduct[]).map((p) => {
-                const hasEstimatedTime =
-                  typeof p.hasEstimatedTime === "boolean"
-                    ? p.hasEstimatedTime
-                    : true;
-                if (typeof p.hasSlot === "boolean") {
-                  return { ...p, hasEstimatedTime };
-                }
-                const isMonthly =
-                  p.category === "Rawat Akun" ||
-                  (p.estimatedTime || "").toLowerCase().includes("30 hari");
-                return {
-                  ...p,
-                  hasEstimatedTime,
-                  hasSlot: isMonthly,
-                  stock: isMonthly ? p.stock || 5 : 0,
-                };
-              })
-            : undefined;
-
-          dispatch(
-            hydrateCatalog({
-              products: parsedProducts,
-              config: savedConfig ? JSON.parse(savedConfig) : undefined,
-              banners: savedBanners ? JSON.parse(savedBanners) : undefined,
-              coupons: savedCoupons ? JSON.parse(savedCoupons) : undefined,
-              orders: savedOrders ? JSON.parse(savedOrders) : undefined,
-              workers: savedWorkers ? JSON.parse(savedWorkers) : undefined,
-              testimonials: savedTestimonials
-                ? JSON.parse(savedTestimonials)
-                : undefined,
-            })
-          );
-        }
-      } else {
-        // Migrasi otomatis ke skema terbaru
-        localStorage.removeItem("saynote_cart");
-        localStorage.removeItem("saynote_products");
-        localStorage.removeItem("saynote_banners");
-        localStorage.removeItem("saynote_workers");
-        localStorage.setItem("saynote_schema_version", SCHEMA_VERSION);
-      }
-
-      const savedUser = localStorage.getItem("saynote_user");
-      const savedRegs = localStorage.getItem("saynote_registered_users");
-      dispatch(
-        hydrateAuth({
-          user: savedUser ? JSON.parse(savedUser) : null,
-          registeredUsers: savedRegs ? JSON.parse(savedRegs) : [],
-        })
-      );
-    } catch {
-      // ignore invalid storage
-    } finally {
-      dispatch(markStoreHydrated());
-      setHydrated(true);
-    }
-  }, [dispatch]);
-
-  // Simpan per slice secara granular + debounce (tidak men-stringify semua 7 key sekaligus)
-  useDebouncedLocalStorage("saynote_cart", cartItems, hydrated, 150);
-  useDebouncedLocalStorage("saynote_products", products, hydrated, 300);
-  useDebouncedLocalStorage("saynote_config", storeConfig, hydrated, 250);
-  useDebouncedLocalStorage("saynote_banners", banners, hydrated, 250);
-  useDebouncedLocalStorage("saynote_coupons", coupons, hydrated, 250);
-  useDebouncedLocalStorage("saynote_orders", orders, hydrated, 200);
-  useDebouncedLocalStorage("saynote_workers", workers, hydrated, 250);
-  useDebouncedLocalStorage("saynote_testimonials", testimonials, hydrated, 250);
-  useDebouncedLocalStorage("saynote_user", authUser, hydrated, 100);
-  useDebouncedLocalStorage("saynote_registered_users", registeredUsers, hydrated, 250);
+  }, [cartItems, hydrated]);
 
   return null;
 }
@@ -1162,7 +835,7 @@ function StorageSync() {
 export function ReduxProvider({ children }: { children: React.ReactNode }) {
   return (
     <Provider store={store}>
-      <StorageSync />
+      <SupabaseSync />
       {children}
     </Provider>
   );

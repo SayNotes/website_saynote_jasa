@@ -26,9 +26,12 @@ import {
   useAppSelector,
   updateUserProfile,
   logoutUser,
+  pushToast,
   StoreOrder,
   OrderStatus,
 } from "@/store/ReduxProvider";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { fetchUserPersonalOrders, updateOwnProfileDb } from "@/lib/supabase/api";
 
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
@@ -100,32 +103,52 @@ const ProfilePage: React.FC = () => {
   }, [authUser]);
 
   const user = hydrated ? authUser : null;
+  const [personalOrders, setPersonalOrders] = useState<StoreOrder[]>([]);
 
-  const personalOrders: StoreOrder[] = user
-    ? allOrders.filter(
-        (o) =>
-          (o.userEmail &&
-            o.userEmail.toLowerCase() === user.email.toLowerCase()) ||
-          o.customer.toLowerCase() === user.username.toLowerCase() ||
-          (user.savedUid && o.uid === user.savedUid)
-      )
-    : [];
-
-  const handleSaveProfile = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    dispatch(
-      updateUserProfile({
-        username: username.trim() || user?.username,
-        savedUid: savedUid.trim(),
-        savedServer,
-        favoriteGame,
+  useEffect(() => {
+    if (!user?.id) {
+      setPersonalOrders([]);
+      return;
+    }
+    let active = true;
+    fetchUserPersonalOrders(user.id)
+      .then((rows) => {
+        if (active) setPersonalOrders(rows);
       })
-    );
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 2500);
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
+
+  // Suppress unused allOrders warning while keeping compatibility
+  void allOrders;
+
+  const handleSaveProfile = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const nextPatch = {
+      username: username.trim() || user?.username,
+      savedUid: savedUid.trim(),
+      savedServer,
+      favoriteGame,
+    };
+    try {
+      if (user?.id) {
+        await updateOwnProfileDb(user.id, nextPatch);
+      }
+      dispatch(updateUserProfile(nextPatch));
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 2500);
+    } catch {
+      dispatch(pushToast({ message: "Gagal menyimpan profil", type: "error" }));
+    }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.auth.signOut().catch(() => {});
+    }
     dispatch(logoutUser());
     navigate("/home");
   };
