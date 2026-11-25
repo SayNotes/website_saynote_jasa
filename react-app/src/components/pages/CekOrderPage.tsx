@@ -18,6 +18,7 @@ import {
   WhatsappLogo,
   X,
   Receipt,
+  LockSimple,
 } from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import {
@@ -269,6 +270,7 @@ const CekOrderPage: React.FC = () => {
               const hasProofs = Boolean(
                 o.proofImages && o.proofImages.length > 0
               );
+              const isPrivacyMasked = o.id.includes("*") || o.uid.includes("*");
               const iconSrc =
                 GAME_ICON[o.game] || "/images/e52da5a31de788599378924f0e639557.webp";
               const waHelpUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
@@ -376,6 +378,19 @@ const CekOrderPage: React.FC = () => {
                         Update Terbaru dari Penjoki
                       </span>
                       {o.progressNote}
+                    </div>
+                  )}
+
+                  {isPrivacyMasked && !hasProofs && (
+                    <div className="flex items-start gap-2 rounded-lg bg-zinc-950 border border-zinc-800/80 px-3.5 py-2.5 text-xs text-zinc-400">
+                      <LockSimple className="w-4 h-4 text-zinc-400 flex-shrink-0 mt-0.5" />
+                      <span>
+                        Demi privasi akun, masukkan{" "}
+                        <strong className="text-zinc-200 font-poppins-medium">
+                          Kode Invoice lengkap (JOK-XXXXXX)
+                        </strong>{" "}
+                        atau masuk ke akun Anda untuk melihat lampiran foto bukti screenshot.
+                      </span>
                     </div>
                   )}
 
