@@ -56,25 +56,8 @@ const GameBitmapBackground: React.FC = () => {
       return;
     }
 
-    setReady(false);
-
-    const scheduleIdle = (cb: () => void) => {
-      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-        const id = (
-          window as Window & {
-            requestIdleCallback: (fn: () => void, opts?: { timeout: number }) => number;
-          }
-        ).requestIdleCallback(cb, { timeout: 300 });
-        return () =>
-          (
-            window as Window & { cancelIdleCallback?: (id: number) => void }
-          ).cancelIdleCallback?.(id);
-      }
-      const timer = setTimeout(cb, 32);
-      return () => clearTimeout(timer);
-    };
-
-    const cancelSchedule = scheduleIdle(() => {
+    // Jangan set ready=false saat pindah game agar siluet sebelumnya tidak berkedip hilang
+    const runDither = () => {
       if (cancelled) return;
       const img = new window.Image();
       img.crossOrigin = "anonymous";
@@ -157,11 +140,12 @@ const GameBitmapBackground: React.FC = () => {
         ctx.putImageData(out, 0, 0);
         setReady(true);
       };
-    });
+    };
+
+    runDither();
 
     return () => {
       cancelled = true;
-      cancelSchedule();
     };
   }, [imageSrc]);
 

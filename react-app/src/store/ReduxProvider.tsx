@@ -183,6 +183,7 @@ interface CatalogSliceState {
 
 interface UiSliceState {
   toasts: ToastItem[];
+  hydrated: boolean;
 }
 
 export const defaultManagedProducts: ManagedProduct[] = storeProducts.map(
@@ -916,8 +917,11 @@ let toastCounter = 1;
 
 const uiSlice = createSlice({
   name: "ui",
-  initialState: { toasts: [] } as UiSliceState,
+  initialState: { toasts: [], hydrated: false } as UiSliceState,
   reducers: {
+    markStoreHydrated: (state) => {
+      state.hydrated = true;
+    },
     pushToast: (
       state,
       action: PayloadAction<{
@@ -991,7 +995,7 @@ export const {
   logoutUser,
 } = authSlice.actions;
 
-export const { pushToast, dismissToast } = uiSlice.actions;
+export const { pushToast, dismissToast, markStoreHydrated } = uiSlice.actions;
 
 const store = configureStore({
   reducer: {
@@ -1135,6 +1139,7 @@ function StorageSync() {
     } catch {
       // ignore invalid storage
     } finally {
+      dispatch(markStoreHydrated());
       setHydrated(true);
     }
   }, [dispatch]);

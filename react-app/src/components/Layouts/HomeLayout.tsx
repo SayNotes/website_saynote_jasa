@@ -38,9 +38,7 @@ const HomeLayout: React.FC = () => {
 
       <ListCategory />
       <ListProduct />
-      <div className="cv-auto">
-        <FaqSection />
-      </div>
+      <FaqSection />
       <Footer />
     </>
   );

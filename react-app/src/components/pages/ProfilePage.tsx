@@ -79,7 +79,7 @@ const ProfilePage: React.FC = () => {
   const { navigate } = useInstantNav();
   const authUser = useAppSelector((s) => s.auth.user);
   const allOrders = useAppSelector((s) => s.catalog.orders);
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
 
   const [username, setUsername] = useState("");
   const [savedUid, setSavedUid] = useState("");
@@ -91,10 +91,6 @@ const ProfilePage: React.FC = () => {
   );
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
     if (authUser) {
       setUsername(authUser.username || "");
       setSavedUid(authUser.savedUid || "");
@@ -103,7 +99,7 @@ const ProfilePage: React.FC = () => {
     }
   }, [authUser]);
 
-  const user = mounted ? authUser : null;
+  const user = hydrated ? authUser : null;
 
   const personalOrders: StoreOrder[] = user
     ? allOrders.filter(

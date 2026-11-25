@@ -235,16 +235,12 @@ const DashboardLayout: React.FC = () => {
   const workers = useAppSelector((s) => s.catalog.workers);
   const coupons = useAppSelector((s) => s.catalog.coupons);
   const testimonials = useAppSelector((s) => s.catalog.testimonials);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
 
-  const [mounted, setMounted] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
   const [users, setUsers] = useState<DashboardUser[]>(initialUsers);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Sinkronisasi otomatis user yang baru mendaftar lewat /register ke tabel Pelanggan
   useEffect(() => {
@@ -1209,12 +1205,8 @@ const DashboardLayout: React.FC = () => {
     ? Math.max(0, managingOrder.amount - modalPreviewCommission)
     : 0;
 
-  if (!mounted) {
-    return (
-      <div className="min-h-screen bg-[#09090b] text-zinc-400 flex items-center justify-center px-4 text-sm">
-        Memuat dashboard...
-      </div>
-    );
+  if (!hydrated) {
+    return <div className="min-h-screen bg-[#09090b]" />;
   }
 
   if (!authUser || authUser.role !== "Admin") {

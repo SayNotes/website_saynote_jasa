@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import dynamic from "next/dynamic";
 import {
   useInstantNav,
@@ -9,62 +9,44 @@ import {
   InstantLink as Link,
 } from "@/context/InstantNav";
 import HomePage from "@/components/pages/HomePage";
+import CartPage from "@/components/pages/CartPage";
+import LoginPage from "@/components/pages/LoginPage";
+import RegisterPage from "@/components/pages/RegisterPage";
+import TestimoniPage from "@/components/pages/TestimoniPage";
+import RiwayatPage from "@/components/pages/RiwayatPage";
+import CekOrderPage from "@/components/pages/CekOrderPage";
+import ProfilePage from "@/components/pages/ProfilePage";
+import CategoryPage from "@/components/pages/CategoryPage";
 import FloatingWhatsApp from "@/components/Elements/FloatingWhatsApp";
 import ToastContainer from "@/components/Elements/ToastContainer";
 import { useAppSelector } from "@/store/ReduxProvider";
 import { Wrench, WhatsappLogo, Lock } from "@phosphor-icons/react/dist/ssr";
 
-const PageLoader = () => (
-  <div className="min-h-screen bg-[#09090b] text-zinc-400 flex items-center justify-center text-sm">
-    Memuat halaman...
-  </div>
-);
-
-// Code-splitting halaman sekunder agar bundle awal & compile Next.js jauh lebih ringan
-const CartPage = dynamic(() => import("@/components/pages/CartPage"), {
-  loading: PageLoader,
-});
-const LoginPage = dynamic(() => import("@/components/pages/LoginPage"), {
-  loading: PageLoader,
-});
-const RegisterPage = dynamic(() => import("@/components/pages/RegisterPage"), {
-  loading: PageLoader,
-});
+// Hanya Dashboard Admin (~120KB) yang dipisah dari bundle awal storefront,
+// lalu di-preload otomatis di background saat user berstatus Admin agar buka tanpa kedip
 const DashboardPage = dynamic(() => import("@/components/pages/DashboardPage"), {
-  loading: PageLoader,
-  ssr: false,
-});
-const TestimoniPage = dynamic(() => import("@/components/pages/TestimoniPage"), {
-  loading: PageLoader,
-});
-const RiwayatPage = dynamic(() => import("@/components/pages/RiwayatPage"), {
-  loading: PageLoader,
-});
-const CekOrderPage = dynamic(() => import("@/components/pages/CekOrderPage"), {
-  loading: PageLoader,
-});
-const ProfilePage = dynamic(() => import("@/components/pages/ProfilePage"), {
-  loading: PageLoader,
-});
-const CategoryPage = dynamic(() => import("@/components/pages/CategoryPage"), {
-  loading: PageLoader,
+  loading: () => <div className="min-h-screen bg-[#09090b]" />,
 });
 
 function ActiveView() {
   const { view } = useInstantNav();
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
   const maintenanceMode = useAppSelector((s) => s.catalog.config.maintenanceMode);
   const storeName = useAppSelector((s) => s.catalog.config.storeName);
   const announcement = useAppSelector((s) => s.catalog.config.announcement);
   const waNumber = useAppSelector((s) => s.catalog.config.waNumber);
   const userRole = useAppSelector((s) => s.auth.user?.role);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (userRole !== "Admin") return;
+    const timer = setTimeout(() => {
+      import("@/components/pages/DashboardPage").catch(() => {});
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [userRole]);
 
   const isMaintenanceBlocked =
-    mounted &&
+    hydrated &&
     maintenanceMode &&
     view !== "dashboard" &&
     view !== "login" &&

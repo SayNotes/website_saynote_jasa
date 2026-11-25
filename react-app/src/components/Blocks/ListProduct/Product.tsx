@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { createPortal } from "react-dom";
 import ImageCart from "@/components/Elements/ImageCart";
 import AppImage from "@/components/Elements/AppImage";
 import ButtonFit from "@/components/Elements/ButtonFit";
@@ -114,6 +115,20 @@ const Product: React.FC<ProductProps> = ({
   const dispatch = useAppDispatch();
   const [added, setAdded] = useState(false);
   const [showModal, setShowModal] = useState(false);
+
+  useEffect(() => {
+    if (!showModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [showModal]);
 
   const hasVariants =
     (pricingMode === "variants" || pricingMode === "per_unit") &&
@@ -422,12 +437,15 @@ const Product: React.FC<ProductProps> = ({
         </div>
       </div>
 
-      {/* Modal Pemilih Varian / Kalkulator Per-Item / Detail Produk */}
-      {showModal && canOpenModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setShowModal(false)}
-        >
+      {/* Modal Pemilih Varian / Kalkulator Per-Item / Detail Produk (Portal ke body agar bebas clipping) */}
+      {showModal &&
+        canOpenModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setShowModal(false)}
+          >
           <div
             onClick={(e) => e.stopPropagation()}
             className="bg-[#121215] border border-zinc-800 rounded-xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl text-left overflow-hidden"
@@ -552,9 +570,7 @@ const Product: React.FC<ProductProps> = ({
                             >
                               {!isPerUnit && (
                                 <span
-                                  className={`w-4 h-4 flex items-center justify-center flex-shrink-0 border ${
-                                    allowMultiSelect ? "rounded" : "rounded-full"
-                                  } ${
+                                  className={`w-4 h-4 rounded flex items-center justify-center flex-shrink-0 border transition-colors ${
                                     isSelected
                                       ? "bg-zinc-100 border-zinc-100 text-zinc-950"
                                       : "border-zinc-600 bg-transparent"
@@ -740,7 +756,8 @@ const Product: React.FC<ProductProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

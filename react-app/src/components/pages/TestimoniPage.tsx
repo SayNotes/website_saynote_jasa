@@ -33,7 +33,7 @@ const TestimoniPage: React.FC = () => {
   const dispatch = useAppDispatch();
   const reduxTestimonials = useAppSelector((s) => s.catalog.testimonials);
   const authUser = useAppSelector((s) => s.auth.user);
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
 
   const [showForm, setShowForm] = useState(false);
   const [submittedNotice, setSubmittedNotice] = useState(false);
@@ -47,17 +47,13 @@ const TestimoniPage: React.FC = () => {
   });
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
     if (authUser?.username && !form.name) {
       setForm((prev) => ({ ...prev, name: authUser.username }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authUser?.username]);
 
-  const testimonials = (mounted ? reduxTestimonials : defaultTestimonials).filter(
+  const testimonials = (hydrated ? reduxTestimonials : defaultTestimonials).filter(
     (t) => t.status === "Approved"
   );
 

@@ -88,16 +88,12 @@ const CekOrderPage: React.FC = () => {
   const { query } = useInstantNav();
   const reduxOrders = useAppSelector((s) => s.catalog.orders);
   const waNumber = useAppSelector((s) => s.catalog.config.waNumber);
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
   const [keyword, setKeyword] = useState("");
   const [submittedKeyword, setSubmittedKeyword] = useState("");
   const [proofModalOrder, setProofModalOrder] = useState<StoreOrder | null>(
     null
   );
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(query);
@@ -108,7 +104,7 @@ const CekOrderPage: React.FC = () => {
     }
   }, [query]);
 
-  const orders = mounted ? reduxOrders : defaultOrders;
+  const orders = hydrated ? reduxOrders : defaultOrders;
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

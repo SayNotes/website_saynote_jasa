@@ -92,12 +92,6 @@
   will-change: transform;
 }
 
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: 0 360px;
-}
-
-
 /* Hilangkan panah spinner putih bawaan browser di input number agar konsisten dark mode */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {

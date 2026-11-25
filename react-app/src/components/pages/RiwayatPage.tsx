@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
@@ -91,15 +91,11 @@ const renderStatusPill = (status: OrderStatus) => {
 
 const RiwayatPage: React.FC = () => {
   const reduxOrders = useAppSelector((s) => s.catalog.orders);
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
   const [gameFilter, setGameFilter] = useState("Semua");
   const [searchTerm, setSearchTerm] = useState("");
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const orders = mounted ? reduxOrders : defaultOrders;
+  const orders = hydrated ? reduxOrders : defaultOrders;
 
   const completedCount = orders.filter((o) => o.status === "Completed").length;
   const activeCount = orders.filter(

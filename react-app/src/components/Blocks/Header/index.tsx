@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { InstantLink as Link } from "@/context/InstantNav";
 import type { Icon } from "@phosphor-icons/react";
@@ -39,14 +39,10 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
   const authUser = useAppSelector((s) => s.auth.user);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const displayUser = mounted ? authUser : null;
-  const totalCartCount = mounted
+  const displayUser = hydrated ? authUser : null;
+  const totalCartCount = hydrated
     ? cartItems.reduce((sum, item) => sum + item.qty, 0)
     : 0;
 

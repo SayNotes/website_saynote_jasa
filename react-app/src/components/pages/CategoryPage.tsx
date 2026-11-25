@@ -25,16 +25,12 @@ const CategoryPage: React.FC = () => {
   const reduxAvailability = useAppSelector(
     (s) => s.catalog.config.gameAvailability
   );
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
   const [gameFilter, setGameFilter] = useState("Semua");
   const [localSearch, setLocalSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortMode>("default");
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const products = mounted ? reduxProducts : storeProducts;
+  const products = hydrated ? reduxProducts : storeProducts;
 
   const params = new URLSearchParams(query);
   const categoryName = params.get("c") || "Rawat Akun";
@@ -45,7 +41,7 @@ const CategoryPage: React.FC = () => {
     setSortBy("default");
   }, [categoryName]);
 
-  const gameAvailability = mounted
+  const gameAvailability = hydrated
     ? reduxAvailability || defaultGameAvailability
     : defaultGameAvailability;
 

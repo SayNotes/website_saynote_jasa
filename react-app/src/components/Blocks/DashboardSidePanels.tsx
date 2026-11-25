@@ -379,7 +379,7 @@ export const ProductNotesSidePanel: React.FC<ProductNotesSidePanelProps> = ({
             <div className="rounded-lg border border-zinc-200 bg-zinc-900 p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-4 h-4 rounded-full bg-zinc-100 text-zinc-950 flex items-center justify-center flex-shrink-0">
+                  <span className="w-4 h-4 rounded bg-zinc-100 text-zinc-950 flex items-center justify-center flex-shrink-0">
                     <Check className="w-3 h-3" weight="bold" />
                   </span>
                   <span className="text-sm font-poppins-medium text-white truncate">

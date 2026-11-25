@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useDeferredValue } from "react";
+import React, { useMemo, useDeferredValue } from "react";
 import Product from "./Product";
 import ScrollX from "@/components/Elements/ScrollX";
 import ProductLabel from "./ProductLabel";
@@ -27,14 +27,10 @@ const ListProduct: React.FC = () => {
   const selectedCategory = useAppSelector((s) => s.filter.selectedCategory);
   const searchQuery = useAppSelector((s) => s.filter.searchQuery);
   const deferredSearch = useDeferredValue(searchQuery);
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const products = mounted ? reduxProducts : storeProducts;
-  const gameAvailability = mounted
+  const products = hydrated ? reduxProducts : storeProducts;
+  const gameAvailability = hydrated
     ? reduxAvailability || defaultGameAvailability
     : defaultGameAvailability;
 
@@ -106,14 +102,11 @@ const ListProduct: React.FC = () => {
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-10">
-      {orderedCategories.map((categoryName, rowIdx) => {
+      {orderedCategories.map((categoryName) => {
         const categoryProducts = groupedByCategory.get(categoryName) || [];
 
         return (
-          <div
-            key={categoryName}
-            className={`flex flex-col gap-3.5 ${rowIdx > 0 ? "cv-auto" : ""}`}
-          >
+          <div key={categoryName} className="flex flex-col gap-3.5">
             <ProductLabel
               categoryName={categoryName}
               count={categoryProducts.length}

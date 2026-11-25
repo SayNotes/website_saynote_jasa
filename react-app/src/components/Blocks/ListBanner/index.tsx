@@ -29,25 +29,21 @@ const ListBanner: React.FC = () => {
   const reduxAvailability = useAppSelector(
     (s) => s.catalog.config.gameAvailability
   );
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
   const DelaySlide = 5000;
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const gameAvailability = mounted
+  const gameAvailability = hydrated
     ? reduxAvailability || defaultGameAvailability
     : defaultGameAvailability;
 
   const slides: BannerSlide[] = useMemo(() => {
     const base =
-      mounted && reduxBanners.length > 0 ? reduxBanners : defaultBanners;
+      hydrated && reduxBanners.length > 0 ? reduxBanners : defaultBanners;
     const visible = base.filter(
       (b) => (gameAvailability[b.game] || "active") !== "hidden"
     );
     return visible.length > 0 ? visible : base;
-  }, [mounted, reduxBanners, gameAvailability]);
+  }, [hydrated, reduxBanners, gameAvailability]);
 
   // Mekanisme infinite seamless loop asli (clone slide terakhir di depan & slide pertama di belakang)
   const extendedSlides = useMemo(
@@ -185,12 +181,13 @@ const ListBanner: React.FC = () => {
                 key={slide.id}
                 className="flex-shrink-0 w-full h-full relative overflow-hidden"
               >
-                {/* Artwork 16:9 Full-Bleed via next/image (AVIF/WebP + LCP Priority) */}
+                {/* Artwork 16:9 Full-Bleed via next/image (AVIF/WebP + Eager agar transisi loop bebas kedip) */}
                 <AppImage
                   src={bgSrc}
                   alt={slide.name}
                   fill
                   priority={isPrioritySlide}
+                  loading="eager"
                   sizes="(max-width: 1024px) 100vw, 75vw"
                   quality={82}
                   placeholder="blur"
@@ -315,7 +312,7 @@ const ListBanner: React.FC = () => {
           <div className="w-full h-[2px] bg-white/10 overflow-hidden">
             {isAutoPlaying && isTabVisible && (
               <div
-                key={`prog-${activeDotIndex}-${currentIndex}`}
+                key={`prog-${activeDotIndex}`}
                 className="h-full w-full bg-white/90 banner-progress-bar"
                 style={{
                   animationDuration: `${DelaySlide}ms`,

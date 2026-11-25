@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import AppImage from "@/components/Elements/AppImage";
 import {
   ArrowSquareOut as ExternalLink,
@@ -36,27 +36,23 @@ const ListOption: React.FC = () => {
   const reduxAvailability = useAppSelector(
     (s) => s.catalog.config.gameAvailability
   );
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const gameAvailability = mounted
+  const gameAvailability = hydrated
     ? reduxAvailability || defaultGameAvailability
     : defaultGameAvailability;
 
   useEffect(() => {
     if (
-      mounted &&
+      hydrated &&
       selected !== "Semua" &&
       gameAvailability[selected as GameTitle] === "hidden"
     ) {
       dispatch(setSelectedGame("Semua"));
     }
-  }, [mounted, selected, gameAvailability, dispatch]);
+  }, [hydrated, selected, gameAvailability, dispatch]);
 
-  const liveOrders = mounted ? reduxOrders : defaultOrders;
+  const liveOrders = hydrated ? reduxOrders : defaultOrders;
   const isAllActive = selected === "Semua";
 
   const pic1 = "54795ec619ebda94c86d00184861c96f.webp";

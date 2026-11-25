@@ -1,25 +1,22 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { MegaphoneSimple, X } from "@phosphor-icons/react/dist/ssr";
-import { useAppSelector } from "@/store/ReduxProvider";
+import { useAppSelector, defaultStoreConfig } from "@/store/ReduxProvider";
 
 const AnnouncementBar: React.FC = () => {
   const announcement = useAppSelector((s) => s.catalog.config.announcement);
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
   const [dismissed, setDismissed] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted || dismissed || !announcement?.trim()) return null;
+  const text = hydrated ? announcement : defaultStoreConfig.announcement;
+  if (dismissed || !text?.trim()) return null;
 
   return (
     <div className="mb-5 bg-[#121215]/90 backdrop-blur-sm border border-zinc-800/90 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
         <MegaphoneSimple className="w-4 h-4 text-orange-400 flex-shrink-0" />
-        <p className="text-xs sm:text-sm text-zinc-200 truncate">{announcement}</p>
+        <p className="text-xs sm:text-sm text-zinc-200 truncate">{text}</p>
       </div>
       <button
         type="button"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image, { ImageProps } from "next/image";
 
 /** Subtle dark blur placeholder (1x1 #121215) to prevent white flash & CLS */
@@ -29,25 +29,22 @@ const AppImage: React.FC<AppImageProps> = ({
   alt,
   ...rest
 }) => {
-  const safeInitial = src && src.trim() ? src : fallbackSrc;
-  const [imgSrc, setImgSrc] = useState(safeInitial);
-
-  useEffect(() => {
-    setImgSrc(src && src.trim() ? src : fallbackSrc);
-  }, [src, fallbackSrc]);
+  const requestedSrc = src && src.trim() ? src : fallbackSrc;
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const finalSrc = failedSrc === requestedSrc ? fallbackSrc : requestedSrc;
 
   const shouldBypassOptimizer =
-    unoptimized ?? isDynamicOrExternalSrc(imgSrc);
+    unoptimized ?? isDynamicOrExternalSrc(finalSrc);
 
   return (
     <Image
       {...rest}
-      src={imgSrc}
+      src={finalSrc}
       alt={alt}
       unoptimized={shouldBypassOptimizer}
       onError={(e) => {
-        if (imgSrc !== fallbackSrc) {
-          setImgSrc(fallbackSrc);
+        if (finalSrc !== fallbackSrc) {
+          setFailedSrc(requestedSrc);
         }
         onError?.(e);
       }}

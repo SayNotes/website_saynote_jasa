@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Item from "./Item";
 import ItemCheckout, { CompletedOrderSummary } from "./ItemCheckout";
 import Title from "@/components/Elements/Title";
@@ -31,16 +31,12 @@ const ListItem: React.FC = () => {
   const dispatch = useAppDispatch();
   const reduxItems = useAppSelector((s) => s.cart.items);
   const storeConfig = useAppSelector((s) => s.catalog.config);
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
   const [completedOrder, setCompletedOrder] =
     useState<CompletedOrderSummary | null>(null);
   const [copiedId, setCopiedId] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const items = mounted ? reduxItems : [];
+  const items = hydrated ? reduxItems : [];
 
   const totalQty = items.reduce((acc, it) => acc + (it.qty || 0), 0);
   const subTotal = items.reduce((acc, it) => acc + it.price * (it.qty || 0), 0);
