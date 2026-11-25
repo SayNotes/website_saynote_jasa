@@ -83,7 +83,7 @@ const ListProduct: React.FC = () => {
 
   if (totalFiltered === 0) {
     return (
-      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 gap-section">
+      <section id="katalog-layanan" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 gap-section">
         <div className="bg-[#121215] border border-zinc-800 rounded-md p-8 text-center flex flex-col items-center gap-3">
           <p className="text-xs sm:text-sm text-zinc-400">
             Tidak ada produk yang cocok dengan filter atau pencarian Anda.
@@ -102,7 +102,7 @@ const ListProduct: React.FC = () => {
   }
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-10">
+    <section id="katalog-layanan" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-10">
       {orderedCategories.map((categoryName) => {
         const categoryProducts = groupedByCategory.get(categoryName) || [];
 

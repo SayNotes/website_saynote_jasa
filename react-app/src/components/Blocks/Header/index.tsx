@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { InstantLink as Link } from "@/context/InstantNav";
+import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import type { Icon } from "@phosphor-icons/react";
 import {
   MagnifyingGlass as Search,
@@ -34,6 +34,7 @@ interface HeaderProps {
 
 export default function Header({ linked = "/cart", iconName = "cart" }: HeaderProps) {
   const dispatch = useAppDispatch();
+  const { view, navigate } = useInstantNav();
   const searchQuery = useAppSelector((s) => s.filter.searchQuery);
   const cartItems = useAppSelector((s) => s.cart.items);
   const authUser = useAppSelector((s) => s.auth.user);
@@ -46,8 +47,24 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
     ? cartItems.reduce((sum, item) => sum + item.qty, 0)
     : 0;
 
-  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) =>
-    dispatch(setSearchQuery(event.target.value));
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const val = event.target.value;
+    dispatch(setSearchQuery(val));
+    if (val.trim().length > 0 && view !== "home") {
+      navigate("/home");
+    }
+  };
+  const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      if (view !== "home") navigate("/home");
+      setIsSearchOpen(false);
+      setTimeout(() => {
+        document
+          .getElementById("katalog-layanan")
+          ?.scrollIntoView({ behavior: "smooth" });
+      }, 60);
+    }
+  };
   const toggleSearch = () => {
     setIsMobileMenuOpen(false);
     setIsSearchOpen((prev) => !prev);
@@ -109,6 +126,7 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             placeholder="Cari item atau game..."
             value={searchQuery}
             onChange={handleSearchChange}
+            onKeyDown={handleSearchKeyDown}
             className="w-full h-10 pl-10 pr-8 text-sm bg-zinc-900/70 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-zinc-600 transition-colors"
           />
           {searchQuery && (
@@ -234,6 +252,7 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             placeholder="Cari item atau game..."
             value={searchQuery}
             onChange={handleSearchChange}
+            onKeyDown={handleSearchKeyDown}
             className="w-full h-10 pl-9 pr-4 bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-md focus:outline-none focus:border-zinc-600 text-sm"
           />
         </div>
