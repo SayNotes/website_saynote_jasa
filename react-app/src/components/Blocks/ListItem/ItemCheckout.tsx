@@ -21,7 +21,11 @@ import {
   incrementCouponUsage,
   pushToast,
 } from "@/store/ReduxProvider";
-import { placeValidatedOrderDb } from "@/lib/supabase/api";
+import {
+  placeValidatedOrderDb,
+  readLocalUidPrefs,
+  saveLocalUidPrefs,
+} from "@/lib/supabase/api";
 import { saveRecentLocalInvoice } from "@/lib/localInvoices";
 
 export interface CompletedOrderSummary {
@@ -93,6 +97,13 @@ const getDefaultGameAccount = (gameName: string) => {
   return { uid: "", server: "Asia", loginMethod: "HoYoverse Account" };
 };
 
+const normalizeWhatsappNumber = (raw: string): string => {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("0")) return `62${digits.slice(1)}`;
+  return digits;
+};
+
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
 
@@ -112,6 +123,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const [server, setServer] = useState("Asia");
   const [loginMethod, setLoginMethod] = useState("HoYoverse Account");
   const [safePlayHours, setSafePlayHours] = useState("22:00 – 07:00 WIB");
+  const [customerWhatsapp, setCustomerWhatsapp] = useState("");
   const [requestNotes, setRequestNotes] = useState("");
   const [paymentId, setPaymentId] = useState("qris");
   const [errorMsg, setErrorMsg] = useState("");
@@ -120,6 +132,13 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const [extraAccounts, setExtraAccounts] = useState<
     Record<string, { uid: string; server: string; loginMethod: string }>
   >({});
+
+  useEffect(() => {
+    const prefs = readLocalUidPrefs();
+    if (prefs.savedWhatsapp) {
+      setCustomerWhatsapp((prev) => prev || prefs.savedWhatsapp || "");
+    }
+  }, []);
 
   useEffect(() => {
     if (authUser?.savedUid && !uid) {
@@ -319,9 +338,15 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         .filter(Boolean)
         .join(" | ");
 
+      const cleanBuyerWa = normalizeWhatsappNumber(customerWhatsapp);
+      if (cleanBuyerWa) {
+        saveLocalUidPrefs({ savedWhatsapp: customerWhatsapp.trim() });
+      }
+
       const created = await placeValidatedOrderDb({
         customerName: customerLabel,
         userEmail: authUser?.email,
+        customerWhatsapp: cleanBuyerWa || undefined,
         gameUid: uid.trim(),
         gameServer: server,
         loginMethod,
@@ -372,6 +397,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         status: "WaitingPayment",
         date: `Hari ini, ${hh}:${mm}`,
         userEmail: authUser?.email,
+        customerWhatsapp: cleanBuyerWa || undefined,
         loginMethod,
         safePlayHours,
         requestNotes: combinedNotes || undefined,
@@ -612,6 +638,19 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             </div>
           );
         })}
+
+        <div className="pt-1">
+          <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+            Nomor WhatsApp Pembeli (Untuk Info Progres &amp; Bukti)
+          </label>
+          <input
+            type="tel"
+            value={customerWhatsapp}
+            onChange={(e) => setCustomerWhatsapp(e.target.value)}
+            placeholder="Contoh: 081234567890"
+            className="w-full h-10 px-3.5 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
+          />
+        </div>
 
         <div className="pt-1">
           <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">

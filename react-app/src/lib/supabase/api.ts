@@ -19,9 +19,10 @@ interface LocalUidPrefs {
   savedUid?: string;
   savedServer?: string;
   favoriteGame?: string;
+  savedWhatsapp?: string;
 }
 
-function readLocalUidPrefs(): LocalUidPrefs {
+export function readLocalUidPrefs(): LocalUidPrefs {
   if (typeof window === "undefined") return {};
   try {
     const raw = localStorage.getItem(LOCAL_UID_PREFS_KEY);
@@ -34,7 +35,11 @@ function readLocalUidPrefs(): LocalUidPrefs {
 export function saveLocalUidPrefs(prefs: LocalUidPrefs) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(LOCAL_UID_PREFS_KEY, JSON.stringify(prefs));
+    const prev = readLocalUidPrefs();
+    localStorage.setItem(
+      LOCAL_UID_PREFS_KEY,
+      JSON.stringify({ ...prev, ...prefs })
+    );
   } catch {
     // ignore storage quota
   }
@@ -187,6 +192,7 @@ export function mapOrderRow(row: any): StoreOrder {
     status: (row.status || "WaitingPayment") as OrderStatus,
     date: formatOrderTimestamp(row.created_at),
     userEmail: row.user_email || undefined,
+    customerWhatsapp: row.customer_whatsapp || undefined,
     loginMethod: row.login_method || undefined,
     safePlayHours: row.safe_play_hours || undefined,
     requestNotes: row.notes || undefined,
@@ -377,6 +383,7 @@ export async function lookupPublicOrdersDb(keyword: string): Promise<StoreOrder[
 export interface PlaceOrderPayload {
   customerName: string;
   userEmail?: string;
+  customerWhatsapp?: string;
   gameUid: string;
   gameServer: string;
   loginMethod: string;
@@ -399,6 +406,12 @@ export async function placeValidatedOrderDb(payload: PlaceOrderPayload) {
     throw new Error("Koneksi database belum terkonfigurasi.");
   }
 
+  const normalizedItems = payload.items.map((item, idx) =>
+    idx === 0 && payload.customerWhatsapp
+      ? { ...item, customerWhatsapp: payload.customerWhatsapp }
+      : item
+  );
+
   const { data, error } = await supabase.rpc("place_joki_order", {
     p_customer_name: payload.customerName,
     p_user_email: payload.userEmail || null,
@@ -409,7 +422,7 @@ export async function placeValidatedOrderDb(payload: PlaceOrderPayload) {
     p_notes: payload.notes || null,
     p_payment_method: payload.paymentMethod,
     p_coupon_code: payload.couponCode || null,
-    p_items: payload.items,
+    p_items: normalizedItems,
   });
 
   if (error) {

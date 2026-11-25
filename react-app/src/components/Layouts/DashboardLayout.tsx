@@ -48,6 +48,7 @@ import {
   ClipboardText,
   NotePencil,
   MagnifyingGlass,
+  WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import {
   useAppDispatch,
@@ -1809,6 +1810,11 @@ const DashboardLayout: React.FC = () => {
                               {ord.loginMethod} / {ord.safePlayHours || "Bebas"}
                             </p>
                           )}
+                          {ord.customerWhatsapp && (
+                            <p className="text-[11px] text-emerald-400/90 tabular-nums">
+                              WA: +{ord.customerWhatsapp}
+                            </p>
+                          )}
                         </td>
                         <td className="py-3.5 px-2 max-w-[230px]">
                           <p className="text-zinc-100 font-poppins-medium truncate">
@@ -2694,6 +2700,14 @@ const DashboardLayout: React.FC = () => {
                   {managingOrder.safePlayHours || "Bebas"}
                 </span>
               </div>
+              {managingOrder.customerWhatsapp && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-zinc-500">WhatsApp Pembeli</span>
+                  <span className="text-emerald-400 font-poppins-medium tabular-nums">
+                    +{managingOrder.customerWhatsapp}
+                  </span>
+                </div>
+              )}
               <div className="pt-1.5 border-t border-zinc-800/80">
                 <span className="text-zinc-500 block mb-0.5">
                   Catatan / Pantangan Pelanggan:
@@ -2875,6 +2889,40 @@ const DashboardLayout: React.FC = () => {
                   }
                   className="w-full px-3.5 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
                 />
+              </div>
+
+              {/* Aksi Cepat Komunikasi WA & Link Tracking */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {managingOrder.customerWhatsapp && (
+                  <a
+                    href={`https://wa.me/${managingOrder.customerWhatsapp}?text=${encodeURIComponent(
+                      `Halo ${managingOrder.customer}, update order *${managingOrder.id}* (${managingOrder.item}):\nStatus: *${STATUS_LABEL[orderEditForm.status]}*\n${orderEditForm.progressNote ? `Catatan: ${orderEditForm.progressNote}\n` : ""}Cek progres & bukti di sini: ${typeof window !== "undefined" ? window.location.origin : ""}/cek-order?id=${encodeURIComponent(managingOrder.id)}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="h-9 px-3 rounded-md bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-300 text-xs font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <WhatsappLogo className="w-4 h-4" />
+                    <span>Kirim Update ke WA Pembeli</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const trackUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/cek-order?id=${encodeURIComponent(managingOrder.id)}`;
+                    navigator.clipboard?.writeText(trackUrl).catch(() => {});
+                    dispatch(
+                      pushToast({
+                        message: `Link tracking ${managingOrder.id} disalin`,
+                        type: "info",
+                      })
+                    );
+                  }}
+                  className="ui-btn-secondary h-9 px-3 text-xs gap-1.5"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Salin Link Tracking</span>
+                </button>
               </div>
 
               <div className="flex items-center justify-between gap-2.5 pt-2">

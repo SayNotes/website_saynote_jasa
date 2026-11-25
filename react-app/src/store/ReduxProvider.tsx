@@ -127,6 +127,7 @@ export interface StoreOrder {
   status: OrderStatus;
   date: string;
   userEmail?: string;
+  customerWhatsapp?: string;
   loginMethod?: string;
   safePlayHours?: string;
   requestNotes?: string;
