@@ -41,6 +41,8 @@ export interface ManagedProduct extends StoreProduct {
   hasSlot: boolean;
   /** Jumlah slot antrian joki yang tersedia saat hasSlot aktif (0 = Slot Penuh) */
   stock: number;
+  /** Apakah layanan tampil di etalase publik (true) atau disembunyikan sementara (false) */
+  active?: boolean;
 }
 
 export type GameAvailabilityMode = "active" | "unavailable" | "hidden";
@@ -185,6 +187,7 @@ export const defaultManagedProducts: ManagedProduct[] = storeProducts.map(
       hasEstimatedTime: p.hasEstimatedTime ?? true,
       hasSlot: isMonthlySlot,
       stock: isMonthlySlot ? (p.defaultStock ?? 5) : 0,
+      active: true,
     };
   }
 );

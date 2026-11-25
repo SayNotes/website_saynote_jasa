@@ -41,6 +41,7 @@ const ListProduct: React.FC = () => {
     let count = 0;
 
     for (const p of products) {
+      if ("active" in p && p.active === false) continue;
       if ((gameAvailability[p.game] || "active") === "hidden") continue;
       if (selectedGame !== "Semua" && p.game !== selectedGame) continue;
       if (

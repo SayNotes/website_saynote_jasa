@@ -868,6 +868,11 @@ const DashboardLayout: React.FC = () => {
 
     if (computedPrice <= 0) return;
 
+    const existingProd =
+      editingProductId !== null
+        ? products.find((p) => p.id === editingProductId)
+        : undefined;
+
     const payload: ManagedProduct = {
       id: editingProductId ?? Date.now(),
       name: productForm.name.trim(),
@@ -896,6 +901,7 @@ const DashboardLayout: React.FC = () => {
       popular: productForm.popular,
       hasDetail: productForm.hasDetail,
       detailInfo: productForm.detailInfo.trim() || undefined,
+      active: existingProd ? existingProd.active !== false : true,
     };
 
     const isNew = editingProductId === null;
@@ -1002,6 +1008,31 @@ const DashboardLayout: React.FC = () => {
     const next = { ...prod, popular: !prod.popular };
     dispatch(updateProduct(next));
     upsertServiceDb(next, false).catch(() => {});
+  };
+
+  const handleToggleProductActive = async (prod: ManagedProduct) => {
+    const nextActive = prod.active === false;
+    const next = { ...prod, active: nextActive };
+    dispatch(updateProduct(next));
+    try {
+      await upsertServiceDb(next, false);
+      dispatch(
+        pushToast({
+          message: nextActive
+            ? `Layanan "${prod.name}" kembali aktif di toko`
+            : `Layanan "${prod.name}" disembunyikan sementara`,
+          type: "info",
+        })
+      );
+    } catch {
+      dispatch(updateProduct(prod));
+      dispatch(
+        pushToast({
+          message: "Gagal mengubah status visibilitas layanan",
+          type: "error",
+        })
+      );
+    }
   };
 
   // --- Handlers Kupon ---
@@ -2194,10 +2225,14 @@ const DashboardLayout: React.FC = () => {
 
                 {/* Grid Kartu Layanan Rapi & Bebas Clutter */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                  {filteredProducts.map((prod) => (
+                  {filteredProducts.map((prod) => {
+                    const isServiceActive = prod.active !== false;
+                    return (
                     <div
                       key={prod.id}
-                      className="bg-zinc-950/90 border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 flex flex-col justify-between gap-3.5 transition-colors"
+                      className={`bg-zinc-950/90 border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 flex flex-col justify-between gap-3.5 transition-all ${
+                        isServiceActive ? "" : "opacity-65"
+                      }`}
                     >
                       <div className="flex gap-3 items-start">
                         <AppImage
@@ -2295,6 +2330,22 @@ const DashboardLayout: React.FC = () => {
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
+                            onClick={() => handleToggleProductActive(prod)}
+                            className={`h-7 px-2 rounded-md border text-[11px] font-poppins-medium transition-colors ${
+                              isServiceActive
+                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
+                                : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200"
+                            }`}
+                            title={
+                              isServiceActive
+                                ? "Klik untuk sembunyikan sementara"
+                                : "Klik untuk aktifkan kembali di toko"
+                            }
+                          >
+                            {isServiceActive ? "Aktif" : "Tersembunyi"}
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => openEditModal(prod)}
                             className="h-7 px-2.5 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-200 text-xs font-poppins-medium transition-colors"
                           >
@@ -2319,7 +2370,8 @@ const DashboardLayout: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                  ))}
+                  );
+                  })}
                 </div>
               </section>
             </div>

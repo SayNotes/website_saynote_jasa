@@ -47,6 +47,7 @@ const CategoryPage: React.FC = () => {
 
   const categoryProducts = products.filter(
     (p) =>
+      p.active !== false &&
       p.category === categoryName &&
       (gameAvailability[p.game] || "active") !== "hidden"
   );

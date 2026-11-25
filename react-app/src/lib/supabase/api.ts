@@ -92,6 +92,7 @@ export function mapServiceRow(row: any): ManagedProduct {
     popular: Boolean(row.is_popular),
     hasSlot: Boolean(row.has_slot),
     stock: Number(row.slot_stock) || 0,
+    active: row.is_active !== false,
     hasDetail: Boolean(row.has_detail),
     detailInfo: row.detail_info || undefined,
     variants: Array.isArray(row.variants)
@@ -259,7 +260,7 @@ export async function fetchAdminBootstrap() {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return null;
 
-  const [ordersRes, workersRes, couponsRes] = await Promise.all([
+  const [ordersRes, workersRes, couponsRes, servicesRes] = await Promise.all([
     supabase
       .from("orders")
       .select("*")
@@ -273,12 +274,21 @@ export async function fetchAdminBootstrap() {
       .from("coupons")
       .select("*")
       .order("created_at", { ascending: false }),
+    supabase
+      .from("services")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true }),
   ]);
 
   return {
     orders: ordersRes.data ? ordersRes.data.map(mapOrderRow) : undefined,
     workers: workersRes.data ? workersRes.data.map(mapWorkerRow) : undefined,
     coupons: couponsRes.data ? couponsRes.data.map(mapCouponRow) : undefined,
+    products:
+      servicesRes.data && servicesRes.data.length > 0
+        ? servicesRes.data.map(mapServiceRow)
+        : undefined,
   };
 }
 
@@ -488,7 +498,7 @@ export async function upsertServiceDb(
     has_detail: Boolean(prod.hasDetail),
     detail_info: prod.detailInfo || null,
     variants: prod.variants || [],
-    is_active: true,
+    is_active: prod.active !== false,
     updated_at: new Date().toISOString(),
   };
 
