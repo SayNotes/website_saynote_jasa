@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
-import AppImage from "@/components/Elements/AppImage";
+import ProofGalleryModal from "@/components/Elements/ProofGalleryModal";
 import {
   UserCircle,
   FloppyDisk as Save,
@@ -18,7 +18,6 @@ import {
   GameController as Gamepad2,
   Receipt as ReceiptText,
   Images,
-  X,
 } from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import {
@@ -435,59 +434,10 @@ const ProfilePage: React.FC = () => {
       </main>
 
       {/* Modal Bukti Screenshot Pengerjaan Joki */}
-      {proofModalOrder && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setProofModalOrder(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto"
-          >
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
-              <div>
-                <h3 className="text-base sm:text-lg font-poppins-semi text-white">
-                  Bukti Progres — {proofModalOrder.id}
-                </h3>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  {proofModalOrder.item} ({proofModalOrder.game})
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setProofModalOrder(null)}
-                className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
-                aria-label="Tutup bukti"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {proofModalOrder.progressNote && (
-              <p className="text-sm text-zinc-300 bg-zinc-950 border border-zinc-800 rounded-md p-3.5">
-                {proofModalOrder.progressNote}
-              </p>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {(proofModalOrder.proofImages || []).map((img, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950 aspect-video relative"
-                >
-                  <AppImage
-                    src={img}
-                    alt={`Bukti progres ${idx + 1}`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, 320px"
-                    className="object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      <ProofGalleryModal
+        order={proofModalOrder}
+        onClose={() => setProofModalOrder(null)}
+      />
 
       <Footer />
     </div>
