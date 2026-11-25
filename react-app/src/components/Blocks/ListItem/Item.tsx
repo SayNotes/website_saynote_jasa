@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import ImageCart from "@/components/Elements/ImageCart";
 import ItemPrice from "./ItemPrice";
 import Quantity from "@/components/Elements/Quantity";
@@ -29,20 +29,13 @@ const Item: React.FC<ItemProps> = ({
   onDelete,
   onQuantityChange,
 }) => {
-  const [isDeleting, setIsDeleting] = useState(false);
-
   const handleDelete = () => {
-    setIsDeleting(true);
-    setTimeout(() => onDelete(id), 150);
+    onDelete(id);
   };
 
   return (
     <div
-      className={`bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 transition-all duration-150 ${
-        isDeleting
-          ? "opacity-0 translate-x-6 scale-95"
-          : "opacity-100 translate-x-0"
-      }`}
+      className="bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 transition-colors duration-150"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">

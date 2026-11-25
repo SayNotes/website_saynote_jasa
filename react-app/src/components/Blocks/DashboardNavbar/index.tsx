@@ -31,10 +31,6 @@ const tabMeta: Record<string, { title: string; desc: string }> = {
     title: "Kupon Diskon",
     desc: "Kelola kode voucher potongan harga dan batas kuota klaim",
   },
-  users: {
-    title: "Data Pelanggan",
-    desc: "Daftar akun pelanggan terdaftar dan pengaturan role akses",
-  },
   settings: {
     title: "Pengaturan Toko",
     desc: "Konfigurasi profil toko, nomor WhatsApp admin, dan mode maintenance",

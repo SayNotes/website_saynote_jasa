@@ -5,22 +5,13 @@ import dynamic from "next/dynamic";
 import DashboardSidebar from "@/components/Blocks/DashboardSidebar";
 import DashboardNavbar from "@/components/Blocks/DashboardNavbar";
 import DashboardStats from "@/components/Blocks/DashboardStats";
-import type { DashboardUser } from "@/components/Blocks/DashboardTable";
 import AppImage from "@/components/Elements/AppImage";
+import ConfirmDialog from "@/components/Elements/ConfirmDialog";
 import {
   ProductNotesSidePanel,
   OrderNotesSidePanel,
   BannerPreviewSidePanel,
 } from "@/components/Blocks/DashboardSidePanels";
-
-const DashboardTable = dynamic(
-  () => import("@/components/Blocks/DashboardTable"),
-  {
-    loading: () => (
-      <div className="h-48 rounded-xl bg-zinc-900/60 border border-zinc-800 animate-pulse" />
-    ),
-  }
-);
 
 const DashboardChart = dynamic(
   () => import("@/components/Blocks/DashboardChart"),
@@ -78,6 +69,7 @@ import {
   deleteWorker,
   updateOrderStatus,
   updateOrderDetails,
+  deleteOrder,
   hydrateCatalog,
   pushToast,
   ManagedProduct,
@@ -100,11 +92,11 @@ import { uploadImageToStorage } from "@/lib/supabase/storage";
 import {
   deleteBannerDb,
   deleteCouponDb,
+  deleteOrderDb,
   deleteServiceDb,
   deleteWorkerDb,
   saveStoreSettingsDb,
   updateOrderDb,
-  updateProfileAdminStatusDb,
   upsertBannerDb,
   upsertCouponDb,
   upsertServiceDb,
@@ -197,23 +189,18 @@ const renderStatusPill = (status: OrderStatus) => {
 const DashboardLayout: React.FC = () => {
   const dispatch = useAppDispatch();
   const authUser = useAppSelector((s) => s.auth.user);
+  const authReady = useAppSelector((s) => s.auth.authReady);
   const products = useAppSelector((s) => s.catalog.products);
   const globalConfig = useAppSelector((s) => s.catalog.config);
   const banners = useAppSelector((s) => s.catalog.banners);
   const orders = useAppSelector((s) => s.catalog.orders);
   const workers = useAppSelector((s) => s.catalog.workers);
   const coupons = useAppSelector((s) => s.catalog.coupons);
-  const dbCustomers = useAppSelector((s) => s.catalog.customers);
   const hydrated = useAppSelector((s) => s.ui.hydrated);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
-  const [users, setUsers] = useState<DashboardUser[]>(dbCustomers);
-
-  useEffect(() => {
-    setUsers(dbCustomers);
-  }, [dbCustomers]);
 
   // Filter states
   const [orderGameFilter, setOrderGameFilter] = useState("Semua");
@@ -224,6 +211,25 @@ const DashboardLayout: React.FC = () => {
   const [productSideEditor, setProductSideEditor] = useState<
     { mode: "variant"; index: number } | { mode: "detail" } | null
   >(null);
+
+  const [confirmAction, setConfirmAction] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onConfirm: () => Promise<void> | void;
+  } | null>(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+
+  const executeConfirmedAction = async () => {
+    if (!confirmAction || confirmLoading) return;
+    setConfirmLoading(true);
+    try {
+      await confirmAction.onConfirm();
+      setConfirmAction(null);
+    } finally {
+      setConfirmLoading(false);
+    }
+  };
 
   // Modal Kelola Order Joki (Status, Assign Penjoki, Catatan, Bukti Screenshot)
   const [managingOrder, setManagingOrder] = useState<StoreOrder | null>(null);
@@ -353,13 +359,6 @@ const DashboardLayout: React.FC = () => {
     active: true,
   });
 
-  const [newUser, setNewUser] = useState({
-    name: "",
-    email: "",
-    game: "Genshin Impact",
-    role: "User",
-  });
-
   const [storeConfig, setStoreConfig] =
     useState<StoreConfigState>(globalConfig);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -469,20 +468,66 @@ const DashboardLayout: React.FC = () => {
     orderId: string,
     nextStatus: OrderStatus
   ) => {
-    dispatch(updateOrderStatus({ id: orderId, status: nextStatus }));
-    try {
-      await updateOrderDb(orderId, { status: nextStatus });
-      dispatch(
-        pushToast({
-          message: `Order ${orderId} diubah ke ${STATUS_LABEL[nextStatus]}`,
-          type: "info",
-        })
-      );
-    } catch {
-      dispatch(
-        pushToast({ message: "Gagal menyimpan perubahan status order", type: "error" })
-      );
+    const applyChange = async () => {
+      try {
+        await updateOrderDb(orderId, { status: nextStatus });
+        dispatch(updateOrderStatus({ id: orderId, status: nextStatus }));
+        dispatch(
+          pushToast({
+            message: `Order ${orderId} diubah ke ${STATUS_LABEL[nextStatus]}`,
+            type: "info",
+          })
+        );
+      } catch {
+        dispatch(
+          pushToast({
+            message: "Gagal menyimpan perubahan status order",
+            type: "error",
+          })
+        );
+      }
+    };
+
+    if (nextStatus === "Cancelled") {
+      setConfirmAction({
+        title: `Batalkan Pesanan ${orderId}?`,
+        description:
+          "Status pesanan akan diubah menjadi Batal dan slot/kuota kupon terkait akan dikembalikan.",
+        confirmLabel: "Ya, Batalkan Order",
+        onConfirm: applyChange,
+      });
+      return;
     }
+
+    await applyChange();
+  };
+
+  const requestDeleteOrder = (ord: StoreOrder) => {
+    setConfirmAction({
+      title: `Hapus Order ${ord.id} Permanen?`,
+      description: `Data pesanan milik ${ord.customer} akan dihapus permanen dari database.`,
+      confirmLabel: "Ya, Hapus Order",
+      onConfirm: async () => {
+        try {
+          await deleteOrderDb(ord.id);
+          dispatch(deleteOrder(ord.id));
+          setManagingOrder(null);
+          dispatch(
+            pushToast({
+              message: `Order ${ord.id} berhasil dihapus`,
+              type: "info",
+            })
+          );
+        } catch {
+          dispatch(
+            pushToast({
+              message: "Gagal menghapus order dari database",
+              type: "error",
+            })
+          );
+        }
+      },
+    });
   };
 
   // --- Handlers Tim Penjoki (Worker) ---
@@ -570,9 +615,31 @@ const DashboardLayout: React.FC = () => {
     upsertWorkerDb(next, false).catch(() => {});
   };
 
-  const handleDeleteWorker = async (id: number) => {
-    dispatch(deleteWorker(id));
-    deleteWorkerDb(id).catch(() => {});
+  const requestDeleteWorker = (w: JokiWorker) => {
+    setConfirmAction({
+      title: `Hapus Anggota Penjoki "${w.name}"?`,
+      description: `Data penjoki "${w.name}" (${w.handle}) akan dihapus permanen dari daftar tim.`,
+      confirmLabel: "Ya, Hapus Penjoki",
+      onConfirm: async () => {
+        try {
+          await deleteWorkerDb(w.id);
+          dispatch(deleteWorker(w.id));
+          dispatch(
+            pushToast({
+              message: `Penjoki ${w.name} dihapus dari tim`,
+              type: "info",
+            })
+          );
+        } catch {
+          dispatch(
+            pushToast({
+              message: "Gagal menghapus penjoki dari database",
+              type: "error",
+            })
+          );
+        }
+      },
+    });
   };
 
   // --- Handlers Layanan & Slot ---
@@ -680,26 +747,40 @@ const DashboardLayout: React.FC = () => {
       );
       return;
     }
-    const detectedUnit = parsed.find((v) => v.unitLabel)?.unitLabel;
-    setProductForm((prev) => ({
-      ...prev,
-      pricingMode:
-        prev.pricingMode === "fixed"
-          ? detectedUnit
-            ? "per_unit"
-            : "variants"
-          : prev.pricingMode,
-      unitLabel: detectedUnit || prev.unitLabel,
-      variants: replaceExisting ? parsed : [...prev.variants, ...parsed],
-    }));
-    setBulkPricelistText("");
-    setShowBulkImporter(false);
-    dispatch(
-      pushToast({
-        message: `${parsed.length} varian berhasil diimpor dari teks pricelist`,
-        type: "success",
-      })
-    );
+    const applyImport = () => {
+      const detectedUnit = parsed.find((v) => v.unitLabel)?.unitLabel;
+      setProductForm((prev) => ({
+        ...prev,
+        pricingMode:
+          prev.pricingMode === "fixed"
+            ? detectedUnit
+              ? "per_unit"
+              : "variants"
+            : prev.pricingMode,
+        unitLabel: detectedUnit || prev.unitLabel,
+        variants: replaceExisting ? parsed : [...prev.variants, ...parsed],
+      }));
+      setBulkPricelistText("");
+      setShowBulkImporter(false);
+      dispatch(
+        pushToast({
+          message: `${parsed.length} varian berhasil diimpor dari teks pricelist`,
+          type: "success",
+        })
+      );
+    };
+
+    if (replaceExisting && productForm.variants.length > 0) {
+      setConfirmAction({
+        title: "Timpa Semua Varian Lama?",
+        description: `Seluruh ${productForm.variants.length} varian yang sudah ada pada layanan ini akan diganti dengan daftar pricelist baru.`,
+        confirmLabel: "Ya, Timpa Varian",
+        onConfirm: applyImport,
+      });
+      return;
+    }
+
+    applyImport();
   };
 
   const handleAddEmptyVariant = () => {
@@ -840,9 +921,31 @@ const DashboardLayout: React.FC = () => {
     upsertServiceDb(next, false).catch(() => {});
   };
 
-  const handleDeleteProduct = (id: number) => {
-    dispatch(deleteProduct(id));
-    deleteServiceDb(id).catch(() => {});
+  const requestDeleteProduct = (prod: ManagedProduct) => {
+    setConfirmAction({
+      title: "Hapus Layanan Permanen?",
+      description: `Layanan "${prod.name}" (${prod.game}) akan dihapus dari katalog dan database toko.`,
+      confirmLabel: "Ya, Hapus Layanan",
+      onConfirm: async () => {
+        try {
+          await deleteServiceDb(prod.id);
+          dispatch(deleteProduct(prod.id));
+          dispatch(
+            pushToast({
+              message: `Layanan "${prod.name}" berhasil dihapus`,
+              type: "info",
+            })
+          );
+        } catch {
+          dispatch(
+            pushToast({
+              message: "Gagal menghapus layanan dari database",
+              type: "error",
+            })
+          );
+        }
+      },
+    });
   };
 
   const handleProductImageUpload = async (
@@ -898,19 +1001,6 @@ const DashboardLayout: React.FC = () => {
     const next = { ...prod, popular: !prod.popular };
     dispatch(updateProduct(next));
     upsertServiceDb(next, false).catch(() => {});
-  };
-
-  const handleToggleUserStatus = (id: number) => {
-    setUsers((prev) =>
-      prev.map((u) => {
-        if (u.id !== id) return u;
-        const nextStatus = u.status === "Active" ? "Inactive" : "Active";
-        if (u.uidUuid) {
-          updateProfileAdminStatusDb(u.uidUuid, nextStatus === "Active").catch(() => {});
-        }
-        return { ...u, status: nextStatus };
-      })
-    );
   };
 
   // --- Handlers Kupon ---
@@ -1011,9 +1101,31 @@ const DashboardLayout: React.FC = () => {
     upsertCouponDb(next).catch(() => {});
   };
 
-  const handleDeleteCoupon = (code: string) => {
-    dispatch(deleteCoupon(code));
-    deleteCouponDb(code).catch(() => {});
+  const requestDeleteCoupon = (c: CouponData) => {
+    setConfirmAction({
+      title: `Hapus Kode Kupon "${c.code}"?`,
+      description: `Kupon "${c.code}" (${c.title}) akan dihapus permanen dan tidak bisa lagi diklaim pembeli.`,
+      confirmLabel: "Ya, Hapus Kupon",
+      onConfirm: async () => {
+        try {
+          await deleteCouponDb(c.code);
+          dispatch(deleteCoupon(c.code));
+          dispatch(
+            pushToast({
+              message: `Kupon ${c.code} berhasil dihapus`,
+              type: "info",
+            })
+          );
+        } catch {
+          dispatch(
+            pushToast({
+              message: "Gagal menghapus kupon dari database",
+              type: "error",
+            })
+          );
+        }
+      },
+    });
   };
 
   // --- Handlers Banner ---
@@ -1117,9 +1229,31 @@ const DashboardLayout: React.FC = () => {
     }
   };
 
-  const handleDeleteBanner = (id: number) => {
-    dispatch(deleteBanner(id));
-    deleteBannerDb(id).catch(() => {});
+  const requestDeleteBanner = (b: BannerSlide) => {
+    setConfirmAction({
+      title: "Hapus Banner Beranda?",
+      description: `Slide banner "${b.name}" (${b.game}) akan dihapus permanen dari halaman utama.`,
+      confirmLabel: "Ya, Hapus Banner",
+      onConfirm: async () => {
+        try {
+          await deleteBannerDb(b.id);
+          dispatch(deleteBanner(b.id));
+          dispatch(
+            pushToast({
+              message: `Banner "${b.name}" berhasil dihapus`,
+              type: "info",
+            })
+          );
+        } catch {
+          dispatch(
+            pushToast({
+              message: "Gagal menghapus banner dari database",
+              type: "error",
+            })
+          );
+        }
+      },
+    });
   };
 
   // --- Export CSV Operasional Joki ---
@@ -1141,29 +1275,6 @@ const DashboardLayout: React.FC = () => {
     a.download = "order-joki-saynote.csv";
     a.click();
     URL.revokeObjectURL(url);
-  };
-
-  const handleAddUser = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!newUser.name || !newUser.email) return;
-    setUsers((prev) => [
-      {
-        id: Date.now(),
-        ...newUser,
-        status: "Active",
-      },
-      ...prev,
-    ]);
-    setNewUser({
-      name: "",
-      email: "",
-      game: "Genshin Impact",
-      role: "User",
-    });
-  };
-
-  const handleDeleteUser = (id: number) => {
-    setUsers((prev) => prev.filter((u) => u.id !== id));
   };
 
   const handleSaveSettings = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -1265,7 +1376,7 @@ const DashboardLayout: React.FC = () => {
     ? Math.max(0, managingOrder.amount - modalPreviewCommission)
     : 0;
 
-  if (!hydrated) {
+  if (!hydrated || !authReady) {
     return <div className="min-h-screen bg-[#09090b]" />;
   }
 
@@ -1280,7 +1391,9 @@ const DashboardLayout: React.FC = () => {
             Akses Dashboard Terbatas
           </h2>
           <p className="text-sm text-zinc-400 leading-relaxed">
-            Silakan login sebagai Admin terlebih dahulu untuk mengelola antrian joki, tim penjoki, dan layanan.
+            {authUser
+              ? `Akun ${authUser.email} terdaftar sebagai Member biasa, bukan akun Admin.`
+              : "Silakan login menggunakan akun Google Admin terlebih dahulu untuk mengelola antrian joki, tim penjoki, dan layanan."}
           </p>
           <div className="flex gap-3 pt-2">
             <Link href="/home" className="ui-btn-secondary flex-1">
@@ -1405,10 +1518,83 @@ const DashboardLayout: React.FC = () => {
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <DashboardChart orders={orders} className="lg:col-span-2" />
-                <DashboardTable
-                  users={users}
-                  onToggleStatus={handleToggleUserStatus}
-                />
+                <section className="bg-[#111114] p-5 sm:p-6 rounded-xl border border-zinc-800/80 flex flex-col justify-between gap-4">
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <h2 className="text-base font-poppins-semi text-zinc-100 tracking-tight">
+                        Tim Penjoki Siaga
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("workers")}
+                        className="text-xs text-zinc-400 hover:text-zinc-100 transition-colors"
+                      >
+                        Kelola →
+                      </button>
+                    </div>
+                    <div className="space-y-2">
+                      {workers.length === 0 ? (
+                        <div className="py-6 text-center space-y-2.5">
+                          <p className="text-xs text-zinc-500">
+                            Belum ada anggota penjoki terdaftar.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveTab("workers");
+                              openAddWorkerModal();
+                            }}
+                            className="ui-btn-secondary h-8 px-3 text-xs gap-1.5 mx-auto"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Tambah Penjoki</span>
+                          </button>
+                        </div>
+                      ) : (
+                        workers.slice(0, 4).map((w) => {
+                        const activeJobs = orders.filter(
+                          (o) =>
+                            o.workerId === w.id &&
+                            (o.status === "Queued" || o.status === "InProgress")
+                        ).length;
+                        return (
+                          <div
+                            key={w.id}
+                            className="flex items-center justify-between py-2 border-b border-zinc-800/60 last:border-0 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-poppins-medium text-zinc-100 truncate">
+                                {w.name}
+                              </p>
+                              <p className="text-[11px] text-zinc-500 tabular-nums">
+                                {activeJobs}/{w.maxSlots} slot aktif
+                              </p>
+                            </div>
+                            <span
+                              className={`px-2 py-0.5 rounded border text-[11px] font-poppins-medium ${
+                                w.status === "Tersedia"
+                                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                                  : w.status === "Sibuk"
+                                  ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
+                                  : "bg-zinc-900 border-zinc-800 text-zinc-400"
+                              }`}
+                            >
+                              {w.status}
+                            </span>
+                          </div>
+                        );
+                      })
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
+                    <span>Kupon Promo Aktif</span>
+                    <span className="font-poppins-semi text-zinc-100 tabular-nums">
+                      {coupons.filter((c) => c.active).length} kode aktif
+                    </span>
+                  </div>
+                </section>
               </div>
 
               {/* Antrian Joki Terbaru */}
@@ -1712,6 +1898,50 @@ const DashboardLayout: React.FC = () => {
           {/* TAB 3: TIM PENJOKI & KOMISI */}
           {activeTab === "workers" && (
             <section className="space-y-4">
+              <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-poppins-semi text-zinc-100">
+                    Tim Penjoki & Pembagian Komisi
+                  </h2>
+                  <p className="text-xs text-zinc-500 mt-0.5 tabular-nums">
+                    {workers.length} anggota terdaftar ·{" "}
+                    {workers.filter((w) => w.status === "Tersedia").length} siap
+                    menerima order
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={openAddWorkerModal}
+                  className="ui-btn-primary h-9 px-3.5 text-xs gap-1.5"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tambah Penjoki</span>
+                </button>
+              </div>
+
+              {workers.length === 0 ? (
+                <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
+                  <div className="w-11 h-11 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center mx-auto">
+                    <UsersThree className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-poppins-semi text-zinc-100">
+                      Belum Ada Anggota Tim Penjoki
+                    </h3>
+                    <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+                      Tambahkan penjoki agar Anda dapat menugaskan order dan menghitung pembagian komisi secara otomatis.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openAddWorkerModal}
+                    className="ui-btn-primary h-9 px-4 text-xs gap-1.5 mx-auto"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Tambah Penjoki Pertama</span>
+                  </button>
+                </div>
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {workers.map((w) => {
                   const activeJobs = orders.filter(
@@ -1807,7 +2037,7 @@ const DashboardLayout: React.FC = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeleteWorker(w.id)}
+                          onClick={() => requestDeleteWorker(w)}
                           className="p-2 h-8 w-8 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-400 hover:text-white flex items-center justify-center transition-colors"
                           title="Hapus penjoki"
                         >
@@ -1818,6 +2048,7 @@ const DashboardLayout: React.FC = () => {
                   );
                 })}
               </div>
+              )}
             </section>
           )}
 
@@ -2073,7 +2304,7 @@ const DashboardLayout: React.FC = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDeleteProduct(prod.id)}
+                            onClick={() => requestDeleteProduct(prod)}
                             className="h-7 w-7 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-500 hover:text-white flex items-center justify-center transition-colors"
                             title="Hapus Layanan"
                           >
@@ -2134,7 +2365,7 @@ const DashboardLayout: React.FC = () => {
                         <button
                           type="button"
                           disabled={banners.length <= 1}
-                          onClick={() => handleDeleteBanner(b.id)}
+                          onClick={() => requestDeleteBanner(b)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs font-poppins-medium transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -2230,7 +2461,7 @@ const DashboardLayout: React.FC = () => {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => handleDeleteCoupon(c.code)}
+                                  onClick={() => requestDeleteCoupon(c)}
                                   className="p-1.5 rounded bg-zinc-900 border border-zinc-800 text-rose-400 hover:bg-rose-600 hover:text-white"
                                   title="Hapus kupon"
                                 >
@@ -2246,143 +2477,6 @@ const DashboardLayout: React.FC = () => {
                 </div>
               </div>
             </section>
-          )}
-
-          {/* TAB 8: PELANGGAN */}
-          {activeTab === "users" && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
-                <section className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6">
-                  <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-4">
-                    Daftar Akun Pelanggan ({users.length})
-                  </h2>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left text-zinc-200">
-                      <thead>
-                        <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500 font-poppins-medium">
-                          <th className="py-3 px-2">Nama & Email</th>
-                          <th className="py-3 px-2">Game Utama</th>
-                          <th className="py-3 px-2">Role</th>
-                          <th className="py-3 px-2">Status</th>
-                          <th className="py-3 px-2">Aksi</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-zinc-800/60">
-                        {users.map((u) => (
-                          <tr key={u.id} className="hover:bg-zinc-900/50">
-                            <td className="py-3 px-2">
-                              <p className="font-poppins-medium text-zinc-100">
-                                {u.name}
-                              </p>
-                              <p className="text-xs text-zinc-500">{u.email}</p>
-                            </td>
-                            <td className="py-3 px-2 text-zinc-300">{u.game}</td>
-                            <td className="py-3 px-2 text-zinc-400">{u.role}</td>
-                            <td className="py-3 px-2">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleUserStatus(u.id)}
-                                className={`px-2.5 py-0.5 rounded text-xs border font-poppins-medium ${
-                                  u.status === "Active"
-                                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                                    : "bg-zinc-900 border-zinc-800 text-zinc-500"
-                                }`}
-                              >
-                                {u.status}
-                              </button>
-                            </td>
-                            <td className="py-3 px-2">
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteUser(u.id)}
-                                className="p-1.5 rounded bg-zinc-900 border border-zinc-800 hover:bg-rose-600 hover:border-rose-500 text-zinc-400 hover:text-white transition-colors"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              </div>
-
-              <section className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6 h-fit">
-                <h3 className="text-base font-poppins-semi text-zinc-100 mb-4">
-                  Tambah Pelanggan Manual
-                </h3>
-                <form onSubmit={handleAddUser} className="space-y-3.5 text-sm">
-                  <div>
-                    <label className="block text-xs text-zinc-400 mb-1">
-                      Username
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={newUser.name}
-                      onChange={(e) =>
-                        setNewUser({ ...newUser, name: e.target.value })
-                      }
-                      placeholder="Contoh: Chen Qianyu"
-                      className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-zinc-400 mb-1">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={newUser.email}
-                      onChange={(e) =>
-                        setNewUser({ ...newUser, email: e.target.value })
-                      }
-                      placeholder="chen@endfield.gg"
-                      className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-zinc-400 mb-1">
-                      Game Utama
-                    </label>
-                    <select
-                      value={newUser.game}
-                      onChange={(e) =>
-                        setNewUser({ ...newUser, game: e.target.value })
-                      }
-                      className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
-                    >
-                      {ALL_GAMES.map((g) => (
-                        <option key={g} value={g}>
-                          {g}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-zinc-400 mb-1">
-                      Role
-                    </label>
-                    <select
-                      value={newUser.role}
-                      onChange={(e) =>
-                        setNewUser({ ...newUser, role: e.target.value })
-                      }
-                      className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
-                    >
-                      <option value="User">User</option>
-                      <option value="VIP">VIP</option>
-                      <option value="Admin">Admin</option>
-                    </select>
-                  </div>
-                  <button type="submit" className="ui-btn-primary w-full mt-2">
-                    Simpan Pelanggan
-                  </button>
-                </form>
-              </section>
-            </div>
           )}
 
           {/* TAB 9: PENGATURAN */}
@@ -2741,12 +2835,19 @@ const DashboardLayout: React.FC = () => {
                       <button
                         type="button"
                         onClick={() =>
-                          setOrderEditForm((prev) => ({
-                            ...prev,
-                            proofImages: prev.proofImages.filter(
-                              (_, i) => i !== idx
-                            ),
-                          }))
+                          setConfirmAction({
+                            title: "Hapus Foto Bukti?",
+                            description: `Foto bukti screenshot #${idx + 1} akan dihapus dari lampiran pesanan ini.`,
+                            confirmLabel: "Ya, Hapus Bukti",
+                            onConfirm: () => {
+                              setOrderEditForm((prev) => ({
+                                ...prev,
+                                proofImages: prev.proofImages.filter(
+                                  (_, i) => i !== idx
+                                ),
+                              }));
+                            },
+                          })
                         }
                         className="absolute top-1 right-1 p-1 rounded bg-black/75 text-zinc-200 hover:text-rose-400"
                         aria-label="Hapus bukti"
@@ -2776,17 +2877,27 @@ const DashboardLayout: React.FC = () => {
                 />
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-2">
+              <div className="flex items-center justify-between gap-2.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => setManagingOrder(null)}
-                  className="ui-btn-secondary px-4"
+                  onClick={() => requestDeleteOrder(managingOrder)}
+                  className="h-10 px-3.5 rounded-md bg-rose-500/10 border border-rose-500/30 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
                 >
-                  Batal
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Hapus Order</span>
                 </button>
-                <button type="submit" className="ui-btn-primary px-5">
-                  Simpan Update Joki
-                </button>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setManagingOrder(null)}
+                    className="ui-btn-secondary px-4"
+                  >
+                    Batal
+                  </button>
+                  <button type="submit" className="ui-btn-primary px-5">
+                    Simpan Update Joki
+                  </button>
+                </div>
               </div>
             </form>
           </div>
@@ -4174,6 +4285,17 @@ const DashboardLayout: React.FC = () => {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(confirmAction)}
+        title={confirmAction?.title || ""}
+        description={confirmAction?.description || ""}
+        confirmLabel={confirmAction?.confirmLabel}
+        loading={confirmLoading}
+        onConfirm={executeConfirmedAction}
+        onCancel={() => {
+          if (!confirmLoading) setConfirmAction(null);
+        }}
+      />
     </div>
   );
 };

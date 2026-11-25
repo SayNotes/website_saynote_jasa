@@ -207,7 +207,7 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             onClick={() => setIsMobileMenuOpen(false)}
             className="block px-3 py-2.5 rounded-md text-zinc-200 hover:bg-zinc-900"
           >
-            {displayUser ? `Profil (${displayUser.username})` : "Masuk / Daftar"}
+            {displayUser ? `Profil (${displayUser.username})` : "Masuk / Daftar Akun"}
           </Link>
           {displayUser?.role === "Admin" && (
             <Link

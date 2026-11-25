@@ -49,6 +49,7 @@ function ActiveView() {
     maintenanceMode &&
     view !== "dashboard" &&
     view !== "login" &&
+    view !== "register" &&
     userRole !== "Admin";
 
   if (isMaintenanceBlocked) {
@@ -123,7 +124,9 @@ function ActiveView() {
   return (
     <>
       {renderPage()}
-      {view !== "dashboard" && <FloatingWhatsApp />}
+      {view !== "dashboard" && view !== "login" && view !== "register" && (
+        <FloatingWhatsApp />
+      )}
       <ToastContainer />
     </>
   );

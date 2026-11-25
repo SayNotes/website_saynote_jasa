@@ -12,7 +12,33 @@ import type {
 } from "@/store/ReduxProvider";
 import { defaultGameAvailability } from "@/store/ReduxProvider";
 import type { GameTitle, ProductPricingMode, ProductVariant } from "@/data/products";
-import type { DashboardUser } from "@/components/Blocks/DashboardTable";
+
+const LOCAL_UID_PREFS_KEY = "saynote_uid_prefs_v1";
+
+interface LocalUidPrefs {
+  savedUid?: string;
+  savedServer?: string;
+  favoriteGame?: string;
+}
+
+function readLocalUidPrefs(): LocalUidPrefs {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(LOCAL_UID_PREFS_KEY);
+    return raw ? (JSON.parse(raw) as LocalUidPrefs) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveLocalUidPrefs(prefs: LocalUidPrefs) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LOCAL_UID_PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // ignore storage quota
+  }
+}
 
 function formatOrderTimestamp(iso?: string | null): string {
   if (!iso) return "Baru saja";
@@ -179,34 +205,6 @@ export function mapOrderRow(row: any): StoreOrder {
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function mapProfileToAuthUser(row: any): AuthUser {
-  const roleVal = String(row.role || "User");
-  return {
-    id: String(row.id),
-    username: String(row.username || "User"),
-    email: String(row.email || ""),
-    role:
-      roleVal === "Admin" || roleVal === "VIP" ? roleVal : "User",
-    savedUid: row.saved_uid || undefined,
-    savedServer: row.saved_server || "Asia",
-    favoriteGame: row.favorite_game || "Wuthering Waves",
-  };
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function mapProfileToDashboardUser(row: any, idx: number): DashboardUser {
-  return {
-    id: idx + 1,
-    uidUuid: String(row.id),
-    name: String(row.username || "User"),
-    email: String(row.email || ""),
-    game: String(row.favorite_game || "Wuthering Waves"),
-    status: row.is_active === false ? "Inactive" : "Active",
-    role: String(row.role || "User"),
-  };
-}
-
 /**
  * Parallel bootstrap of all public storefront data (1 roundtrip via Promise.all)
  */
@@ -214,7 +212,7 @@ export async function fetchStorefrontBootstrap() {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return null;
 
-  const [settingsRes, servicesRes, bannersRes, couponsRes, recentOrdersRes] =
+  const [settingsRes, servicesRes, bannersRes, recentOrdersRes] =
     await Promise.all([
       supabase.from("store_settings").select("*").eq("id", 1).maybeSingle(),
       supabase
@@ -229,10 +227,6 @@ export async function fetchStorefrontBootstrap() {
         .eq("is_active", true)
         .order("sort_order", { ascending: true })
         .order("id", { ascending: true }),
-      supabase
-        .from("coupons")
-        .select("*")
-        .order("created_at", { ascending: false }),
       supabase.rpc("get_recent_public_orders", { p_limit: 25 }),
     ]);
 
@@ -246,7 +240,6 @@ export async function fetchStorefrontBootstrap() {
       bannersRes.data && bannersRes.data.length > 0
         ? bannersRes.data.map(mapBannerRow)
         : undefined,
-    coupons: couponsRes.data ? couponsRes.data.map(mapCouponRow) : undefined,
     orders: recentOrdersRes.data
       ? recentOrdersRes.data.map(mapOrderRow)
       : undefined,
@@ -254,13 +247,13 @@ export async function fetchStorefrontBootstrap() {
 }
 
 /**
- * Fetch full operational data for Admin Dashboard (orders, workers, customer profiles)
+ * Fetch full operational data for Admin Dashboard (orders, workers & secret coupons)
  */
 export async function fetchAdminBootstrap() {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return null;
 
-  const [ordersRes, workersRes, profilesRes] = await Promise.all([
+  const [ordersRes, workersRes, couponsRes] = await Promise.all([
     supabase
       .from("orders")
       .select("*")
@@ -271,18 +264,53 @@ export async function fetchAdminBootstrap() {
       .select("*")
       .order("id", { ascending: true }),
     supabase
-      .from("profiles")
+      .from("coupons")
       .select("*")
-      .order("created_at", { ascending: false })
-      .limit(200),
+      .order("created_at", { ascending: false }),
   ]);
 
   return {
     orders: ordersRes.data ? ordersRes.data.map(mapOrderRow) : undefined,
     workers: workersRes.data ? workersRes.data.map(mapWorkerRow) : undefined,
-    customers: profilesRes.data
-      ? profilesRes.data.map(mapProfileToDashboardUser)
-      : undefined,
+    coupons: couponsRes.data ? couponsRes.data.map(mapCouponRow) : undefined,
+  };
+}
+
+export async function validateCouponCodeDb(
+  code: string,
+  subTotal: number
+): Promise<CouponData> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) {
+    throw new Error("Koneksi database belum terkonfigurasi.");
+  }
+
+  const { data, error } = await supabase.rpc("validate_joki_coupon", {
+    p_code: code.trim().toUpperCase(),
+    p_subtotal: Math.max(0, Math.round(subTotal)),
+  });
+
+  if (error || !data) {
+    throw new Error(error?.message || "Kode kupon tidak valid.");
+  }
+
+  const raw = data as Record<string, unknown>;
+  return {
+    code: String(raw.code || code.trim().toUpperCase()),
+    title: String(raw.title || "Kupon Diskon"),
+    description: String(raw.description || ""),
+    type: raw.type === "percent" ? "percent" : "fixed",
+    value: Number(raw.value || 0),
+    maxDiscount:
+      raw.maxDiscount !== null && raw.maxDiscount !== undefined
+        ? Number(raw.maxDiscount)
+        : undefined,
+    minSubtotal: Number(raw.minSubtotal || 0),
+    badge: String(raw.badge || "PROMO"),
+    quota: 1,
+    usedCount: 0,
+    expiresAt: "2099-12-31",
+    active: true,
   };
 }
 
@@ -295,34 +323,41 @@ export async function fetchCurrentUserProfile(): Promise<AuthUser | null> {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
+  const { data: isAdmin } = await supabase.rpc("check_is_admin");
+  const localPrefs = readLocalUidPrefs();
 
-  if (profile) {
-    return mapProfileToAuthUser(profile);
-  }
+  const meta = user.user_metadata || {};
+  const displayName =
+    String(meta.full_name || meta.name || meta.username || "").trim() ||
+    (user.email ? user.email.split("@")[0] : "Pengguna Google");
+  const avatarUrl =
+    typeof meta.avatar_url === "string"
+      ? meta.avatar_url
+      : typeof meta.picture === "string"
+      ? meta.picture
+      : undefined;
 
   return {
     id: user.id,
-    username:
-      String(user.user_metadata?.username || "").trim() ||
-      (user.email ? user.email.split("@")[0] : "User"),
+    username: displayName,
     email: user.email || "",
-    role: "User",
+    avatarUrl,
+    role: isAdmin === true ? "Admin" : "User",
+    savedUid: localPrefs.savedUid,
+    savedServer: localPrefs.savedServer || "Asia",
+    favoriteGame: localPrefs.favoriteGame || "Wuthering Waves",
   };
 }
 
-export async function fetchUserPersonalOrders(userId: string): Promise<StoreOrder[]> {
+export async function fetchUserPersonalOrders(email: string): Promise<StoreOrder[]> {
   const supabase = getSupabaseBrowserClient();
-  if (!supabase) return [];
+  const cleanEmail = email.trim().toLowerCase();
+  if (!supabase || !cleanEmail) return [];
 
   const { data } = await supabase
     .from("orders")
     .select("*")
-    .eq("user_id", userId)
+    .ilike("user_email", cleanEmail)
     .order("created_at", { ascending: false });
 
   return data ? data.map(mapOrderRow) : [];
@@ -570,9 +605,9 @@ export async function upsertWorkerDb(
       .update(rowPayload)
       .eq("id", worker.id)
       .select("*")
-      .single();
+      .maybeSingle();
     if (error) throw new Error(error.message);
-    return mapWorkerRow(data);
+    if (data) return mapWorkerRow(data);
   }
 
   const { data, error } = await supabase
@@ -632,43 +667,5 @@ export async function deleteOrderDb(invoiceCode: string) {
     .from("orders")
     .delete()
     .eq("invoice_code", invoiceCode);
-  if (error) throw new Error(error.message);
-}
-
-export async function updateOwnProfileDb(
-  userId: string,
-  patch: {
-    username?: string;
-    savedUid?: string;
-    savedServer?: string;
-    favoriteGame?: string;
-  }
-) {
-  const supabase = getSupabaseBrowserClient();
-  if (!supabase) return;
-
-  const { error } = await supabase
-    .from("profiles")
-    .update({
-      username: patch.username,
-      saved_uid: patch.savedUid ?? null,
-      saved_server: patch.savedServer ?? "Asia",
-      favorite_game: patch.favoriteGame ?? "Wuthering Waves",
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", userId);
-  if (error) throw new Error(error.message);
-}
-
-export async function updateProfileAdminStatusDb(
-  profileUuid: string,
-  isActive: boolean
-) {
-  const supabase = getSupabaseBrowserClient();
-  if (!supabase) return;
-  const { error } = await supabase
-    .from("profiles")
-    .update({ is_active: isActive, updated_at: new Date().toISOString() })
-    .eq("id", profileUuid);
   if (error) throw new Error(error.message);
 }

@@ -4,12 +4,13 @@ import React, { useMemo, useDeferredValue } from "react";
 import Product from "./Product";
 import ScrollX from "@/components/Elements/ScrollX";
 import ProductLabel from "./ProductLabel";
-import { storeProducts, gameCategoriesMap } from "@/data/products";
+import { gameCategoriesMap } from "@/data/products";
 import {
   useAppDispatch,
   useAppSelector,
   resetFilters,
   defaultGameAvailability,
+  defaultManagedProducts,
 } from "@/store/ReduxProvider";
 import { ArrowCounterClockwise as RotateCcw } from "@phosphor-icons/react/dist/ssr";
 
@@ -29,7 +30,7 @@ const ListProduct: React.FC = () => {
   const deferredSearch = useDeferredValue(searchQuery);
   const hydrated = useAppSelector((s) => s.ui.hydrated);
 
-  const products = hydrated ? reduxProducts : storeProducts;
+  const products = hydrated ? reduxProducts : defaultManagedProducts;
   const gameAvailability = hydrated
     ? reduxAvailability || defaultGameAvailability
     : defaultGameAvailability;

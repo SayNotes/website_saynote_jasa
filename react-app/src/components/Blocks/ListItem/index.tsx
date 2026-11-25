@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Item from "./Item";
 import ItemCheckout, { CompletedOrderSummary } from "./ItemCheckout";
 import Title from "@/components/Elements/Title";
+import ConfirmDialog from "@/components/Elements/ConfirmDialog";
 import {
   ShoppingBag,
   ArrowLeft,
@@ -35,6 +36,12 @@ const ListItem: React.FC = () => {
   const [completedOrder, setCompletedOrder] =
     useState<CompletedOrderSummary | null>(null);
   const [copiedId, setCopiedId] = useState(false);
+  const [cartConfirm, setCartConfirm] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
 
   const items = hydrated ? reduxItems : [];
 
@@ -70,12 +77,19 @@ const ListItem: React.FC = () => {
           {items.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                dispatch(clearCart());
-                dispatch(
-                  pushToast({ message: "Keranjang dikosongkan", type: "info" })
-                );
-              }}
+              onClick={() =>
+                setCartConfirm({
+                  title: "Kosongkan Keranjang Belanja?",
+                  description: `Seluruh ${items.length} layanan di keranjang Anda akan dihapus.`,
+                  confirmLabel: "Ya, Kosongkan",
+                  onConfirm: () => {
+                    dispatch(clearCart());
+                    dispatch(
+                      pushToast({ message: "Keranjang dikosongkan", type: "info" })
+                    );
+                  },
+                })
+              }
               className="h-10 px-3.5 rounded-md bg-zinc-900 border border-zinc-800 hover:border-rose-500/50 text-zinc-400 hover:text-rose-400 text-sm font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
             >
               <Trash className="w-4 h-4" />
@@ -212,15 +226,22 @@ const ListItem: React.FC = () => {
                 unitLabel={it.unitLabel}
                 image={it.image}
                 initialQuantity={it.qty}
-                onDelete={(id) => {
-                  dispatch(removeFromCart(id));
-                  dispatch(
-                    pushToast({
-                      message: `${it.name} dihapus dari keranjang`,
-                      type: "info",
-                    })
-                  );
-                }}
+                onDelete={(id) =>
+                  setCartConfirm({
+                    title: "Hapus Layanan dari Keranjang?",
+                    description: `Layanan "${it.name}" akan dihapus dari keranjang belanja Anda.`,
+                    confirmLabel: "Ya, Hapus Item",
+                    onConfirm: () => {
+                      dispatch(removeFromCart(id));
+                      dispatch(
+                        pushToast({
+                          message: `${it.name} dihapus dari keranjang`,
+                          type: "info",
+                        })
+                      );
+                    },
+                  })
+                }
                 onQuantityChange={(val) =>
                   dispatch(updateCartQty({ id: it.id, qty: val }))
                 }
@@ -240,6 +261,18 @@ const ListItem: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(cartConfirm)}
+        title={cartConfirm?.title || ""}
+        description={cartConfirm?.description || ""}
+        confirmLabel={cartConfirm?.confirmLabel}
+        onConfirm={() => {
+          cartConfirm?.onConfirm();
+          setCartConfirm(null);
+        }}
+        onCancel={() => setCartConfirm(null)}
+      />
     </main>
   );
 };

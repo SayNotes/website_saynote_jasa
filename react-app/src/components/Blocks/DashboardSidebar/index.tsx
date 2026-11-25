@@ -10,7 +10,6 @@ import {
   GameController as Gamepad2,
   Images,
   Ticket,
-  Users,
   GearSix as Settings,
   X,
   ArrowUpRight,
@@ -45,10 +44,7 @@ const navGroups: Array<{ title: string; items: NavItem[] }> = [
   },
   {
     title: "Toko",
-    items: [
-      { id: "users", label: "Pelanggan", icon: Users },
-      { id: "settings", label: "Pengaturan", icon: Settings },
-    ],
+    items: [{ id: "settings", label: "Pengaturan", icon: Settings }],
   },
 ];
 

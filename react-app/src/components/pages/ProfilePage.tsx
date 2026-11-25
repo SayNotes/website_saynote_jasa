@@ -31,7 +31,7 @@ import {
   OrderStatus,
 } from "@/store/ReduxProvider";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { fetchUserPersonalOrders, updateOwnProfileDb } from "@/lib/supabase/api";
+import { fetchUserPersonalOrders, saveLocalUidPrefs } from "@/lib/supabase/api";
 
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
@@ -106,12 +106,12 @@ const ProfilePage: React.FC = () => {
   const [personalOrders, setPersonalOrders] = useState<StoreOrder[]>([]);
 
   useEffect(() => {
-    if (!user?.id) {
+    if (!user?.email) {
       setPersonalOrders([]);
       return;
     }
     let active = true;
-    fetchUserPersonalOrders(user.id)
+    fetchUserPersonalOrders(user.email)
       .then((rows) => {
         if (active) setPersonalOrders(rows);
       })
@@ -119,29 +119,28 @@ const ProfilePage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [user?.id]);
+  }, [user?.email]);
 
-  // Suppress unused allOrders warning while keeping compatibility
   void allOrders;
+  void username;
 
-  const handleSaveProfile = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSaveProfile = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const nextPatch = {
-      username: username.trim() || user?.username,
       savedUid: savedUid.trim(),
       savedServer,
       favoriteGame,
     };
-    try {
-      if (user?.id) {
-        await updateOwnProfileDb(user.id, nextPatch);
-      }
-      dispatch(updateUserProfile(nextPatch));
-      setSavedNotice(true);
-      setTimeout(() => setSavedNotice(false), 2500);
-    } catch {
-      dispatch(pushToast({ message: "Gagal menyimpan profil", type: "error" }));
-    }
+    saveLocalUidPrefs(nextPatch);
+    dispatch(updateUserProfile(nextPatch));
+    dispatch(
+      pushToast({
+        message: "Preferensi UID & Server tersimpan di perangkat ini",
+        type: "success",
+      })
+    );
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 2500);
   };
 
   const handleLogout = async () => {
@@ -169,12 +168,9 @@ const ProfilePage: React.FC = () => {
             <p className="text-sm text-zinc-400 leading-relaxed">
               Login untuk menyimpan UID & Server favorit serta memantau progres joki dan bukti screenshot hasil pengerjaanmu secara real-time.
             </p>
-            <div className="flex gap-3 pt-2">
-              <Link href="/login" className="ui-btn-primary flex-1">
-                Login
-              </Link>
-              <Link href="/register" className="ui-btn-secondary flex-1">
-                Daftar
+            <div className="flex pt-2">
+              <Link href="/login" className="ui-btn-primary w-full">
+                Masuk dengan Google
               </Link>
             </div>
           </div>
@@ -232,18 +228,6 @@ const ProfilePage: React.FC = () => {
                   onSubmit={handleSaveProfile}
                   className="space-y-3.5 text-sm"
                 >
-                  <div>
-                    <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
-                      Username
-                    </label>
-                    <input
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
-                    />
-                  </div>
-
                   <div>
                     <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
                       Game Favorit

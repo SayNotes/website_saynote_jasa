@@ -19,7 +19,6 @@ import {
   clearCart,
   createOrder,
   incrementCouponUsage,
-  decrementProductStocks,
   pushToast,
 } from "@/store/ReduxProvider";
 import { placeValidatedOrderDb } from "@/lib/supabase/api";
@@ -153,6 +152,12 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         : selectedPayment.feeValue
       : 0;
   const total = afterDiscount + paymentFee;
+
+  useEffect(() => {
+    if (!authUser && appliedCoupon) {
+      setAppliedCoupon(null);
+    }
+  }, [authUser, appliedCoupon]);
 
   useEffect(() => {
     if (appliedCoupon && sub < appliedCoupon.minSubtotal) {
@@ -315,14 +320,6 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       };
 
       dispatch(createOrder(newOrder));
-      dispatch(
-        decrementProductStocks(
-          items.map((it) => ({
-            id: it.productId ?? it.id,
-            qty: 1,
-          }))
-        )
-      );
 
       if (appliedCoupon && created.coupon_code) {
         dispatch(incrementCouponUsage(appliedCoupon.code));

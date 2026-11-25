@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Ticket, X, Check } from "@phosphor-icons/react/dist/ssr";
+import { Ticket, X, Check, LockSimple } from "@phosphor-icons/react/dist/ssr";
 import {
   CouponData,
   defaultCoupons,
@@ -9,6 +9,9 @@ import {
   useAppSelector,
   pushToast,
 } from "@/store/ReduxProvider";
+import { signInWithGoogleOAuth } from "@/lib/supabase/client";
+import { validateCouponCodeDb } from "@/lib/supabase/api";
+import { InstantLink as Link } from "@/context/InstantNav";
 
 export type { CouponData };
 export const AVAILABLE_COUPONS = defaultCoupons;
@@ -114,10 +117,27 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
   onApplyCoupon,
 }) => {
   const dispatch = useAppDispatch();
-  const coupons = useAppSelector((s) => s.catalog.coupons);
+  const authUser = useAppSelector((s) => s.auth.user);
   const [codeInput, setCodeInput] = useState("");
   const [couponError, setCouponError] = useState("");
+  const [connectingGoogle, setConnectingGoogle] = useState(false);
+  const [validatingCode, setValidatingCode] = useState(false);
   const [pointer, setPointer] = useState({ x: 50, y: 50, active: false });
+
+  const handleConnectGoogle = async () => {
+    setConnectingGoogle(true);
+    setCouponError("");
+    try {
+      await signInWithGoogleOAuth("/cart");
+    } catch (err) {
+      setCouponError(
+        err instanceof Error
+          ? err.message
+          : "Gagal menghubungkan akun Google."
+      );
+      setConnectingGoogle(false);
+    }
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -136,46 +156,40 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
     setPointer({ x: 50, y: 50, active: false });
   };
 
-  const handleApplyByCode = (e?: React.FormEvent) => {
+  const handleApplyByCode = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (validatingCode) return;
+    if (!authUser) {
+      setCouponError(
+        "Silakan masuk ke akun Anda terlebih dahulu untuk memakai kupon diskon."
+      );
+      return;
+    }
     const normalized = codeInput.trim().toUpperCase();
     if (!normalized) {
       setCouponError("Masukkan kode kupon terlebih dahulu.");
       return;
     }
-    const found = coupons.find((c) => c.code.toUpperCase() === normalized);
-    if (!found) {
-      setCouponError(`Kode kupon "${normalized}" tidak ditemukan.`);
-      return;
-    }
-    if (!found.active) {
-      setCouponError(`Kupon ${found.code} sedang tidak aktif.`);
-      return;
-    }
-    const todayStr = new Date().toISOString().slice(0, 10);
-    if (found.expiresAt && found.expiresAt < todayStr) {
-      setCouponError(`Kupon ${found.code} sudah kedaluwarsa (${found.expiresAt}).`);
-      return;
-    }
-    if (found.quota > 0 && found.usedCount >= found.quota) {
-      setCouponError(`Kuota kupon ${found.code} sudah habis.`);
-      return;
-    }
-    if (subTotal < found.minSubtotal) {
-      setCouponError(
-        `Minimal belanja ${formatIDR(found.minSubtotal)} untuk kupon ${found.code}.`
-      );
-      return;
-    }
+
+    setValidatingCode(true);
     setCouponError("");
-    onApplyCoupon(found);
-    setCodeInput("");
-    dispatch(
-      pushToast({
-        message: `Kupon ${found.code} berhasil diterapkan`,
-        type: "success",
-      })
-    );
+    try {
+      const verifiedCoupon = await validateCouponCodeDb(normalized, subTotal);
+      onApplyCoupon(verifiedCoupon);
+      setCodeInput("");
+      dispatch(
+        pushToast({
+          message: `Kupon ${verifiedCoupon.code} berhasil diterapkan`,
+          type: "success",
+        })
+      );
+    } catch (err) {
+      setCouponError(
+        err instanceof Error ? err.message : "Kode kupon tidak valid."
+      );
+    } finally {
+      setValidatingCode(false);
+    }
   };
 
   const appliedDiscount = calculateCouponDiscount(appliedCoupon, subTotal);
@@ -196,6 +210,11 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
           <span className="inline-flex items-center gap-1 text-xs font-poppins-semi text-emerald-400">
             <Check className="w-3.5 h-3.5" />
             Terpasang
+          </span>
+        ) : !authUser ? (
+          <span className="inline-flex items-center gap-1 text-xs font-poppins-medium text-zinc-400">
+            <LockSimple className="w-3.5 h-3.5 text-zinc-400" />
+            Khusus Akun Google
           </span>
         ) : (
           <span className="text-xs text-zinc-400 font-poppins-medium">
@@ -332,7 +351,11 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
               letterSpacing="1.1"
               textAnchor="end"
             >
-              {appliedCoupon ? "STATUS: VERIFIED" : "REF: HOLO-001"}
+              {appliedCoupon
+                ? "STATUS: VERIFIED"
+                : authUser
+                  ? "REF: HOLO-001"
+                  : "AUTH: GOOGLE"}
             </text>
             <text
               x="290"
@@ -409,6 +432,50 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
                     {appliedCoupon.title}
                   </p>
                 </div>
+              ) : !authUser ? (
+                <div className="w-full flex flex-col items-center justify-center">
+                  <p className="text-[7.5px] font-poppins-semi tracking-[0.2em] text-white/95 uppercase leading-none drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+                    MEMBER VOUCHER PASS
+                  </p>
+                  <p className="text-xs sm:text-sm font-poppins-semi tracking-[0.12em] text-white uppercase leading-tight mt-0.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                    WAJIB AKUN GOOGLE
+                  </p>
+
+                  <button
+                    type="button"
+                    disabled={connectingGoogle}
+                    onClick={handleConnectGoogle}
+                    className="mt-2 h-7 sm:h-8 px-3 rounded-sm bg-white hover:bg-zinc-100 disabled:opacity-70 text-zinc-950 transition-colors text-[10px] sm:text-[11px] font-poppins-semi tracking-wide flex items-center justify-center gap-1.5 shadow-sm"
+                  >
+                    <svg
+                      className="w-3.5 h-3.5 flex-shrink-0"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill="#4285F4"
+                        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                      />
+                    </svg>
+                    <span>
+                      {connectingGoogle
+                        ? "Menghubungkan..."
+                        : "Sambungkan Google"}
+                    </span>
+                  </button>
+                </div>
               ) : (
                 <div className="w-full flex flex-col items-center justify-center">
                   <p className="text-[7.5px] font-poppins-semi tracking-[0.22em] text-white/95 uppercase leading-none drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
@@ -434,9 +501,10 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
                     />
                     <button
                       type="submit"
-                      className="h-7 sm:h-8 px-2.5 rounded-sm bg-white text-zinc-950 hover:bg-zinc-200 transition-colors text-[10px] font-poppins-semi tracking-wider uppercase flex-none shadow-sm"
+                      disabled={validatingCode}
+                      className="h-7 sm:h-8 px-2.5 rounded-sm bg-white text-zinc-950 hover:bg-zinc-200 disabled:opacity-65 transition-colors text-[10px] font-poppins-semi tracking-wider uppercase flex-none shadow-sm"
                     >
-                      Pakai
+                      {validatingCode ? "..." : "Pakai"}
                     </button>
                   </form>
                 </div>
@@ -445,6 +513,19 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
           </div>
         </div>
       </div>
+
+      {!authUser && !couponError && (
+        <p className="text-[11px] text-zinc-500 text-center">
+          Checkout biasa tetap bisa tanpa login — sambungkan Google atau{" "}
+          <Link
+            href="/login?next=/cart"
+            className="text-zinc-300 hover:text-white underline underline-offset-2"
+          >
+            Sign In
+          </Link>{" "}
+          jika ingin klaim kupon.
+        </p>
+      )}
 
       {couponError && (
         <p className="text-[11px] text-rose-400 font-poppins-medium text-center">

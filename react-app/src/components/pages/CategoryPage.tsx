@@ -14,8 +14,8 @@ import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import {
   useAppSelector,
   defaultGameAvailability,
+  defaultManagedProducts,
 } from "@/store/ReduxProvider";
-import { storeProducts } from "@/data/products";
 
 type SortMode = "default" | "price_asc" | "price_desc" | "name_asc";
 
@@ -30,7 +30,7 @@ const CategoryPage: React.FC = () => {
   const [localSearch, setLocalSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortMode>("default");
 
-  const products = hydrated ? reduxProducts : storeProducts;
+  const products = hydrated ? reduxProducts : defaultManagedProducts;
 
   const params = new URLSearchParams(query);
   const categoryName = params.get("c") || "Rawat Akun";

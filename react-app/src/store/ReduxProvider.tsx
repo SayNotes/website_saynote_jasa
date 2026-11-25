@@ -10,7 +10,6 @@ import {
   fetchCurrentUserProfile,
   fetchStorefrontBootstrap,
 } from "@/lib/supabase/api";
-import type { DashboardUser } from "@/components/Blocks/DashboardTable";
 
 export interface CartItemState {
   id: number;
@@ -28,6 +27,7 @@ export interface AuthUser {
   id?: string;
   username: string;
   email: string;
+  avatarUrl?: string;
   role: "Admin" | "User" | "VIP";
   savedUid?: string;
   savedServer?: string;
@@ -156,6 +156,7 @@ interface FilterSliceState {
 
 interface AuthSliceState {
   user: AuthUser | null;
+  authReady: boolean;
 }
 
 interface CatalogSliceState {
@@ -165,7 +166,6 @@ interface CatalogSliceState {
   coupons: CouponData[];
   orders: StoreOrder[];
   workers: JokiWorker[];
-  customers: DashboardUser[];
 }
 
 interface UiSliceState {
@@ -425,7 +425,6 @@ const catalogSlice = createSlice({
     coupons: defaultCoupons,
     orders: defaultOrders,
     workers: defaultWorkers,
-    customers: [],
   } as CatalogSliceState,
   reducers: {
     hydrateCatalog: (
@@ -437,7 +436,6 @@ const catalogSlice = createSlice({
         coupons?: CouponData[];
         orders?: StoreOrder[];
         workers?: JokiWorker[];
-        customers?: DashboardUser[];
       }>
     ) => {
       if (action.payload.products && action.payload.products.length > 0) {
@@ -462,11 +460,8 @@ const catalogSlice = createSlice({
       if (action.payload.orders) {
         state.orders = action.payload.orders;
       }
-      if (action.payload.workers && action.payload.workers.length > 0) {
+      if (action.payload.workers) {
         state.workers = action.payload.workers;
-      }
-      if (action.payload.customers) {
-        state.customers = action.payload.customers;
       }
     },
     addProduct: (state, action: PayloadAction<ManagedProduct>) => {
@@ -591,13 +586,16 @@ const authSlice = createSlice({
   name: "auth",
   initialState: {
     user: null,
+    authReady: false,
   } as AuthSliceState,
   reducers: {
     hydrateAuth: (state, action: PayloadAction<AuthUser | null>) => {
       state.user = action.payload;
+      state.authReady = true;
     },
     loginUser: (state, action: PayloadAction<AuthUser>) => {
       state.user = action.payload;
+      state.authReady = true;
     },
     updateUserProfile: (
       state,
@@ -697,18 +695,21 @@ export const {
 
 export const { pushToast, dismissToast, markStoreHydrated } = uiSlice.actions;
 
-const store = configureStore({
-  reducer: {
-    cart: cartSlice.reducer,
-    filter: filterSlice.reducer,
-    catalog: catalogSlice.reducer,
-    auth: authSlice.reducer,
-    ui: uiSlice.reducer,
-  },
-});
+function makeStore() {
+  return configureStore({
+    reducer: {
+      cart: cartSlice.reducer,
+      filter: filterSlice.reducer,
+      catalog: catalogSlice.reducer,
+      auth: authSlice.reducer,
+      ui: uiSlice.reducer,
+    },
+  });
+}
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+type AppStore = ReturnType<typeof makeStore>;
+export type RootState = ReturnType<AppStore["getState"]>;
+export type AppDispatch = AppStore["dispatch"];
 
 export const useAppDispatch = () => useDispatch<AppDispatch>();
 export const useAppSelector = <T,>(selector: (state: RootState) => T): T =>
@@ -773,6 +774,9 @@ function SupabaseSync() {
         }
       } catch {
         // Keep static fallback catalog if offline
+        if (active) {
+          dispatch(hydrateAuth(null));
+        }
       }
     })();
 
@@ -833,10 +837,15 @@ function SupabaseSync() {
 }
 
 export function ReduxProvider({ children }: { children: React.ReactNode }) {
+  const storeRef = React.useRef<AppStore | null>(null);
+  if (!storeRef.current) {
+    storeRef.current = makeStore();
+  }
+
   return (
-    <Provider store={store}>
-      <SupabaseSync />
+    <Provider store={storeRef.current}>
       {children}
+      <SupabaseSync />
     </Provider>
   );
 }

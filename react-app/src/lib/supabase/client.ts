@@ -20,3 +20,52 @@ export function getSupabaseBrowserClient(): SupabaseClient | null {
   }
   return browserClient;
 }
+
+export async function signInWithGoogleOAuth(nextPath?: string): Promise<void> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const supabase = getSupabaseBrowserClient();
+  if (!url || !key || !supabase) {
+    throw new Error("Koneksi autentikasi belum terkonfigurasi.");
+  }
+
+  try {
+    const res = await fetch(`${url}/auth/v1/settings`, {
+      headers: { apikey: key },
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const settings = (await res.json()) as {
+        external?: Record<string, boolean>;
+      };
+      if (settings.external && settings.external.google === false) {
+        throw new Error(
+          "Provider Google belum diaktifkan di Supabase Dashboard (Authentication → Sign In / Providers → Google)."
+        );
+      }
+    }
+  } catch (err) {
+    if (err instanceof Error && err.message.includes("Provider Google")) {
+      throw err;
+    }
+  }
+
+  const callbackBase = `${window.location.origin}/auth/callback`;
+  const redirectTo = nextPath
+    ? `${callbackBase}?next=${encodeURIComponent(nextPath)}`
+    : callbackBase;
+
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo,
+      queryParams: {
+        prompt: "select_account",
+      },
+    },
+  });
+
+  if (error) {
+    throw new Error(error.message || "Gagal menghubungkan ke akun Google.");
+  }
+}
