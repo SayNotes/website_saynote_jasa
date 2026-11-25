@@ -5,6 +5,7 @@ import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
 import ProofGalleryModal from "@/components/Elements/ProofGalleryModal";
+import ConfirmDialog from "@/components/Elements/ConfirmDialog";
 import {
   UserCircle,
   FloppyDisk as Save,
@@ -91,6 +92,7 @@ const ProfilePage: React.FC = () => {
   const [proofModalOrder, setProofModalOrder] = useState<StoreOrder | null>(
     null
   );
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
 
   useEffect(() => {
     if (authUser) {
@@ -148,6 +150,8 @@ const ProfilePage: React.FC = () => {
       await supabase.auth.signOut().catch(() => {});
     }
     dispatch(logoutUser());
+    setConfirmLogoutOpen(false);
+    dispatch(pushToast({ message: "Anda telah keluar dari akun", type: "info" }));
     navigate("/home");
   };
 
@@ -169,7 +173,7 @@ const ProfilePage: React.FC = () => {
             </p>
             <div className="flex pt-2">
               <Link href="/login" className="ui-btn-primary w-full">
-                Masuk dengan Google
+                Masuk / Daftar Akun
               </Link>
             </div>
           </div>
@@ -194,7 +198,7 @@ const ProfilePage: React.FC = () => {
                 )}
                 <button
                   type="button"
-                  onClick={handleLogout}
+                  onClick={() => setConfirmLogoutOpen(true)}
                   className="h-10 px-3.5 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-sm font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
@@ -207,9 +211,18 @@ const ProfilePage: React.FC = () => {
               {/* Kartu Info & Form UID Favorit */}
               <div className="lg:col-span-1 bg-[#121215] border border-zinc-800/90 rounded-xl p-5 space-y-5">
                 <div className="flex items-center gap-3 pb-4 border-b border-zinc-800">
-                  <div className="w-11 h-11 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200 flex items-center justify-center flex-shrink-0">
-                    <UserCircle className="w-6 h-6" />
-                  </div>
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.username}
+                      referrerPolicy="no-referrer"
+                      className="w-11 h-11 rounded-lg object-cover border border-zinc-700 flex-shrink-0"
+                    />
+                  ) : (
+                    <div className="w-11 h-11 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200 flex items-center justify-center flex-shrink-0">
+                      <UserCircle className="w-6 h-6" />
+                    </div>
+                  )}
                   <div className="min-w-0">
                     <p className="text-base font-poppins-semi text-white truncate">
                       {user.username}
@@ -437,6 +450,15 @@ const ProfilePage: React.FC = () => {
       <ProofGalleryModal
         order={proofModalOrder}
         onClose={() => setProofModalOrder(null)}
+      />
+
+      <ConfirmDialog
+        open={confirmLogoutOpen}
+        title="Keluar dari Akun?"
+        description={`Sesi akun ${user?.email || ""} akan diakhiri di perangkat ini.`}
+        confirmLabel="Ya, Logout"
+        onConfirm={handleLogout}
+        onCancel={() => setConfirmLogoutOpen(false)}
       />
 
       <Footer />

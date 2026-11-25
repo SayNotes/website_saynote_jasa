@@ -168,7 +168,16 @@ export default function Header({ linked = "/cart", iconName = "cart" }: HeaderPr
             className="h-9 sm:h-10 px-3 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors flex items-center gap-1.5 text-sm font-poppins-medium"
             title={displayUser ? `Profil ${displayUser.username}` : "Masuk"}
           >
-            <UserCircle className="h-4 w-4" />
+            {displayUser?.avatarUrl ? (
+              <img
+                src={displayUser.avatarUrl}
+                alt={displayUser.username}
+                referrerPolicy="no-referrer"
+                className="w-5 h-5 rounded-full object-cover border border-zinc-700 flex-shrink-0"
+              />
+            ) : (
+              <UserCircle className="h-4 w-4" />
+            )}
             <span className="hidden md:inline max-w-[96px] truncate">
               {displayUser ? displayUser.username : "Masuk"}
             </span>
