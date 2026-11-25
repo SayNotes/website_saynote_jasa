@@ -18,6 +18,7 @@ import CekOrderPage from "@/components/pages/CekOrderPage";
 import ProfilePage from "@/components/pages/ProfilePage";
 import CategoryPage from "@/components/pages/CategoryPage";
 import FloatingWhatsApp from "@/components/Elements/FloatingWhatsApp";
+import FloatingCartBar from "@/components/Elements/FloatingCartBar";
 import ToastContainer from "@/components/Elements/ToastContainer";
 import { useAppSelector } from "@/store/ReduxProvider";
 import { Wrench, WhatsappLogo, Lock } from "@phosphor-icons/react/dist/ssr";
@@ -128,6 +129,7 @@ function ActiveView() {
   return (
     <>
       {renderPage()}
+      {(view === "home" || view === "kategori") && <FloatingCartBar />}
       {view !== "dashboard" &&
         view !== "login" &&
         view !== "register" &&
