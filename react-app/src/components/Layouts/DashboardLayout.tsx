@@ -375,9 +375,15 @@ const DashboardLayout: React.FC = () => {
   // --- Handlers Order Joki ---
   const openManageOrderModal = (order: StoreOrder) => {
     setManagingOrder(order);
+    const defaultWorkerId =
+      order.workerId
+        ? String(order.workerId)
+        : workers.length === 1
+        ? String(workers[0].id)
+        : "";
     setOrderEditForm({
       status: order.status,
-      workerId: order.workerId ? String(order.workerId) : "",
+      workerId: defaultWorkerId,
       progressNote: order.progressNote || "",
       deadline: order.deadline || "",
       proofImages: order.proofImages ? [...order.proofImages] : [],
@@ -420,7 +426,7 @@ const DashboardLayout: React.FC = () => {
     );
     const rate = assignedWorker
       ? assignedWorker.commissionRate
-      : storeConfig.defaultWorkerCommission || 70;
+      : storeConfig.defaultWorkerCommission ?? 0;
     const computedCommission = assignedWorker
       ? Math.round((managingOrder.amount * rate) / 100)
       : undefined;
@@ -469,10 +475,46 @@ const DashboardLayout: React.FC = () => {
     orderId: string,
     nextStatus: OrderStatus
   ) => {
+    const targetOrd = orders.find((o) => o.id === orderId);
+    const soloWorker =
+      workers.length === 1 &&
+      targetOrd &&
+      !targetOrd.workerId &&
+      nextStatus !== "Cancelled"
+        ? workers[0]
+        : null;
+    const soloCommission =
+      soloWorker && targetOrd
+        ? Math.round((targetOrd.amount * soloWorker.commissionRate) / 100)
+        : undefined;
+
     const applyChange = async () => {
       try {
-        await updateOrderDb(orderId, { status: nextStatus });
-        dispatch(updateOrderStatus({ id: orderId, status: nextStatus }));
+        await updateOrderDb(orderId, {
+          status: nextStatus,
+          ...(soloWorker
+            ? {
+                workerId: soloWorker.id,
+                workerName: soloWorker.name,
+                workerCommission: soloCommission ?? 0,
+              }
+            : {}),
+        });
+        if (soloWorker) {
+          dispatch(
+            updateOrderDetails({
+              id: orderId,
+              updates: {
+                status: nextStatus,
+                workerId: soloWorker.id,
+                workerName: soloWorker.name,
+                workerCommission: soloCommission ?? 0,
+              },
+            })
+          );
+        } else {
+          dispatch(updateOrderStatus({ id: orderId, status: nextStatus }));
+        }
         dispatch(
           pushToast({
             message: `Order ${orderId} diubah ke ${STATUS_LABEL[nextStatus]}`,
@@ -538,7 +580,7 @@ const DashboardLayout: React.FC = () => {
       name: "",
       handle: "",
       games: ["Genshin Impact"],
-      commissionRate: String(storeConfig.defaultWorkerCommission || 70),
+      commissionRate: String(storeConfig.defaultWorkerCommission ?? 0),
       maxSlots: "4",
       status: "Tersedia",
     });
@@ -575,6 +617,10 @@ const DashboardLayout: React.FC = () => {
     e.preventDefault();
     if (!workerForm.name.trim()) return;
     const isNew = editingWorkerId === null;
+    const parsedRate = Number(workerForm.commissionRate);
+    const safeRate = Number.isFinite(parsedRate)
+      ? Math.max(0, Math.min(100, Math.round(parsedRate)))
+      : 0;
     const payload: JokiWorker = {
       id: editingWorkerId ?? 0,
       name: workerForm.name.trim(),
@@ -582,10 +628,7 @@ const DashboardLayout: React.FC = () => {
         workerForm.handle.trim() ||
         `@${workerForm.name.trim().toLowerCase().replace(/\s+/g, "_")}`,
       games: workerForm.games,
-      commissionRate: Math.max(
-        10,
-        Math.min(95, Number(workerForm.commissionRate) || 70)
-      ),
+      commissionRate: safeRate,
       maxSlots: Math.max(1, Number(workerForm.maxSlots) || 4),
       status: workerForm.status,
     };
@@ -1341,7 +1384,7 @@ const DashboardLayout: React.FC = () => {
   const marginPercent =
     grossRevenueNum > 0
       ? Math.round((netProfitNum / grossRevenueNum) * 100)
-      : 100 - (storeConfig.defaultWorkerCommission || 70);
+      : 100 - (storeConfig.defaultWorkerCommission ?? 0);
 
   const filteredOrders = orders.filter((o) => {
     const matchGame =
@@ -2604,8 +2647,8 @@ const DashboardLayout: React.FC = () => {
                     </label>
                     <input
                       type="number"
-                      min={10}
-                      max={95}
+                      min={0}
+                      max={100}
                       value={storeConfig.defaultWorkerCommission}
                       onChange={(e) =>
                         setStoreConfig({
@@ -2615,6 +2658,9 @@ const DashboardLayout: React.FC = () => {
                       }
                       className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                     />
+                    <p className="text-[11px] text-zinc-500 mt-1">
+                      Isi 0% jika dikerjakan sendiri (Owner).
+                    </p>
                   </div>
                 </div>
 
@@ -3094,8 +3140,8 @@ const DashboardLayout: React.FC = () => {
                   </label>
                   <input
                     type="number"
-                    min={10}
-                    max={95}
+                    min={0}
+                    max={100}
                     required
                     value={workerForm.commissionRate}
                     onChange={(e) =>

@@ -19,6 +19,8 @@ import {
   X,
   Receipt,
   LockSimple,
+  QrCode,
+  DownloadSimple,
 } from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import {
@@ -101,6 +103,7 @@ const CekOrderPage: React.FC = () => {
   const [proofModalOrder, setProofModalOrder] = useState<StoreOrder | null>(
     null
   );
+  const [openQrisOrderId, setOpenQrisOrderId] = useState<string | null>(null);
   const [recentInvoices, setRecentInvoices] = useState<SavedLocalInvoice[]>([]);
 
   useEffect(() => {
@@ -404,6 +407,25 @@ const CekOrderPage: React.FC = () => {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      {o.status === "WaitingPayment" &&
+                        (o.paymentMethod || "QRIS") === "QRIS" && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenQrisOrderId((prev) =>
+                                prev === o.id ? null : o.id
+                              )
+                            }
+                            className="h-9 px-3.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-300 text-xs font-poppins-semi inline-flex items-center gap-1.5 transition-colors"
+                          >
+                            <QrCode className="w-4 h-4" />
+                            <span>
+                              {openQrisOrderId === o.id
+                                ? "Tutup QRIS"
+                                : "Bayar via QRIS"}
+                            </span>
+                          </button>
+                        )}
                       {hasProofs && (
                         <button
                           type="button"
@@ -425,6 +447,31 @@ const CekOrderPage: React.FC = () => {
                       </a>
                     </div>
                   </div>
+
+                  {openQrisOrderId === o.id &&
+                    o.status === "WaitingPayment" &&
+                    (o.paymentMethod || "QRIS") === "QRIS" && (
+                      <div className="rounded-lg bg-zinc-950 border border-zinc-800 p-4 text-center space-y-2.5">
+                        <p className="text-xs font-poppins-semi text-zinc-200">
+                          Scan QRIS TOKO SAYNOTE — Total {formatIDR(o.amount)} (Bebas Biaya Admin)
+                        </p>
+                        <img
+                          src="/images/qris-saynote.jpg"
+                          alt="QRIS TOKO SAYNOTE"
+                          className="w-52 h-auto mx-auto rounded-lg bg-white p-2 border border-zinc-700"
+                        />
+                        <div className="flex justify-center">
+                          <a
+                            href="/images/qris-saynote.jpg"
+                            download="QRIS-TOKO-SAYNOTE.jpg"
+                            className="ui-btn-secondary h-8 px-3 text-xs gap-1.5"
+                          >
+                            <DownloadSimple className="w-3.5 h-3.5" />
+                            <span>Unduh QRIS</span>
+                          </a>
+                        </div>
+                      </div>
+                    )}
                 </div>
               );
             })}

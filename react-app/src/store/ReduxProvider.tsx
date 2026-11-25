@@ -200,45 +200,23 @@ export const defaultStoreConfig: StoreConfigState = {
   announcement:
     "Open Slot Joki Patch Terbaru — Rawat Akun, Endgame Clear & Eksplorasi 100% Manual! Gunakan kupon JOKIHEMAT15.",
   maintenanceMode: false,
-  defaultWorkerCommission: 70,
+  defaultWorkerCommission: 0,
   gameAvailability: { ...defaultGameAvailability },
 };
 
 export const defaultWorkers: JokiWorker[] = [
   {
     id: 1,
-    name: "Raka Pratama",
-    handle: "@raka_hsr",
-    games: ["Honkai Star Rail", "Genshin Impact"],
-    commissionRate: 70,
-    maxSlots: 5,
-    status: "Tersedia",
-  },
-  {
-    id: 2,
-    name: "Nadia Kusuma",
-    handle: "@nadia_teyvat",
-    games: ["Genshin Impact"],
-    commissionRate: 70,
-    maxSlots: 4,
-    status: "Sibuk",
-  },
-  {
-    id: 3,
-    name: "Fajar Endmin",
-    handle: "@fajar_talos",
-    games: ["Arknights: Endfield", "Honkai Star Rail"],
-    commissionRate: 75,
-    maxSlots: 4,
-    status: "Tersedia",
-  },
-  {
-    id: 4,
-    name: "Dika Rover",
-    handle: "@dika_wuwa",
-    games: ["Wuthering Waves", "Genshin Impact"],
-    commissionRate: 70,
-    maxSlots: 5,
+    name: "SayNote",
+    handle: "@saynote",
+    games: [
+      "Wuthering Waves",
+      "Genshin Impact",
+      "Honkai Star Rail",
+      "Arknights: Endfield",
+    ],
+    commissionRate: 0,
+    maxSlots: 10,
     status: "Tersedia",
   },
 ];

@@ -145,7 +145,10 @@ export function mapWorkerRow(row: any): JokiWorker {
     name: String(row.name || ""),
     handle: String(row.handle || ""),
     games: Array.isArray(row.games) ? (row.games as GameTitle[]) : [],
-    commissionRate: Number(row.commission_rate) || 70,
+    commissionRate:
+      row.commission_rate !== null && row.commission_rate !== undefined
+        ? Number(row.commission_rate)
+        : 0,
     maxSlots: Number(row.max_slots) || 5,
     status: DB_TO_UI_WORKER_STATUS[String(row.status)] || "Tersedia",
   };
@@ -164,7 +167,7 @@ export function mapSettingsRow(row: any): StoreConfigState {
     promoDiscount: Number(row?.promo_discount ?? 10000),
     announcement: String(row?.announcement ?? ""),
     maintenanceMode: Boolean(row?.maintenance_mode),
-    defaultWorkerCommission: Number(row?.default_worker_commission ?? 70),
+    defaultWorkerCommission: Number(row?.default_worker_commission ?? 0),
     gameAvailability: {
       ...defaultGameAvailability,
       ...(rawAvail as Partial<Record<GameTitle, GameAvailabilityMode>>),
@@ -269,6 +272,7 @@ export async function fetchAdminBootstrap() {
     supabase
       .from("joki_workers")
       .select("*")
+      .eq("is_active", true)
       .order("id", { ascending: true }),
     supabase
       .from("coupons")
@@ -449,6 +453,9 @@ export async function placeValidatedOrderDb(payload: PlaceOrderPayload) {
     item_summary: string;
     items: Array<{ name: string; game: string; qty: number; price: number }>;
     game: string;
+    worker_id?: number | null;
+    worker_name?: string | null;
+    worker_commission?: number | null;
     created_at: string;
   };
 }
@@ -466,7 +473,10 @@ export async function saveStoreSettingsDb(config: StoreConfigState) {
     promo_discount: Math.max(0, Math.round(config.promoDiscount || 0)),
     announcement: config.announcement || "",
     maintenance_mode: Boolean(config.maintenanceMode),
-    default_worker_commission: config.defaultWorkerCommission || 70,
+    default_worker_commission: Math.min(
+      100,
+      Math.max(0, Math.round(config.defaultWorkerCommission ?? 0))
+    ),
     game_availability: config.gameAvailability || defaultGameAvailability,
     updated_at: new Date().toISOString(),
   });
@@ -620,6 +630,7 @@ export async function upsertWorkerDb(
     commission_rate: Math.min(100, Math.max(0, Math.round(worker.commissionRate))),
     max_slots: Math.max(1, Math.round(worker.maxSlots || 5)),
     status: UI_TO_DB_WORKER_STATUS[worker.status] || "Available",
+    is_active: true,
   };
 
   if (!isNew && worker.id) {
@@ -645,7 +656,10 @@ export async function upsertWorkerDb(
 export async function deleteWorkerDb(id: number) {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return;
-  const { error } = await supabase.from("joki_workers").delete().eq("id", id);
+  const { error } = await supabase
+    .from("joki_workers")
+    .update({ is_active: false })
+    .eq("id", id);
   if (error) throw new Error(error.message);
 }
 
