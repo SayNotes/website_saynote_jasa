@@ -13,6 +13,7 @@ export type AppView =
   | "cart"
   | "login"
   | "register"
+  | "reset-password"
   | "dashboard"
   | "riwayat"
   | "cek-order"
@@ -38,6 +39,7 @@ function pathToView(pathname: string): AppView {
   if (clean === "/cart") return "cart";
   if (clean === "/login") return "login";
   if (clean === "/register") return "register";
+  if (clean === "/reset-password") return "reset-password";
   if (clean === "/dashboard") return "dashboard";
   if (clean === "/riwayat") return "riwayat";
   if (clean === "/cek-order") return "cek-order";

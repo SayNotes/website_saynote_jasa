@@ -52,10 +52,12 @@ const FormLogin: React.FC<FormLoginProps> = ({ mode = "signin" }) => {
   const [infoBanner, setInfoBanner] = useState("");
   const [loadingGoogle, setLoadingGoogle] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
 
   useEffect(() => {
     setError("");
     setInfoBanner("");
+    setForgotMode(false);
   }, [mode]);
 
   useEffect(() => {
@@ -221,6 +223,109 @@ const FormLogin: React.FC<FormLoginProps> = ({ mode = "signin" }) => {
     }
   };
 
+  const handleForgotPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting || loadingGoogle) return;
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      setError("Masukkan alamat email yang valid untuk menerima link reset.");
+      return;
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setError("Koneksi autentikasi belum terkonfigurasi.");
+      return;
+    }
+
+    setSubmitting(true);
+    setError("");
+    setInfoBanner("");
+    try {
+      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`;
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+        cleanEmail,
+        { redirectTo }
+      );
+      if (resetError) {
+        setError(mapAuthErrorMessage(resetError.message));
+      } else {
+        setInfoBanner(
+          `Link atur ulang password telah dikirim ke ${cleanEmail}. Cek kotak masuk atau folder spam Anda.`
+        );
+      }
+    } catch {
+      setError("Terjadi gangguan jaringan saat mengirim link reset.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (forgotMode) {
+    return (
+      <div className="w-full space-y-5">
+        <form
+          onSubmit={handleForgotPasswordSubmit}
+          className="space-y-3.5 text-left"
+        >
+          <div>
+            <label className="block text-xs font-poppins-medium text-zinc-300 mb-1.5">
+              Email Terdaftar
+            </label>
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error) setError("");
+              }}
+              placeholder="nama@gmail.com"
+              className="w-full h-10 px-3.5 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-zinc-500 focus:outline-none text-sm text-zinc-100 placeholder:text-zinc-600 transition-colors"
+            />
+          </div>
+
+          {error && (
+            <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 leading-relaxed">
+              {error}
+            </div>
+          )}
+
+          {infoBanner && (
+            <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 leading-relaxed flex items-start gap-2">
+              <CheckCircle
+                className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5"
+                weight="fill"
+              />
+              <span>{infoBanner}</span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="ui-btn-primary w-full h-10 rounded-lg disabled:opacity-60"
+          >
+            {submitting ? "Mengirim..." : "Kirim Link Reset Password"}
+          </button>
+        </form>
+
+        <button
+          type="button"
+          onClick={() => {
+            setForgotMode(false);
+            setError("");
+            setInfoBanner("");
+          }}
+          className="w-full text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"
+        >
+          ← Kembali ke halaman Masuk
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full space-y-5">
       {/* 1. Form Email & Password (Utama di atas, persis referensi) */}
@@ -280,9 +385,24 @@ const FormLogin: React.FC<FormLoginProps> = ({ mode = "signin" }) => {
         </div>
 
         <div>
-          <label className="block text-xs font-poppins-medium text-zinc-300 mb-1.5">
-            Password
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-poppins-medium text-zinc-300">
+              Password
+            </label>
+            {mode === "signin" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setForgotMode(true);
+                  setError("");
+                  setInfoBanner("");
+                }}
+                className="text-xs text-zinc-400 hover:text-zinc-100 transition-colors"
+              >
+                Lupa password?
+              </button>
+            )}
+          </div>
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
