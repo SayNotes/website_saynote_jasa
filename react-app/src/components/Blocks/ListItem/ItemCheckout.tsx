@@ -22,6 +22,7 @@ import {
   pushToast,
 } from "@/store/ReduxProvider";
 import { placeValidatedOrderDb } from "@/lib/supabase/api";
+import { saveRecentLocalInvoice } from "@/lib/localInvoices";
 
 export interface CompletedOrderSummary {
   order: StoreOrder;
@@ -320,6 +321,12 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       };
 
       dispatch(createOrder(newOrder));
+      saveRecentLocalInvoice({
+        invoice: invoiceId,
+        game: newOrder.game,
+        item: newOrder.item,
+        date: newOrder.date,
+      });
 
       if (appliedCoupon && created.coupon_code) {
         dispatch(incrementCouponUsage(appliedCoupon.code));

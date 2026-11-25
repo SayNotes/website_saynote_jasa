@@ -25,6 +25,11 @@ import {
   OrderStatus,
 } from "@/store/ReduxProvider";
 import { lookupPublicOrdersDb } from "@/lib/supabase/api";
+import {
+  readRecentLocalInvoices,
+  removeRecentLocalInvoice,
+  SavedLocalInvoice,
+} from "@/lib/localInvoices";
 
 const GAME_ICON: Record<string, string> = {
   "Wuthering Waves": "/images/wuwa-icon.jpg",
@@ -94,6 +99,11 @@ const CekOrderPage: React.FC = () => {
   const [proofModalOrder, setProofModalOrder] = useState<StoreOrder | null>(
     null
   );
+  const [recentInvoices, setRecentInvoices] = useState<SavedLocalInvoice[]>([]);
+
+  useEffect(() => {
+    setRecentInvoices(readRecentLocalInvoices());
+  }, []);
 
   const runLookup = async (rawKw: string) => {
     const clean = rawKw.trim();
@@ -182,6 +192,43 @@ const CekOrderPage: React.FC = () => {
               <span>{searching ? "Mencari..." : "Lacak Order"}</span>
             </button>
           </form>
+
+          {recentInvoices.length > 0 && (
+            <div className="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center gap-2">
+              <span className="text-xs text-zinc-500">
+                Terakhir di perangkat ini:
+              </span>
+              {recentInvoices.map((inv) => (
+                <div
+                  key={inv.invoice}
+                  className="inline-flex items-center rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs text-zinc-200 transition-colors"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setKeyword(inv.invoice);
+                      runLookup(inv.invoice);
+                    }}
+                    className="px-2.5 py-1 font-poppins-medium tabular-nums hover:text-white"
+                    title={`${inv.game} — ${inv.item}`}
+                  >
+                    {inv.invoice}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      removeRecentLocalInvoice(inv.invoice);
+                      setRecentInvoices(readRecentLocalInvoices());
+                    }}
+                    className="pr-2 pl-0.5 py-1 text-zinc-500 hover:text-rose-400"
+                    aria-label={`Hapus ${inv.invoice} dari riwayat perangkat`}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Hasil Pelacakan */}
