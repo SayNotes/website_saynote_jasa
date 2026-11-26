@@ -16,6 +16,7 @@ import {
 import {
   useAppDispatch,
   useAppSelector,
+  useHydrated,
   setSearchQuery,
 } from "@/store/ReduxProvider";
 
@@ -43,7 +44,7 @@ export default function Header({
   const authUser = useAppSelector((s) => s.auth.user);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
 
   const displayUser = hydrated ? authUser : null;
   const totalCartCount = hydrated

@@ -12,6 +12,7 @@ import {
 import {
   useAppDispatch,
   useAppSelector,
+  useHydrated,
   addToCart,
   pushToast,
   defaultBanners,
@@ -31,7 +32,7 @@ const ListBanner: React.FC = () => {
   const reduxAvailability = useAppSelector(
     (s) => s.catalog.config.gameAvailability
   );
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
   const DelaySlide = 5000;
 
   const gameAvailability = hydrated

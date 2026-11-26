@@ -55,13 +55,7 @@ export function InstantRouterProvider({
   initialView?: AppView;
   children: React.ReactNode;
 }) {
-  const [view, setView] = useState<AppView>(() => {
-    if (initialView) return initialView;
-    if (typeof window !== "undefined") {
-      return pathToView(window.location.pathname);
-    }
-    return "home";
-  });
+  const [view, setView] = useState<AppView>(() => initialView || "home");
 
   const [query, setQuery] = useState<string>("");
 

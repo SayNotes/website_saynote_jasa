@@ -2,14 +2,19 @@
 
 import React from "react";
 import { WhatsappLogo as MessageCircle } from "@phosphor-icons/react/dist/ssr";
-import { useAppSelector } from "@/store/ReduxProvider";
+import {
+  useAppSelector,
+  useHydrated,
+  defaultStoreConfig,
+} from "@/store/ReduxProvider";
 import { useInstantNav } from "@/context/InstantNav";
 
 const FloatingWhatsApp: React.FC = () => {
-  const waNumber = useAppSelector((s) => s.catalog.config.waNumber);
-  const hasCart = useAppSelector(
-    (s) => s.ui.hydrated && s.cart.items.length > 0
-  );
+  const hydrated = useHydrated();
+  const reduxWaNumber = useAppSelector((s) => s.catalog.config.waNumber);
+  const cartLen = useAppSelector((s) => s.cart.items.length);
+  const waNumber = hydrated ? reduxWaNumber : defaultStoreConfig.waNumber;
+  const hasCart = hydrated && cartLen > 0;
   const { view } = useInstantNav();
   const shiftForCartBar = hasCart && (view === "home" || view === "kategori");
 

@@ -11,6 +11,7 @@ import { InstantLink as Link } from "@/context/InstantNav";
 import {
   useAppDispatch,
   useAppSelector,
+  useHydrated,
   setSelectedGame,
   defaultOrders,
   defaultGameAvailability,
@@ -39,7 +40,7 @@ const ListOption: React.FC = () => {
   const reduxFacebookUrl = useAppSelector(
     (s) => s.catalog.config.facebookUrl
   );
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
   const facebookUrl =
     (hydrated && reduxFacebookUrl?.trim()) || DEFAULT_FACEBOOK_URL;
 

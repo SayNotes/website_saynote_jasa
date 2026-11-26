@@ -24,6 +24,7 @@ import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import {
   useAppDispatch,
   useAppSelector,
+  useHydrated,
   updateUserProfile,
   logoutUser,
   pushToast,
@@ -82,7 +83,7 @@ const ProfilePage: React.FC = () => {
   const { navigate } = useInstantNav();
   const authUser = useAppSelector((s) => s.auth.user);
   const allOrders = useAppSelector((s) => s.catalog.orders);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
 
   const [username, setUsername] = useState("");
   const [savedUid, setSavedUid] = useState("");

@@ -18,6 +18,7 @@ import {
 import { InstantLink as Link } from "@/context/InstantNav";
 import {
   useAppSelector,
+  useHydrated,
   defaultOrders,
   OrderStatus,
 } from "@/store/ReduxProvider";
@@ -91,7 +92,7 @@ const renderStatusPill = (status: OrderStatus) => {
 
 const RiwayatPage: React.FC = () => {
   const reduxOrders = useAppSelector((s) => s.catalog.orders);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
   const [gameFilter, setGameFilter] = useState("Semua");
   const [searchTerm, setSearchTerm] = useState("");
 

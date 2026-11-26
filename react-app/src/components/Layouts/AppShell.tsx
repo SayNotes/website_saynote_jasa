@@ -20,7 +20,7 @@ import CategoryPage from "@/components/pages/CategoryPage";
 import FloatingWhatsApp from "@/components/Elements/FloatingWhatsApp";
 import FloatingCartBar from "@/components/Elements/FloatingCartBar";
 import ToastContainer from "@/components/Elements/ToastContainer";
-import { useAppSelector } from "@/store/ReduxProvider";
+import { useAppSelector, useHydrated } from "@/store/ReduxProvider";
 import { Wrench, WhatsappLogo, Lock } from "@phosphor-icons/react/dist/ssr";
 
 // Hanya Dashboard Admin (~120KB) yang dipisah dari bundle awal storefront,
@@ -31,7 +31,7 @@ const DashboardPage = dynamic(() => import("@/components/pages/DashboardPage"), 
 
 function ActiveView() {
   const { view } = useInstantNav();
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
   const maintenanceMode = useAppSelector((s) => s.catalog.config.maintenanceMode);
   const storeName = useAppSelector((s) => s.catalog.config.storeName);
   const announcement = useAppSelector((s) => s.catalog.config.announcement);

@@ -8,6 +8,7 @@ import { gameCategoriesMap } from "@/data/products";
 import {
   useAppDispatch,
   useAppSelector,
+  useHydrated,
   resetFilters,
   defaultGameAvailability,
   defaultManagedProducts,
@@ -28,7 +29,7 @@ const ListProduct: React.FC = () => {
   const selectedCategory = useAppSelector((s) => s.filter.selectedCategory);
   const searchQuery = useAppSelector((s) => s.filter.searchQuery);
   const deferredSearch = useDeferredValue(searchQuery);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
 
   const products = hydrated ? reduxProducts : defaultManagedProducts;
   const gameAvailability = hydrated

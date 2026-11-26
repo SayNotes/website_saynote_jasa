@@ -551,6 +551,7 @@ const Product: React.FC<ProductProps> = ({
                     {variants.map((v) => {
                       const isSelected = selectedVariantIds.includes(v.id);
                       const uLabel = v.unitLabel || unitLabel || "Item";
+
                       return (
                         <button
                           key={v.id}
@@ -652,9 +653,11 @@ const Product: React.FC<ProductProps> = ({
                     <label className="text-xs font-poppins-medium uppercase tracking-wider text-zinc-400">
                       2. Jumlah {activeSingleVariant.unitLabel || unitLabel}
                     </label>
-                    <span className="text-xs text-zinc-400 tabular-nums">
-                      Min. {minQty} {activeSingleVariant.unitLabel || unitLabel}
-                    </span>
+                    {minQty > 1 && (
+                      <span className="text-xs text-zinc-400 tabular-nums">
+                        Min. {minQty} {activeSingleVariant.unitLabel || unitLabel}
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -670,10 +673,18 @@ const Product: React.FC<ProductProps> = ({
                     <input
                       type="number"
                       min={minQty}
-                      value={unitQty}
-                      onChange={(e) =>
-                        setUnitQty(Math.max(1, Number(e.target.value) || 0))
-                      }
+                      value={unitQty === 0 ? "" : unitQty}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw === "") {
+                          setUnitQty(0);
+                          return;
+                        }
+                        setUnitQty(Math.max(1, Number(raw) || 1));
+                      }}
+                      onBlur={() => {
+                        if (!unitQty || unitQty < minQty) setUnitQty(minQty);
+                      }}
                       className="flex-1 h-10 px-3 rounded-md bg-[#121215] border border-zinc-800 text-center text-sm font-poppins-semi text-white tabular-nums focus:outline-none focus:border-zinc-500"
                     />
                     <button

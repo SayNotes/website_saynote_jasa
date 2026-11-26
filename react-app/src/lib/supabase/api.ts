@@ -539,6 +539,44 @@ export async function deleteServiceDb(id: number) {
   if (error) throw new Error(error.message);
 }
 
+export async function syncMissingCatalogServicesDb(
+  items: ManagedProduct[]
+): Promise<ManagedProduct[]> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase || items.length === 0) return [];
+
+  const payloads = items.map((prod) => ({
+    id: prod.id,
+    name: prod.name,
+    game: prod.game,
+    category: prod.category,
+    pricing_mode: prod.pricingMode || "fixed",
+    allow_multi_select: Boolean(prod.allowMultiSelect),
+    unit_label: prod.unitLabel || null,
+    min_qty: prod.minQty || 1,
+    price: Math.max(0, Math.round(prod.price || 0)),
+    has_estimated_time: prod.hasEstimatedTime ?? true,
+    estimated_time: prod.estimatedTime || "",
+    image_url: prod.image || "/images/image.png",
+    is_popular: Boolean(prod.popular),
+    has_slot: Boolean(prod.hasSlot),
+    slot_stock: Math.max(0, Math.round(prod.stock || 0)),
+    has_detail: Boolean(prod.hasDetail),
+    detail_info: prod.detailInfo || null,
+    variants: prod.variants || [],
+    is_active: prod.active !== false,
+    sort_order: 21,
+    updated_at: new Date().toISOString(),
+  }));
+
+  const { data, error } = await supabase
+    .from("services")
+    .upsert(payloads, { onConflict: "id" })
+    .select("*");
+  if (error) throw new Error(error.message);
+  return (data || []).map(mapServiceRow);
+}
+
 export async function upsertBannerDb(
   banner: BannerSlide,
   isNew = false

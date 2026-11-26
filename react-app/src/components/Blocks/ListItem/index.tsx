@@ -23,6 +23,7 @@ import { InstantLink as Link } from "@/context/InstantNav";
 import {
   useAppDispatch,
   useAppSelector,
+  useHydrated,
   removeFromCart,
   updateCartQty,
   clearCart,
@@ -44,7 +45,7 @@ const ListItem: React.FC = () => {
   const dispatch = useAppDispatch();
   const reduxItems = useAppSelector((s) => s.cart.items);
   const storeConfig = useAppSelector((s) => s.catalog.config);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
   const [completedOrder, setCompletedOrder] =
     useState<CompletedOrderSummary | null>(null);
   const [copiedId, setCopiedId] = useState(false);

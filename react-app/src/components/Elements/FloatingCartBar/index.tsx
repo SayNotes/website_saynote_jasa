@@ -3,14 +3,14 @@
 import React from "react";
 import { InstantLink as Link } from "@/context/InstantNav";
 import { ArrowRight, ShoppingBag } from "@phosphor-icons/react/dist/ssr";
-import { useAppSelector } from "@/store/ReduxProvider";
+import { useAppSelector, useHydrated } from "@/store/ReduxProvider";
 
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
 
 const FloatingCartBar: React.FC = () => {
   const cartItems = useAppSelector((s) => s.cart.items);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
 
   if (!hydrated || cartItems.length === 0) return null;
 

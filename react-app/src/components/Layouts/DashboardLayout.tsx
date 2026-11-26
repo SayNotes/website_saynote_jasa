@@ -59,6 +59,8 @@ import {
   updateStoreConfig,
   setGameAvailability,
   defaultGameAvailability,
+  defaultManagedProducts,
+  useHydrated,
   addBanner,
   updateBanner,
   deleteBanner,
@@ -95,6 +97,7 @@ import {
   deleteCouponDb,
   deleteOrderDb,
   deleteServiceDb,
+  syncMissingCatalogServicesDb,
   deleteWorkerDb,
   saveStoreSettingsDb,
   updateOrderDb,
@@ -197,7 +200,7 @@ const DashboardLayout: React.FC = () => {
   const orders = useAppSelector((s) => s.catalog.orders);
   const workers = useAppSelector((s) => s.catalog.workers);
   const coupons = useAppSelector((s) => s.catalog.coupons);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
@@ -209,6 +212,7 @@ const DashboardLayout: React.FC = () => {
   const [productGameFilter, setProductGameFilter] = useState("Semua");
   const [productCategoryFilter, setProductCategoryFilter] = useState("Semua");
   const [productSearchLocal, setProductSearchLocal] = useState("");
+  const [syncingCatalog, setSyncingCatalog] = useState(false);
   const [productSideEditor, setProductSideEditor] = useState<
     { mode: "variant"; index: number } | { mode: "detail" } | null
   >(null);
@@ -2218,6 +2222,62 @@ const DashboardLayout: React.FC = () => {
 
               {/* Kontainer Katalog Layanan */}
               <section className="bg-[#111114] border border-zinc-800/80 rounded-xl p-5 space-y-4">
+                {(() => {
+                  const existingIds = new Set(products.map((p) => p.id));
+                  const missingCatalogItems = defaultManagedProducts.filter(
+                    (dp) => !existingIds.has(dp.id)
+                  );
+                  if (missingCatalogItems.length === 0) return null;
+                  return (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-4 py-3">
+                      <div className="space-y-0.5 text-left">
+                        <p className="text-xs font-poppins-semi text-emerald-300">
+                          {missingCatalogItems.length} Layanan Baru Katalog Belum Masuk ke Database
+                        </p>
+                        <p className="text-[11px] text-zinc-300">
+                          {missingCatalogItems.map((m) => m.name).join(", ")}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={syncingCatalog}
+                        onClick={async () => {
+                          if (syncingCatalog) return;
+                          setSyncingCatalog(true);
+                          try {
+                            const synced =
+                              await syncMissingCatalogServicesDb(missingCatalogItems);
+                            synced.forEach((item) => dispatch(addProduct(item)));
+                            dispatch(
+                              pushToast({
+                                message: `${synced.length} layanan baru berhasil disinkronkan ke database`,
+                                type: "success",
+                              })
+                            );
+                          } catch (err) {
+                            dispatch(
+                              pushToast({
+                                message:
+                                  err instanceof Error
+                                    ? err.message
+                                    : "Gagal menyinkronkan katalog ke database",
+                                type: "error",
+                              })
+                            );
+                          } finally {
+                            setSyncingCatalog(false);
+                          }
+                        }}
+                        className="h-9 px-3.5 rounded-md bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-zinc-950 text-xs font-poppins-semi flex-shrink-0 transition-colors"
+                      >
+                        {syncingCatalog
+                          ? "Menyinkronkan..."
+                          : `Sinkronkan (${missingCatalogItems.length})`}
+                      </button>
+                    </div>
+                  );
+                })()}
+
                 {/* Toolbar Filter 1 Baris Tenang */}
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-950 border border-zinc-800 w-fit">

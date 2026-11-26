@@ -2,11 +2,15 @@
 
 import React, { useState } from "react";
 import { MegaphoneSimple, X } from "@phosphor-icons/react/dist/ssr";
-import { useAppSelector, defaultStoreConfig } from "@/store/ReduxProvider";
+import {
+  useAppSelector,
+  useHydrated,
+  defaultStoreConfig,
+} from "@/store/ReduxProvider";
 
 const AnnouncementBar: React.FC = () => {
   const announcement = useAppSelector((s) => s.catalog.config.announcement);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
   const [dismissed, setDismissed] = useState(false);
 
   const text = hydrated ? announcement : defaultStoreConfig.announcement;

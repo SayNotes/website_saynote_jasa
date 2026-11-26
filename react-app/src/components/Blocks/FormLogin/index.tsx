@@ -9,7 +9,7 @@ import {
   CheckCircle,
 } from "@phosphor-icons/react/dist/ssr";
 import { signInWithGoogleOAuth } from "@/lib/supabase/client";
-import { useAppSelector } from "@/store/ReduxProvider";
+import { useAppSelector, useHydrated } from "@/store/ReduxProvider";
 
 export type AuthFormMode = "signin" | "signup";
 
@@ -37,7 +37,7 @@ const MEMBER_BENEFITS = [
 
 const FormLogin: React.FC<FormLoginProps> = () => {
   const authUser = useAppSelector((s) => s.auth.user);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
 
   const [error, setError] = useState("");
   const [loadingGoogle, setLoadingGoogle] = useState(false);

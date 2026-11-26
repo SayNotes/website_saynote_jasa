@@ -9,6 +9,7 @@ import {
   fetchAdminBootstrap,
   fetchCurrentUserProfile,
   fetchStorefrontBootstrap,
+  syncMissingCatalogServicesDb,
 } from "@/lib/supabase/api";
 
 export interface CartItemState {
@@ -697,6 +698,14 @@ export const useAppDispatch = () => useDispatch<AppDispatch>();
 export const useAppSelector = <T,>(selector: (state: RootState) => T): T =>
   useSelector(selector);
 
+const emptyHydrateSubscribe = () => () => {};
+export const useHydrated = (): boolean =>
+  React.useSyncExternalStore(
+    emptyHydrateSubscribe,
+    () => true,
+    () => false
+  );
+
 function SupabaseSync() {
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector((s) => s.cart.items);
@@ -747,13 +756,6 @@ function SupabaseSync() {
           dispatch(hydrateCatalog(boot));
         }
         dispatch(hydrateAuth(profile));
-
-        if (profile?.role === "Admin") {
-          const adminBoot = await fetchAdminBootstrap();
-          if (active && adminBoot) {
-            dispatch(hydrateCatalog(adminBoot));
-          }
-        }
       } catch {
         // Keep static fallback catalog if offline
         if (active) {
@@ -782,17 +784,53 @@ function SupabaseSync() {
     };
   }, [dispatch]);
 
-  // 2. Load full Admin dataset whenever Admin logs in
+  // 2. Load full Admin dataset & otomatis sinkronkan layanan baru dari katalog ke Supabase
   useEffect(() => {
     if (authRole !== "Admin") return;
     let active = true;
-    fetchAdminBootstrap()
-      .then((adminBoot) => {
-        if (active && adminBoot) {
-          dispatch(hydrateCatalog(adminBoot));
+    (async () => {
+      try {
+        const adminBoot = await fetchAdminBootstrap();
+        if (!active || !adminBoot) return;
+        dispatch(hydrateCatalog(adminBoot));
+
+        const existingMap = new Map(
+          (adminBoot.products || []).map((p) => [p.id, p])
+        );
+        const itemsToSync = defaultManagedProducts.filter((dp) => {
+          const existing = existingMap.get(dp.id);
+          if (!existing) return true;
+          // Sinkronkan khusus produk Monster (121 & 122) ke format Per Item tanpa minimal (minQty = 1)
+          if (
+            (dp.id === 121 || dp.id === 122) &&
+            (existing.unitLabel !== "Item" ||
+              (existing.minQty ?? 10) !== 1 ||
+              existing.variants?.some((v) => Boolean(v.badge)))
+          ) {
+            return true;
+          }
+          // Pulihkan minQty=10 pada produk regional (111..120) bila sempat terubah ke 1
+          if (
+            dp.id >= 111 &&
+            dp.id <= 120 &&
+            dp.pricingMode === "per_unit" &&
+            existing.minQty === 1
+          ) {
+            return true;
+          }
+          return false;
+        });
+        if (itemsToSync.length > 0) {
+          await syncMissingCatalogServicesDb(itemsToSync);
+          const refreshed = await fetchAdminBootstrap();
+          if (active && refreshed) {
+            dispatch(hydrateCatalog(refreshed));
+          }
         }
-      })
-      .catch(() => {});
+      } catch {
+        // ignore admin bootstrap sync errors
+      }
+    })();
     return () => {
       active = false;
     };

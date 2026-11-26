@@ -13,6 +13,7 @@ import {
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import {
   useAppSelector,
+  useHydrated,
   defaultGameAvailability,
   defaultManagedProducts,
 } from "@/store/ReduxProvider";
@@ -25,7 +26,7 @@ const CategoryPage: React.FC = () => {
   const reduxAvailability = useAppSelector(
     (s) => s.catalog.config.gameAvailability
   );
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const hydrated = useHydrated();
   const [gameFilter, setGameFilter] = useState("Semua");
   const [localSearch, setLocalSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortMode>("default");
