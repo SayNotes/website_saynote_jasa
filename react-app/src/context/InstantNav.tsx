@@ -38,8 +38,8 @@ function pathToView(pathname: string): AppView {
   const clean = pathname.split("?")[0].replace(/\/+$/, "") || "/";
   if (clean === "/cart") return "cart";
   if (clean === "/login") return "login";
-  if (clean === "/register") return "register";
-  if (clean === "/reset-password") return "reset-password";
+  if (clean === "/register") return "login";
+  if (clean === "/reset-password") return "login";
   if (clean === "/dashboard") return "dashboard";
   if (clean === "/riwayat") return "riwayat";
   if (clean === "/cek-order") return "cek-order";

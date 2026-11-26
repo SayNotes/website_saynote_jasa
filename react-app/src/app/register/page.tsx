@@ -1,5 +1,5 @@
-import AppShell from "@/components/Layouts/AppShell";
+import { redirect } from "next/navigation";
 
 export default function RegisterRoute() {
-  return <AppShell initialView="register" />;
+  redirect("/login");
 }

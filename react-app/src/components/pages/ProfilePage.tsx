@@ -173,7 +173,7 @@ const ProfilePage: React.FC = () => {
             </p>
             <div className="flex pt-2">
               <Link href="/login" className="ui-btn-primary w-full">
-                Masuk / Daftar Akun
+                Masuk dengan Google
               </Link>
             </div>
           </div>

@@ -75,21 +75,30 @@
 }
 
 
-@keyframes bannerProgress {
-  from {
-    transform: scaleX(0);
+@keyframes bannerPixelFade {
+  0% {
+    opacity: 0.14;
   }
-  to {
-    transform: scaleX(1);
+  20% {
+    opacity: 0.92;
+  }
+  58% {
+    opacity: 0.48;
+  }
+  86% {
+    opacity: 0.38;
+  }
+  100% {
+    opacity: 0.14;
   }
 }
 
-.banner-progress-bar {
-  transform-origin: left center;
-  animation-name: bannerProgress;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-  will-change: transform;
+.banner-pixel-segment {
+  opacity: 0.14;
+  animation-name: bannerPixelFade;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  will-change: opacity;
 }
 
 /* Hilangkan panah spinner putih bawaan browser di input number agar konsisten dark mode */

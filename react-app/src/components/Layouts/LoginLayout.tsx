@@ -50,9 +50,7 @@ const LoginLayout: React.FC<LoginLayoutProps> = ({ mode = "signin" }) => {
               100% Manual &amp; Transparan
             </p>
             <h2 className="text-xl sm:text-2xl font-poppins-semi text-white tracking-tight leading-snug mt-2">
-              {mode === "signup"
-                ? "Akses kupon diskon member, simpan UID favorit, dan pantau progres joki Anda."
-                : "Pantau antrian joki, klaim kupon diskon, dan cek bukti pengerjaan di satu tempat."}
+              Pantau antrian joki, klaim kupon diskon, dan cek bukti pengerjaan di satu tempat.
             </h2>
           </div>
         </div>
@@ -72,12 +70,10 @@ const LoginLayout: React.FC<LoginLayoutProps> = ({ mode = "signin" }) => {
 
             <div className="text-left">
               <h1 className="text-2xl sm:text-[26px] font-poppins-semi text-zinc-100 tracking-tight">
-                {mode === "signup" ? "Buat akun baru" : "Masuk ke akun"}
+                Masuk dengan Google
               </h1>
               <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed mt-1.5">
-                {mode === "signup"
-                  ? "Simpan UID game otomatis, klaim kupon diskon di keranjang, dan pantau semua pesanan Anda."
-                  : "Akses riwayat pesanan, klaim kupon diskon member, dan pantau progres akun game Anda."}
+                Masuk atau daftar otomatis dalam satu klik — praktis tanpa perlu membuat password baru.
               </p>
             </div>
 

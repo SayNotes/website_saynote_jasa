@@ -1,5 +1,5 @@
-import AppShell from "@/components/Layouts/AppShell";
+import { redirect } from "next/navigation";
 
 export default function ResetPasswordRoute() {
-  return <AppShell initialView="reset-password" />;
+  redirect("/login");
 }

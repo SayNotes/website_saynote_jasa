@@ -18,18 +18,16 @@ const HomeLayout: React.FC = () => {
   return (
     <>
       <Header linked="/cart" iconName="cart" />
-      {/* Hero Section dengan Background Pixelated Bitmap & Gradasi Atas Saja (tidak fixed, tidak sampai ke produk) */}
+      {/* Hero Section dengan Background Pixelated Bitmap & Proporsi Kiri-Kanan Seimbang */}
       <div className="relative overflow-hidden">
         <GameBitmapBackground />
-        <section className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-8 sm:pb-10">
+        <section className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[72px] sm:pt-[84px] pb-7 sm:pb-9">
           <AnnouncementBar />
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-3 order-2 lg:order-1 relative">
-              <div className="lg:absolute lg:inset-0 flex flex-col">
-                <ListOption />
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+            <div className="lg:col-span-3 order-2 lg:order-1 lg:h-[468px] xl:h-[488px]">
+              <ListOption />
             </div>
-            <div className="lg:col-span-9 order-1 lg:order-2">
+            <div className="lg:col-span-9 order-1 lg:order-2 lg:h-[468px] xl:h-[488px]">
               <ListBanner />
             </div>
           </div>

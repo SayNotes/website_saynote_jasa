@@ -20,6 +20,8 @@ import {
 } from "@/store/ReduxProvider";
 import AppImage, { DARK_BLUR_DATA_URL } from "@/components/Elements/AppImage";
 
+const PIXEL_BAR_COUNT = 20;
+
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(num);
 
@@ -45,7 +47,7 @@ const ListBanner: React.FC = () => {
     return visible.length > 0 ? visible : base;
   }, [hydrated, reduxBanners, gameAvailability]);
 
-  // Mekanisme infinite seamless loop asli (clone slide terakhir di depan & slide pertama di belakang)
+  // Infinite seamless loop (clone slide terakhir di depan & slide pertama di belakang)
   const extendedSlides = useMemo(
     () => [
       { ...slides[slides.length - 1], id: "last" as number | string },
@@ -157,8 +159,8 @@ const ListBanner: React.FC = () => {
   }, [isAutoPlaying, isTabVisible, nextSlide]);
 
   return (
-    <div className="w-full">
-      <div className="relative w-full aspect-[16/10] sm:aspect-video overflow-hidden rounded-lg border border-zinc-800/90 bg-[#0b0c10] group">
+    <div className="w-full h-full flex flex-col">
+      <div className="relative w-full flex-1 min-h-[268px] aspect-[16/10] sm:aspect-video lg:aspect-auto overflow-hidden rounded-xl border border-zinc-800/90 bg-[#0b0c10] group">
         <div
           className="flex h-full will-change-transform"
           style={{
@@ -181,7 +183,6 @@ const ListBanner: React.FC = () => {
                 key={slide.id}
                 className="flex-shrink-0 w-full h-full relative overflow-hidden"
               >
-                {/* Artwork 16:9 Full-Bleed via next/image (AVIF/WebP + Eager agar transisi loop bebas kedip) */}
                 <AppImage
                   src={bgSrc}
                   alt={slide.name}
@@ -197,30 +198,54 @@ const ListBanner: React.FC = () => {
                   }`}
                 />
 
-                {/* Scrim kiri & bawah yang lembut agar artwork kanan tetap bersinar penuh */}
-                <div className="absolute inset-0 bg-gradient-to-r from-[#09090b]/90 via-[#09090b]/45 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#09090b]/85 via-transparent to-transparent" />
+                {/* Scrim sinematik kiri & kiri-bawah agar teks selalu terbaca tajam di atas banner terang sekalipun */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background: [
+                      "radial-gradient(95% 90% at 0% 100%, rgba(9,9,11,0.96) 0%, rgba(9,9,11,0.82) 44%, rgba(9,9,11,0.32) 72%, rgba(9,9,11,0) 100%)",
+                      "linear-gradient(90deg, rgba(9,9,11,0.88) 0%, rgba(9,9,11,0.58) 42%, rgba(9,9,11,0.12) 72%, rgba(9,9,11,0) 100%)",
+                      "linear-gradient(0deg, rgba(9,9,11,0.90) 0%, rgba(9,9,11,0.42) 34%, rgba(9,9,11,0) 62%)",
+                    ].join(", "),
+                  }}
+                />
 
-                {/* Konten Kiri Bawah yang Rapi & Tidak Tertimpa Panah */}
-                <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-8 md:p-10 pb-12 sm:pb-14 max-w-[90%] sm:max-w-[62%]">
+                {/* Konten Kiri Bawah dengan Ruang Aman dari Kontrol Kanan Bawah */}
+                <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-7 lg:p-9 pb-14 sm:pb-8 max-w-full sm:max-w-[64%]">
                   <div>
-                    <span className="inline-flex items-center px-3 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/15 text-xs font-poppins-medium text-zinc-100 tracking-wide">
+                    <span className="inline-flex items-center px-3 py-1 rounded-lg bg-zinc-950/80 backdrop-blur-md border border-white/15 text-xs font-poppins-medium text-white tracking-wide shadow-sm">
                       {slide.tag}
                     </span>
                   </div>
 
-                  <div className="space-y-3.5">
+                  <div className="space-y-3 sm:space-y-3.5 text-left">
                     <div className="space-y-1.5">
-                      <h2 className="text-2xl sm:text-3xl md:text-[34px] font-poppins-semi text-white tracking-tight leading-[1.12] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+                      <h2
+                        className="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-poppins-semi text-white tracking-tight leading-[1.15]"
+                        style={{
+                          textShadow: "0 2px 14px rgba(0,0,0,0.9)",
+                        }}
+                      >
                         {slide.name}
                       </h2>
-                      <p className="text-xs sm:text-sm md:text-[15px] text-zinc-200/90 leading-relaxed line-clamp-2 max-w-lg drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
+                      <p
+                        className="text-xs sm:text-sm text-zinc-100 leading-relaxed line-clamp-2 max-w-md font-poppins-regular"
+                        style={{
+                          textShadow: "0 1px 8px rgba(0,0,0,0.95)",
+                        }}
+                      >
                         {slide.subtitle}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                      <span className="text-lg sm:text-xl font-poppins-semi text-white tabular-nums tracking-tight drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
+                    <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                      <span
+                        className="text-base sm:text-xl font-poppins-semi text-white tabular-nums tracking-tight"
+                        style={{
+                          textShadow: "0 2px 10px rgba(0,0,0,0.9)",
+                        }}
+                      >
                         {formatIDR(slide.price)}
                       </span>
                       <button
@@ -229,7 +254,7 @@ const ListBanner: React.FC = () => {
                         onClick={() => {
                           if (!isSlideUnavailable) handleAddFeaturedToCart(slide);
                         }}
-                        className={`h-10 px-4 sm:px-5 rounded-md text-xs sm:text-sm font-poppins-semi inline-flex items-center gap-2 transition-colors shadow-md ${
+                        className={`h-9 sm:h-10 px-4 sm:px-5 rounded-lg text-xs sm:text-sm font-poppins-semi inline-flex items-center gap-2 transition-colors shadow-md ${
                           isSlideUnavailable
                             ? "bg-zinc-900/90 border border-zinc-700 text-zinc-400 cursor-not-allowed"
                             : isAdded
@@ -259,9 +284,9 @@ const ListBanner: React.FC = () => {
           })}
         </div>
 
-        {/* Bar Kontrol Kompak di Pojok Kanan Bawah (Prev, Play/Pause, Next) */}
-        <div className="absolute bottom-3.5 right-4 sm:bottom-4 sm:right-5 z-20 flex items-center gap-1.5">
-          <div className="flex items-center gap-1.5 mr-2">
+        {/* Kapsul Kontrol Terpadu di Pojok Kanan Bawah */}
+        <div className="absolute bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-20 flex items-center gap-2 rounded-lg bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1.5">
+          <div className="flex items-center gap-1.5 pr-1">
             {slides.map((_, index) => (
               <button
                 type="button"
@@ -269,7 +294,7 @@ const ListBanner: React.FC = () => {
                 onClick={() => goToSlide(index)}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   activeDotIndex === index
-                    ? "bg-white w-6"
+                    ? "bg-white w-5"
                     : "bg-white/35 hover:bg-white/70 w-1.5"
                 }`}
                 aria-label={`Go to slide ${index + 1}`}
@@ -277,51 +302,71 @@ const ListBanner: React.FC = () => {
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={prevSlide}
-            className="w-8 h-8 rounded-md bg-black/55 backdrop-blur-md hover:bg-white text-zinc-200 hover:text-zinc-950 border border-white/15 transition-colors flex items-center justify-center"
-            aria-label="Previous slide"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-            className="w-8 h-8 rounded-md bg-black/55 backdrop-blur-md hover:bg-white text-zinc-200 hover:text-zinc-950 border border-white/15 transition-colors flex items-center justify-center"
-            aria-label="Toggle autoplay"
-          >
-            {isAutoPlaying ? (
-              <Pause className="h-3.5 w-3.5" />
-            ) : (
-              <Play className="h-3.5 w-3.5" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={nextSlide}
-            className="w-8 h-8 rounded-md bg-black/55 backdrop-blur-md hover:bg-white text-zinc-200 hover:text-zinc-950 border border-white/15 transition-colors flex items-center justify-center"
-            aria-label="Next slide"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
+          <span aria-hidden="true" className="h-3.5 w-px bg-white/15" />
 
-        {/* Progress Bar Tipis di Bawah (Pure GPU CSS Transform, 0 Re-render) */}
-        <div className="absolute bottom-0 left-0 w-full z-20">
-          <div className="w-full h-[2px] bg-white/10 overflow-hidden">
-            {isAutoPlaying && isTabVisible && (
-              <div
-                key={`prog-${activeDotIndex}`}
-                className="h-full w-full bg-white/90 banner-progress-bar"
-                style={{
-                  animationDuration: `${DelaySlide}ms`,
-                  animationPlayState: isTransitioning ? "paused" : "running",
-                }}
-              />
-            )}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={prevSlide}
+              className="w-6 h-6 rounded-md hover:bg-white text-zinc-200 hover:text-zinc-950 transition-colors flex items-center justify-center"
+              aria-label="Previous slide"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+              className="w-6 h-6 rounded-md hover:bg-white text-zinc-200 hover:text-zinc-950 transition-colors flex items-center justify-center"
+              aria-label="Toggle autoplay"
+            >
+              {isAutoPlaying ? (
+                <Pause className="h-3.5 w-3.5" />
+              ) : (
+                <Play className="h-3.5 w-3.5" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              className="w-6 h-6 rounded-md hover:bg-white text-zinc-200 hover:text-zinc-950 transition-colors flex items-center justify-center"
+              aria-label="Next slide"
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
+      </div>
+
+      {/* Loading Bar Tipis Terpisah di Bawah Carousel (20 Blok Fade In–Out Tanpa Glow) */}
+      <div
+        aria-hidden="true"
+        className="w-full flex-none mt-2.5 grid gap-1.5 sm:gap-2 pointer-events-none"
+        style={{
+          gridTemplateColumns: `repeat(${PIXEL_BAR_COUNT}, minmax(0, 1fr))`,
+        }}
+      >
+        {Array.from({ length: PIXEL_BAR_COUNT }).map((_, idx) => {
+          const startMs = Math.round((idx / PIXEL_BAR_COUNT) * (DelaySlide * 0.84));
+          const durMs = Math.max(450, DelaySlide - startMs);
+          return (
+            <span
+              key={`${activeDotIndex}-${idx}`}
+              className={`h-[3.5px] rounded-[1px] bg-zinc-100 ${
+                isTabVisible ? "banner-pixel-segment" : "opacity-15"
+              }`}
+              style={
+                isTabVisible
+                  ? {
+                      animationDelay: `${startMs}ms`,
+                      animationDuration: `${durMs}ms`,
+                      animationPlayState:
+                        !isAutoPlaying || isTransitioning ? "paused" : "running",
+                    }
+                  : undefined
+              }
+            />
+          );
+        })}
       </div>
     </div>
   );
