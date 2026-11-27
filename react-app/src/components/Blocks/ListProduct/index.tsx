@@ -110,7 +110,7 @@ const ListProduct: React.FC = () => {
         const categoryProducts = groupedByCategory.get(categoryName) || [];
 
         return (
-          <div key={categoryName} className="flex flex-col gap-3.5">
+          <div key={categoryName} className="flex flex-col gap-3.5 min-w-0">
             <ProductLabel
               categoryName={categoryName}
               count={categoryProducts.length}

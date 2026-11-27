@@ -5,11 +5,13 @@ export interface SavedLocalInvoice {
   date: string;
 }
 
-const STORAGE_KEY = "saynote_recent_invoices_v1";
+const STORAGE_KEY = "saynote_recent_invoices_v2";
+const LEGACY_KEY = "saynote_recent_invoices_v1";
 
 export function readRecentLocalInvoices(): SavedLocalInvoice[] {
   if (typeof window === "undefined") return [];
   try {
+    localStorage.removeItem(LEGACY_KEY);
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);

@@ -199,7 +199,7 @@ export const defaultStoreConfig: StoreConfigState = {
   facebookUrl: "https://www.facebook.com",
   promoDiscount: 10000,
   announcement:
-    "Open Slot Joki Patch Terbaru — Rawat Akun, Endgame Clear & Eksplorasi 100% Manual! Gunakan kupon JOKIHEMAT15.",
+    "Open Slot Joki Patch Terbaru — Rawat Akun, Endgame Clear & Eksplorasi 100% Manual! Login untuk dapatkan kupon",
   maintenanceMode: false,
   defaultWorkerCommission: 0,
   gameAvailability: { ...defaultGameAvailability },

@@ -39,6 +39,7 @@ const AppImage: React.FC<AppImageProps> = ({
   return (
     <Image
       {...rest}
+      draggable={rest.draggable ?? false}
       src={finalSrc}
       alt={alt}
       unoptimized={shouldBypassOptimizer}

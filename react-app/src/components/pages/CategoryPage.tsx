@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Product from "@/components/Blocks/ListProduct/Product";
+import ScrollX from "@/components/Elements/ScrollX";
+import { gameCategoriesMap } from "@/data/products";
 import {
   ArrowLeft,
   MagnifyingGlass as Search,
@@ -58,6 +60,37 @@ const CategoryPage: React.FC = () => {
     new Set(categoryProducts.map((p) => p.game))
   );
 
+  const allCategories = useMemo(() => {
+    const base = (gameCategoriesMap["Semua"] || []).filter(
+      (c) => c !== "Semua Layanan" && c !== "Semua Item"
+    );
+    const visibleCategories = new Set<string>();
+    for (const p of products) {
+      if (
+        p.active !== false &&
+        p.availabilityMode !== "hidden" &&
+        (gameAvailability[p.game] || "active") !== "hidden"
+      ) {
+        visibleCategories.add(p.category);
+      }
+    }
+
+    const ordered = base.filter(
+      (c) => visibleCategories.has(c) || c === categoryName
+    );
+    const seen = new Set(ordered);
+    for (const c of visibleCategories) {
+      if (!seen.has(c)) {
+        seen.add(c);
+        ordered.push(c);
+      }
+    }
+    if (categoryName && !seen.has(categoryName)) {
+      ordered.push(categoryName);
+    }
+    return ordered;
+  }, [products, gameAvailability, categoryName]);
+
   const filtered = categoryProducts
     .filter((p) => {
       const matchGame = gameFilter === "Semua" || p.game === gameFilter;
@@ -106,6 +139,33 @@ const CategoryPage: React.FC = () => {
           </Link>
         </div>
 
+        {/* Strip Kategori Horizontal Scrollable */}
+        {allCategories.length > 1 && (
+          <div className="min-w-0">
+            <ScrollX
+              wheelToHorizontal
+              classname="flex items-center gap-2 py-0.5"
+            >
+              {allCategories.map((cat) => {
+                const isActive = cat === categoryName;
+                return (
+                  <Link
+                    key={cat}
+                    href={`/kategori?c=${encodeURIComponent(cat)}`}
+                    className={`flex-shrink-0 select-none h-9 px-3.5 rounded-lg text-xs sm:text-sm border font-poppins-medium inline-flex items-center whitespace-nowrap transition-colors ${
+                      isActive
+                        ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
+                        : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                    }`}
+                  >
+                    {cat}
+                  </Link>
+                );
+              })}
+            </ScrollX>
+          </div>
+        )}
+
         {/* Filter Pencarian, Sorting Harga & Game */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
@@ -147,21 +207,26 @@ const CategoryPage: React.FC = () => {
           </div>
 
           {availableGames.length > 1 && (
-            <div className="flex flex-wrap gap-2">
-              {["Semua", ...availableGames].map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setGameFilter(g)}
-                  className={`px-3.5 h-10 rounded-md text-sm border font-poppins-medium transition-colors ${
-                    gameFilter === g
-                      ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
-                      : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
-                  }`}
-                >
-                  {g}
-                </button>
-              ))}
+            <div className="min-w-0 max-w-full md:max-w-md">
+              <ScrollX
+                wheelToHorizontal
+                classname="flex items-center gap-2 py-0.5"
+              >
+                {["Semua", ...availableGames].map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGameFilter(g)}
+                    className={`flex-shrink-0 select-none whitespace-nowrap px-3.5 h-10 rounded-md text-sm border font-poppins-medium transition-colors ${
+                      gameFilter === g
+                        ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
+                        : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </ScrollX>
             </div>
           )}
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import {
   CaretLeft as ChevronLeft,
   CaretRight as ChevronRight,
@@ -9,127 +9,228 @@ import {
 interface ScrollXProps {
   children: React.ReactNode;
   classname?: string;
+  wheelToHorizontal?: boolean;
 }
 
-const ScrollX: React.FC<ScrollXProps> = ({ children, classname = "" }) => {
+const ScrollX: React.FC<ScrollXProps> = ({
+  children,
+  classname = "",
+  wheelToHorizontal = false,
+}) => {
   const listRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef({
+    isDown: false,
+    startX: 0,
+    startScrollLeft: 0,
+    dragged: false,
+  });
+
   const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [showButtons, setShowButtons] = useState(false);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
-  const checkScrollability = () => {
-    if (listRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = listRef.current;
-      setCanScrollLeft(scrollLeft > 2);
-      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 2);
-    }
-  };
+  const checkScrollability = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    setCanScrollLeft(el.scrollLeft > 2);
+    setCanScrollRight(maxScroll > 2 && el.scrollLeft < maxScroll - 2);
+  }, []);
 
   const handleScrollLeft = () => {
-    if (listRef.current) {
-      const scrollAmount = listRef.current.clientWidth * 0.6;
-      listRef.current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
-    }
+    const el = listRef.current;
+    if (!el) return;
+    const scrollAmount = Math.max(220, el.clientWidth * 0.65);
+    el.scrollBy({ left: -scrollAmount, behavior: "smooth" });
   };
 
   const handleScrollRight = () => {
-    if (listRef.current) {
-      const scrollAmount = listRef.current.clientWidth * 0.6;
-      listRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-    }
+    const el = listRef.current;
+    if (!el) return;
+    const scrollAmount = Math.max(220, el.clientWidth * 0.65);
+    el.scrollBy({ left: scrollAmount, behavior: "smooth" });
   };
 
   useEffect(() => {
-    const checkDevice = () => {
-      setShowButtons(window.innerWidth >= 768);
-      checkScrollability();
-    };
-
-    checkDevice();
-    window.addEventListener("resize", checkDevice);
-    return () => window.removeEventListener("resize", checkDevice);
-  }, [children]);
+    const rafId = requestAnimationFrame(checkScrollability);
+    return () => cancelAnimationFrame(rafId);
+  }, [children, checkScrollability]);
 
   useEffect(() => {
-    const current = listRef.current;
-    if (!current) return;
+    const el = listRef.current;
+    if (!el) return;
 
-    const startDrag = (e: MouseEvent | TouchEvent) => {
-      setIsDragging(true);
-      current.classList.add("scroll-auto");
-      const clientX =
-        "clientX" in e ? e.clientX : e.touches?.[0]?.clientX || 0;
-      setStartX(clientX);
-    };
-
-    const drag = (e: MouseEvent | TouchEvent) => {
-      if (!isDragging) return;
-      const clientX =
-        "clientX" in e ? e.clientX : e.touches?.[0]?.clientX || 0;
-      const diffX = startX - clientX;
-      current.scrollLeft += diffX;
-      setStartX(clientX);
-    };
-
-    const stopDrag = () => {
-      setIsDragging(false);
-      current.classList.remove("scroll-auto");
-    };
-
-    current.addEventListener("mousedown", startDrag);
-    current.addEventListener("mousemove", drag);
-    document.addEventListener("mouseup", stopDrag);
-    current.addEventListener("touchstart", startDrag, { passive: true });
-    current.addEventListener("touchmove", drag, { passive: true });
-    document.addEventListener("touchend", stopDrag);
-    current.addEventListener("scroll", checkScrollability);
     checkScrollability();
 
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            checkScrollability();
+          })
+        : null;
+
+    if (resizeObserver) {
+      resizeObserver.observe(el);
+      Array.from(el.children).forEach((child) => resizeObserver.observe(child));
+    }
+
+    window.addEventListener("resize", checkScrollability);
     return () => {
-      current.removeEventListener("mousedown", startDrag);
-      current.removeEventListener("mousemove", drag);
-      document.removeEventListener("mouseup", stopDrag);
-      current.removeEventListener("touchstart", startDrag);
-      current.removeEventListener("touchmove", drag);
-      document.removeEventListener("touchend", stopDrag);
-      current.removeEventListener("scroll", checkScrollability);
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", checkScrollability);
     };
-  }, [isDragging, startX]);
+  }, [children, checkScrollability]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      const state = dragRef.current;
+      const el = listRef.current;
+      if (!state.isDown || !el) return;
+
+      if ((e.buttons & 1) === 0) {
+        state.isDown = false;
+        setIsDragging(false);
+        requestAnimationFrame(() => {
+          dragRef.current.dragged = false;
+        });
+        return;
+      }
+
+      const dx = e.clientX - state.startX;
+      if (!state.dragged && Math.abs(dx) > 5) {
+        state.dragged = true;
+        setIsDragging(true);
+      }
+
+      if (state.dragged) {
+        e.preventDefault();
+        el.scrollLeft = state.startScrollLeft - dx;
+      }
+    };
+
+    const stopMouseDrag = () => {
+      const state = dragRef.current;
+      if (!state.isDown) return;
+      state.isDown = false;
+      setIsDragging(false);
+      requestAnimationFrame(() => {
+        dragRef.current.dragged = false;
+      });
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", stopMouseDrag);
+    window.addEventListener("blur", stopMouseDrag);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", stopMouseDrag);
+      window.removeEventListener("blur", stopMouseDrag);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!wheelToHorizontal) return;
+    const el = listRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 2) return;
+
+      const canGoRight = e.deltaY > 0 && el.scrollLeft < maxScroll - 1;
+      const canGoLeft = e.deltaY < 0 && el.scrollLeft > 1;
+      if (canGoRight || canGoLeft) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+
+    el.addEventListener("wheel", handleWheel, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", handleWheel);
+    };
+  }, [wheelToHorizontal]);
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT")
+    ) {
+      return;
+    }
+
+    const el = listRef.current;
+    if (!el) return;
+
+    dragRef.current = {
+      isDown: true,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      dragged: false,
+    };
+  };
+
+  const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (dragRef.current.dragged) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragRef.current.dragged = false;
+    }
+  };
 
   return (
-    <div className="relative group w-full">
-      {showButtons && (
-        <>
-          {canScrollLeft && (
-            <button
-              type="button"
-              onClick={handleScrollLeft}
-              className="absolute -left-3 top-1/2 transform -translate-y-1/2 z-10 bg-zinc-900 border border-zinc-700 text-zinc-200 hover:bg-zinc-100 hover:border-zinc-100 hover:text-zinc-950 rounded-md p-2 shadow-md transition-colors"
-              aria-label="Scroll left"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-          )}
+    <div className="relative group w-full min-w-0 max-w-full">
+      {canScrollLeft && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-8 bg-gradient-to-r from-[#09090b]/90 to-transparent z-10"
+        />
+      )}
 
-          {canScrollRight && (
-            <button
-              type="button"
-              onClick={handleScrollRight}
-              className="absolute -right-3 top-1/2 transform -translate-y-1/2 z-10 bg-zinc-900 border border-zinc-700 text-zinc-200 hover:bg-zinc-100 hover:border-zinc-100 hover:text-zinc-950 rounded-md p-2 shadow-md transition-colors"
-              aria-label="Scroll right"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          )}
-        </>
+      {canScrollRight && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-8 bg-gradient-to-l from-[#09090b]/90 to-transparent z-10"
+        />
+      )}
+
+      {canScrollLeft && (
+        <button
+          type="button"
+          onClick={handleScrollLeft}
+          className="hidden sm:flex absolute left-1 top-1/2 -translate-y-1/2 z-20 h-8 w-8 items-center justify-center rounded-lg bg-zinc-900/95 border border-zinc-700 text-zinc-200 hover:bg-zinc-100 hover:border-zinc-100 hover:text-zinc-950 shadow-md transition-colors"
+          aria-label="Scroll left"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+      )}
+
+      {canScrollRight && (
+        <button
+          type="button"
+          onClick={handleScrollRight}
+          className="hidden sm:flex absolute right-1 top-1/2 -translate-y-1/2 z-20 h-8 w-8 items-center justify-center rounded-lg bg-zinc-900/95 border border-zinc-700 text-zinc-200 hover:bg-zinc-100 hover:border-zinc-100 hover:text-zinc-950 shadow-md transition-colors"
+          aria-label="Scroll right"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
       )}
 
       <div
         ref={listRef}
-        className={`overflow-x-auto no-scrollbar select-none cursor-grab active:cursor-grabbing ${classname}`}
+        onMouseDown={handleMouseDown}
+        onClickCapture={handleClickCapture}
+        onDragStart={(e) => e.preventDefault()}
         onScroll={checkScrollability}
+        className={`overflow-x-auto no-scrollbar touch-pan-x select-none ${
+          isDragging ? "cursor-grabbing scroll-auto" : "cursor-grab"
+        } ${classname}`}
       >
         {children}
       </div>
