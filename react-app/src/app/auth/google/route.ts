@@ -1,7 +1,18 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 
-const OAUTH_STATE_COOKIE = "saynote_google_oauth_state";
+function getOAuthCookieName(isHttps: boolean): string {
+  return isHttps ? "__Host-saynote_google_oauth" : "saynote_google_oauth";
+}
+
+function signOAuthPayload(payloadJson: string, secret: string): string {
+  const payloadB64 = Buffer.from(payloadJson, "utf8").toString("base64url");
+  const sigB64 = crypto
+    .createHmac("sha256", secret)
+    .update(payloadB64)
+    .digest("base64url");
+  return `${payloadB64}.${sigB64}`;
+}
 
 function sanitizeInternalPath(raw: string | null): string {
   if (!raw) return "";
@@ -38,6 +49,7 @@ function resolveBaseOrigin(requestUrl: string): string {
 
 export async function GET(request: Request) {
   const baseOrigin = resolveBaseOrigin(request.url);
+  const isHttps = baseOrigin.startsWith("https://");
   const clientId =
     process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -55,6 +67,12 @@ export async function GET(request: Request) {
     .createHash("sha256")
     .update(rawNonce)
     .digest("hex");
+  const exp = Date.now() + 10 * 60 * 1000;
+
+  const signedCookieValue = signOAuthPayload(
+    JSON.stringify({ state, rawNonce, next, exp }),
+    clientSecret
+  );
 
   const redirectUri = `${baseOrigin}/auth/google/callback`;
 
@@ -68,17 +86,13 @@ export async function GET(request: Request) {
   googleAuthUrl.searchParams.set("prompt", "select_account");
 
   const response = NextResponse.redirect(googleAuthUrl.toString());
-  response.cookies.set(
-    OAUTH_STATE_COOKIE,
-    JSON.stringify({ state, rawNonce, next }),
-    {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/auth/google",
-      maxAge: 600,
-    }
-  );
+  response.cookies.set(getOAuthCookieName(isHttps), signedCookieValue, {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 600,
+  });
 
   return response;
 }

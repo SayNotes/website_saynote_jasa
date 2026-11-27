@@ -1,14 +1,58 @@
 import crypto from "crypto";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-const OAUTH_STATE_COOKIE = "saynote_google_oauth_state";
 
 interface StoredOAuthState {
   state: string;
   rawNonce: string;
   next?: string;
+  exp: number;
+}
+
+function getOAuthCookieName(isHttps: boolean): string {
+  return isHttps ? "__Host-saynote_google_oauth" : "saynote_google_oauth";
+}
+
+function safeEqualStrings(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function verifySignedOAuthPayload(
+  token: string,
+  secret: string
+): StoredOAuthState | null {
+  const dotIdx = token.indexOf(".");
+  if (dotIdx <= 0 || dotIdx !== token.lastIndexOf(".")) return null;
+
+  const payloadB64 = token.slice(0, dotIdx);
+  const sigB64 = token.slice(dotIdx + 1);
+  const expectedSigB64 = crypto
+    .createHmac("sha256", secret)
+    .update(payloadB64)
+    .digest("base64url");
+
+  if (!safeEqualStrings(sigB64, expectedSigB64)) return null;
+
+  try {
+    const json = Buffer.from(payloadB64, "base64url").toString("utf8");
+    const parsed = JSON.parse(json) as StoredOAuthState;
+    if (
+      !parsed ||
+      typeof parsed.state !== "string" ||
+      typeof parsed.rawNonce !== "string" ||
+      typeof parsed.exp !== "number" ||
+      Date.now() > parsed.exp
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
 function sanitizeInternalPath(raw: string | undefined | null): string {
@@ -44,25 +88,34 @@ function resolveBaseOrigin(requestUrl: string): string {
   return configuredSiteUrl;
 }
 
-function safeEqualStrings(a: string, b: string): boolean {
-  const bufA = Buffer.from(a, "utf8");
-  const bufB = Buffer.from(b, "utf8");
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-
 export async function GET(request: Request) {
   const baseOrigin = resolveBaseOrigin(request.url);
+  const isHttps = baseOrigin.startsWith("https://");
+  const cookieName = getOAuthCookieName(isHttps);
+
+  const clearStateCookie = (res: NextResponse) => {
+    res.cookies.set(cookieName, "", {
+      httpOnly: true,
+      secure: isHttps,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
+  };
+
   const failRedirect = () => {
     const res = NextResponse.redirect(`${baseOrigin}/login?error=oauth_failed`);
-    res.cookies.delete({ name: OAUTH_STATE_COOKIE, path: "/auth/google" });
+    clearStateCookie(res);
     return res;
   };
 
   const clientId =
     process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  if (!clientId || !clientSecret) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!clientId || !clientSecret || !supabaseUrl || !supabaseKey) {
     return failRedirect();
   }
 
@@ -76,23 +129,13 @@ export async function GET(request: Request) {
   }
 
   const cookieStore = await cookies();
-  const rawCookie = cookieStore.get(OAUTH_STATE_COOKIE)?.value;
+  const rawCookie = cookieStore.get(cookieName)?.value;
   if (!rawCookie) {
     return failRedirect();
   }
 
-  let stored: StoredOAuthState;
-  try {
-    stored = JSON.parse(rawCookie) as StoredOAuthState;
-  } catch {
-    return failRedirect();
-  }
-
-  if (
-    !stored?.state ||
-    !stored?.rawNonce ||
-    !safeEqualStrings(returnedState, stored.state)
-  ) {
+  const stored = verifySignedOAuthPayload(rawCookie, clientSecret);
+  if (!stored || !safeEqualStrings(returnedState, stored.state)) {
     return failRedirect();
   }
 
@@ -123,10 +166,24 @@ export async function GET(request: Request) {
       return failRedirect();
     }
 
-    const supabase = await createSupabaseServerClient();
-    if (!supabase) {
-      return failRedirect();
-    }
+    const pendingCookies: Array<{
+      name: string;
+      value: string;
+      options: CookieOptions;
+    }> = [];
+
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            pendingCookies.push({ name, value, options });
+          });
+        },
+      },
+    });
 
     const { error: signInError } = await supabase.auth.signInWithIdToken({
       provider: "google",
@@ -148,10 +205,10 @@ export async function GET(request: Request) {
     }
 
     const successRes = NextResponse.redirect(`${baseOrigin}${targetPath}`);
-    successRes.cookies.delete({
-      name: OAUTH_STATE_COOKIE,
-      path: "/auth/google",
+    pendingCookies.forEach(({ name, value, options }) => {
+      successRes.cookies.set(name, value, options);
     });
+    clearStateCookie(successRes);
     return successRes;
   } catch {
     return failRedirect();
