@@ -31,8 +31,7 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default:
-      "SAYNOTE JOKI | Jasa Joki Wuthering Waves, Genshin Impact, Honkai Star Rail & Arknights: Endfield",
+    default: "SAYNOTE JOKI",
     template: "%s | SAYNOTE JOKI",
   },
   description:

@@ -8,7 +8,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/home", "/kategori", "/cek-order", "/riwayat"],
+        allow: [
+          "/",
+          "/home",
+          "/kategori",
+          "/cek-order",
+          "/riwayat",
+          "/privacy",
+          "/terms",
+        ],
         disallow: [
           "/dashboard",
           "/profil",

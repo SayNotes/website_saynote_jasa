@@ -29,6 +29,23 @@ export async function signInWithGoogleOAuth(nextPath?: string): Promise<void> {
     throw new Error("Koneksi autentikasi belum terkonfigurasi.");
   }
 
+  const safeNext =
+    nextPath &&
+    nextPath.startsWith("/") &&
+    !nextPath.startsWith("//") &&
+    !nextPath.includes("\\")
+      ? nextPath
+      : "";
+
+  // First-party Google OAuth flow on our own domain (hides *.supabase.co from Google prompt)
+  if (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {
+    const directUrl = safeNext
+      ? `/auth/google?next=${encodeURIComponent(safeNext)}`
+      : "/auth/google";
+    window.location.assign(directUrl);
+    return;
+  }
+
   try {
     const res = await fetch(`${url}/auth/v1/settings`, {
       headers: { apikey: key },
@@ -51,13 +68,6 @@ export async function signInWithGoogleOAuth(nextPath?: string): Promise<void> {
   }
 
   const callbackBase = `${window.location.origin}/auth/callback`;
-  const safeNext =
-    nextPath &&
-    nextPath.startsWith("/") &&
-    !nextPath.startsWith("//") &&
-    !nextPath.includes("\\")
-      ? nextPath
-      : "";
   const redirectTo = safeNext
     ? `${callbackBase}?next=${encodeURIComponent(safeNext)}`
     : callbackBase;
