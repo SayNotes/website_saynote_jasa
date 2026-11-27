@@ -169,42 +169,12 @@ const ListItem: React.FC = () => {
               </div>
             </div>
 
-            {completedOrder.accounts && completedOrder.accounts.length > 1 ? (
-              <div className="space-y-1.5">
-                <span className="text-zinc-400 block">Akun Game</span>
-                <div className="space-y-1">
-                  {completedOrder.accounts.map((acc) => (
-                    <div
-                      key={acc.game}
-                      className="flex justify-between gap-3 text-xs sm:text-sm"
-                    >
-                      <span className="text-zinc-400">{acc.game}</span>
-                      <span className="text-zinc-100 font-poppins-medium text-right tabular-nums">
-                        {acc.uid} ({acc.server}) · {acc.loginMethod}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="flex justify-between">
-                  <span className="text-zinc-400">UID & Server</span>
-                  <span className="text-zinc-100 font-poppins-medium tabular-nums">
-                    {completedOrder.order.uid} ({completedOrder.order.server})
-                  </span>
-                </div>
-
-                {completedOrder.order.loginMethod && (
-                  <div className="flex justify-between">
-                    <span className="text-zinc-400">Login & Jam Aman</span>
-                    <span className="text-zinc-100 font-poppins-medium text-right">
-                      {completedOrder.order.loginMethod} / {completedOrder.order.safePlayHours}
-                    </span>
-                  </div>
-                )}
-              </>
-            )}
+            <div className="flex justify-between">
+              <span className="text-zinc-400">Koordinasi Akun</span>
+              <span className="text-zinc-100 font-poppins-medium">
+                Langsung via WhatsApp Admin
+              </span>
+            </div>
 
             <div className="flex justify-between">
               <span className="text-zinc-400">Metode Bayar</span>

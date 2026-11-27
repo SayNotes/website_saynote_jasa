@@ -1400,6 +1400,7 @@ const DashboardLayout: React.FC = () => {
       !q ||
       o.customer.toLowerCase().includes(q) ||
       o.uid.toLowerCase().includes(q) ||
+      (o.customerWhatsapp || "").toLowerCase().includes(q) ||
       o.item.toLowerCase().includes(q) ||
       o.id.toLowerCase().includes(q) ||
       (o.workerName || "").toLowerCase().includes(q);
@@ -1722,7 +1723,12 @@ const DashboardLayout: React.FC = () => {
                               {ord.customer} — {ord.item}
                             </p>
                             <p className="text-xs text-zinc-500">
-                              {ord.game} / UID {ord.uid} ({ord.server})
+                              {ord.game}
+                              {ord.uid &&
+                              ord.uid !== "-" &&
+                              ord.uid !== "Koordinasi WA"
+                                ? ` / UID ${ord.uid} (${ord.server})`
+                                : " / Koordinasi WA"}
                             </p>
                           </td>
                           <td className="py-3 px-2 text-xs text-zinc-300">
@@ -1810,7 +1816,7 @@ const DashboardLayout: React.FC = () => {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari invoice, UID, nama pelanggan, penjoki..."
+                    placeholder="Cari invoice, nomor WA, nama pelanggan, penjoki..."
                     className="w-full h-9 pl-9 pr-3 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
@@ -1880,16 +1886,25 @@ const DashboardLayout: React.FC = () => {
                           <p className="font-poppins-medium text-zinc-100 text-sm">
                             {ord.customer}
                           </p>
-                          <p className="text-xs text-zinc-400 tabular-nums">
-                            UID {ord.uid} ({ord.server})
-                          </p>
-                          {ord.loginMethod && (
-                            <p className="text-[11px] text-zinc-500">
-                              {ord.loginMethod} / {ord.safePlayHours || "Bebas"}
+                          {ord.uid &&
+                          ord.uid !== "-" &&
+                          ord.uid !== "Koordinasi WA" ? (
+                            <p className="text-xs text-zinc-400 tabular-nums">
+                              UID {ord.uid} ({ord.server})
+                            </p>
+                          ) : (
+                            <p className="text-xs text-zinc-500">
+                              Koordinasi Akun via WA
                             </p>
                           )}
+                          {ord.loginMethod &&
+                            ord.loginMethod !== "Koordinasi WA" && (
+                              <p className="text-[11px] text-zinc-500">
+                                {ord.loginMethod} / {ord.safePlayHours || "Bebas"}
+                              </p>
+                            )}
                           {ord.customerWhatsapp && (
-                            <p className="text-[11px] text-emerald-400/90 tabular-nums">
+                            <p className="text-[11px] text-emerald-400/90 tabular-nums mt-0.5">
                               WA: +{ord.customerWhatsapp}
                             </p>
                           )}
@@ -1963,13 +1978,28 @@ const DashboardLayout: React.FC = () => {
                           </select>
                         </td>
                         <td className="py-3.5 px-2 text-right whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => openManageOrderModal(ord)}
-                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-200 text-xs font-poppins-medium transition-colors"
-                          >
-                            <span>Kelola</span>
-                          </button>
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {ord.customerWhatsapp && (
+                              <a
+                                href={`https://wa.me/${ord.customerWhatsapp}?text=${encodeURIComponent(
+                                  `Halo ${ord.customer}, update order *${ord.id}* (${ord.item}):\nStatus: *${STATUS_LABEL[ord.status]}*\n${ord.progressNote ? `Catatan: ${ord.progressNote}\n` : ""}Cek progres & bukti di sini: ${typeof window !== "undefined" ? window.location.origin : ""}/cek-order?id=${encodeURIComponent(ord.id)}`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Kirim update progres 1-klik ke WhatsApp Pembeli"
+                                className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-emerald-500/15 border border-emerald-500/35 hover:bg-emerald-500/25 text-emerald-400 transition-colors"
+                              >
+                                <WhatsappLogo className="w-4 h-4" />
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => openManageOrderModal(ord)}
+                              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-200 text-xs font-poppins-medium transition-colors"
+                            >
+                              <span>Kelola</span>
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -2832,7 +2862,12 @@ const DashboardLayout: React.FC = () => {
                   {managingOrder.item}
                 </h3>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Pelanggan: {managingOrder.customer} / UID {managingOrder.uid} ({managingOrder.server})
+                  Pelanggan: {managingOrder.customer}
+                  {managingOrder.uid &&
+                  managingOrder.uid !== "-" &&
+                  managingOrder.uid !== "Koordinasi WA"
+                    ? ` / UID ${managingOrder.uid} (${managingOrder.server})`
+                    : " / Koordinasi Akun via WA"}
                 </p>
               </div>
               <button
@@ -2844,18 +2879,15 @@ const DashboardLayout: React.FC = () => {
               </button>
             </div>
 
-            {/* Info Akses & Pantangan Pelanggan */}
+            {/* Info Kontak WA & Catatan Pesanan Pelanggan */}
             <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-3.5 space-y-1.5 text-xs">
               <div className="flex justify-between gap-2">
-                <span className="text-zinc-500">Metode Login</span>
+                <span className="text-zinc-500">Koordinasi Akun</span>
                 <span className="text-zinc-100 font-poppins-medium">
-                  {managingOrder.loginMethod || "Belum diisi"}
-                </span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-zinc-500">Jam Aman Login</span>
-                <span className="text-zinc-100 font-poppins-medium">
-                  {managingOrder.safePlayHours || "Bebas"}
+                  {!managingOrder.loginMethod ||
+                  managingOrder.loginMethod === "Koordinasi WA"
+                    ? "Langsung via WhatsApp Resmi"
+                    : `${managingOrder.loginMethod} (${managingOrder.safePlayHours || "Bebas"})`}
                 </span>
               </div>
               {managingOrder.customerWhatsapp && (
@@ -2868,7 +2900,7 @@ const DashboardLayout: React.FC = () => {
               )}
               <div className="pt-1.5 border-t border-zinc-800/80">
                 <span className="text-zinc-500 block mb-0.5">
-                  Catatan / Pantangan Pelanggan:
+                  Catatan Pesanan Pelanggan:
                 </span>
                 <p className="text-zinc-200 leading-relaxed">
                   {managingOrder.requestNotes || "Tidak ada catatan khusus."}

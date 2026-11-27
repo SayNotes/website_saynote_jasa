@@ -25,10 +25,14 @@ import {
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import {
   useAppSelector,
+  useHydrated,
   StoreOrder,
   OrderStatus,
 } from "@/store/ReduxProvider";
-import { lookupPublicOrdersDb } from "@/lib/supabase/api";
+import {
+  lookupPublicOrdersDb,
+  fetchUserPersonalOrders,
+} from "@/lib/supabase/api";
 import {
   readRecentLocalInvoices,
   removeRecentLocalInvoice,
@@ -96,6 +100,8 @@ const renderStatusBadge = (status: OrderStatus) => {
 const CekOrderPage: React.FC = () => {
   const { query } = useInstantNav();
   const waNumber = useAppSelector((s) => s.catalog.config.waNumber);
+  const authUser = useAppSelector((s) => s.auth.user);
+  const hydrated = useHydrated();
   const [keyword, setKeyword] = useState("");
   const [submittedKeyword, setSubmittedKeyword] = useState("");
   const [matchedOrders, setMatchedOrders] = useState<StoreOrder[]>([]);
@@ -105,10 +111,61 @@ const CekOrderPage: React.FC = () => {
   );
   const [openQrisOrderId, setOpenQrisOrderId] = useState<string | null>(null);
   const [recentInvoices, setRecentInvoices] = useState<SavedLocalInvoice[]>([]);
+  const [accountInvoices, setAccountInvoices] = useState<SavedLocalInvoice[]>(
+    []
+  );
 
   useEffect(() => {
     setRecentInvoices(readRecentLocalInvoices());
   }, []);
+
+  useEffect(() => {
+    if (!hydrated || !authUser?.email) {
+      setAccountInvoices([]);
+      return;
+    }
+    let active = true;
+    fetchUserPersonalOrders(authUser.email)
+      .then((rows) => {
+        if (!active) return;
+        setAccountInvoices(
+          rows.slice(0, 8).map((r) => ({
+            invoice: r.id,
+            game: r.game,
+            item: r.item,
+            date: r.date,
+          }))
+        );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [hydrated, authUser?.email]);
+
+  const savedInvoiceChips = React.useMemo(() => {
+    const map = new Map<
+      string,
+      SavedLocalInvoice & { fromLocal: boolean; fromAccount: boolean }
+    >();
+    recentInvoices.forEach((inv) => {
+      map.set(inv.invoice.toUpperCase(), {
+        ...inv,
+        fromLocal: true,
+        fromAccount: false,
+      });
+    });
+    accountInvoices.forEach((inv) => {
+      const key = inv.invoice.toUpperCase();
+      const existing = map.get(key);
+      if (existing) {
+        existing.fromAccount = true;
+      } else {
+        map.set(key, { ...inv, fromLocal: false, fromAccount: true });
+      }
+    });
+    return Array.from(map.values()).slice(0, 8);
+  }, [recentInvoices, accountInvoices]);
 
   const runLookup = async (rawKw: string) => {
     const clean = rawKw.trim();
@@ -171,7 +228,7 @@ const CekOrderPage: React.FC = () => {
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder="Masukkan Kode Invoice (mis. JOK-1091) atau UID Game..."
+                placeholder="Masukkan Kode Invoice Anda (mis. JOK-1092)..."
                 className="w-full h-11 pl-10 pr-9 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500 transition-colors"
               />
               {keyword && (
@@ -198,12 +255,14 @@ const CekOrderPage: React.FC = () => {
             </button>
           </form>
 
-          {recentInvoices.length > 0 && (
+          {savedInvoiceChips.length > 0 && (
             <div className="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center gap-2">
               <span className="text-xs text-zinc-500">
-                Terakhir di perangkat ini:
+                {hydrated && authUser
+                  ? "Tersimpan di HP & Akun Google:"
+                  : "Tersimpan di perangkat ini:"}
               </span>
-              {recentInvoices.map((inv) => (
+              {savedInvoiceChips.map((inv) => (
                 <div
                   key={inv.invoice}
                   className="inline-flex items-center rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs text-zinc-200 transition-colors"
@@ -219,17 +278,19 @@ const CekOrderPage: React.FC = () => {
                   >
                     {inv.invoice}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      removeRecentLocalInvoice(inv.invoice);
-                      setRecentInvoices(readRecentLocalInvoices());
-                    }}
-                    className="pr-2 pl-0.5 py-1 text-zinc-500 hover:text-rose-400"
-                    aria-label={`Hapus ${inv.invoice} dari riwayat perangkat`}
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
+                  {inv.fromLocal && !inv.fromAccount && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        removeRecentLocalInvoice(inv.invoice);
+                        setRecentInvoices(readRecentLocalInvoices());
+                      }}
+                      className="pr-2 pl-0.5 py-1 text-zinc-500 hover:text-rose-400"
+                      aria-label={`Hapus ${inv.invoice} dari riwayat perangkat`}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -243,10 +304,10 @@ const CekOrderPage: React.FC = () => {
               <Receipt className="w-6 h-6" />
             </div>
             <h2 className="text-base font-poppins-semi text-zinc-100">
-              Masukkan Kode Invoice atau UID Kamu
+              Lacak Pesanan dengan Kode Invoice Resmi
             </h2>
             <p className="text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-              Kode Invoice (contoh <span className="text-zinc-200 font-poppins-medium">JOK-A1B2C3</span>) diberikan otomatis setelah kamu melakukan checkout di halaman Keranjang.
+              Kode Invoice (contoh <span className="text-zinc-200 font-poppins-medium tabular-nums">JOK-A1B2C3</span>) otomatis dibuat &amp; tersimpan di perangkat ini maupun akun Google Anda setelah checkout.
             </p>
           </div>
         ) : searching ? (
@@ -263,7 +324,7 @@ const CekOrderPage: React.FC = () => {
               <span className="text-zinc-100 font-poppins-medium">
                 &ldquo;{submittedKeyword}&rdquo;
               </span>
-              . Periksa kembali penulisan kode Invoice atau UID akun game kamu.
+              . Periksa kembali penulisan Kode Invoice Anda (contoh: JOK-A1B2C3).
             </p>
           </div>
         ) : (
@@ -309,8 +370,19 @@ const CekOrderPage: React.FC = () => {
                           {o.item}
                         </h3>
                         <p className="text-xs text-zinc-400">
-                          Pemesan: <span className="text-zinc-200">{o.customer}</span> / UID{" "}
-                          <span className="text-zinc-200 tabular-nums">{o.uid}</span> ({o.server})
+                          Pemesan: <span className="text-zinc-200">{o.customer}</span>
+                          {o.uid &&
+                          o.uid !== "-" &&
+                          o.uid !== "Koordinasi WA" ? (
+                            <>
+                              {" "}
+                              / UID{" "}
+                              <span className="text-zinc-200 tabular-nums">
+                                {o.uid}
+                              </span>{" "}
+                              ({o.server})
+                            </>
+                          ) : null}
                         </p>
                       </div>
                     </div>
@@ -367,9 +439,11 @@ const CekOrderPage: React.FC = () => {
                       </p>
                     </div>
                     <div className="bg-zinc-950 border border-zinc-800/80 rounded-lg p-3">
-                      <p className="text-zinc-500">Login & Jam Aman</p>
+                      <p className="text-zinc-500">Koordinasi Akun</p>
                       <p className="text-sm font-poppins-medium text-zinc-100 mt-0.5 truncate">
-                        {o.loginMethod || "HoYoverse"} / {o.safePlayHours || "Bebas"}
+                        {!o.loginMethod || o.loginMethod === "Koordinasi WA"
+                          ? "Via WhatsApp Resmi"
+                          : `${o.loginMethod} / ${o.safePlayHours || "Bebas"}`}
                       </p>
                     </div>
                   </div>

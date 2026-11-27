@@ -32,7 +32,11 @@ import {
   OrderStatus,
 } from "@/store/ReduxProvider";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { fetchUserPersonalOrders, saveLocalUidPrefs } from "@/lib/supabase/api";
+import {
+  fetchUserPersonalOrders,
+  readLocalUidPrefs,
+  saveLocalUidPrefs,
+} from "@/lib/supabase/api";
 
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
@@ -85,10 +89,8 @@ const ProfilePage: React.FC = () => {
   const allOrders = useAppSelector((s) => s.catalog.orders);
   const hydrated = useHydrated();
 
-  const [username, setUsername] = useState("");
-  const [savedUid, setSavedUid] = useState("");
-  const [savedServer, setSavedServer] = useState("Asia");
-  const [favoriteGame, setFavoriteGame] = useState("Honkai Star Rail");
+  const [savedWhatsapp, setSavedWhatsapp] = useState("");
+  const [favoriteGame, setFavoriteGame] = useState("Wuthering Waves");
   const [savedNotice, setSavedNotice] = useState(false);
   const [proofModalOrder, setProofModalOrder] = useState<StoreOrder | null>(
     null
@@ -96,11 +98,14 @@ const ProfilePage: React.FC = () => {
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
 
   useEffect(() => {
-    if (authUser) {
-      setUsername(authUser.username || "");
-      setSavedUid(authUser.savedUid || "");
-      setSavedServer(authUser.savedServer || "Asia");
-      setFavoriteGame(authUser.favoriteGame || "Honkai Star Rail");
+    const prefs = readLocalUidPrefs();
+    if (prefs.savedWhatsapp) {
+      setSavedWhatsapp(prefs.savedWhatsapp);
+    }
+    if (authUser?.favoriteGame) {
+      setFavoriteGame(authUser.favoriteGame);
+    } else if (prefs.favoriteGame) {
+      setFavoriteGame(prefs.favoriteGame);
     }
   }, [authUser]);
 
@@ -124,20 +129,18 @@ const ProfilePage: React.FC = () => {
   }, [user?.email]);
 
   void allOrders;
-  void username;
 
   const handleSaveProfile = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const nextPatch = {
-      savedUid: savedUid.trim(),
-      savedServer,
+    const cleanWa = savedWhatsapp.trim();
+    saveLocalUidPrefs({
+      savedWhatsapp: cleanWa,
       favoriteGame,
-    };
-    saveLocalUidPrefs(nextPatch);
-    dispatch(updateUserProfile(nextPatch));
+    });
+    dispatch(updateUserProfile({ favoriteGame }));
     dispatch(
       pushToast({
-        message: "Preferensi UID & Server tersimpan di perangkat ini",
+        message: "Kontak WhatsApp & preferensi berhasil disimpan",
         type: "success",
       })
     );
@@ -170,7 +173,7 @@ const ProfilePage: React.FC = () => {
               Masuk ke Akun Kamu
             </h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              Login untuk menyimpan UID & Server favorit serta memantau progres joki dan bukti screenshot hasil pengerjaanmu secara real-time.
+              Login untuk menyimpan kontak WhatsApp untuk Express Checkout, mengakses riwayat invoice secara permanen, serta memantau bukti screenshot pengerjaan secara real-time.
             </p>
             <div className="flex pt-2">
               <Link href="/login" className="ui-btn-primary w-full">
@@ -182,9 +185,9 @@ const ProfilePage: React.FC = () => {
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <Title>Profil Akun & Tracking Progres Joki</Title>
+                <Title>Profil Akun &amp; Riwayat Pesanan</Title>
                 <p className="text-sm text-zinc-400 mt-1">
-                  Kelola UID favorit & pantau progres pengerjaan joki lengkap dengan bukti screenshot.
+                  Simpan nomor WhatsApp aktif dan pantau seluruh progres serta bukti screenshot joki Anda.
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -243,7 +246,20 @@ const ProfilePage: React.FC = () => {
                 >
                   <div>
                     <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
-                      Game Favorit
+                      Nomor WhatsApp Aktif (Auto-fill Checkout)
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="Contoh: 081234567890"
+                      value={savedWhatsapp}
+                      onChange={(e) => setSavedWhatsapp(e.target.value)}
+                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 tabular-nums"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
+                      Game Favorit Utama
                     </label>
                     <select
                       value={favoriteGame}
@@ -259,48 +275,21 @@ const ProfilePage: React.FC = () => {
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
-                      UID Tersimpan (Auto-fill Checkout)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Contoh: 801234912"
-                      value={savedUid}
-                      onChange={(e) => setSavedUid(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
-                      Server Region Default
-                    </label>
-                    <select
-                      value={savedServer}
-                      onChange={(e) => setSavedServer(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
-                    >
-                      <option value="Asia">Asia</option>
-                      <option value="SEA">SEA (Wuthering Waves)</option>
-                      <option value="Global">Global (Arknights: Endfield)</option>
-                      <option value="America">America</option>
-                      <option value="Europe">Europe</option>
-                      <option value="TW, HK, MO">TW, HK, MO</option>
-                    </select>
-                  </div>
+                  <p className="text-xs text-zinc-500 leading-relaxed">
+                    Anda bebas memesan untuk banyak akun game berbeda — detail akun dikoordinasikan langsung di WhatsApp Admin setiap pesanan.
+                  </p>
 
                   <button
                     type="submit"
                     className="ui-btn-primary w-full h-10 text-sm gap-2 mt-2"
                   >
                     <Save className="w-4 h-4" />
-                    <span>Simpan Data Profil</span>
+                    <span>Simpan Kontak Profil</span>
                   </button>
 
                   {savedNotice && (
                     <p className="text-xs text-emerald-400 text-center font-poppins-medium">
-                      Profil & UID tersimpan! Otomatis terisi di Checkout.
+                      Kontak tersimpan! Otomatis terisi saat Checkout.
                     </p>
                   )}
                 </form>
@@ -327,7 +316,7 @@ const ProfilePage: React.FC = () => {
                       <Gamepad2 className="w-5 h-5" />
                     </div>
                     <p className="text-sm text-zinc-400">
-                      Belum ada order joki tercatat atas akun atau UID kamu.
+                      Belum ada riwayat invoice pesanan joki tercatat pada akun Anda.
                     </p>
                     <Link
                       href="/home"
@@ -361,7 +350,12 @@ const ProfilePage: React.FC = () => {
                                   {o.id}
                                 </span>
                                 <span className="text-xs text-zinc-500">
-                                  {o.game} / UID {o.uid} ({o.server})
+                                  {o.game}
+                                  {o.uid &&
+                                  o.uid !== "-" &&
+                                  o.uid !== "Koordinasi WA"
+                                    ? ` / UID ${o.uid} (${o.server})`
+                                    : ` / ${o.date}`}
                                 </span>
                               </div>
                               <h4 className="text-base font-poppins-semi text-white">
@@ -418,9 +412,9 @@ const ProfilePage: React.FC = () => {
 
                           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-zinc-400">
                             <span>
-                              {o.loginMethod
-                                ? `${o.loginMethod} / Jam aman: ${o.safePlayHours || "Bebas"}`
-                                : o.date}
+                              {!o.loginMethod || o.loginMethod === "Koordinasi WA"
+                                ? `Koordinasi akun aman via WhatsApp Admin · ${o.date}`
+                                : `${o.loginMethod} / Jam aman: ${o.safePlayHours || "Bebas"}`}
                             </span>
 
                             {hasProofs && (
