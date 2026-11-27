@@ -15,6 +15,7 @@ import {
   X,
   ListChecks,
   Calculator,
+  MagnifyingGlass,
 } from "@phosphor-icons/react/dist/ssr";
 
 interface ProductProps {
@@ -142,6 +143,7 @@ const Product: React.FC<ProductProps> = ({
   const [unitQty, setUnitQty] = useState<number>(
     isPerUnit ? Math.max(minQty, 100) : Math.max(1, minQty)
   );
+  const [variantSearch, setVariantSearch] = useState("");
 
   const isOutOfStock = hasSlot && typeof stock === "number" && stock <= 0;
   const isDisabledForOrder = isUnavailable || isOutOfStock;
@@ -185,6 +187,7 @@ const Product: React.FC<ProductProps> = ({
     if (variants.length > 0 && selectedVariantIds.length === 0) {
       setSelectedVariantIds([variants[0].id]);
     }
+    setVariantSearch("");
     setShowModal(true);
   };
 
@@ -522,23 +525,58 @@ const Product: React.FC<ProductProps> = ({
                         : "Pilih Paket Layanan"}
                     </p>
                     {allowMultiSelect && !isPerUnit && variants.length >= 3 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedVariantIds(
-                            selectedVariantIds.length === variants.length
-                              ? []
-                              : variants.map((v) => v.id)
-                          )
-                        }
-                        className="text-xs text-zinc-300 hover:text-white underline underline-offset-2"
-                      >
-                        {selectedVariantIds.length === variants.length
-                          ? "Reset"
-                          : "Pilih Semua"}
-                      </button>
+                      variants.length > 15 ? (
+                        selectedVariantIds.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedVariantIds([])}
+                            className="text-xs text-zinc-300 hover:text-white underline underline-offset-2"
+                          >
+                            Reset ({selectedVariantIds.length})
+                          </button>
+                        )
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedVariantIds(
+                              selectedVariantIds.length === variants.length
+                                ? []
+                                : variants.map((v) => v.id)
+                            )
+                          }
+                          className="text-xs text-zinc-300 hover:text-white underline underline-offset-2"
+                        >
+                          {selectedVariantIds.length === variants.length
+                            ? "Reset"
+                            : "Pilih Semua"}
+                        </button>
+                      )
                     )}
                   </div>
+
+                  {!isPerUnit && variants.length >= 12 && (
+                    <div className="relative">
+                      <MagnifyingGlass className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={variantSearch}
+                        onChange={(e) => setVariantSearch(e.target.value)}
+                        placeholder="Cari nama karakter atau quest..."
+                        className="w-full h-9 pl-8 pr-8 text-xs rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
+                      />
+                      {variantSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setVariantSearch("")}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200"
+                          aria-label="Hapus pencarian varian"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   {/* Daftar Varian */}
                   <div
@@ -548,7 +586,16 @@ const Product: React.FC<ProductProps> = ({
                         : "space-y-2"
                     }
                   >
-                    {variants.map((v) => {
+                    {variants
+                      .filter(
+                        (v) =>
+                          isPerUnit ||
+                          !variantSearch.trim() ||
+                          v.label
+                            .toLowerCase()
+                            .includes(variantSearch.trim().toLowerCase())
+                      )
+                      .map((v) => {
                       const isSelected = selectedVariantIds.includes(v.id);
                       const uLabel = v.unitLabel || unitLabel || "Item";
 

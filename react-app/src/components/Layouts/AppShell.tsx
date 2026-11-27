@@ -11,8 +11,6 @@ import {
 import HomePage from "@/components/pages/HomePage";
 import CartPage from "@/components/pages/CartPage";
 import LoginPage from "@/components/pages/LoginPage";
-import RegisterPage from "@/components/pages/RegisterPage";
-import ResetPasswordPage from "@/components/pages/ResetPasswordPage";
 import RiwayatPage from "@/components/pages/RiwayatPage";
 import CekOrderPage from "@/components/pages/CekOrderPage";
 import ProfilePage from "@/components/pages/ProfilePage";
@@ -51,8 +49,6 @@ function ActiveView() {
     maintenanceMode &&
     view !== "dashboard" &&
     view !== "login" &&
-    view !== "register" &&
-    view !== "reset-password" &&
     userRole !== "Admin";
 
   if (isMaintenanceBlocked) {
@@ -106,10 +102,6 @@ function ActiveView() {
         return <CartPage />;
       case "login":
         return <LoginPage />;
-      case "register":
-        return <RegisterPage />;
-      case "reset-password":
-        return <ResetPasswordPage />;
       case "dashboard":
         return <DashboardPage />;
       case "riwayat":
@@ -130,10 +122,7 @@ function ActiveView() {
     <>
       {renderPage()}
       {(view === "home" || view === "kategori") && <FloatingCartBar />}
-      {view !== "dashboard" &&
-        view !== "login" &&
-        view !== "register" &&
-        view !== "reset-password" && <FloatingWhatsApp />}
+      {view !== "dashboard" && view !== "login" && <FloatingWhatsApp />}
       <ToastContainer />
     </>
   );

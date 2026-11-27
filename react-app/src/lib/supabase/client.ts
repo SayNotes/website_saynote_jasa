@@ -51,8 +51,15 @@ export async function signInWithGoogleOAuth(nextPath?: string): Promise<void> {
   }
 
   const callbackBase = `${window.location.origin}/auth/callback`;
-  const redirectTo = nextPath
-    ? `${callbackBase}?next=${encodeURIComponent(nextPath)}`
+  const safeNext =
+    nextPath &&
+    nextPath.startsWith("/") &&
+    !nextPath.startsWith("//") &&
+    !nextPath.includes("\\")
+      ? nextPath
+      : "";
+  const redirectTo = safeNext
+    ? `${callbackBase}?next=${encodeURIComponent(safeNext)}`
     : callbackBase;
 
   const { error } = await supabase.auth.signInWithOAuth({

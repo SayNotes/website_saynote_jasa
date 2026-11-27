@@ -30,8 +30,6 @@ export interface AuthUser {
   email: string;
   avatarUrl?: string;
   role: "Admin" | "User" | "VIP";
-  savedUid?: string;
-  savedServer?: string;
   favoriteGame?: string;
 }
 
@@ -44,6 +42,8 @@ export interface ManagedProduct extends StoreProduct {
   stock: number;
   /** Apakah layanan tampil di etalase publik (true) atau disembunyikan sementara (false) */
   active?: boolean;
+  /** Status layanan individual: active (buka), unavailable (tutup abu-abu), hidden (sembunyi) */
+  availabilityMode?: GameAvailabilityMode;
 }
 
 export type GameAvailabilityMode = "active" | "unavailable" | "hidden";
@@ -735,7 +735,31 @@ function SupabaseSync() {
       if (savedCart) {
         const parsed = JSON.parse(savedCart);
         if (Array.isArray(parsed)) {
-          dispatch(hydrateCart(parsed));
+          const safeCart = parsed
+            .filter(
+              (it) =>
+                it &&
+                typeof it.id === "number" &&
+                Number.isFinite(it.id) &&
+                typeof it.name === "string" &&
+                typeof it.price === "number" &&
+                Number.isFinite(it.price) &&
+                it.price >= 0 &&
+                typeof it.qty === "number" &&
+                Number.isFinite(it.qty) &&
+                it.qty >= 1
+            )
+            .slice(0, 20)
+            .map((it) => ({
+              ...it,
+              qty: Math.min(10000, Math.max(1, Math.floor(it.qty))),
+              image:
+                typeof it.image === "string" &&
+                (/^\/images\//.test(it.image) || /^https:\/\//i.test(it.image))
+                  ? it.image
+                  : "/images/image.png",
+            }));
+          dispatch(hydrateCart(safeCart));
         }
       }
     } catch {

@@ -97,12 +97,12 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           <div className="flex items-center justify-between px-2 pb-3 border-b border-zinc-800/70">
             <Link href="/home" className="flex items-center">
               <Image
-                src="/images/logo.png"
+                src="/images/logo-saynote.png"
                 alt="SAYNOTE JOKI"
-                width={278}
-                height={74}
-                sizes="110px"
-                className="h-5 w-auto object-contain"
+                width={664}
+                height={196}
+                sizes="115px"
+                className="h-7 w-auto object-contain"
               />
             </Link>
             <button

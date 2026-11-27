@@ -12,8 +12,6 @@ export type AppView =
   | "home"
   | "cart"
   | "login"
-  | "register"
-  | "reset-password"
   | "dashboard"
   | "riwayat"
   | "cek-order"

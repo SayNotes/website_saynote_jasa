@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-const MAIN_ROUTES = ["/home", "/cart", "/login", "/register", "/dashboard"];
+const MAIN_ROUTES = ["/home", "/cart", "/cek-order", "/login", "/dashboard"];
 
 export default function RoutePreloader() {
   const router = useRouter();

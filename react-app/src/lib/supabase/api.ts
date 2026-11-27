@@ -16,8 +16,6 @@ import type { GameTitle, ProductPricingMode, ProductVariant } from "@/data/produ
 const LOCAL_UID_PREFS_KEY = "saynote_uid_prefs_v1";
 
 interface LocalUidPrefs {
-  savedUid?: string;
-  savedServer?: string;
   favoriteGame?: string;
   savedWhatsapp?: string;
 }
@@ -75,6 +73,12 @@ const UI_TO_DB_WORKER_STATUS: Record<JokiWorker["status"], string> = {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function mapServiceRow(row: any): ManagedProduct {
+  const mode: GameAvailabilityMode =
+    row.availability_mode === "unavailable"
+      ? "unavailable"
+      : row.availability_mode === "hidden" || row.is_active === false
+      ? "hidden"
+      : "active";
   return {
     id: Number(row.id),
     name: String(row.name || ""),
@@ -92,7 +96,8 @@ export function mapServiceRow(row: any): ManagedProduct {
     popular: Boolean(row.is_popular),
     hasSlot: Boolean(row.has_slot),
     stock: Number(row.slot_stock) || 0,
-    active: row.is_active !== false,
+    active: mode !== "hidden",
+    availabilityMode: mode,
     hasDetail: Boolean(row.has_detail),
     detailInfo: row.detail_info || undefined,
     variants: Array.isArray(row.variants)
@@ -350,12 +355,15 @@ export async function fetchCurrentUserProfile(): Promise<AuthUser | null> {
   const displayName =
     String(meta.full_name || meta.name || meta.username || "").trim() ||
     (user.email ? user.email.split("@")[0] : "Pengguna Google");
-  const avatarUrl =
+  const rawAvatar =
     typeof meta.avatar_url === "string"
-      ? meta.avatar_url
+      ? meta.avatar_url.trim()
       : typeof meta.picture === "string"
-      ? meta.picture
-      : undefined;
+      ? meta.picture.trim()
+      : "";
+  const avatarUrl = /^https:\/\/[^\s"'<>]+$/i.test(rawAvatar)
+    ? rawAvatar
+    : undefined;
 
   return {
     id: user.id,
@@ -363,8 +371,6 @@ export async function fetchCurrentUserProfile(): Promise<AuthUser | null> {
     email: user.email || "",
     avatarUrl,
     role: isAdmin === true ? "Admin" : "User",
-    savedUid: localPrefs.savedUid,
-    savedServer: localPrefs.savedServer || "Asia",
     favoriteGame: localPrefs.favoriteGame || "Wuthering Waves",
   };
 }
@@ -490,6 +496,9 @@ export async function upsertServiceDb(
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return prod;
 
+  const mode: GameAvailabilityMode =
+    prod.availabilityMode || (prod.active === false ? "hidden" : "active");
+
   const rowPayload: Record<string, unknown> = {
     name: prod.name,
     game: prod.game,
@@ -508,7 +517,8 @@ export async function upsertServiceDb(
     has_detail: Boolean(prod.hasDetail),
     detail_info: prod.detailInfo || null,
     variants: prod.variants || [],
-    is_active: prod.active !== false,
+    availability_mode: mode,
+    is_active: mode !== "hidden",
     updated_at: new Date().toISOString(),
   };
 
@@ -564,7 +574,8 @@ export async function syncMissingCatalogServicesDb(
     has_detail: Boolean(prod.hasDetail),
     detail_info: prod.detailInfo || null,
     variants: prod.variants || [],
-    is_active: prod.active !== false,
+    availability_mode: prod.availabilityMode || (prod.active === false ? "hidden" : "active"),
+    is_active: (prod.availabilityMode || (prod.active === false ? "hidden" : "active")) !== "hidden",
     sort_order: 21,
     updated_at: new Date().toISOString(),
   }));

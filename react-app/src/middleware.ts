@@ -33,7 +33,18 @@ export async function middleware(request: NextRequest) {
   });
 
   // Validate and refresh JWT session cookie safely via getClaims()
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // Gate /dashboard at middleware layer for unauthenticated requests
+  if (
+    request.nextUrl.pathname.startsWith("/dashboard") &&
+    !data?.claims?.sub
+  ) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("next", "/dashboard");
+    return NextResponse.redirect(loginUrl);
+  }
 
   return supabaseResponse;
 }

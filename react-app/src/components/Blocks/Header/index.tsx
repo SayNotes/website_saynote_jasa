@@ -111,13 +111,22 @@ export default function Header({
             className="nav-logo flex items-center flex-shrink-0"
           >
             <Image
-              src="/images/logo.png"
+              src="/images/sn-mark.png"
               alt="SAYNOTE JOKI"
-              width={278}
-              height={74}
+              width={256}
+              height={256}
               priority
-              sizes="110px"
-              className="h-5 sm:h-[22px] w-auto object-contain"
+              sizes="32px"
+              className="sm:hidden h-7 w-7 object-contain"
+            />
+            <Image
+              src="/images/logo-saynote.png"
+              alt="SAYNOTE JOKI"
+              width={664}
+              height={196}
+              priority
+              sizes="120px"
+              className="hidden sm:block h-7 lg:h-[30px] w-auto object-contain"
             />
           </Link>
 

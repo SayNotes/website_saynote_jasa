@@ -162,15 +162,17 @@ const ProofGalleryModal: React.FC<ProofGalleryModalProps> = ({
                   </>
                 )}
               </button>
-              <a
-                href={images[lightboxIdx]}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-8 px-3 rounded-md bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-zinc-100 inline-flex items-center gap-1.5"
-              >
-                <ArrowSquareOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Buka Asli</span>
-              </a>
+              {/^https?:\/\/|^\/(?!\/)/i.test(images[lightboxIdx]) && (
+                <a
+                  href={images[lightboxIdx]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-8 px-3 rounded-md bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-zinc-100 inline-flex items-center gap-1.5"
+                >
+                  <ArrowSquareOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Buka Asli</span>
+                </a>
+              )}
               <button
                 type="button"
                 onClick={() => {

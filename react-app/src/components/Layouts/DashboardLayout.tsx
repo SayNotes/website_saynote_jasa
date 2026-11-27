@@ -948,6 +948,10 @@ const DashboardLayout: React.FC = () => {
       popular: productForm.popular,
       hasDetail: productForm.hasDetail,
       detailInfo: productForm.detailInfo.trim() || undefined,
+      availabilityMode: existingProd
+        ? existingProd.availabilityMode ||
+          (existingProd.active === false ? "hidden" : "active")
+        : "active",
       active: existingProd ? existingProd.active !== false : true,
     };
 
@@ -1057,17 +1061,27 @@ const DashboardLayout: React.FC = () => {
     upsertServiceDb(next, false).catch(() => {});
   };
 
-  const handleToggleProductActive = async (prod: ManagedProduct) => {
-    const nextActive = prod.active === false;
-    const next = { ...prod, active: nextActive };
+  const handleChangeProductAvailability = async (
+    prod: ManagedProduct,
+    nextMode: GameAvailabilityMode
+  ) => {
+    const next: ManagedProduct = {
+      ...prod,
+      availabilityMode: nextMode,
+      active: nextMode !== "hidden",
+    };
     dispatch(updateProduct(next));
     try {
       await upsertServiceDb(next, false);
+      const statusText =
+        nextMode === "active"
+          ? "dibuka di toko"
+          : nextMode === "unavailable"
+          ? "ditutup sementara (tampil abu-abu)"
+          : "disembunyikan dari toko";
       dispatch(
         pushToast({
-          message: nextActive
-            ? `Layanan "${prod.name}" kembali aktif di toko`
-            : `Layanan "${prod.name}" disembunyikan sementara`,
+          message: `Produk "${prod.name}" ${statusText}`,
           type: "info",
         })
       );
@@ -1075,7 +1089,7 @@ const DashboardLayout: React.FC = () => {
       dispatch(updateProduct(prod));
       dispatch(
         pushToast({
-          message: "Gagal mengubah status visibilitas layanan",
+          message: "Gagal mengubah status produk",
           type: "error",
         })
       );
@@ -1335,15 +1349,40 @@ const DashboardLayout: React.FC = () => {
     });
   };
 
-  // --- Export CSV Operasional Joki ---
+  // --- Export CSV Operasional Joki (Aman dari CSV Formula Injection) ---
+  const sanitizeCsvCell = (val: unknown): string => {
+    const raw = String(val ?? "").replace(/\r?\n/g, " ").trim();
+    const safeFormula = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return `"${safeFormula.replace(/"/g, '""')}"`;
+  };
+
   const handleExportCSV = () => {
     const headers = [
-      "ID,Customer,UID,Server,Game,Layanan,LoginMethod,SafeHours,Penjoki,Status,Amount,KomisiWorker,ProfitToko,Date",
+      "ID,Customer,WhatsApp,UID,Server,Game,Layanan,Koordinasi,Penjoki,Status,Amount,KomisiWorker,ProfitToko,Date",
     ];
     const rows = filteredOrders.map((o) => {
       const fee = o.workerCommission ?? 0;
       const profit = o.amount - fee;
-      return `"${o.id}","${o.customer}","${o.uid}","${o.server}","${o.game}","${o.item}","${o.loginMethod || "-"}","${o.safePlayHours || "-"}","${o.workerName || "Belum"}","${STATUS_LABEL[o.status]}",${o.amount},${fee},${profit},"${o.date}"`;
+      return [
+        sanitizeCsvCell(o.id),
+        sanitizeCsvCell(o.customer),
+        sanitizeCsvCell(o.customerWhatsapp ? `+${o.customerWhatsapp}` : "-"),
+        sanitizeCsvCell(o.uid),
+        sanitizeCsvCell(o.server),
+        sanitizeCsvCell(o.game),
+        sanitizeCsvCell(o.item),
+        sanitizeCsvCell(
+          !o.loginMethod || o.loginMethod === "Koordinasi WA"
+            ? "Via WhatsApp"
+            : `${o.loginMethod} (${o.safePlayHours || "Bebas"})`
+        ),
+        sanitizeCsvCell(o.workerName || "Belum"),
+        sanitizeCsvCell(STATUS_LABEL[o.status]),
+        Number(o.amount) || 0,
+        Number(fee) || 0,
+        Number(profit) || 0,
+        sanitizeCsvCell(o.date),
+      ].join(",");
     });
     const blob = new Blob([headers.concat(rows).join("\n")], {
       type: "text/csv;charset=utf-8;",
@@ -2359,12 +2398,14 @@ const DashboardLayout: React.FC = () => {
                 {/* Grid Kartu Layanan Rapi & Bebas Clutter */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                   {filteredProducts.map((prod) => {
-                    const isServiceActive = prod.active !== false;
+                    const prodMode: GameAvailabilityMode =
+                      prod.availabilityMode ||
+                      (prod.active === false ? "hidden" : "active");
                     return (
                     <div
                       key={prod.id}
                       className={`bg-zinc-950/90 border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 flex flex-col justify-between gap-3.5 transition-all ${
-                        isServiceActive ? "" : "opacity-65"
+                        prodMode === "hidden" ? "opacity-60" : ""
                       }`}
                     >
                       <div className="flex gap-3 items-start">
@@ -2461,22 +2502,33 @@ const DashboardLayout: React.FC = () => {
                         )}
 
                         <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleProductActive(prod)}
-                            className={`h-7 px-2 rounded-md border text-[11px] font-poppins-medium transition-colors ${
-                              isServiceActive
-                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
-                                : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200"
-                            }`}
-                            title={
-                              isServiceActive
-                                ? "Klik untuk sembunyikan sementara"
-                                : "Klik untuk aktifkan kembali di toko"
+                          <select
+                            value={prodMode}
+                            onChange={(e) =>
+                              handleChangeProductAvailability(
+                                prod,
+                                e.target.value as GameAvailabilityMode
+                              )
                             }
+                            title="Atur status buka / tutup abu-abu / sembunyi khusus produk ini"
+                            className={`h-7 px-2 rounded-md border text-[11px] font-poppins-medium focus:outline-none cursor-pointer transition-colors ${
+                              prodMode === "active"
+                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                                : prodMode === "unavailable"
+                                ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
+                                : "bg-zinc-900 border-zinc-700 text-zinc-400"
+                            }`}
                           >
-                            {isServiceActive ? "Aktif" : "Tersembunyi"}
-                          </button>
+                            <option value="active" className="bg-zinc-950 text-zinc-100">
+                              Buka
+                            </option>
+                            <option value="unavailable" className="bg-zinc-950 text-zinc-100">
+                              Tutup (Abu-abu)
+                            </option>
+                            <option value="hidden" className="bg-zinc-950 text-zinc-100">
+                              Sembunyi
+                            </option>
+                          </select>
                           <button
                             type="button"
                             onClick={() => openEditModal(prod)}

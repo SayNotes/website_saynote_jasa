@@ -29,6 +29,7 @@ const formatIDR = (num: number) =>
 const ListBanner: React.FC = () => {
   const dispatch = useAppDispatch();
   const reduxBanners = useAppSelector((s) => s.catalog.banners);
+  const reduxProducts = useAppSelector((s) => s.catalog.products);
   const reduxAvailability = useAppSelector(
     (s) => s.catalog.config.gameAvailability
   );
@@ -176,8 +177,14 @@ const ListBanner: React.FC = () => {
             const isAdded = addedSlideId === slide.productId;
             const bgSrc = slide.bannerImage || slide.productImage;
             const isPrioritySlide = slideIdx === 1;
+            const linkedProduct = hydrated
+              ? reduxProducts.find((p) => p.id === slide.productId)
+              : undefined;
             const isSlideUnavailable =
-              (gameAvailability[slide.game] || "active") === "unavailable";
+              (gameAvailability[slide.game] || "active") === "unavailable" ||
+              linkedProduct?.availabilityMode === "unavailable" ||
+              linkedProduct?.availabilityMode === "hidden" ||
+              linkedProduct?.active === false;
 
             return (
               <div

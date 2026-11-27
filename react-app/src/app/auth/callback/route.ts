@@ -1,13 +1,32 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+function sanitizeInternalPath(raw: string | null): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  // Reject protocol-relative (//), backslash-normalized (/\), control chars, or non-root paths
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.includes("\\") ||
+    /[\r\n\t]/.test(trimmed)
+  ) {
+    return "";
+  }
+  try {
+    const base = "https://internal.local";
+    const parsed = new URL(trimmed, base);
+    if (parsed.origin !== base) return "";
+    return `${parsed.pathname}${parsed.search}`;
+  } catch {
+    return "";
+  }
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  let next = searchParams.get("next") ?? "";
-  if (next && (!next.startsWith("/") || next.startsWith("//"))) {
-    next = "";
-  }
+  const next = sanitizeInternalPath(searchParams.get("next"));
 
   if (code) {
     const supabase = await createSupabaseServerClient();

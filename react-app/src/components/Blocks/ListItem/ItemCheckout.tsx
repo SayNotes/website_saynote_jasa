@@ -11,7 +11,8 @@ import {
   WhatsappLogo as MessageCircle,
   QrCode,
   ShieldCheck,
-  Receipt,
+  Plus,
+  CaretRight,
 } from "@phosphor-icons/react/dist/ssr";
 import {
   CartItemState,
@@ -30,17 +31,9 @@ import {
 } from "@/lib/supabase/api";
 import { saveRecentLocalInvoice } from "@/lib/localInvoices";
 
-export interface CheckoutGameAccount {
-  game: string;
-  uid: string;
-  server: string;
-  loginMethod: string;
-}
-
 export interface CompletedOrderSummary {
   order: StoreOrder;
   waUrl: string;
-  accounts?: CheckoutGameAccount[];
 }
 
 interface ItemCheckoutProps {
@@ -79,6 +72,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const [appliedCoupon, setAppliedCoupon] = useState<CouponData | null>(null);
   const [submittingOrder, setSubmittingOrder] = useState(false);
   const [showQrisPreview, setShowQrisPreview] = useState(false);
+  const [showNoteInput, setShowNoteInput] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -298,161 +292,154 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#111114] border border-zinc-800/90 p-5 sm:p-6 flex flex-col gap-5 rounded-xl">
-      {/* Header Ringkasan Pesanan & Alur 3 Langkah Resmi */}
-      <div className="space-y-4 text-left">
-        <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-zinc-800/80">
-          <div className="flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-zinc-300" />
-            <h3 className="text-base font-poppins-semi text-white tracking-tight">
-              Ringkasan Pesanan
-            </h3>
-          </div>
-          <span className="text-[11px] px-2.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-poppins-medium">
-            Express Checkout
+    <div className="w-full bg-[#111114] border border-zinc-800/90 p-5 sm:p-6 flex flex-col gap-4 rounded-xl text-left">
+      {/* Header & Alur Singkat 1 Baris */}
+      <div className="space-y-3 pb-3.5 border-b border-zinc-800/80">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-base font-poppins-semi text-white tracking-tight">
+            Ringkasan Pesanan
+          </h3>
+          <span className="text-[11px] text-zinc-400 font-poppins-medium">
+            Tanpa Isi UID
           </span>
         </div>
 
-        {/* Alur Jelas 3 Langkah (Bikin Pembeli Yakin Sebelum Klik) */}
-        <div className="rounded-lg bg-zinc-950 border border-zinc-800/90 divide-y divide-zinc-800/70">
-          <div className="px-3.5 py-2.5 flex items-center gap-3 text-xs">
-            <span className="text-emerald-400 font-poppins-semi tabular-nums flex-shrink-0">
-              01
-            </span>
-            <span className="text-zinc-200 font-poppins-medium">
-              Dapatkan Kode Invoice Resmi
-            </span>
+        <div className="flex items-center justify-between rounded-lg bg-zinc-950 border border-zinc-800/80 px-3 py-2 text-[11px] font-poppins-medium text-zinc-300">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="text-emerald-400 font-poppins-semi tabular-nums">01</span>
+            <span>Invoice</span>
+          </span>
+          <CaretRight className="w-3 h-3 text-zinc-600 flex-shrink-0" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className="text-emerald-400 font-poppins-semi tabular-nums">02</span>
+            <span>QRIS</span>
+          </span>
+          <CaretRight className="w-3 h-3 text-zinc-600 flex-shrink-0" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className="text-emerald-400 font-poppins-semi tabular-nums">03</span>
+            <span>WA Admin</span>
+          </span>
+        </div>
+      </div>
+
+      {/* Input Ringkas: Nomor WA + Catatan Lipat (Progressive Disclosure) */}
+      <div className="space-y-2.5">
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-xs text-zinc-200 font-poppins-medium">
+              Nomor WhatsApp
+            </label>
+            <span className="text-[11px] text-zinc-500">Opsional</span>
           </div>
-          <div className="px-3.5 py-2.5 flex items-center gap-3 text-xs">
-            <span className="text-emerald-400 font-poppins-semi tabular-nums flex-shrink-0">
-              02
-            </span>
-            <span className="text-zinc-200 font-poppins-medium">
-              Scan QRIS (Rp 0 Admin)
-            </span>
-          </div>
-          <div className="px-3.5 py-2.5 flex items-center gap-3 text-xs">
-            <span className="text-emerald-400 font-poppins-semi tabular-nums flex-shrink-0">
-              03
-            </span>
-            <span className="text-zinc-200 font-poppins-medium">
-              Koordinasi Akun Aman di WA Admin
-            </span>
-          </div>
+          <input
+            type="tel"
+            value={customerWhatsapp}
+            onChange={(e) => {
+              setCustomerWhatsapp(e.target.value);
+              if (errorMsg) setErrorMsg("");
+            }}
+            placeholder="08xxxxxxxxxx (untuk info progres)"
+            className="w-full h-10 px-3.5 text-sm rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors tabular-nums"
+          />
         </div>
 
-        {/* 2 Input Simpel: Nomor WhatsApp & Catatan Pesanan */}
-        <div className="space-y-3 pt-0.5">
+        {!showNoteInput && !requestNotes ? (
+          <button
+            type="button"
+            onClick={() => setShowNoteInput(true)}
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200 font-poppins-medium transition-colors pt-0.5"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Tambah catatan pesanan</span>
+          </button>
+        ) : (
           <div>
-            <label className="block text-xs text-zinc-200 font-poppins-medium mb-1.5">
-              Nomor WhatsApp Anda{" "}
-              <span className="text-zinc-500 font-poppins-regular">
-                (untuk update progres 1-klik dari Admin)
-              </span>
-            </label>
-            <input
-              type="tel"
-              value={customerWhatsapp}
-              onChange={(e) => {
-                setCustomerWhatsapp(e.target.value);
-                if (errorMsg) setErrorMsg("");
-              }}
-              placeholder="Contoh: 081234567890"
-              className="w-full h-10 px-3.5 text-sm rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors tabular-nums"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs text-zinc-200 font-poppins-medium mb-1.5">
-              Catatan Pesanan{" "}
-              <span className="text-zinc-500 font-poppins-regular">
-                (Opsional)
-              </span>
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs text-zinc-200 font-poppins-medium">
+                Catatan Pesanan
+              </label>
+              {!requestNotes && (
+                <button
+                  type="button"
+                  onClick={() => setShowNoteInput(false)}
+                  className="text-[11px] text-zinc-500 hover:text-zinc-300"
+                >
+                  Tutup
+                </button>
+              )}
+            </div>
             <textarea
               rows={2}
               value={requestNotes}
               onChange={(e) => setRequestNotes(e.target.value)}
-              placeholder="Tulis request singkat (mis. jangan pakai Fragile Resin, jadwal main malam)..."
+              placeholder="Request singkat untuk penjoki..."
               className="w-full px-3.5 py-2 text-sm rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
             />
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Metode Pembayaran QRIS All-Payment */}
-      <div className="space-y-2.5 pt-4 border-t border-zinc-800/80 text-left">
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 text-sm font-poppins-semi text-zinc-100">
-            <QrCode className="w-4 h-4 text-emerald-400" />
-            <span>Metode Pembayaran</span>
-          </span>
-          <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-poppins-medium">
-            Biaya Admin Rp 0
-          </span>
-        </div>
-
-        <div className="rounded-lg bg-zinc-950 border border-zinc-800/90 p-3.5 space-y-2.5">
-          <div className="space-y-1">
-            <p className="text-xs sm:text-[13px] font-poppins-semi text-zinc-100">
-              QRIS Resmi TOKO SAYNOTE (All-Payment)
-            </p>
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Mendukung scan dari DANA, GoPay, OVO, ShopeePay, SeaBank, BCA, Mandiri, BRI, dan seluruh M-Banking tanpa biaya tambahan.
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/70 text-xs">
-            <span className="text-zinc-500 tabular-nums">
-              NMID: ID1023258891473
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowQrisPreview((prev) => !prev)}
-              className="text-zinc-200 hover:text-white font-poppins-semi underline underline-offset-2 flex-shrink-0"
-            >
-              {showQrisPreview ? "Tutup QRIS" : "Lihat QRIS"}
-            </button>
-          </div>
-
-          {showQrisPreview && (
-            <div className="pt-2 text-center space-y-2 border-t border-zinc-800/70">
-              <img
-                src="/images/qris-saynote.jpg"
-                alt="QRIS TOKO SAYNOTE"
-                className="w-48 h-auto mx-auto rounded-lg bg-white p-1.5 border border-zinc-700"
-              />
-              <p className="text-[11px] text-zinc-400">
-                QRIS ukuran penuh juga tampil di struk setelah konfirmasi pesanan.
+      {/* Metode Pembayaran: 1 Kartu Ringkas */}
+      <div className="rounded-lg bg-zinc-950 border border-zinc-800/90 p-3 space-y-2.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center flex-shrink-0">
+              <QrCode className="w-4 h-4 text-emerald-400" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-poppins-semi text-zinc-100 truncate">
+                QRIS All-Payment
+              </p>
+              <p className="text-[11px] text-zinc-400 truncate">
+                TOKO SAYNOTE · Bebas Biaya Admin
               </p>
             </div>
-          )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowQrisPreview((prev) => !prev)}
+            className="h-7 px-2.5 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-[11px] text-zinc-200 font-poppins-medium flex-shrink-0 transition-colors"
+          >
+            {showQrisPreview ? "Tutup" : "Lihat QR"}
+          </button>
         </div>
+
+        {showQrisPreview && (
+          <div className="pt-2.5 border-t border-zinc-800/70 text-center">
+            <img
+              src="/images/qris-saynote.jpg"
+              alt="QRIS TOKO SAYNOTE"
+              className="w-44 h-auto mx-auto rounded-lg bg-white p-1.5 border border-zinc-700"
+            />
+          </div>
+        )}
       </div>
 
-      {/* Kupon & Ringkasan Nominal */}
+      {/* Kupon Diskon */}
       <CouponTicketSection
         subTotal={sub}
         appliedCoupon={appliedCoupon}
         onApplyCoupon={setAppliedCoupon}
       />
 
-      <div className="flex flex-col w-full font-poppins-regular gap-2.5 pt-4 border-t border-zinc-800/80">
-        <div className="flex justify-between items-center">
-          <span className="text-zinc-400 text-sm">Sub Total</span>
+      {/* Rincian Tagihan */}
+      <div className="flex flex-col w-full font-poppins-regular gap-2 pt-3.5 border-t border-zinc-800/80">
+        <div className="flex justify-between items-center text-sm">
+          <span className="text-zinc-400">Sub Total</span>
           <ItemPrice className="text-zinc-200">{sub}</ItemPrice>
         </div>
         {promoDis > 0 && (
-          <div className="flex justify-between items-center">
-            <span className="text-zinc-400 text-sm">Diskon Promo</span>
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-zinc-400">Diskon Promo</span>
             <ItemPrice negative className="text-emerald-400">
               {promoDis}
             </ItemPrice>
           </div>
         )}
         {appliedCoupon && couponDis > 0 && (
-          <div className="flex justify-between items-center">
-            <span className="text-zinc-200 text-sm font-poppins-medium">
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-zinc-200 font-poppins-medium">
               Kupon ({appliedCoupon.code})
             </span>
             <ItemPrice negative className="text-emerald-400">
@@ -460,40 +447,34 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             </ItemPrice>
           </div>
         )}
-        <div className="flex justify-between items-center">
-          <span className="text-zinc-400 text-sm">Biaya Admin (QRIS)</span>
-          <span className="text-xs font-poppins-medium text-emerald-400">
-            Gratis (Rp 0)
+        <div className="flex justify-between items-center text-sm">
+          <span className="text-zinc-400">Biaya Admin</span>
+          <span className="text-xs font-poppins-medium text-emerald-400 tabular-nums">
+            Rp 0
           </span>
         </div>
-        <div className="flex justify-between items-center pt-3.5 mt-1 border-t border-zinc-800/80 font-poppins-semi">
-          <span className="text-zinc-100 text-base">Total Pembayaran</span>
+        <div className="flex justify-between items-center pt-3 mt-1 border-t border-zinc-800/80 font-poppins-semi">
+          <span className="text-zinc-100 text-base">Total Bayar</span>
           <ItemPrice className="text-white text-lg">{total}</ItemPrice>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-300 font-poppins-medium text-left">
+        <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-300 font-poppins-medium">
           {errorMsg}
         </div>
       )}
 
-      <div className="space-y-2">
-        <button
-          type="button"
-          onClick={handleOpenCheckout}
-          className="w-full h-11 px-4 rounded-lg bg-white hover:bg-zinc-100 active:scale-[0.99] text-zinc-950 font-poppins-semi text-sm transition-all flex items-center justify-center gap-2 shadow-sm"
-        >
-          <MessageCircle className="w-4 h-4" weight="fill" />
-          <span>Buat Pesanan &amp; Lanjut ke WhatsApp</span>
-        </button>
-        <p className="text-[11px] text-zinc-500 text-center leading-relaxed">
-          Kode Invoice resmi (<span className="text-zinc-300 tabular-nums">JOK-XXXXXX</span>) otomatis tersimpan di perangkat ini
-          {authUser ? " & akun Google Anda" : ""} untuk dilacak kapan saja di Cek Order.
-        </p>
-      </div>
+      <button
+        type="button"
+        onClick={handleOpenCheckout}
+        className="w-full h-11 px-4 rounded-lg bg-white hover:bg-zinc-100 active:scale-[0.99] text-zinc-950 font-poppins-semi text-sm transition-all flex items-center justify-center gap-2 shadow-sm"
+      >
+        <MessageCircle className="w-4 h-4" weight="fill" />
+        <span>Pesan &amp; Lanjut ke WhatsApp</span>
+      </button>
 
-      {/* Modal Konfirmasi & Keamanan Sebelum ke WhatsApp */}
+      {/* Modal Konfirmasi Ringkas & Jelas */}
       {mounted &&
         showModal &&
         createPortal(
@@ -507,14 +488,9 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
               className="bg-[#121215] border border-zinc-800 text-zinc-100 p-5 sm:p-6 rounded-xl shadow-2xl max-w-md w-full text-left space-y-4 my-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div>
-                <h4 className="text-lg font-poppins-semi text-white">
-                  Konfirmasi Pesanan
-                </h4>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  Kode Invoice resmi akan dibuat otomatis sebelum membuka WhatsApp Admin.
-                </p>
-              </div>
+              <h4 className="text-base sm:text-lg font-poppins-semi text-white">
+                Konfirmasi Pesanan
+              </h4>
 
               {/* Ringkasan Item & Nominal */}
               <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-3.5 space-y-2 text-xs">
@@ -535,29 +511,24 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                   ))}
                 </div>
                 <div className="flex items-center justify-between pt-2.5 border-t border-zinc-800 text-sm font-poppins-semi text-white">
-                  <span>Total Bayar (QRIS · Rp 0)</span>
+                  <span>Total Bayar (QRIS)</span>
                   <span className="tabular-nums">{formatIDR(total)}</span>
                 </div>
               </div>
 
-              {/* Pesan Keamanan Akun Game */}
-              <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-3.5 flex items-start gap-2.5">
+              {/* Pengingat Keamanan Singkat */}
+              <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-zinc-200 leading-relaxed">
                 <ShieldCheck
-                  className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5"
+                  className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5"
                   weight="fill"
                 />
-                <div className="space-y-1">
-                  <p className="text-xs font-poppins-semi text-emerald-300">
-                    Demi Keamanan Akun Game Anda
-                  </p>
-                  <p className="text-xs text-zinc-200 leading-relaxed">
-                    Website ini tidak pernah meminta UID, Email, Password, maupun kode OTP. Silakan berikan informasi akun game &amp; jadwal main{" "}
-                    <strong className="text-white font-poppins-semi">
-                      hanya melalui chat WhatsApp resmi Admin
-                    </strong>{" "}
-                    setelah ini.
-                  </p>
-                </div>
+                <span>
+                  Detail akun game &amp; jadwal main hanya dikoordinasikan melalui{" "}
+                  <strong className="text-white font-poppins-semi">
+                    WhatsApp resmi Admin
+                  </strong>{" "}
+                  setelah ini.
+                </span>
               </div>
 
               <div className="flex gap-2.5 pt-1">
@@ -567,7 +538,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                   onClick={() => setShowModal(false)}
                   className="flex-1 ui-btn-secondary h-10 text-sm"
                 >
-                  Kembali
+                  Batal
                 </button>
                 <button
                   type="button"
@@ -577,7 +548,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>
-                    {submittingOrder ? "Memproses..." : "Mengerti & Lanjut ke WA"}
+                    {submittingOrder ? "Memproses..." : "Lanjut ke WhatsApp"}
                   </span>
                 </button>
               </div>

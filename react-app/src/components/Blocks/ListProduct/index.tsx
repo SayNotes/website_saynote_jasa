@@ -43,6 +43,7 @@ const ListProduct: React.FC = () => {
 
     for (const p of products) {
       if ("active" in p && p.active === false) continue;
+      if ("availabilityMode" in p && p.availabilityMode === "hidden") continue;
       if ((gameAvailability[p.game] || "active") === "hidden") continue;
       if (selectedGame !== "Semua" && p.game !== selectedGame) continue;
       if (
@@ -154,7 +155,9 @@ const ListProduct: React.FC = () => {
                   hasDetail={product.hasDetail}
                   detailInfo={product.detailInfo}
                   isUnavailable={
-                    (gameAvailability[product.game] || "active") === "unavailable"
+                    (gameAvailability[product.game] || "active") === "unavailable" ||
+                    ("availabilityMode" in product &&
+                      product.availabilityMode === "unavailable")
                   }
                 >
                   {product.name}

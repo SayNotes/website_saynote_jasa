@@ -41,13 +41,13 @@ const LoginLayout: React.FC<LoginLayoutProps> = ({ mode = "signin" }) => {
           <div className="relative z-10 flex items-center justify-between gap-3">
             <Link href="/home" className="flex items-center flex-shrink-0">
               <Image
-                src="/images/logo.png"
+                src="/images/logo-saynote.png"
                 alt="SAYNOTE JOKI"
-                width={278}
-                height={74}
+                width={664}
+                height={196}
                 priority
-                sizes="115px"
-                className="h-5 sm:h-[22px] w-auto object-contain"
+                sizes="125px"
+                className="h-7 sm:h-[30px] w-auto object-contain"
               />
             </Link>
 

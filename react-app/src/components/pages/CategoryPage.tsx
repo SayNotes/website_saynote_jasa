@@ -49,6 +49,7 @@ const CategoryPage: React.FC = () => {
   const categoryProducts = products.filter(
     (p) =>
       p.active !== false &&
+      p.availabilityMode !== "hidden" &&
       p.category === categoryName &&
       (gameAvailability[p.game] || "active") !== "hidden"
   );
@@ -215,7 +216,8 @@ const CategoryPage: React.FC = () => {
                 hasDetail={product.hasDetail}
                 detailInfo={product.detailInfo}
                 isUnavailable={
-                  (gameAvailability[product.game] || "active") === "unavailable"
+                  (gameAvailability[product.game] || "active") === "unavailable" ||
+                  product.availabilityMode === "unavailable"
                 }
                 fullWidth
               >

@@ -11,7 +11,6 @@ import {
 } from "@/store/ReduxProvider";
 import { signInWithGoogleOAuth } from "@/lib/supabase/client";
 import { validateCouponCodeDb } from "@/lib/supabase/api";
-import { InstantLink as Link } from "@/context/InstantNav";
 
 export type { CouponData };
 export const AVAILABLE_COUPONS = defaultCoupons;
@@ -200,10 +199,10 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
   const bgPosY = 50 + (pointer.y - 50) * 0.22;
 
   return (
-    <div className="space-y-3 pt-4 border-t border-zinc-800/80 text-left">
+    <div className="space-y-2.5 pt-1 text-left">
       <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-2 text-sm font-poppins-semi text-zinc-100">
-          <Ticket className="w-4 h-4 text-zinc-400" />
+        <span className="inline-flex items-center gap-1.5 text-xs font-poppins-medium text-zinc-200">
+          <Ticket className="w-3.5 h-3.5 text-zinc-400" />
           <span>Kupon Diskon</span>
         </span>
         {appliedCoupon ? (
@@ -212,15 +211,11 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
             Terpasang
           </span>
         ) : !authUser ? (
-          <span className="inline-flex items-center gap-1 text-xs font-poppins-medium text-zinc-400">
-            <LockSimple className="w-3.5 h-3.5 text-zinc-400" />
-            Khusus Akun Google
+          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+            <LockSimple className="w-3 h-3" />
+            Member
           </span>
-        ) : (
-          <span className="text-xs text-zinc-400 font-poppins-medium">
-            Masukkan kode tiket
-          </span>
-        )}
+        ) : null}
       </div>
 
       {/* Wrapper Perspektif 3D + Drop Shadow Mengikuti Siluet Bergerigi */}
@@ -374,26 +369,11 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
           <div className="relative z-10 w-full h-full">
             {/* Stub Kiri (x: 4.5% .. 22.8%) */}
             <div className="absolute left-[4.5%] w-[18.3%] inset-y-[7%] flex flex-col items-center justify-between py-2.5 text-center drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
-              <svg
-                viewBox="0 0 36 36"
-                className="w-7 h-7 text-white flex-shrink-0"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M18 4C10.5 4 5 9.5 5 16.5C5 21 7.2 24.4 9.5 26.2C11.4 27.7 12.2 30.8 14.8 30.6C16.8 30.5 17.5 28.5 19.6 28.7C21.8 28.9 22.8 31.2 25.1 29.8C27.5 28.3 27.4 25.4 29 23.3C30.4 21.4 31 19.2 31 16.5C31 9.5 25.5 4 18 4Z"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                />
-                <ellipse cx="14.2" cy="14" rx="1.4" ry="3.2" fill="currentColor" />
-                <ellipse cx="21.8" cy="14" rx="1.4" ry="3.2" fill="currentColor" />
-                <path
-                  d="M11.5 19.8C13.2 23.4 22.8 23.4 24.5 19.8"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <img
+                src="/images/sn-mark.png"
+                alt="SN"
+                className="w-8 h-8 object-contain flex-shrink-0 select-none"
+              />
 
               <div className="leading-none">
                 <p className="text-[6.5px] font-poppins-semi tracking-[0.16em] text-white/90 uppercase">
@@ -513,19 +493,6 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
           </div>
         </div>
       </div>
-
-      {!authUser && !couponError && (
-        <p className="text-[11px] text-zinc-500 text-center">
-          Checkout biasa tetap bisa tanpa login — sambungkan Google atau{" "}
-          <Link
-            href="/login?next=/cart"
-            className="text-zinc-300 hover:text-white underline underline-offset-2"
-          >
-            Sign In
-          </Link>{" "}
-          jika ingin klaim kupon.
-        </p>
-      )}
 
       {couponError && (
         <p className="text-[11px] text-rose-400 font-poppins-medium text-center">

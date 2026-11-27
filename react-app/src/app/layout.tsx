@@ -75,6 +75,11 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  icons: {
+    icon: [{ url: "/images/sn-mark.png", type: "image/png" }],
+    shortcut: ["/images/sn-mark.png"],
+    apple: [{ url: "/images/sn-mark.png", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({

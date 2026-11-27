@@ -15,9 +15,19 @@ function dataUrlToBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: mime });
 }
 
+function generateSecureTokenHex(byteLength = 12): string {
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    const buf = new Uint8Array(byteLength);
+    crypto.getRandomValues(buf);
+    return Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
+
 /**
- * Compresses an uploaded image to lightweight WebP on the client,
- * uploads it to Supabase Storage bucket `joki-media`, and returns its public CDN URL.
+ * Compresses an uploaded image to lightweight WebP/PNG on the client,
+ * uploads it to Supabase Storage bucket `joki-media` with a CSPRNG path,
+ * and returns its public CDN URL.
  */
 export async function uploadImageToStorage(
   file: File,
@@ -36,7 +46,7 @@ export async function uploadImageToStorage(
 
   const blob = dataUrlToBlob(compressedDataUrl);
   const ext = blob.type === "image/png" ? "png" : "webp";
-  const rand = Math.random().toString(36).slice(2, 9);
+  const rand = generateSecureTokenHex(12);
   const filePath = `${folder}/${Date.now()}-${rand}.${ext}`;
 
   const { error } = await supabase.storage
