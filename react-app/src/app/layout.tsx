@@ -31,8 +31,8 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "SAYNOTE JOKI",
-    template: "%s | SAYNOTE JOKI",
+    default: "SayNote Jasa",
+    template: "%s · SayNote Jasa",
   },
   description:
     "Jasa Joki Game 100% Manual, Aman, & Transparan untuk Wuthering Waves, Genshin Impact, Honkai Star Rail, dan Arknights: Endfield. Rawat akun, quest, eksplorasi map, & farming material.",
@@ -43,15 +43,15 @@ export const metadata: Metadata = {
     "jasa joki arknights endfield",
     "rawat akun genshin",
     "rawat akun wuwa",
+    "saynote jasa",
     "saynote joki",
   ],
   openGraph: {
     type: "website",
     locale: "id_ID",
     url: siteUrl,
-    siteName: "SAYNOTE JOKI",
-    title:
-      "SAYNOTE JOKI — Jasa Joki Game 100% Manual, Aman & Transparan",
+    siteName: "SayNote Jasa",
+    title: "SayNote Jasa — Jasa Joki Game 100% Manual & Aman",
     description:
       "Rawat akun harian/bulanan, Archon & Main Quest, Endgame Clear, dan Farming Material dengan pelacakan status real-time.",
     images: [
@@ -59,13 +59,13 @@ export const metadata: Metadata = {
         url: "/images/banner-wuwa.jpg",
         width: 1920,
         height: 1080,
-        alt: "SAYNOTE JOKI — Layanan Joki Game",
+        alt: "SayNote Jasa — Layanan Joki Game",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SAYNOTE JOKI — Jasa Joki Game 100% Manual",
+    title: "SayNote Jasa — Jasa Joki Game 100% Manual",
     description:
       "Layanan joki Wuthering Waves, Genshin Impact, Honkai Star Rail, & Arknights: Endfield dengan lacak order real-time.",
     images: ["/images/banner-wuwa.jpg"],
