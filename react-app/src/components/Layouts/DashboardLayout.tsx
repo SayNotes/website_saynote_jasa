@@ -2416,7 +2416,7 @@ const DashboardLayout: React.FC = () => {
                           height={48}
                           sizes="48px"
                           className={`w-12 h-12 rounded-lg border border-zinc-800 flex-shrink-0 bg-zinc-900 ${
-                            prod.image.includes("/images/materials/")
+                            (prod.image.includes("/images/materials/") || prod.image.includes("/images/emblems/"))
                               ? "object-contain p-1"
                               : "object-cover"
                           }`}
@@ -3947,7 +3947,8 @@ const DashboardLayout: React.FC = () => {
                       fill
                       sizes="64px"
                       className={
-                        (productForm.image || "").includes("/images/materials/")
+                        (productForm.image || "").includes("/images/materials/") ||
+                          (productForm.image || "").includes("/images/emblems/")
                           ? "object-contain p-1.5"
                           : "object-cover"
                       }

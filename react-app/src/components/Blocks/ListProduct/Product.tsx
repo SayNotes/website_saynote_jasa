@@ -465,9 +465,12 @@ const Product: React.FC<ProductProps> = ({
                     fill
                     sizes="56px"
                     className={
-                      ((isPerUnit && activeSingleVariant?.image) || image || "").includes(
+                      (((isPerUnit && activeSingleVariant?.image) || image || "").includes(
                         "/images/materials/"
-                      )
+                      ) ||
+                       ((isPerUnit && activeSingleVariant?.image) || image || "").includes(
+                        "/images/emblems/"
+                      ))
                         ? "object-contain p-1.5"
                         : "object-cover"
                     }
