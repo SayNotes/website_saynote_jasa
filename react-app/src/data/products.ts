@@ -66,12 +66,17 @@ export const gameCategoriesMap: Record<string, string[]> = {
     "Semua Layanan",
     "Rawat Akun",
     "Story & Quest",
+    "Endgame Clear",
+    "Eksplorasi Map",
+    "Farming & Build",
   ],
   "Genshin Impact": [
     "Semua Layanan",
     "Rawat Akun",
     "Story & Quest",
     "Farming & Build",
+    "Endgame Clear",
+    "Eksplorasi Map",
     "Paket Hemat",
   ],
   "Honkai Star Rail": [
@@ -79,6 +84,7 @@ export const gameCategoriesMap: Record<string, string[]> = {
     "Rawat Akun",
     "Endgame Clear",
     "Story & Quest",
+    "Eksplorasi Map",
     "Farming & Build",
     "Paket Hemat",
   ],
@@ -88,6 +94,7 @@ export const gameCategoriesMap: Record<string, string[]> = {
     "Eksplorasi Map",
     "Story & Quest",
     "Farming & Build",
+    "Endgame Clear",
   ],
 };
 
