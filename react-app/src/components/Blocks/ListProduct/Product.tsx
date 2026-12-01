@@ -470,6 +470,9 @@ const Product: React.FC<ProductProps> = ({
                       ) ||
                        ((isPerUnit && activeSingleVariant?.image) || image || "").includes(
                         "/images/emblems/"
+                      ) ||
+                       ((isPerUnit && activeSingleVariant?.image) || image || "").includes(
+                        "/images/items/"
                       ))
                         ? "object-contain p-1.5"
                         : "object-cover"
