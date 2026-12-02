@@ -23,18 +23,20 @@ interface AppImageProps extends Omit<ImageProps, "src"> {
 
 const AppImage: React.FC<AppImageProps> = ({
   src,
-  fallbackSrc = "/images/image.png",
+  fallbackSrc = "/images/sn-mark.png",
   unoptimized,
   onError,
   alt,
   ...rest
 }) => {
   const requestedSrc = src && src.trim() ? src : fallbackSrc;
+  const [retryUnoptimizedSrc, setRetryUnoptimizedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const finalSrc = failedSrc === requestedSrc ? fallbackSrc : requestedSrc;
 
   const shouldBypassOptimizer =
-    unoptimized ?? isDynamicOrExternalSrc(finalSrc);
+    unoptimized ??
+    (retryUnoptimizedSrc === finalSrc || isDynamicOrExternalSrc(finalSrc));
 
   return (
     <Image
@@ -44,7 +46,9 @@ const AppImage: React.FC<AppImageProps> = ({
       alt={alt}
       unoptimized={shouldBypassOptimizer}
       onError={(e) => {
-        if (finalSrc !== fallbackSrc) {
+        if (finalSrc !== fallbackSrc && !shouldBypassOptimizer) {
+          setRetryUnoptimizedSrc(finalSrc);
+        } else if (finalSrc !== fallbackSrc) {
           setFailedSrc(requestedSrc);
         }
         onError?.(e);

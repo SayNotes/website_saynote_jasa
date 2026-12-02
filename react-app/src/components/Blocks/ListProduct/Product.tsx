@@ -460,7 +460,7 @@ const Product: React.FC<ProductProps> = ({
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="w-14 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 flex items-center justify-center relative">
                   <AppImage
-                    src={(isPerUnit && activeSingleVariant?.image) || image || "/images/image.png"}
+                    src={(isPerUnit && activeSingleVariant?.image) || image || "/images/sn-mark.png"}
                     alt={children}
                     fill
                     sizes="56px"
@@ -469,10 +469,13 @@ const Product: React.FC<ProductProps> = ({
                         "/images/materials/"
                       ) ||
                        ((isPerUnit && activeSingleVariant?.image) || image || "").includes(
-                        "/images/emblems/"
+                        "/images/emblems"
                       ) ||
                        ((isPerUnit && activeSingleVariant?.image) || image || "").includes(
-                        "/images/items/"
+                        "/images/items"
+                      ) ||
+                       ((isPerUnit && activeSingleVariant?.image) || image || "").includes(
+                        "/images/sn-mark.png"
                       ))
                         ? "object-contain p-1.5"
                         : "object-cover"
