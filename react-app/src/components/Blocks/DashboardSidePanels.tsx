@@ -185,7 +185,7 @@ export const ProductNotesSidePanel: React.FC<ProductNotesSidePanelProps> = ({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="bg-[#121215] border border-zinc-800 rounded-xl w-full lg:w-[430px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden flex-shrink-0"
+      className="bg-[#10151a] border border-zinc-800 rounded-xl w-full lg:w-[430px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden flex-shrink-0"
     >
       {/* Header Panel Samping */}
       <div className="px-5 py-4 border-b border-zinc-800 flex items-start justify-between gap-3 flex-none bg-zinc-950/60">
@@ -450,7 +450,7 @@ export const OrderNotesSidePanel: React.FC<OrderNotesSidePanelProps> = ({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="bg-[#121215] border border-zinc-800 rounded-xl w-full lg:w-[410px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden flex-shrink-0"
+      className="bg-[#10151a] border border-zinc-800 rounded-xl w-full lg:w-[410px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden flex-shrink-0"
     >
       <div className="px-5 py-4 border-b border-zinc-800 bg-zinc-950/60 flex-none">
         <p className="text-[11px] uppercase tracking-wider text-emerald-400 font-poppins-semi">
@@ -529,13 +529,13 @@ export const OrderNotesSidePanel: React.FC<OrderNotesSidePanelProps> = ({
             )}
 
             <div className="grid grid-cols-2 gap-2 text-[11px]">
-              <div className="bg-[#121215] border border-zinc-800/80 rounded p-2">
+              <div className="bg-[#10151a] border border-zinc-800/80 rounded p-2">
                 <span className="text-zinc-500 block">Penjoki</span>
                 <span className="text-zinc-100 font-poppins-medium">
                   {workerName || "Menunggu"}
                 </span>
               </div>
-              <div className="bg-[#121215] border border-zinc-800/80 rounded p-2">
+              <div className="bg-[#10151a] border border-zinc-800/80 rounded p-2">
                 <span className="text-zinc-500 block">Estimasi / Target</span>
                 <span className="text-zinc-100 font-poppins-medium">
                   {deadline || "Sesuai jadwal"}
@@ -543,7 +543,7 @@ export const OrderNotesSidePanel: React.FC<OrderNotesSidePanelProps> = ({
               </div>
             </div>
 
-            <div className="bg-[#121215] border border-zinc-800/80 rounded p-2.5">
+            <div className="bg-[#10151a] border border-zinc-800/80 rounded p-2.5">
               <span className="text-[10px] uppercase tracking-wider text-zinc-500 block mb-1">
                 Update Terbaru dari Penjoki
               </span>
@@ -581,7 +581,7 @@ export const BannerPreviewSidePanel: React.FC<BannerPreviewSidePanelProps> = ({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="bg-[#121215] border border-zinc-800 rounded-xl w-full lg:w-[440px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden flex-shrink-0"
+      className="bg-[#10151a] border border-zinc-800 rounded-xl w-full lg:w-[440px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden flex-shrink-0"
     >
       <div className="px-5 py-4 border-b border-zinc-800 bg-zinc-950/60 flex-none">
         <p className="text-[11px] uppercase tracking-wider text-emerald-400 font-poppins-semi">
@@ -593,7 +593,7 @@ export const BannerPreviewSidePanel: React.FC<BannerPreviewSidePanelProps> = ({
       </div>
 
       <div className="p-5 overflow-y-auto space-y-4 flex-1">
-        <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-zinc-800 bg-[#0b0c10]">
+        <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-zinc-800 bg-[#0a0e12]">
           <AppImage
             src={image || "/images/banner-genshin.jpg"}
             alt={name || "Preview Banner"}
@@ -601,8 +601,8 @@ export const BannerPreviewSidePanel: React.FC<BannerPreviewSidePanelProps> = ({
             sizes="420px"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#09090b]/90 via-[#09090b]/45 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#09090b]/85 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#080b0e]/90 via-[#080b0e]/45 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080b0e]/85 via-transparent to-transparent" />
 
           <div className="relative z-10 h-full flex flex-col justify-between p-4 max-w-[78%]">
             <div>

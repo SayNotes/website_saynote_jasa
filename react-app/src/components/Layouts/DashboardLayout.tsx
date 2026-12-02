@@ -1496,13 +1496,13 @@ const DashboardLayout: React.FC = () => {
     : 0;
 
   if (!hydrated || !authReady) {
-    return <div className="min-h-screen bg-[#09090b]" />;
+    return <div className="min-h-screen bg-[#080b0e]" />;
   }
 
   if (!authUser || authUser.role !== "Admin") {
     return (
-      <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center px-4">
-        <div className="bg-[#121215] border border-zinc-800 rounded-xl p-8 max-w-md w-full text-center space-y-4">
+      <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex items-center justify-center px-4">
+        <div className="bg-[#10151a] border border-zinc-800 rounded-xl p-8 max-w-md w-full text-center space-y-4">
           <div className="w-12 h-12 mx-auto rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-orange-400">
             <Lock className="w-6 h-6" />
           </div>
@@ -1543,7 +1543,7 @@ const DashboardLayout: React.FC = () => {
       : {};
 
   return (
-    <div className="flex min-h-screen bg-[#09090b] text-zinc-100 relative">
+    <div className="flex min-h-screen bg-[#080b0e] text-zinc-100 relative">
       <DashboardSidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -1599,7 +1599,7 @@ const DashboardLayout: React.FC = () => {
                         setProductGameFilter(gameName);
                         setActiveTab("products");
                       }}
-                      className="bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 text-left transition-colors flex flex-col justify-between gap-2"
+                      className="bg-[#0f1418] border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 text-left transition-colors flex flex-col justify-between gap-2"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-poppins-semi text-zinc-200 truncate">
@@ -1637,7 +1637,7 @@ const DashboardLayout: React.FC = () => {
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <DashboardChart orders={orders} className="lg:col-span-2" />
-                <section className="bg-[#111114] p-5 sm:p-6 rounded-xl border border-zinc-800/80 flex flex-col justify-between gap-4">
+                <section className="bg-[#0f1418] p-5 sm:p-6 rounded-xl border border-zinc-800/80 flex flex-col justify-between gap-4">
                   <div>
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="text-base font-poppins-semi text-zinc-100 tracking-tight">
@@ -1717,7 +1717,7 @@ const DashboardLayout: React.FC = () => {
               </div>
 
               {/* Antrian Joki Terbaru */}
-              <section className="bg-[#111114] border border-zinc-800/80 rounded-xl p-5">
+              <section className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div>
                     <h2 className="text-base font-poppins-semi text-zinc-100 tracking-tight">
@@ -1846,7 +1846,7 @@ const DashboardLayout: React.FC = () => {
 
           {/* TAB 2: ORDER & ANTRIAN JOKI */}
           {activeTab === "orders" && (
-            <section className="bg-[#111114] border border-zinc-800/80 rounded-xl p-5 space-y-4">
+            <section className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-5 space-y-4">
               {/* Bar Filter Rapi 1 Baris */}
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-sm">
@@ -2051,7 +2051,7 @@ const DashboardLayout: React.FC = () => {
           {/* TAB 3: TIM PENJOKI & KOMISI */}
           {activeTab === "workers" && (
             <section className="space-y-4">
-              <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-poppins-semi text-zinc-100">
                     Tim Penjoki & Pembagian Komisi
@@ -2073,7 +2073,7 @@ const DashboardLayout: React.FC = () => {
               </div>
 
               {workers.length === 0 ? (
-                <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
+                <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
                   <div className="w-11 h-11 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center mx-auto">
                     <UsersThree className="w-5 h-5" />
                   </div>
@@ -2113,7 +2113,7 @@ const DashboardLayout: React.FC = () => {
                   return (
                     <div
                       key={w.id}
-                      className="bg-[#111114] border border-zinc-800/80 rounded-xl p-5 flex flex-col justify-between gap-4"
+                      className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-5 flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2">
@@ -2209,7 +2209,7 @@ const DashboardLayout: React.FC = () => {
           {activeTab === "products" && (
             <div className="space-y-4">
               {/* Bar Ringkas 1 Baris: Status Buka / Abu-abu / Sembunyi Per Game */}
-              <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-4">
+              <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <span className="text-xs font-poppins-medium text-zinc-300">
                     Status Etalase Game di Storefront
@@ -2290,7 +2290,7 @@ const DashboardLayout: React.FC = () => {
               </div>
 
               {/* Kontainer Katalog Layanan */}
-              <section className="bg-[#111114] border border-zinc-800/80 rounded-xl p-5 space-y-4">
+              <section className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-5 space-y-4">
                 {(() => {
                   const existingIds = new Set(products.map((p) => p.id));
                   const missingCatalogItems = defaultManagedProducts.filter(
@@ -2569,7 +2569,7 @@ const DashboardLayout: React.FC = () => {
                 {banners.map((b) => (
                   <div
                     key={b.id}
-                    className="bg-[#121215] border border-zinc-800/90 rounded-xl p-4 flex flex-col sm:flex-row gap-4"
+                    className="bg-[#10151a] border border-zinc-800/90 rounded-xl p-4 flex flex-col sm:flex-row gap-4"
                   >
                     <div className="w-full sm:w-36 h-24 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 relative">
                       <AppImage
@@ -2625,7 +2625,7 @@ const DashboardLayout: React.FC = () => {
           {/* TAB 6: KUPON & VOUCHER */}
           {activeTab === "coupons" && (
             <section className="space-y-4">
-              <div className="bg-[#111114] border border-zinc-800/80 rounded-xl overflow-hidden">
+              <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left text-zinc-200">
                     <thead className="bg-zinc-900/70 text-xs uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
@@ -2724,7 +2724,7 @@ const DashboardLayout: React.FC = () => {
 
           {/* TAB 9: PENGATURAN */}
           {activeTab === "settings" && (
-            <section className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6 max-w-2xl">
+            <section className="bg-[#10151a] border border-zinc-800/90 rounded-xl p-5 sm:p-6 max-w-2xl">
               <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-1">
                 Pengaturan Layanan Jasa Joki
               </h2>
@@ -2904,7 +2904,7 @@ const DashboardLayout: React.FC = () => {
             className="flex flex-col lg:flex-row items-stretch justify-center gap-4 w-full max-w-5xl my-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#121215] border border-zinc-800 rounded-xl p-6 flex-1 min-w-0 max-h-[90vh] overflow-y-auto shadow-2xl space-y-5">
+            <div className="bg-[#10151a] border border-zinc-800 rounded-xl p-6 flex-1 min-w-0 max-h-[90vh] overflow-y-auto shadow-2xl space-y-5">
             <div className="flex items-start justify-between gap-3 border-b border-zinc-800 pb-4">
               <div>
                 <p className="text-xs font-poppins-semi text-orange-400 tabular-nums">
@@ -3214,7 +3214,7 @@ const DashboardLayout: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-md w-full shadow-2xl"
+            className="bg-[#10151a] border border-zinc-800 rounded-xl p-6 max-w-md w-full shadow-2xl"
           >
             <h3 className="text-lg font-poppins-semi text-zinc-100 mb-4">
               {editingWorkerId !== null
@@ -3361,7 +3361,7 @@ const DashboardLayout: React.FC = () => {
             className="flex flex-col lg:flex-row items-stretch justify-center gap-4 w-full max-w-5xl my-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#121215] border border-zinc-800 rounded-xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="bg-[#10151a] border border-zinc-800 rounded-xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
               <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between gap-3 flex-none bg-zinc-950/60">
                 <div>
                   <h3 className="text-base sm:text-lg font-poppins-semi text-zinc-100">
@@ -3570,7 +3570,7 @@ const DashboardLayout: React.FC = () => {
                             })
                           }
                           placeholder="Item"
-                          className="w-full h-9 px-2.5 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-zinc-500"
+                          className="w-full h-9 px-2.5 rounded-md bg-[#10151a] border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-zinc-500"
                         />
                       </div>
                       <div>
@@ -3588,7 +3588,7 @@ const DashboardLayout: React.FC = () => {
                             })
                           }
                           placeholder="10"
-                          className="w-full h-9 px-2.5 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-zinc-500"
+                          className="w-full h-9 px-2.5 rounded-md bg-[#10151a] border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-zinc-500"
                         />
                       </div>
                     </div>
@@ -3621,7 +3621,7 @@ const DashboardLayout: React.FC = () => {
 
                   {/* Box Import Cepat dari Teks Pricelist */}
                   {showBulkImporter && (
-                    <div className="p-3 rounded-md bg-[#121215] border border-zinc-700/80 space-y-2">
+                    <div className="p-3 rounded-md bg-[#10151a] border border-zinc-700/80 space-y-2">
                       <p className="text-[11px] text-zinc-400 leading-relaxed">
                         Tempel langsung daftar harga (mendukung format{" "}
                         <code className="text-zinc-200">Act 1: Rp 15.000</code>,{" "}
@@ -3663,7 +3663,7 @@ const DashboardLayout: React.FC = () => {
                     {productForm.variants.map((v, idx) => (
                       <div
                         key={v.id || idx}
-                        className="p-2.5 rounded-md bg-[#121215] border border-zinc-800 space-y-2"
+                        className="p-2.5 rounded-md bg-[#10151a] border border-zinc-800 space-y-2"
                       >
                         <div className="grid grid-cols-12 gap-2 items-center">
                           <input
@@ -3871,7 +3871,7 @@ const DashboardLayout: React.FC = () => {
                           estimatedTime: e.target.value,
                         })
                       }
-                      className="w-full h-9 px-3 rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                      className="w-full h-9 px-3 rounded-md bg-[#10151a] border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                     />
                   </div>
                 )}
@@ -3929,7 +3929,7 @@ const DashboardLayout: React.FC = () => {
                           stock: Number(e.target.value),
                         })
                       }
-                      className="w-full h-9 px-3 rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                      className="w-full h-9 px-3 rounded-md bg-[#10151a] border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                     />
                   </div>
                 )}
@@ -4060,7 +4060,7 @@ const DashboardLayout: React.FC = () => {
                           detailInfo: e.target.value,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-md bg-[#121215] border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
+                      className="w-full px-3 py-2 rounded-md bg-[#10151a] border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
                     />
                     <button
                       type="button"
@@ -4169,7 +4169,7 @@ const DashboardLayout: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-xl p-6 max-w-md w-full shadow-2xl"
+            className="bg-[#10151a] border border-zinc-800 rounded-xl p-6 max-w-md w-full shadow-2xl"
           >
             <h3 className="text-lg font-poppins-semi text-zinc-100 mb-4">
               {editingCouponCode ? "Edit Kode Kupon" : "Tambah Kupon Baru"}
@@ -4373,7 +4373,7 @@ const DashboardLayout: React.FC = () => {
             className="flex flex-col lg:flex-row items-stretch justify-center gap-4 w-full max-w-5xl my-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#121215] border border-zinc-800 rounded-xl p-6 flex-1 min-w-0 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div className="bg-[#10151a] border border-zinc-800 rounded-xl p-6 flex-1 min-w-0 max-h-[90vh] overflow-y-auto shadow-2xl">
               <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-800">
                 <h3 className="text-lg font-poppins-semi text-zinc-100">
                   {editingBannerId !== null

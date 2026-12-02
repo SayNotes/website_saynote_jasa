@@ -53,7 +53,7 @@ const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
   const current = tabMeta[activeTab] || tabMeta.overview;
 
   return (
-    <header className="bg-[#09090b]/90 backdrop-blur-md border-b border-zinc-800/80 px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center gap-3 sticky top-0 z-30">
+    <header className="bg-[#080b0e]/90 backdrop-blur-md border-b border-zinc-800/80 px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center gap-3 sticky top-0 z-30">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"

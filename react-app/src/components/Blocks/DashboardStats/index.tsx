@@ -69,7 +69,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = ({
         return (
           <div
             key={i}
-            className="bg-[#111114] border border-zinc-800/80 p-4 rounded-xl flex flex-col justify-between gap-2.5"
+            className="bg-[#0f1418] border border-zinc-800/80 p-4 rounded-xl flex flex-col justify-between gap-2.5"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-zinc-400 text-xs font-poppins-medium">

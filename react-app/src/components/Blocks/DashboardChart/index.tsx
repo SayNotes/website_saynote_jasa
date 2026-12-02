@@ -103,7 +103,7 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
 
   return (
     <section
-      className={`bg-[#111114] p-5 sm:p-6 rounded-xl border border-zinc-800/80 flex flex-col justify-between ${className}`}
+      className={`bg-[#0f1418] p-5 sm:p-6 rounded-xl border border-zinc-800/80 flex flex-col justify-between ${className}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
