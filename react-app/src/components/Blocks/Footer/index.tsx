@@ -8,12 +8,13 @@ import {
   WhatsappLogo,
   ArrowUpRight,
 } from "@phosphor-icons/react/dist/ssr";
-import { useAppSelector, useHydrated } from "@/store/ReduxProvider";
+import { useAppSelector, useHydrated, defaultStoreConfig } from "@/store/ReduxProvider";
 
 const Footer: React.FC = () => {
-  const { facebookUrl, waNumber } = useAppSelector((s) => s.catalog.config);
+  const config = useAppSelector((s) => s.catalog.config);
   const userRole = useAppSelector((s) => s.auth.user?.role);
   const hydrated = useHydrated();
+  const { facebookUrl, waNumber } = hydrated ? config : defaultStoreConfig;
   const [legalModal, setLegalModal] = useState<"terms" | "privacy" | null>(
     null
   );
@@ -32,7 +33,7 @@ const Footer: React.FC = () => {
 
   return (
     <>
-      <footer className="w-full border-t border-zinc-800/80 bg-[#09090b] text-left">
+      <footer className="w-full border-t border-zinc-800/80 bg-[#080b0e] text-left">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-zinc-800/70">
             {/* Kolom 1: Identitas Toko & Jaminan */}
@@ -51,7 +52,7 @@ const Footer: React.FC = () => {
                 Layanan joki game 100% pengerjaan manual dengan Express Checkout,
                 QRIS resmi bebas biaya admin, dan pelacakan progres transparan.
               </p>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#111114] border border-zinc-800 text-xs text-zinc-300">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0f1418] border border-zinc-800 text-xs text-zinc-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
                 <span>100% Manual · Tanpa Isi Password di Website</span>
               </div>
@@ -188,7 +189,7 @@ const Footer: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl text-left"
+            className="bg-[#10151a] border border-zinc-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl text-left"
           >
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
               <h3 className="text-base sm:text-lg font-poppins-semi text-white">

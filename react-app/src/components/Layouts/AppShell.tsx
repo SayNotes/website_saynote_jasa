@@ -24,7 +24,7 @@ import { Wrench, WhatsappLogo, Lock } from "@phosphor-icons/react/dist/ssr";
 // Hanya Dashboard Admin (~120KB) yang dipisah dari bundle awal storefront,
 // lalu di-preload otomatis di background saat user berstatus Admin agar buka tanpa kedip
 const DashboardPage = dynamic(() => import("@/components/pages/DashboardPage"), {
-  loading: () => <div className="min-h-screen bg-[#09090b]" />,
+  loading: () => <div className="min-h-screen bg-[#080b0e]" />,
 });
 
 function ActiveView() {
@@ -53,13 +53,13 @@ function ActiveView() {
 
   if (isMaintenanceBlocked) {
     return (
-      <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-4">
-        <div className="bg-[#111114] border border-zinc-800 rounded-lg p-8 max-w-md w-full text-center space-y-5">
+      <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex items-center justify-center p-4">
+        <div className="bg-[#0f1418] border border-zinc-800 rounded-lg p-8 max-w-md w-full text-center space-y-5">
           <div className="w-12 h-12 mx-auto rounded-md bg-orange-500/15 border border-orange-500/30 text-orange-400 flex items-center justify-center">
             <Wrench className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
-            <p className="text-[11px] uppercase tracking-wider text-zinc-500 font-poppins-medium">
+            <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-poppins-medium">
               {storeName}
             </p>
             <h1 className="text-lg sm:text-xl font-poppins-semi text-white">

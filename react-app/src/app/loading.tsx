@@ -1,3 +1,3 @@
 export default function Loading() {
-  return <div className="min-h-screen bg-[#09090b]" />;
+  return <div className="min-h-screen bg-[#080b0e]" />;
 }

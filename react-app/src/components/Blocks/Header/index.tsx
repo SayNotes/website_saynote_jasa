@@ -86,7 +86,7 @@ export default function Header({
   const isProfileActive = view === "profil" || view === "login";
 
   return (
-    <nav className="fixed top-0 z-50 left-0 w-full bg-[#09090b]/90 backdrop-blur-md border-b border-zinc-800/80">
+    <nav className="fixed top-0 z-50 left-0 w-full bg-[#080b0e]/90 backdrop-blur-md border-b border-zinc-800/80">
       <div className="flex items-center justify-between max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 gap-3">
         {/* Kiri: Hamburger Mobile + Logo + Navigasi Desktop */}
         <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
@@ -140,7 +140,7 @@ export default function Header({
               href="/home"
               className={`px-3 py-1.5 rounded-lg transition-colors ${
                 isCatalogActive
-                  ? "bg-zinc-900 text-zinc-100 border border-zinc-800/90"
+                  ? "bg-brand/10 text-brand-light border border-brand/20"
                   : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50 border border-transparent"
               }`}
             >
@@ -150,7 +150,7 @@ export default function Header({
               href="/cek-order"
               className={`px-3 py-1.5 rounded-lg transition-colors ${
                 isTrackActive
-                  ? "bg-zinc-900 text-zinc-100 border border-zinc-800/90"
+                  ? "bg-brand/10 text-brand-light border border-brand/20"
                   : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50 border border-transparent"
               }`}
             >
@@ -160,7 +160,7 @@ export default function Header({
               href="/riwayat"
               className={`px-3 py-1.5 rounded-lg transition-colors ${
                 isLiveActive
-                  ? "bg-zinc-900 text-zinc-100 border border-zinc-800/90"
+                  ? "bg-brand/10 text-brand-light border border-brand/20"
                   : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50 border border-transparent"
               }`}
             >
@@ -179,7 +179,7 @@ export default function Header({
               value={searchQuery}
               onChange={handleSearchChange}
               onKeyDown={handleSearchKeyDown}
-              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-zinc-900/75 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg focus:outline-none focus:border-zinc-600 transition-colors"
+              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-zinc-900/75 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg focus:outline-none focus:border-brand/60 transition-colors"
             />
             {searchQuery && (
               <button
@@ -239,12 +239,12 @@ export default function Header({
 
           <Link
             href={linked}
-            className="relative h-9 w-9 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 transition-colors flex items-center justify-center flex-shrink-0"
+            className={`relative h-9 w-9 rounded-lg transition-colors flex items-center justify-center flex-shrink-0 ${view === "cart" ? "bg-brand/20 border border-brand/50 text-brand-light" : "ui-btn-tonal"}`}
             aria-label={iconName === "cart" ? "Keranjang" : "Beranda"}
           >
             <IconComponent className="h-[18px] w-[18px]" />
             {iconName === "cart" && totalCartCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-emerald-500 border-2 border-[#09090b] text-[10px] font-poppins-semi text-zinc-950 flex items-center justify-center tabular-nums leading-none">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-spark text-ink border-2 border-[#080b0e] text-[10px] font-poppins-semi flex items-center justify-center tabular-nums leading-none">
                 {totalCartCount}
               </span>
             )}
@@ -254,7 +254,7 @@ export default function Header({
 
       {/* Mobile Navigation Dropdown */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-[#0e0e11]/95 backdrop-blur-md border-b border-zinc-800 px-4 py-3 space-y-1 text-sm font-poppins-medium">
+        <div className="lg:hidden bg-[#0c1014]/95 backdrop-blur-md border-b border-zinc-800 px-4 py-3 space-y-1 text-sm font-poppins-medium">
           <Link
             href="/home"
             onClick={() => setIsMobileMenuOpen(false)}
@@ -326,7 +326,7 @@ export default function Header({
 
       {/* Mobile Search Drawer */}
       <div
-        className={`fixed top-0 left-0 w-full h-14 sm:h-16 bg-[#09090b] border-b border-zinc-800 transition-transform duration-200 ${
+        className={`fixed top-0 left-0 w-full h-14 sm:h-16 bg-[#080b0e] border-b border-zinc-800 transition-transform duration-200 ${
           isSearchOpen ? "translate-y-0" : "-translate-y-full"
         } md:hidden flex items-center px-4 sm:px-6 gap-2.5 z-50`}
       >

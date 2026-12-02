@@ -17,7 +17,7 @@ const AnnouncementBar: React.FC = () => {
   if (dismissed || !text?.trim()) return null;
 
   return (
-    <div className="mb-4 bg-[#111114]/90 backdrop-blur-sm border border-zinc-800/90 rounded-xl px-3.5 py-2 flex items-center justify-between gap-3">
+    <div className="mb-4 bg-[#0f1418]/90 backdrop-blur-sm border border-zinc-800/90 rounded-xl px-3.5 py-2 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
         <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 flex-shrink-0">
           <MegaphoneSimple className="w-3.5 h-3.5" />

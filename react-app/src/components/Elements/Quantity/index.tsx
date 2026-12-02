@@ -68,7 +68,7 @@ const Quantity: React.FC<QuantityProps> = ({
         className={`w-7 h-7 flex items-center justify-center text-zinc-200 bg-zinc-900 border border-zinc-800 transition-colors rounded-sm ${
           isMinReached
             ? "opacity-40 cursor-not-allowed"
-            : "hover:bg-zinc-100 hover:border-zinc-100 hover:text-zinc-950"
+            : "hover:bg-brand/15 hover:border-brand/50 hover:text-brand-light"
         }`}
         aria-label="Kurangi jumlah"
       >
@@ -98,7 +98,7 @@ const Quantity: React.FC<QuantityProps> = ({
         className={`w-7 h-7 flex items-center justify-center text-zinc-200 bg-zinc-900 border border-zinc-800 transition-colors rounded-sm ${
           isMaxReached
             ? "opacity-40 cursor-not-allowed"
-            : "hover:bg-zinc-100 hover:border-zinc-100 hover:text-zinc-950"
+            : "hover:bg-brand/15 hover:border-brand/50 hover:text-brand-light"
         }`}
         aria-label="Tambah jumlah"
       >

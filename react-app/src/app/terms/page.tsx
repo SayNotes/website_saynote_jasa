@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <main className="min-h-screen bg-[#09090b] text-zinc-200 py-16 px-4 sm:px-6">
+    <main className="min-h-screen bg-[#080b0e] text-zinc-200 py-16 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto space-y-6">
         <div className="space-y-2 border-b border-zinc-800 pb-5">
           <p className="text-xs uppercase tracking-wider text-zinc-500 font-poppins-semi">

@@ -189,14 +189,14 @@ const ScrollX: React.FC<ScrollXProps> = ({
       {canScrollLeft && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-8 bg-gradient-to-r from-[#09090b]/90 to-transparent z-10"
+          className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-8 bg-gradient-to-r from-[#080b0e]/90 to-transparent z-10"
         />
       )}
 
       {canScrollRight && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-8 bg-gradient-to-l from-[#09090b]/90 to-transparent z-10"
+          className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-8 bg-gradient-to-l from-[#080b0e]/90 to-transparent z-10"
         />
       )}
 
@@ -204,7 +204,7 @@ const ScrollX: React.FC<ScrollXProps> = ({
         <button
           type="button"
           onClick={handleScrollLeft}
-          className="hidden sm:flex absolute left-1 top-1/2 -translate-y-1/2 z-20 h-8 w-8 items-center justify-center rounded-lg bg-zinc-900/95 border border-zinc-700 text-zinc-200 hover:bg-zinc-100 hover:border-zinc-100 hover:text-zinc-950 shadow-md transition-colors"
+          className="hidden sm:flex absolute left-1 top-1/2 -translate-y-1/2 z-20 h-8 w-8 items-center justify-center rounded-lg bg-zinc-900/95 border border-zinc-700 text-zinc-200 hover:bg-brand/15 hover:border-brand/50 hover:text-brand-light shadow-md transition-colors"
           aria-label="Scroll left"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -215,7 +215,7 @@ const ScrollX: React.FC<ScrollXProps> = ({
         <button
           type="button"
           onClick={handleScrollRight}
-          className="hidden sm:flex absolute right-1 top-1/2 -translate-y-1/2 z-20 h-8 w-8 items-center justify-center rounded-lg bg-zinc-900/95 border border-zinc-700 text-zinc-200 hover:bg-zinc-100 hover:border-zinc-100 hover:text-zinc-950 shadow-md transition-colors"
+          className="hidden sm:flex absolute right-1 top-1/2 -translate-y-1/2 z-20 h-8 w-8 items-center justify-center rounded-lg bg-zinc-900/95 border border-zinc-700 text-zinc-200 hover:bg-brand/15 hover:border-brand/50 hover:text-brand-light shadow-md transition-colors"
           aria-label="Scroll right"
         >
           <ChevronRight className="h-4 w-4" />

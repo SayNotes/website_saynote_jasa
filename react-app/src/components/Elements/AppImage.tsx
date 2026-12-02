@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image, { ImageProps } from "next/image";
 
-/** Subtle dark blur placeholder (1x1 #121215) to prevent white flash & CLS */
+/** Subtle dark blur placeholder (1x1 #10151a) to prevent white flash & CLS */
 export const DARK_BLUR_DATA_URL =
   "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iOSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTYiIGhlaWdodD0iOSIgZmlsbD0iIzEyMTIxNSIvPjwvc3ZnPg==";
 

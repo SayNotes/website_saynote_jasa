@@ -60,7 +60,7 @@ const FaqSection: React.FC = () => {
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
         {/* Kiri: Kartu Alur Express Checkout */}
-        <div className="lg:col-span-5 bg-[#111114] border border-zinc-800/90 rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-6 text-left">
+        <div className="lg:col-span-5 bg-[#0f1418] border border-zinc-800/90 rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-6 text-left">
           <div className="space-y-5">
             <div className="space-y-1.5 pb-4 border-b border-zinc-800/80">
               <p className="text-[11px] uppercase tracking-[0.14em] text-emerald-400 font-poppins-semi">
@@ -115,7 +115,7 @@ const FaqSection: React.FC = () => {
         </div>
 
         {/* Kanan: Kartu Accordion Pertanyaan Umum */}
-        <div className="lg:col-span-7 bg-[#111114] border border-zinc-800/90 rounded-xl p-5 sm:p-6 flex flex-col text-left">
+        <div className="lg:col-span-7 bg-[#0f1418] border border-zinc-800/90 rounded-xl p-5 sm:p-6 flex flex-col text-left">
           <div className="space-y-1.5 pb-4 border-b border-zinc-800/80">
             <p className="text-[11px] uppercase tracking-[0.14em] text-zinc-400 font-poppins-semi">
               Pusat Bantuan

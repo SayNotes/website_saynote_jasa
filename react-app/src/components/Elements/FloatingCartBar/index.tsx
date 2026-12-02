@@ -21,9 +21,9 @@ const FloatingCartBar: React.FC = () => {
   );
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-md z-40 bg-[#121215]/95 backdrop-blur-md border border-zinc-700/90 rounded-xl px-4 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.7)] flex items-center justify-between gap-3">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-md z-40 bg-[#10151a]/95 backdrop-blur-md border border-zinc-700/90 rounded-xl px-4 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.7)] flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
-        <span className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center justify-center flex-shrink-0">
+        <span className="w-9 h-9 rounded-lg bg-brand/10 border border-brand/30 text-brand flex items-center justify-center flex-shrink-0">
           <ShoppingBag className="w-4 h-4" />
         </span>
         <div className="min-w-0 text-left">

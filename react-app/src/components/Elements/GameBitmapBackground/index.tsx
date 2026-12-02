@@ -196,12 +196,12 @@ const GameBitmapBackground: React.FC = () => {
         />
       </div>
 
-      {/* Fade bersih ke #09090b di batas bawah hero */}
+      {/* Fade bersih ke #080b0e di batas bawah hero */}
       <div
         className="absolute inset-x-0 bottom-0 h-28"
         style={{
           background:
-            "linear-gradient(to bottom, rgba(9,9,11,0) 0%, #09090b 100%)",
+            "linear-gradient(to bottom, rgba(9,9,11,0) 0%, #080b0e 100%)",
         }}
       />
     </div>

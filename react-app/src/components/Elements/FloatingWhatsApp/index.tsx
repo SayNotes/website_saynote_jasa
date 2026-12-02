@@ -29,11 +29,11 @@ const FloatingWhatsApp: React.FC = () => {
       rel="noopener noreferrer"
       aria-label="Live Chat WhatsApp Admin"
       className={`fixed ${
-        shiftForCartBar ? "bottom-20 sm:bottom-5" : "bottom-5"
-      } right-5 z-40 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-md bg-[#121215]/95 backdrop-blur-md border border-zinc-700 hover:border-emerald-500 text-zinc-100 hover:text-white shadow-xl transition-all`}
+        shiftForCartBar ? "bottom-[88px] sm:bottom-5" : "bottom-4 sm:bottom-5"
+      } right-4 sm:right-5 z-40 inline-flex items-center gap-2 p-0 sm:px-3.5 sm:py-2.5 h-12 w-12 sm:h-auto sm:w-auto justify-center rounded-full sm:rounded-md bg-emerald-500 sm:bg-[#10151a]/95 backdrop-blur-md border border-emerald-400 sm:border-zinc-700 hover:border-emerald-500 text-zinc-950 sm:text-zinc-100 hover:text-white shadow-[0_8px_24px_rgba(0,0,0,0.55)] transition-all`}
     >
-      <span className="w-7 h-7 rounded-sm bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center flex-shrink-0">
-        <MessageCircle className="w-4 h-4" />
+      <span className="sm:w-7 sm:h-7 rounded-sm sm:bg-emerald-500/15 sm:border sm:border-emerald-500/40 sm:text-emerald-400 flex items-center justify-center flex-shrink-0">
+        <MessageCircle className="w-6 h-6 sm:w-4 sm:h-4" weight="fill" />
       </span>
       <span className="hidden sm:inline text-xs font-poppins-semi pr-0.5">
         Live Chat WA
