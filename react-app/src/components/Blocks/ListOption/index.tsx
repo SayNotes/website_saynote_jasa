@@ -120,7 +120,7 @@ const ListOption: React.FC = () => {
   return (
     <div className="w-full h-full flex flex-col gap-3">
       {/* Kartu 1: Daftar Pilihan Game */}
-      <div className="bg-[#111114]/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-2.5 flex-none">
+      <div className="bg-[#0f1418]/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-3 flex-none">
         <div className="flex items-center justify-between px-0.5">
           <span className="inline-flex items-center gap-1.5 text-sm font-poppins-semi text-zinc-100 tracking-tight">
             <Gamepad2 className="w-4 h-4 text-zinc-400" />
@@ -131,7 +131,7 @@ const ListOption: React.FC = () => {
             onClick={() => dispatch(setSelectedGame("Semua"))}
             className={`px-2.5 py-0.5 rounded-md text-xs transition-colors ${
               isAllActive
-                ? "bg-zinc-100 text-zinc-950 font-poppins-semi"
+                ? "border ui-chip-active"
                 : "bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 font-poppins-medium"
             }`}
           >
@@ -139,107 +139,57 @@ const ListOption: React.FC = () => {
           </button>
         </div>
 
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 font-poppins-regular">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 font-poppins-regular">
           {games
             .filter((g) => (gameAvailability[g.name] || "active") !== "hidden")
             .map((game) => {
               const mode = gameAvailability[game.name] || "active";
               const isUnavailable = mode === "unavailable";
-              const isActive =
-                !isUnavailable && (isAllActive || selected === game.name);
-              const isSelectedUnavailable =
-                isUnavailable && selected === game.name;
+              const isActive = !isUnavailable && selected === game.name;
               return (
                 <li key={game.name} className="w-full">
                   <button
                     type="button"
+                    disabled={isUnavailable}
+                    aria-pressed={isActive}
                     onClick={() =>
-                      dispatch(
-                        setSelectedGame(
-                          selected === game.name ? "Semua" : game.name
-                        )
-                      )
+                      dispatch(setSelectedGame(isActive ? "Semua" : game.name))
                     }
-                    className={`relative overflow-hidden w-full px-2.5 py-2 rounded-lg border flex items-center gap-2.5 transition-all duration-200 text-left ${
+                    className={`relative overflow-hidden w-full px-3 py-2.5 rounded-lg border flex items-center gap-3 transition-colors duration-200 text-left ${
                       isUnavailable
-                        ? isSelectedUnavailable
-                          ? "bg-zinc-900/90 border-zinc-600 text-zinc-400"
-                          : "bg-zinc-950/70 border-zinc-800/70 text-zinc-500 hover:border-zinc-700"
+                        ? "bg-transparent border-zinc-800/50 opacity-55 cursor-not-allowed"
                         : isActive
                         ? game.activeClass
-                        : "bg-zinc-950/80 border-zinc-800/80 text-zinc-400 hover:bg-zinc-900/60 hover:border-zinc-700 hover:text-zinc-200"
+                        : "bg-zinc-950/50 border-zinc-800/60 hover:bg-zinc-900/60 hover:border-zinc-700"
                     }`}
                   >
                     {isActive && (
                       <>
-                        <span
-                          aria-hidden="true"
-                          className="block absolute inset-0 pointer-events-none"
-                          style={{ background: game.baseGradient }}
-                        />
-                        <span
-                          aria-hidden="true"
-                          className="block absolute inset-0 pointer-events-none"
-                          style={{ background: game.glowGradient }}
-                        />
+                        <span aria-hidden="true" className="block absolute inset-0 pointer-events-none opacity-70" style={{ background: game.baseGradient }} />
+                        <span aria-hidden="true" className="block absolute inset-0 pointer-events-none opacity-40" style={{ background: game.glowGradient }} />
                       </>
                     )}
-
                     <AppImage
                       src={game.icon}
                       alt={game.name}
-                      width={34}
-                      height={34}
-                      sizes="34px"
-                      className={`relative z-10 h-[34px] w-[34px] rounded-md object-cover flex-shrink-0 border ${
-                        isUnavailable
-                          ? "border-zinc-800 grayscale opacity-50"
-                          : isActive
-                          ? "border-white/40 shadow-sm"
-                          : "border-zinc-800 opacity-75"
+                      width={36}
+                      height={36}
+                      sizes="36px"
+                      className={`relative z-10 h-9 w-9 rounded-md object-cover flex-shrink-0 ${
+                        isUnavailable ? "grayscale" : isActive ? "ring-1 ring-white/30" : ""
                       }`}
                     />
                     <div className="relative z-10 min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <h3
-                          className={`text-[13px] font-poppins-semi truncate leading-snug ${
-                            isUnavailable
-                              ? "text-zinc-400"
-                              : isActive
-                              ? "text-white"
-                              : "text-zinc-300"
-                          }`}
-                        >
-                          {game.name}
-                        </h3>
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded border font-poppins-medium flex-shrink-0 ${
-                            isUnavailable
-                              ? "bg-zinc-900 text-zinc-500 border-zinc-800"
-                              : isActive
-                              ? "bg-black/55 backdrop-blur-sm text-white border-white/25"
-                              : "bg-zinc-900/80 text-zinc-400 border-zinc-800"
-                          }`}
-                        >
-                          {isUnavailable ? "Tutup" : game.tag}
-                        </span>
-                      </div>
-                      <p
-                        className={`text-[11px] truncate leading-snug mt-0.5 ${
-                          isUnavailable
-                            ? "text-zinc-500"
-                            : isActive
-                            ? "text-zinc-100/90 font-poppins-medium"
-                            : "text-zinc-500"
-                        }`}
-                      >
-                        {isUnavailable
-                          ? "Layanan sedang tutup"
-                          : isActive
-                          ? "Aktif"
-                          : game.subtitle}
+                      <h3 className={`text-[13px] font-poppins-semi truncate leading-tight ${isUnavailable ? "text-zinc-400" : isActive ? "text-white" : "text-zinc-200"}`}>
+                        {game.name}
+                      </h3>
+                      <p className={`text-[11px] truncate leading-tight mt-1 ${isActive ? "text-white/75" : "text-zinc-500"}`}>
+                        {isUnavailable ? "Sedang tutup" : game.tag}
                       </p>
                     </div>
+                    {isActive && (
+                      <span className="relative z-10 h-1.5 w-1.5 rounded-full bg-white flex-shrink-0" aria-hidden="true" />
+                    )}
                   </button>
                 </li>
               );
@@ -248,8 +198,8 @@ const ListOption: React.FC = () => {
       </div>
 
       {/* Kartu 2: Live Pembelian + Footer Testimoni Facebook */}
-      <div className="w-full flex-1 min-h-[188px] lg:min-h-0 bg-[#111114]/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-2 overflow-hidden">
-        <div className="flex items-center justify-between flex-none px-0.5 pb-2 border-b border-zinc-800/80">
+      <div className="w-full flex-1 min-h-[188px] lg:min-h-0 bg-[#0f1418]/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-2 overflow-hidden">
+        <div className="flex items-center justify-between flex-none px-0.5">
           <span className="inline-flex items-center gap-2 text-xs font-poppins-semi text-zinc-100 tracking-tight">
             <span className="relative flex h-2 w-2 flex-shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -315,7 +265,7 @@ const ListOption: React.FC = () => {
                           <span className="text-xs font-poppins-semi text-zinc-100 truncate leading-snug">
                             {live.customer}
                           </span>
-                          <span className="text-[10px] text-zinc-500 flex-shrink-0 tabular-nums">
+                          <span className="text-[10px] text-zinc-400 flex-shrink-0 tabular-nums">
                             {shortTime}
                           </span>
                         </div>
@@ -329,7 +279,7 @@ const ListOption: React.FC = () => {
               </div>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#111114] via-[#111114]/75 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#0f1418] via-[#0f1418]/75 to-transparent"
               />
             </>
           )}

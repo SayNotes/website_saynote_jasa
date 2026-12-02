@@ -8,6 +8,7 @@ import ListOption from "@/components/Blocks/ListOption";
 import Footer from "@/components/Blocks/Footer";
 import GameBitmapBackground from "@/components/Elements/GameBitmapBackground";
 import AnnouncementBar from "@/components/Elements/AnnouncementBar";
+import TrustStrip from "@/components/Elements/TrustStrip";
 
 // Below-the-fold FAQ di-lazy-load agar hydration hero & katalog lebih cepat
 const FaqSection = dynamic(() => import("@/components/Blocks/FaqSection"), {
@@ -31,6 +32,7 @@ const HomeLayout: React.FC = () => {
               <ListBanner />
             </div>
           </div>
+          <TrustStrip />
         </section>
       </div>
 

@@ -162,7 +162,7 @@ const ListBanner: React.FC = () => {
 
   return (
     <div className="w-full h-full flex flex-col">
-      <div className="relative w-full flex-1 min-h-[268px] aspect-[16/10] sm:aspect-video lg:aspect-auto overflow-hidden rounded-xl border border-zinc-800/90 bg-[#0b0c10] group">
+      <div className="relative w-full flex-1 min-h-[268px] aspect-[16/10] sm:aspect-video lg:aspect-auto overflow-hidden rounded-xl border border-zinc-800/90 bg-[#0a0e12] group">
         <div
           className="flex h-full will-change-transform"
           style={{
@@ -220,7 +220,7 @@ const ListBanner: React.FC = () => {
                 />
 
                 {/* Konten Kiri Bawah dengan Ruang Aman dari Kontrol Kanan Bawah */}
-                <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-7 lg:p-9 pb-14 sm:pb-8 max-w-full sm:max-w-[64%]">
+                <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-7 lg:p-9 sm:pb-8 max-w-full sm:max-w-[64%]">
                   <div>
                     <span className="inline-flex items-center px-3 py-1 rounded-lg bg-zinc-950/80 backdrop-blur-md border border-white/15 text-xs font-poppins-medium text-white tracking-wide shadow-sm">
                       {slide.tag}
@@ -266,8 +266,8 @@ const ListBanner: React.FC = () => {
                           isSlideUnavailable
                             ? "bg-zinc-900/90 border border-zinc-700 text-zinc-400 cursor-not-allowed"
                             : isAdded
-                            ? "bg-emerald-500 text-zinc-950"
-                            : "bg-zinc-100 hover:bg-white text-zinc-950"
+                            ? "bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 backdrop-blur-sm"
+                            : "ui-btn-primary !h-9 sm:!h-10"
                         }`}
                       >
                         {isSlideUnavailable ? (
@@ -293,8 +293,8 @@ const ListBanner: React.FC = () => {
         </div>
 
         {/* Kapsul Kontrol Terpadu di Pojok Kanan Bawah */}
-        <div className="absolute bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-20 flex items-center gap-2 rounded-lg bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1.5">
-          <div className="flex items-center gap-1.5 pr-1">
+        <div className="absolute top-[30px] right-5 sm:top-auto sm:bottom-5 z-20 flex items-center gap-2 sm:rounded-lg sm:bg-black/55 sm:backdrop-blur-md sm:border sm:border-white/15 sm:px-2.5 sm:py-1.5">
+          <div className="flex items-center gap-1.5 sm:pr-1">
             {slides.map((_, index) => (
               <button
                 type="button"
@@ -302,7 +302,7 @@ const ListBanner: React.FC = () => {
                 onClick={() => goToSlide(index)}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   activeDotIndex === index
-                    ? "bg-white w-5"
+                    ? "bg-brand w-5"
                     : "bg-white/35 hover:bg-white/70 w-1.5"
                 }`}
                 aria-label={`Go to slide ${index + 1}`}
@@ -310,13 +310,13 @@ const ListBanner: React.FC = () => {
             ))}
           </div>
 
-          <span aria-hidden="true" className="h-3.5 w-px bg-white/15" />
+          <span aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-white/15" />
 
-          <div className="flex items-center gap-1">
+          <div className="hidden sm:flex items-center gap-1">
             <button
               type="button"
               onClick={prevSlide}
-              className="w-6 h-6 rounded-md hover:bg-white text-zinc-200 hover:text-zinc-950 transition-colors flex items-center justify-center"
+              className="w-6 h-6 rounded-md hover:bg-brand/20 text-zinc-200 hover:text-brand-light transition-colors flex items-center justify-center"
               aria-label="Previous slide"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -324,7 +324,7 @@ const ListBanner: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-              className="w-6 h-6 rounded-md hover:bg-white text-zinc-200 hover:text-zinc-950 transition-colors flex items-center justify-center"
+              className="w-6 h-6 rounded-md hover:bg-brand/20 text-zinc-200 hover:text-brand-light transition-colors flex items-center justify-center"
               aria-label="Toggle autoplay"
             >
               {isAutoPlaying ? (
@@ -336,7 +336,7 @@ const ListBanner: React.FC = () => {
             <button
               type="button"
               onClick={nextSlide}
-              className="w-6 h-6 rounded-md hover:bg-white text-zinc-200 hover:text-zinc-950 transition-colors flex items-center justify-center"
+              className="w-6 h-6 rounded-md hover:bg-brand/20 text-zinc-200 hover:text-brand-light transition-colors flex items-center justify-center"
               aria-label="Next slide"
             >
               <ChevronRight className="h-3.5 w-3.5" />
@@ -359,7 +359,7 @@ const ListBanner: React.FC = () => {
           return (
             <span
               key={`${activeDotIndex}-${idx}`}
-              className={`h-[3.5px] rounded-[1px] bg-zinc-100 ${
+              className={`h-[3.5px] rounded-[1px] bg-brand ${
                 isTabVisible ? "banner-pixel-segment" : "opacity-15"
               }`}
               style={
