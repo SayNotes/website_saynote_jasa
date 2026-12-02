@@ -40,6 +40,13 @@ interface ProductProps {
   fullWidth?: boolean;
 }
 
+const GAME_SHORT: Record<string, string> = {
+  "Wuthering Waves": "WuWa",
+  "Genshin Impact": "Genshin",
+  "Honkai Star Rail": "HSR",
+  "Arknights: Endfield": "Endfield",
+};
+
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
 
@@ -313,12 +320,12 @@ const Product: React.FC<ProductProps> = ({
   return (
     <>
       <div
-        className={`flex flex-col bg-[#111114] border p-3.5 rounded-xl transition-colors duration-150 justify-between gap-3.5 ${
+        className={`flex flex-col bg-[#0f1418] border p-2.5 sm:p-3.5 rounded-xl transition-colors duration-150 justify-between gap-3.5 ${
           isUnavailable
             ? "border-zinc-800/60 opacity-65"
-            : "border-zinc-800/80 hover:border-zinc-700"
+            : "border-zinc-800/80 hover:border-brand/40"
         } ${
-          fullWidth ? "w-full" : "flex-shrink-0 w-48 sm:w-52 md:w-[224px]"
+          fullWidth ? "w-full" : "flex-shrink-0 w-[46vw] max-w-[200px] sm:w-52 sm:max-w-none md:w-[224px]"
         }`}
       >
         <div
@@ -332,46 +339,23 @@ const Product: React.FC<ProductProps> = ({
           <div className={`relative ${isUnavailable ? "grayscale" : ""}`}>
             <ImageCart images={image} />
             {(isUnavailable || isOutOfStock) && (
-              <div className="absolute inset-0 bg-black/65 backdrop-blur-[1px] rounded-md flex items-center justify-center">
-                <span className="px-2.5 py-1 rounded bg-zinc-950/90 border border-zinc-700 text-xs font-poppins-semi text-zinc-200 uppercase tracking-wider">
-                  {isUnavailable ? "Sedang Tutup" : "Slot Penuh"}
-                </span>
-              </div>
-            )}
-            {hasVariants && !isDisabledForOrder && (
-              <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-zinc-950/90 border border-zinc-700/80 text-[10px] font-poppins-medium text-zinc-200 inline-flex items-center gap-1 backdrop-blur-sm">
-                {isPerUnit ? (
-                  <>
-                    <Calculator className="w-3 h-3 text-emerald-400" />
-                    <span>Per {unitLabel}</span>
-                  </>
-                ) : (
-                  <>
-                    <ListChecks className="w-3 h-3 text-zinc-300" />
-                    <span>{variants.length} Opsi</span>
-                  </>
-                )}
-              </span>
+              <div className="absolute inset-0 bg-black/55 rounded-md" />
             )}
           </div>
           <div className="space-y-1 text-left">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-zinc-400 font-poppins-regular truncate">
-                {game}
-              </p>
+            <p className="text-[11px] sm:text-xs text-zinc-400 font-poppins-regular truncate" title={game}>
+              {GAME_SHORT[game] || game}
               {hasEstimatedTime && estimatedTime && estimatedTime.trim() && (
-                <span className="text-[11px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 rounded flex-shrink-0">
-                  {estimatedTime}
-                </span>
+                <span className="text-zinc-500"> · {estimatedTime}</span>
               )}
-            </div>
-            <h3 className="text-sm font-poppins-medium text-zinc-100 truncate leading-snug">
+            </p>
+            <h3 className="text-[13px] sm:text-sm font-poppins-medium text-zinc-100 leading-snug line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem]" title={children}>
               {children}
             </h3>
             <div className="pt-0.5 flex items-center justify-between gap-2">
               <div className="flex items-baseline gap-1 min-w-0">
                 {hasVariants && (
-                  <span className="text-[10px] text-zinc-500 font-poppins-regular flex-shrink-0">
+                  <span className="text-[10px] text-zinc-400 font-poppins-regular flex-shrink-0">
                     Mulai
                   </span>
                 )}
@@ -394,16 +378,16 @@ const Product: React.FC<ProductProps> = ({
         <div className="flex items-center gap-2">
           <ButtonFit
             onClick={handleDirectAdd}
-            classname={`flex-1 h-10 text-xs sm:text-sm font-poppins-medium rounded-md border transition-colors flex items-center justify-center gap-1.5 ${
+            classname={`flex-1 h-9 sm:h-10 text-xs sm:text-sm font-poppins-medium rounded-md border transition-colors flex items-center justify-center gap-1.5 ${
               isDisabledForOrder
-                ? "bg-zinc-900 border-zinc-800 text-zinc-500 cursor-not-allowed opacity-75"
+                ? "bg-transparent border-zinc-800/80 text-zinc-500 cursor-not-allowed"
                 : added
-                ? "bg-emerald-500 border-emerald-400 text-zinc-950 font-poppins-semi"
-                : "bg-zinc-800/90 hover:bg-zinc-100 border-zinc-700 hover:border-zinc-100 text-zinc-100 hover:text-zinc-950"
+                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 font-poppins-semi"
+                : "ui-btn-tonal"
             }`}
           >
             {isUnavailable ? (
-              <span>Tidak Tersedia</span>
+              <span>Sedang Tutup</span>
             ) : isOutOfStock ? (
               <span>Slot Penuh</span>
             ) : added ? (
@@ -428,11 +412,11 @@ const Product: React.FC<ProductProps> = ({
             )}
           </ButtonFit>
 
-          {!hasVariants && canOpenModal && (
+          {!hasVariants && canOpenModal && !isUnavailable && (
             <button
               type="button"
               onClick={openModal}
-              className="h-10 w-10 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 transition-colors flex items-center justify-center flex-shrink-0"
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 transition-colors flex items-center justify-center flex-shrink-0"
               title="Informasi tambahan produk"
               aria-label={`Detail ${children}`}
             >
@@ -448,15 +432,21 @@ const Product: React.FC<ProductProps> = ({
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
             onClick={() => setShowModal(false)}
           >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#121215] border border-zinc-800 rounded-xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl text-left overflow-hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label={children}
+            className="bg-[#10151a] border border-zinc-800 rounded-t-2xl sm:rounded-xl max-w-lg w-full max-h-[90dvh] sm:max-h-[88vh] flex flex-col shadow-2xl text-left overflow-hidden animate-sheet-up sm:animate-none"
           >
+            <div className="sm:hidden flex justify-center pt-2.5 flex-none" aria-hidden="true">
+              <span className="w-10 h-1 rounded-full bg-zinc-700" />
+            </div>
             {/* Header Modal */}
-            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 p-5 flex-none">
+            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 px-4 pb-4 pt-3 sm:p-5 flex-none">
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="w-14 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 flex items-center justify-center relative">
                   <AppImage
@@ -522,7 +512,7 @@ const Product: React.FC<ProductProps> = ({
             </div>
 
             {/* Isi Scrollable */}
-            <div className="p-5 overflow-y-auto space-y-4 flex-1">
+            <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4 flex-1">
               {hasVariants && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
@@ -617,7 +607,7 @@ const Product: React.FC<ProductProps> = ({
                             isPerUnit ? "p-2.5" : "p-3"
                           } ${
                             isSelected
-                              ? "bg-zinc-900 border-zinc-200 text-white"
+                              ? "bg-brand/[0.07] border-brand/55 text-white"
                               : "bg-zinc-950 border-zinc-800/90 text-zinc-300 hover:border-zinc-700"
                           }`}
                         >
@@ -629,9 +619,9 @@ const Product: React.FC<ProductProps> = ({
                             >
                               {!isPerUnit && (
                                 <span
-                                  className={`w-4 h-4 rounded flex items-center justify-center flex-shrink-0 border transition-colors ${
+                                  className={`w-4 h-4 ${allowMultiSelect ? "rounded" : "rounded-full"} flex items-center justify-center flex-shrink-0 border transition-colors ${
                                     isSelected
-                                      ? "bg-zinc-100 border-zinc-100 text-zinc-950"
+                                      ? "bg-brand border-brand text-ink"
                                       : "border-zinc-600 bg-transparent"
                                   }`}
                                 >
@@ -665,7 +655,7 @@ const Product: React.FC<ProductProps> = ({
                                     {v.label}
                                   </span>
                                   {v.badge && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-poppins-medium">
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-spark/10 border border-spark/35 text-spark-soft font-poppins-medium">
                                       {v.badge}
                                     </span>
                                   )}
@@ -722,7 +712,7 @@ const Product: React.FC<ProductProps> = ({
                       onClick={() =>
                         setUnitQty((q) => Math.max(minQty, (q || minQty) - 10))
                       }
-                      className="h-10 w-10 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200 font-poppins-semi"
+                      className="h-9 w-9 sm:h-10 sm:w-10 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200 font-poppins-semi"
                     >
                       -10
                     </button>
@@ -741,12 +731,12 @@ const Product: React.FC<ProductProps> = ({
                       onBlur={() => {
                         if (!unitQty || unitQty < minQty) setUnitQty(minQty);
                       }}
-                      className="flex-1 h-10 px-3 rounded-md bg-[#121215] border border-zinc-800 text-center text-sm font-poppins-semi text-white tabular-nums focus:outline-none focus:border-zinc-500"
+                      className="flex-1 h-10 px-3 rounded-md bg-[#10151a] border border-zinc-800 text-center text-sm font-poppins-semi text-white tabular-nums focus:outline-none focus:border-zinc-500"
                     />
                     <button
                       type="button"
                       onClick={() => setUnitQty((q) => (q || 0) + 10)}
-                      className="h-10 w-10 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200 font-poppins-semi"
+                      className="h-9 w-9 sm:h-10 sm:w-10 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200 font-poppins-semi"
                     >
                       +10
                     </button>
@@ -760,7 +750,7 @@ const Product: React.FC<ProductProps> = ({
                         onClick={() => setUnitQty(preset)}
                         className={`px-2.5 py-1 rounded text-xs border tabular-nums transition-colors ${
                           unitQty === preset
-                            ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
+                            ? "ui-chip-active"
                             : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-600"
                         }`}
                       >
@@ -785,8 +775,8 @@ const Product: React.FC<ProductProps> = ({
             </div>
 
             {/* Footer Modal: Total Harga + Tombol Order */}
-            <div className="p-4 sm:p-5 border-t border-zinc-800 bg-zinc-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-none">
-              <div>
+            <div className="px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5 border-t border-zinc-800 bg-zinc-950/60 flex items-center justify-between gap-3 flex-none">
+              <div className="min-w-0">
                 <p className="text-[11px] text-zinc-400">
                   {isPerUnit && activeSingleVariant
                     ? `${Math.max(minQty, unitQty || minQty)} ${activeSingleVariant.unitLabel || unitLabel} × ${formatIDR(activeSingleVariant.price)}`
@@ -799,30 +789,21 @@ const Product: React.FC<ProductProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={isDisabledForOrder || (hasVariants && selectedVariants.length === 0)}
-                  onClick={handleConfirmModalAdd}
-                  className="flex-1 sm:flex-none h-10 px-5 rounded-md bg-zinc-100 hover:bg-white disabled:bg-zinc-800 disabled:text-zinc-500 text-zinc-950 text-sm font-poppins-semi inline-flex items-center justify-center gap-2 transition-colors"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>
-                    {isUnavailable
-                      ? "Layanan Sedang Tutup"
-                      : isOutOfStock
-                      ? "Slot Penuh"
-                      : "Tambah ke Keranjang"}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="h-10 px-3.5 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white text-sm font-poppins-medium transition-colors"
-                >
-                  Tutup
-                </button>
-              </div>
+              <button
+                type="button"
+                disabled={isDisabledForOrder || (hasVariants && selectedVariants.length === 0)}
+                onClick={handleConfirmModalAdd}
+                className="ui-btn-primary h-11 sm:h-10 px-5 gap-2 flex-shrink-0"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>
+                  {isUnavailable
+                    ? "Layanan Sedang Tutup"
+                    : isOutOfStock
+                    ? "Slot Penuh"
+                    : "Tambah ke Keranjang"}
+                </span>
+              </button>
             </div>
           </div>
         </div>,

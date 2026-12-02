@@ -109,34 +109,24 @@ const CategoryPage: React.FC = () => {
     });
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between">
+    <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex flex-col justify-between">
       <Header linked="/cart" iconName="cart" />
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6">
         {/* Header Khusus Kategori */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121215] border border-zinc-800/90 rounded-xl p-5">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <span className="w-1 h-9 bg-zinc-200 rounded-sm flex-shrink-0" />
+        <div>
+          <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Beranda</span></Link>
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider text-zinc-400 font-poppins-medium">
-                Kategori Produk
-              </p>
               <h1 className="text-xl sm:text-2xl font-poppins-semi text-white truncate tracking-tight">
                 {categoryName}
               </h1>
             </div>
-            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 font-poppins-medium tabular-nums">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 font-poppins-medium tabular-nums">
               {categoryProducts.length} produk
             </span>
           </div>
 
-          <Link
-            href="/home"
-            className="ui-btn-secondary h-10 px-4 text-sm gap-1.5"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Beranda</span>
-          </Link>
         </div>
 
         {/* Strip Kategori Horizontal Scrollable */}
@@ -154,8 +144,8 @@ const CategoryPage: React.FC = () => {
                     href={`/kategori?c=${encodeURIComponent(cat)}`}
                     className={`flex-shrink-0 select-none h-9 px-3.5 rounded-lg text-xs sm:text-sm border font-poppins-medium inline-flex items-center whitespace-nowrap transition-colors ${
                       isActive
-                        ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
-                        : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                        ? "ui-chip-active"
+                        : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
                     }`}
                   >
                     {cat}
@@ -176,7 +166,7 @@ const CategoryPage: React.FC = () => {
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
                 placeholder={`Cari di kategori ${categoryName}...`}
-                className="w-full h-10 pl-10 pr-8 text-sm rounded-md bg-[#121215] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+                className="w-full h-10 pl-10 pr-8 text-sm rounded-md bg-[#10151a] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
               />
               {localSearch && (
                 <button
@@ -196,7 +186,7 @@ const CategoryPage: React.FC = () => {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortMode)}
                 aria-label="Urutkan produk"
-                className="h-10 pl-9 pr-3.5 rounded-md bg-[#121215] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
+                className="h-10 pl-9 pr-3.5 rounded-md bg-[#10151a] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
               >
                 <option value="default">Urutkan: Default</option>
                 <option value="price_asc">Harga Termurah</option>
@@ -219,8 +209,8 @@ const CategoryPage: React.FC = () => {
                     onClick={() => setGameFilter(g)}
                     className={`flex-shrink-0 select-none whitespace-nowrap px-3.5 h-10 rounded-md text-sm border font-poppins-medium transition-colors ${
                       gameFilter === g
-                        ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
-                        : "bg-[#121215] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                        ? "ui-chip-active"
+                        : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
                     }`}
                   >
                     {g}
@@ -233,7 +223,7 @@ const CategoryPage: React.FC = () => {
 
         {/* Grid Penuh Produk Khusus Kategori Ini */}
         {filtered.length === 0 ? (
-          <div className="bg-[#121215] border border-zinc-800 rounded-md p-10 text-center space-y-3">
+          <div className="bg-[#10151a] border border-zinc-800 rounded-md p-10 text-center space-y-3">
             <p className="text-xs sm:text-sm text-zinc-400">
               Belum ada produk yang cocok di kategori{" "}
               <span className="text-white font-poppins-medium">

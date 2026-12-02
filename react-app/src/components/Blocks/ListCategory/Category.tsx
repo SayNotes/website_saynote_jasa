@@ -50,8 +50,8 @@ const Category: React.FC = () => {
             onClick={() => dispatch(setSelectedCategory(cat))}
             classname={`flex-shrink-0 select-none px-4 h-10 text-sm whitespace-nowrap rounded-lg border font-poppins-medium transition-colors duration-150 flex items-center justify-center ${
               isActive
-                ? "bg-zinc-100 text-zinc-950 border-zinc-100 font-poppins-semi"
-                : "bg-[#121215] border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white"
+                ? "ui-chip-active"
+                : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white"
             }`}
           >
             {cat}
