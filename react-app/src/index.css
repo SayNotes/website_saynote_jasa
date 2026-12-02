@@ -4,7 +4,7 @@
 
 @layer base {
     body {
-        @apply bg-[#09090b] text-zinc-100 font-sans text-sm leading-relaxed antialiased selection:bg-orange-500/30 selection:text-white;
+        @apply bg-[#080b0e] text-zinc-100 font-sans text-sm leading-relaxed antialiased selection:bg-brand/25 selection:text-white;
     }
 }
 
@@ -28,13 +28,19 @@
         @apply text-lg sm:text-xl text-zinc-100 font-semibold tracking-tight;
     }
     .ui-card {
-        @apply bg-[#121215] border border-zinc-800/90 rounded-lg;
+        @apply bg-[#10151a] border border-zinc-800/90 rounded-lg;
     }
     .ui-btn-primary {
-        @apply px-4 h-10 text-sm whitespace-nowrap bg-zinc-100 text-zinc-950 border border-zinc-100 font-semibold rounded-md hover:bg-white active:scale-[0.99] transition-colors duration-150 flex items-center justify-center;
+        @apply px-4 h-10 text-sm whitespace-nowrap text-ink border border-brand-deep/60 font-semibold rounded-md bg-gradient-to-b from-brand-light to-brand shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_1px_0_rgba(0,0,0,0.4)] hover:from-white hover:to-brand-hover active:translate-y-px transition-[background-color,box-shadow,transform] duration-150 flex items-center justify-center disabled:from-zinc-800 disabled:to-zinc-800 disabled:border-zinc-800 disabled:text-zinc-500 disabled:shadow-none;
+    }
+    .ui-chip-active {
+        @apply bg-brand/[0.12] border-brand/50 text-brand-light font-poppins-semi;
     }
     .ui-btn-secondary {
-        @apply px-4 h-10 text-sm whitespace-nowrap bg-zinc-900 text-zinc-200 border border-zinc-800 font-medium rounded-md hover:bg-zinc-800 hover:border-zinc-700 hover:text-white transition-colors duration-150 flex items-center justify-center;
+        @apply px-4 h-10 text-sm whitespace-nowrap bg-zinc-900 text-zinc-200 border border-zinc-800 font-medium rounded-md hover:border-brand/40 hover:text-brand-light transition-colors duration-150 flex items-center justify-center;
+    }
+    .ui-btn-tonal {
+        @apply bg-brand/10 text-brand-light border border-brand/25 font-medium rounded-md hover:bg-brand/[0.18] hover:border-brand/45 hover:text-white transition-colors duration-150;
     }
     .btn-primary {
         @apply ui-btn-primary;
