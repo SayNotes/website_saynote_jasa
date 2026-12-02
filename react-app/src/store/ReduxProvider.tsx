@@ -183,12 +183,14 @@ export const defaultManagedProducts: ManagedProduct[] = storeProducts.map(
       p.hasSlot ??
       (p.category === "Rawat Akun" ||
         p.estimatedTime.toLowerCase().includes("30 hari"));
+    const availMode = p.availabilityMode ?? "active";
     return {
       ...p,
       hasEstimatedTime: p.hasEstimatedTime ?? true,
       hasSlot: isMonthlySlot,
       stock: isMonthlySlot ? (p.defaultStock ?? 5) : 0,
-      active: true,
+      availabilityMode: availMode,
+      active: availMode !== "hidden",
     };
   }
 );
