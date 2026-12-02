@@ -292,7 +292,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#111114] border border-zinc-800/90 p-5 sm:p-6 flex flex-col gap-4 rounded-xl text-left">
+    <div className="w-full bg-[#0f1418] border border-zinc-800/90 p-5 sm:p-6 flex flex-col gap-4 rounded-xl text-left">
       {/* Header & Alur Singkat 1 Baris */}
       <div className="space-y-3 pb-3.5 border-b border-zinc-800/80">
         <div className="flex items-center justify-between gap-2">
@@ -329,7 +329,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             <label className="text-xs text-zinc-200 font-poppins-medium">
               Nomor WhatsApp
             </label>
-            <span className="text-[11px] text-zinc-500">Opsional</span>
+            <span className="text-[11px] text-zinc-400">Opsional</span>
           </div>
           <input
             type="tel"
@@ -362,7 +362,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowNoteInput(false)}
-                  className="text-[11px] text-zinc-500 hover:text-zinc-300"
+                  className="text-[11px] text-zinc-400 hover:text-zinc-300"
                 >
                   Tutup
                 </button>
@@ -468,7 +468,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       <button
         type="button"
         onClick={handleOpenCheckout}
-        className="w-full h-11 px-4 rounded-lg bg-white hover:bg-zinc-100 active:scale-[0.99] text-zinc-950 font-poppins-semi text-sm transition-all flex items-center justify-center gap-2 shadow-sm"
+        className="ui-btn-primary w-full h-11 rounded-lg gap-2 shadow-sm"
       >
         <MessageCircle className="w-4 h-4" weight="fill" />
         <span>Pesan &amp; Lanjut ke WhatsApp</span>
@@ -485,7 +485,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             }}
           >
             <div
-              className="bg-[#121215] border border-zinc-800 text-zinc-100 p-5 sm:p-6 rounded-xl shadow-2xl max-w-md w-full text-left space-y-4 my-auto"
+              className="bg-[#10151a] border border-zinc-800 text-zinc-100 p-5 sm:p-6 rounded-xl shadow-2xl max-w-md w-full text-left space-y-4 my-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <h4 className="text-base sm:text-lg font-poppins-semi text-white">

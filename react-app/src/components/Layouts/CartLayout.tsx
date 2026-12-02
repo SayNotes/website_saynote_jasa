@@ -6,7 +6,7 @@ import Footer from "@/components/Blocks/Footer";
 const CartLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col justify-between">
-      <Header linked="/home" iconName="home" />
+      <Header linked="/cart" iconName="cart" />
       <div className="flex-1">
         <ListItem />
       </div>

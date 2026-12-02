@@ -35,7 +35,7 @@ const Item: React.FC<ItemProps> = ({
 
   return (
     <div
-      className="bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 transition-colors duration-150"
+      className="bg-[#0f1418] border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 transition-colors duration-150"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">

@@ -211,7 +211,7 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
             Terpasang
           </span>
         ) : !authUser ? (
-          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
             <LockSimple className="w-3 h-3" />
             Member
           </span>
@@ -425,7 +425,7 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
                     type="button"
                     disabled={connectingGoogle}
                     onClick={handleConnectGoogle}
-                    className="mt-2 h-7 sm:h-8 px-3 rounded-sm bg-white hover:bg-zinc-100 disabled:opacity-70 text-zinc-950 transition-colors text-[10px] sm:text-[11px] font-poppins-semi tracking-wide flex items-center justify-center gap-1.5 shadow-sm"
+                    className="mt-2 h-7 sm:h-8 px-3 rounded-sm bg-gradient-to-b from-brand-light to-brand hover:to-brand-hover border border-brand-deep/60 disabled:opacity-70 text-ink transition-colors text-[10px] sm:text-[11px] font-poppins-semi tracking-wide flex items-center justify-center gap-1.5 shadow-sm"
                   >
                     <svg
                       className="w-3.5 h-3.5 flex-shrink-0"
@@ -482,7 +482,7 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
                     <button
                       type="submit"
                       disabled={validatingCode}
-                      className="h-7 sm:h-8 px-2.5 rounded-sm bg-white text-zinc-950 hover:bg-zinc-200 disabled:opacity-65 transition-colors text-[10px] font-poppins-semi tracking-wider uppercase flex-none shadow-sm"
+                      className="h-7 sm:h-8 px-2.5 rounded-sm bg-gradient-to-b from-brand-light to-brand text-ink hover:to-brand-hover border border-brand-deep/60 disabled:opacity-65 transition-colors text-[10px] font-poppins-semi tracking-wider uppercase flex-none shadow-sm"
                     >
                       {validatingCode ? "..." : "Pakai"}
                     </button>

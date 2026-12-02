@@ -198,26 +198,23 @@ const CekOrderPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between">
+    <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex flex-col justify-between">
       <Header linked="/cart" iconName="cart" />
 
       <main className="max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-14 space-y-6">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-zinc-800/80">
+        <div>
           <div>
+            <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Katalog</span></Link>
             <Title>Cek Status Pesanan Joki</Title>
             <p className="text-sm text-zinc-400 mt-1">
               Lacak tahap pengerjaan, catatan harian penjoki, dan bukti screenshot tanpa perlu login.
             </p>
           </div>
-          <Link href="/home" className="ui-btn-secondary h-10 px-4 text-sm gap-1.5">
-            <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Katalog</span>
-          </Link>
         </div>
 
         {/* Form Pencarian Invoice / UID */}
-        <section className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-4">
+        <section className="bg-[#10151a] border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-4">
           <form
             onSubmit={handleSearch}
             className="flex flex-col sm:flex-row gap-2.5"
@@ -228,7 +225,7 @@ const CekOrderPage: React.FC = () => {
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder="Masukkan Kode Invoice Anda (mis. JOK-1092)..."
+                placeholder="Contoh: JOK-A1B2C3"
                 className="w-full h-11 pl-10 pr-9 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500 transition-colors"
               />
               {keyword && (
@@ -299,7 +296,7 @@ const CekOrderPage: React.FC = () => {
 
         {/* Hasil Pelacakan */}
         {!submittedKeyword ? (
-          <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
+          <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
             <div className="w-12 h-12 mx-auto rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center">
               <Receipt className="w-6 h-6" />
             </div>
@@ -311,11 +308,11 @@ const CekOrderPage: React.FC = () => {
             </p>
           </div>
         ) : searching ? (
-          <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-10 text-center text-sm text-zinc-400">
+          <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-10 text-center text-sm text-zinc-400">
             Memeriksa status pesanan di database...
           </div>
         ) : matchedOrders.length === 0 ? (
-          <div className="bg-[#111114] border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
+          <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
             <p className="text-base font-poppins-semi text-zinc-100">
               Pesanan tidak ditemukan
             </p>
@@ -344,7 +341,7 @@ const CekOrderPage: React.FC = () => {
               return (
                 <div
                   key={o.id}
-                  className="bg-[#121215] border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-5"
+                  className="bg-[#10151a] border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-5"
                 >
                   {/* Atas: Identitas Order & Status */}
                   <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-zinc-800/80">
@@ -410,7 +407,7 @@ const CekOrderPage: React.FC = () => {
                               key={st.key}
                               className={`px-3 py-2.5 rounded-lg border text-center text-xs font-poppins-medium transition-colors ${
                                 isCurrent
-                                  ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
+                                  ? "ui-chip-active"
                                   : isDone
                                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
                                   : "bg-zinc-950 border-zinc-800/80 text-zinc-500"
@@ -504,7 +501,7 @@ const CekOrderPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setProofModalOrder(o)}
-                          className="h-9 px-3.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-poppins-semi inline-flex items-center gap-1.5 transition-colors"
+                          className="ui-btn-primary h-9 px-3.5 text-xs gap-1.5"
                         >
                           <Images className="w-4 h-4" />
                           <span>Lihat Bukti ({o.proofImages?.length})</span>

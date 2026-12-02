@@ -15,7 +15,6 @@ import {
   MagnifyingGlass as Search,
   X,
   ArrowsClockwise,
-  Receipt,
   ArrowUpRight,
   LockSimple,
 } from "@phosphor-icons/react/dist/ssr";
@@ -212,21 +211,34 @@ const RiwayatPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between">
+    <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex flex-col justify-between">
       <Header linked="/cart" iconName="cart" />
 
       <main className="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16 space-y-6 text-left">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-zinc-800/80">
+        <div>
           <div>
-            <div className="flex items-center gap-2.5">
+            <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Katalog</span></Link>
+            <div className="flex flex-wrap items-center gap-2.5">
               <Title>Live Pembelian & Antrian Joki</Title>
+              <span className="inline-flex items-center gap-1">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-poppins-medium">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
                 </span>
                 <span>Live</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleRefreshLive}
+                disabled={refreshing}
+                className="h-7 w-7 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70 transition-colors inline-flex items-center justify-center"
+                title="Muat ulang aktivitas terbaru"
+                aria-label="Muat ulang aktivitas terbaru"
+              >
+                <ArrowsClockwise className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+              </button>
               </span>
             </div>
             <p className="text-sm text-zinc-400 mt-1">
@@ -235,34 +247,6 @@ const RiwayatPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleRefreshLive}
-              disabled={refreshing}
-              className="ui-btn-secondary h-10 px-3.5 text-sm gap-1.5"
-              title="Muat ulang aktivitas terbaru"
-            >
-              <ArrowsClockwise
-                className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
-              />
-              <span>Refresh</span>
-            </button>
-            <Link
-              href="/cek-order"
-              className="ui-btn-primary h-10 px-4 text-sm gap-1.5"
-            >
-              <Receipt className="w-4 h-4" />
-              <span>Cek Order</span>
-            </Link>
-            <Link
-              href="/home"
-              className="ui-btn-secondary h-10 px-3.5 text-sm gap-1.5"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Katalog</span>
-            </Link>
-          </div>
         </div>
 
         {/* Filter Game + Status + Pencarian */}
@@ -281,8 +265,8 @@ const RiwayatPage: React.FC = () => {
                     onClick={() => setGameFilter(g.id)}
                     className={`h-10 px-3.5 rounded-lg text-sm border font-poppins-medium transition-colors duration-150 inline-flex items-center gap-2 whitespace-nowrap flex-shrink-0 select-none ${
                       isSelected
-                        ? "bg-zinc-100 border-zinc-100 text-zinc-950 font-poppins-semi"
-                        : "bg-[#121215] border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white"
+                        ? "ui-chip-active"
+                        : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white"
                     }`}
                   >
                     {g.icon && (
@@ -307,7 +291,7 @@ const RiwayatPage: React.FC = () => {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
               aria-label="Filter status pesanan"
-              className="h-10 px-3 rounded-lg bg-[#121215] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
+              className="h-10 px-3 rounded-lg bg-[#10151a] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
             >
               <option value="ALL">Semua Status</option>
               <option value="InProgress">Dikerjakan</option>
@@ -323,7 +307,7 @@ const RiwayatPage: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Cari layanan, invoice..."
-                className="w-full h-10 pl-9 pr-8 text-sm rounded-lg bg-[#121215] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+                className="w-full h-10 pl-9 pr-8 text-sm rounded-lg bg-[#10151a] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
               />
               {searchTerm && (
                 <button
@@ -340,7 +324,7 @@ const RiwayatPage: React.FC = () => {
         </div>
 
         {/* Feed Terpadu Antrian & Transaksi */}
-        <div className="bg-[#121215] border border-zinc-800/90 rounded-xl overflow-hidden">
+        <div className="bg-[#10151a] border border-zinc-800/90 rounded-xl overflow-hidden">
           <div className="px-4 sm:px-5 py-3 border-b border-zinc-800/80 bg-zinc-950/40 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="text-xs font-poppins-semi text-zinc-200">
@@ -360,7 +344,7 @@ const RiwayatPage: React.FC = () => {
               )}
             </div>
 
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
               <LockSimple className="w-3.5 h-3.5 text-zinc-500" />
               <span>Nama &amp; kode invoice disamarkan demi privasi</span>
             </span>
@@ -409,7 +393,7 @@ const RiwayatPage: React.FC = () => {
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg object-cover border border-zinc-800"
                         />
                         <span
-                          className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#121215] ${statusDotColor}`}
+                          className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#10151a] ${statusDotColor}`}
                         />
                       </div>
 
@@ -469,7 +453,7 @@ const RiwayatPage: React.FC = () => {
         </div>
 
         {/* Callout Bawah Menuju Cek Order */}
-        <div className="bg-[#121215] border border-zinc-800/90 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-[#10151a] border border-zinc-800/90 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <p className="text-sm font-poppins-semi text-zinc-100">
               Punya Kode Invoice pesanan sendiri?
@@ -481,7 +465,7 @@ const RiwayatPage: React.FC = () => {
           </div>
           <Link
             href="/cek-order"
-            className="ui-btn-secondary h-9 px-4 text-xs gap-1.5 flex-shrink-0"
+            className="ui-btn-tonal h-9 px-4 text-xs gap-1.5 flex-shrink-0 inline-flex items-center justify-center whitespace-nowrap rounded-md"
           >
             <span>Buka Cek Order</span>
             <ArrowUpRight className="w-3.5 h-3.5" />

@@ -18,11 +18,11 @@ const SUPPORTED_GAMES = [
 
 const LoginLayout: React.FC<LoginLayoutProps> = ({ mode = "signin" }) => {
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex items-center justify-center p-4 sm:p-6 lg:p-8">
       {/* Satu Kartu Terpadu (Unified Split-Card Container) */}
-      <div className="w-full max-w-[980px] bg-[#111114] border border-zinc-800/90 rounded-2xl p-3 sm:p-3.5 shadow-[0_24px_64px_rgba(0,0,0,0.65)] grid grid-cols-1 lg:grid-cols-12">
+      <div className="w-full max-w-[980px] bg-[#0f1418] border border-zinc-800/90 rounded-2xl p-3 sm:p-3.5 shadow-[0_24px_64px_rgba(0,0,0,0.65)] grid grid-cols-1 lg:grid-cols-12">
         {/* Panel Visual Kiri */}
-        <div className="lg:col-span-5 relative rounded-xl overflow-hidden flex flex-col justify-between p-6 sm:p-8 min-h-[260px] lg:min-h-[540px] bg-[#09090b] border border-zinc-800/80">
+        <div className="lg:col-span-5 relative rounded-xl overflow-hidden flex flex-col justify-between p-6 sm:p-8 min-h-[260px] lg:min-h-[540px] bg-[#080b0e] border border-zinc-800/80">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-55 pointer-events-none"
             style={{ backgroundImage: "url('/images/banner-wuwa.jpg')" }}
