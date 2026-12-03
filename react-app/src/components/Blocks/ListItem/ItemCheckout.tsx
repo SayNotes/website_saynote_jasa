@@ -292,19 +292,19 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#0f1418] border border-zinc-800/90 p-5 sm:p-6 flex flex-col gap-4 rounded-xl text-left">
+    <div className="w-full bg-[#0f1418] border border-zinc-800/90 p-4 sm:p-6 flex flex-col gap-4 rounded-xl text-left">
       {/* Header & Alur Singkat 1 Baris */}
-      <div className="space-y-3 pb-3.5 border-b border-zinc-800/80">
+      <div className="space-y-3 sm:pb-3.5 sm:border-b border-zinc-800/80">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base font-poppins-semi text-white tracking-tight">
             Ringkasan Pesanan
           </h3>
-          <span className="text-[11px] text-zinc-400 font-poppins-medium">
+          <span className="hidden sm:inline text-[11px] text-zinc-400 font-poppins-medium">
             Tanpa Isi UID
           </span>
         </div>
 
-        <div className="flex items-center justify-between rounded-lg bg-zinc-950 border border-zinc-800/80 px-3 py-2 text-[11px] font-poppins-medium text-zinc-300">
+        <div className="hidden sm:flex items-center justify-between rounded-lg bg-zinc-950 border border-zinc-800/80 px-3 py-2 text-[11px] font-poppins-medium text-zinc-300">
           <span className="inline-flex items-center gap-1.5">
             <span className="text-emerald-400 font-poppins-semi tabular-nums">01</span>
             <span>Invoice</span>

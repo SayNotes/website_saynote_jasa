@@ -90,14 +90,14 @@ const ListItem: React.FC = () => {
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-14">
       {/* Header Halaman Keranjang */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-5 sm:mb-6 flex items-end justify-between gap-3">
         <div>
           <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Lanjut belanja</span></Link>
           <Title>Keranjang Belanja</Title>
           {(items.length > 0 || completedOrder) && (
             <p className="text-sm text-zinc-400 mt-1">
               {items.length > 0
-                ? `${items.length} jenis produk (${totalQty} item) siap diproses.`
+                ? `${totalQty} item siap diproses`
                 : "Pesanan kamu sudah tercatat dan diteruskan ke admin."}
             </p>
           )}
@@ -120,7 +120,7 @@ const ListItem: React.FC = () => {
                   },
                 })
               }
-              className="h-9 px-3 rounded-md text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 text-xs sm:text-sm font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
+              className="h-9 px-3 -mr-3 sm:mr-0 rounded-md text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 text-xs sm:text-sm font-poppins-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
               <Trash className="w-4 h-4" />
               <span>Kosongkan</span>
@@ -308,18 +308,17 @@ const ListItem: React.FC = () => {
                         {group.game}
                       </h2>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-400 font-poppins-medium flex-shrink-0">
+                    <span className="text-xs text-zinc-500 tabular-nums flex-shrink-0">
                       {group.list.length} layanan
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-2.5 sm:gap-3">
                     {group.list.map((it) => (
                       <Item
                         key={it.id}
                         id={it.id}
                         name={it.name}
-                        game={it.game}
                         price={it.price}
                         unitLabel={it.unitLabel}
                         image={it.image}

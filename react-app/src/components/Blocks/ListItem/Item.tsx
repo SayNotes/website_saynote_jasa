@@ -34,24 +34,22 @@ const Item: React.FC<ItemProps> = ({
   };
 
   return (
-    <div
-      className="bg-[#0f1418] border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 transition-colors duration-150"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4 min-w-0">
-          <div className="w-16 h-16 sm:w-[76px] sm:h-[76px] flex-shrink-0">
-            <ImageCart images={image} />
-          </div>
-          <div className="flex flex-col min-w-0 flex-1 gap-0.5 text-left">
+    <div className="bg-[#0f1418] border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-3 sm:p-4 transition-colors duration-150">
+      <div className="flex items-start sm:items-center gap-3 sm:gap-4">
+        <div className="w-[72px] h-[72px] sm:w-[76px] sm:h-[76px] flex-shrink-0">
+          <ImageCart images={image} />
+        </div>
+        <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
+          <div className="flex flex-col min-w-0 gap-0.5 text-left">
             {game && (
               <span className="text-xs text-zinc-400 font-poppins-regular truncate">
                 {game}
               </span>
             )}
-            <h3 className="text-sm sm:text-base font-poppins-medium text-zinc-100 truncate">
+            <h3 className="text-[13px] sm:text-base font-poppins-medium text-zinc-100 leading-snug line-clamp-2 sm:line-clamp-1">
               {name}
             </h3>
-            <div className="flex items-center flex-wrap gap-2 pt-1">
+            <div className="flex items-baseline flex-wrap gap-x-2 gap-y-0.5">
               <div className="flex items-baseline gap-1">
                 <ItemPrice className="text-white text-sm sm:text-base">{price}</ItemPrice>
                 {unitLabel && (
@@ -59,32 +57,28 @@ const Item: React.FC<ItemProps> = ({
                 )}
               </div>
               {initialQuantity > 1 && (
-                <span className="text-xs text-zinc-400 tabular-nums">
-                  ({initialQuantity}{unitLabel ? ` ${unitLabel}` : "x"} = Rp{" "}
-                  {new Intl.NumberFormat("id-ID").format(
-                    price * initialQuantity
-                  )}
-                  )
+                <span className="text-xs text-zinc-500 tabular-nums">
+                  = Rp {new Intl.NumberFormat("id-ID").format(price * initialQuantity)}
                 </span>
               )}
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-2.5 pt-3 sm:pt-0 border-t border-zinc-800/80 sm:border-t-0 flex-shrink-0">
-          <Quantity
-            initialQuantity={initialQuantity}
-            min={1}
-            onChange={onQuantityChange}
-          />
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="rounded-md w-9 h-9 bg-zinc-900 border border-zinc-800 hover:bg-rose-500/15 hover:border-rose-500/50 text-zinc-400 hover:text-rose-400 transition-colors flex items-center justify-center flex-shrink-0"
-            aria-label="Hapus item"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
+          <div className="flex items-center justify-between sm:justify-end gap-2.5 flex-shrink-0">
+            <Quantity
+              initialQuantity={initialQuantity}
+              min={1}
+              onChange={onQuantityChange}
+            />
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="rounded-md w-9 h-9 -mr-1.5 sm:mr-0 sm:bg-zinc-900 sm:border sm:border-zinc-800 hover:bg-rose-500/15 sm:hover:border-rose-500/50 text-zinc-500 hover:text-rose-400 transition-colors flex items-center justify-center flex-shrink-0"
+              aria-label="Hapus item"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

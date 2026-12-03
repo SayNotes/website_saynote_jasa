@@ -65,9 +65,13 @@ const renderChecklistOrText = (text: string) => {
     );
   }
 
+  const excluded = lines
+    .filter((l) => l.startsWith("❌"))
+    .map((l) => l.replace(/^❌\s*/, ""));
   return (
-    <ul className="space-y-1.5 mt-2">
-      {lines.map((line, i) => {
+    <div className="mt-1">
+    <ul className="space-y-1.5">
+      {lines.filter((l) => !l.startsWith("❌")).map((line, i) => {
         const isYes = line.startsWith("✔️");
         const isNo = line.startsWith("❌");
         const clean = line.replace(/^(✔️|❌)\s*/, "");
@@ -96,6 +100,12 @@ const renderChecklistOrText = (text: string) => {
         );
       })}
     </ul>
+    {excluded.length > 0 && (
+      <p className="mt-2 text-[11px] text-zinc-500 leading-relaxed">
+        Tidak termasuk: {excluded.join(", ")}
+      </p>
+    )}
+    </div>
   );
 };
 
@@ -446,9 +456,9 @@ const Product: React.FC<ProductProps> = ({
               <span className="w-10 h-1 rounded-full bg-zinc-700" />
             </div>
             {/* Header Modal */}
-            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 px-4 pb-4 pt-3 sm:p-5 flex-none">
+            <div className="flex items-start justify-between gap-3 border-b border-zinc-800/70 px-4 pb-3.5 pt-2 sm:p-5 flex-none">
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-14 h-14 rounded-md overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 flex items-center justify-center relative">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0 flex items-center justify-center relative">
                   <AppImage
                     src={(isPerUnit && activeSingleVariant?.image) || image || "/images/sn-mark.png"}
                     alt={children}
@@ -473,38 +483,31 @@ const Product: React.FC<ProductProps> = ({
                   />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-zinc-400 font-poppins-medium truncate">
+                  <p className="text-xs text-zinc-500 font-poppins-medium truncate">
                     {game}
                     {category ? ` / ${category}` : ""}
                   </p>
-                  <h3 className="text-base sm:text-lg font-poppins-semi text-white leading-snug mt-0.5">
+                  <h3 className="text-[15px] sm:text-lg font-poppins-semi text-white leading-snug mt-0.5 line-clamp-2">
                     {children}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-2 mt-1">
-                    {hasEstimatedTime && estimatedTime && estimatedTime.trim() && (
-                      <span className="text-[11px] px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300">
-                        Est. {estimatedTime}
-                      </span>
-                    )}
-                    {hasSlot && typeof stock === "number" && (
-                      <span
-                        className={`text-[11px] px-2 py-0.5 rounded border tabular-nums ${
-                          stock > 0
-                            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                            : "bg-rose-500/10 border-rose-500/30 text-rose-400"
-                        }`}
-                      >
-                        {stock > 0 ? `Sisa ${stock} slot` : "Slot Penuh"}
-                      </span>
-                    )}
-                  </div>
+                  {((hasEstimatedTime && estimatedTime && estimatedTime.trim()) || (hasSlot && typeof stock === "number")) && (
+                    <p className="text-xs text-zinc-400 mt-1 tabular-nums">
+                      {hasEstimatedTime && estimatedTime && estimatedTime.trim() && <span>Est. {estimatedTime}</span>}
+                      {hasEstimatedTime && estimatedTime && estimatedTime.trim() && hasSlot && typeof stock === "number" && <span className="text-zinc-600"> · </span>}
+                      {hasSlot && typeof stock === "number" && (
+                        <span className={stock > 0 ? "text-emerald-400" : "text-rose-400"}>
+                          {stock > 0 ? `Sisa ${stock} slot` : "Slot penuh"}
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white flex-shrink-0"
+                className="w-8 h-8 -mr-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
                 aria-label="Tutup modal"
               >
                 <X className="w-4 h-4" />
@@ -512,16 +515,15 @@ const Product: React.FC<ProductProps> = ({
             </div>
 
             {/* Isi Scrollable */}
-            <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4 flex-1">
+            <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-5 flex-1">
               {hasVariants && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-poppins-medium uppercase tracking-wider text-zinc-400">
-                      {isPerUnit
-                        ? `1. Pilih Material / Item (${variants.length} tersedia)`
-                        : allowMultiSelect
-                        ? `Pilih Paket (${selectedVariants.length} dipilih — bisa lebih dari 1)`
-                        : "Pilih Paket Layanan"}
+                    <p className="text-sm font-poppins-semi text-zinc-100">
+                      {isPerUnit ? "Pilih item" : "Pilih paket"}
+                      {allowMultiSelect && !isPerUnit && (
+                        <span className="ml-1.5 text-xs font-poppins-regular text-zinc-500">bisa lebih dari 1</span>
+                      )}
                     </p>
                     {allowMultiSelect && !isPerUnit && variants.length >= 3 && (
                       variants.length > 15 ? (
@@ -604,7 +606,7 @@ const Product: React.FC<ProductProps> = ({
                           type="button"
                           onClick={() => toggleVariantSelection(v.id)}
                           className={`w-full text-left rounded-lg border transition-colors ${
-                            isPerUnit ? "p-2.5" : "p-3"
+                            isPerUnit ? "p-2.5" : "px-3 py-2.5 sm:p-3"
                           } ${
                             isSelected
                               ? "bg-brand/[0.07] border-brand/55 text-white"
@@ -655,7 +657,7 @@ const Product: React.FC<ProductProps> = ({
                                     {v.label}
                                   </span>
                                   {v.badge && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-spark/10 border border-spark/35 text-spark-soft font-poppins-medium">
+                                    <span className="text-[10px] px-1.5 py-px rounded bg-spark/10 text-spark-soft font-poppins-medium">
                                       {v.badge}
                                     </span>
                                   )}
@@ -681,7 +683,7 @@ const Product: React.FC<ProductProps> = ({
                           {!isPerUnit &&
                             v.description &&
                             (isSelected || !v.description.includes("\n")) && (
-                              <div className="mt-2 pt-2 border-t border-zinc-800/80">
+                              <div className="mt-2.5 pt-2.5 border-t border-zinc-800/70 pl-6">
                                 {renderChecklistOrText(v.description)}
                               </div>
                             )}
@@ -696,8 +698,8 @@ const Product: React.FC<ProductProps> = ({
               {isPerUnit && activeSingleVariant && (
                 <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-poppins-medium uppercase tracking-wider text-zinc-400">
-                      2. Jumlah {activeSingleVariant.unitLabel || unitLabel}
+                    <label className="text-sm font-poppins-semi text-zinc-100">
+                      Jumlah {activeSingleVariant.unitLabel || unitLabel}
                     </label>
                     {minQty > 1 && (
                       <span className="text-xs text-zinc-400 tabular-nums">
@@ -763,19 +765,17 @@ const Product: React.FC<ProductProps> = ({
 
               {/* Informasi Detail Layanan */}
               {detailInfo && detailInfo.trim() && (
-                <div className="space-y-1.5">
-                  <p className="text-xs font-poppins-medium uppercase tracking-wider text-zinc-400">
-                    Keterangan Layanan
-                  </p>
-                  <div className="bg-zinc-950 border border-zinc-800/90 rounded-md p-3.5 text-xs sm:text-sm text-zinc-300 leading-relaxed whitespace-pre-line">
+                <div className="space-y-1.5 pt-1">
+                  <p className="text-sm font-poppins-semi text-zinc-100">Keterangan</p>
+                  <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed whitespace-pre-line">
                     {detailInfo}
-                  </div>
+                  </p>
                 </div>
               )}
             </div>
 
             {/* Footer Modal: Total Harga + Tombol Order */}
-            <div className="px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5 border-t border-zinc-800 bg-zinc-950/60 flex items-center justify-between gap-3 flex-none">
+            <div className="px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5 border-t border-zinc-800/70 bg-[#0c1014] flex items-center justify-between gap-3 flex-none">
               <div className="min-w-0">
                 <p className="text-[11px] text-zinc-400">
                   {isPerUnit && activeSingleVariant
@@ -801,7 +801,7 @@ const Product: React.FC<ProductProps> = ({
                     ? "Layanan Sedang Tutup"
                     : isOutOfStock
                     ? "Slot Penuh"
-                    : "Tambah ke Keranjang"}
+                    : <><span className="sm:hidden">Tambah</span><span className="hidden sm:inline">Tambah ke Keranjang</span></>}
                 </span>
               </button>
             </div>
