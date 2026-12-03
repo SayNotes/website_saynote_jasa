@@ -180,13 +180,13 @@ const CategoryPage: React.FC = () => {
               )}
             </div>
 
-            <div className="relative inline-flex items-center">
+            <div className="relative flex sm:inline-flex items-center">
               <ArrowsDownUp className="w-4 h-4 text-zinc-500 absolute left-3 pointer-events-none" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortMode)}
                 aria-label="Urutkan produk"
-                className="h-10 pl-9 pr-3.5 rounded-md bg-[#10151a] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
+                className="w-full sm:w-auto h-10 pl-9 pr-3.5 rounded-md bg-[#10151a] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
               >
                 <option value="default">Urutkan: Default</option>
                 <option value="price_asc">Harga Termurah</option>
@@ -207,7 +207,7 @@ const CategoryPage: React.FC = () => {
                     key={g}
                     type="button"
                     onClick={() => setGameFilter(g)}
-                    className={`flex-shrink-0 select-none whitespace-nowrap px-3.5 h-10 rounded-md text-sm border font-poppins-medium transition-colors ${
+                    className={`flex-shrink-0 select-none whitespace-nowrap px-3.5 h-9 sm:h-10 rounded-md text-[13px] sm:text-sm border font-poppins-medium transition-colors ${
                       gameFilter === g
                         ? "ui-chip-active"
                         : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"

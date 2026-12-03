@@ -21,7 +21,7 @@ const ImageCart: React.FC<ImageCartProps> = ({ images }) => {
         src={imgSrc}
         alt="Layanan Joki"
         fill
-        sizes="(max-width: 640px) 46vw, (max-width: 1024px) 224px, 224px"
+        sizes="(max-width: 640px) 41vw, (max-width: 1024px) 224px, 224px"
         quality={75}
         className={isMaterialIcon ? "object-contain p-[12%]" : "object-cover"}
       />

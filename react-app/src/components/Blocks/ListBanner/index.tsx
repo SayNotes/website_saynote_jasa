@@ -220,17 +220,18 @@ const ListBanner: React.FC = () => {
                 />
 
                 {/* Konten Kiri Bawah dengan Ruang Aman dari Kontrol Kanan Bawah */}
-                <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-7 lg:p-9 sm:pb-8 max-w-full sm:max-w-[64%]">
+                <div className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-7 lg:p-9 sm:pb-8 max-w-full sm:max-w-[64%]">
                   <div>
-                    <span className="inline-flex items-center px-3 py-1 rounded-lg bg-zinc-950/80 backdrop-blur-md border border-white/15 text-xs font-poppins-medium text-white tracking-wide shadow-sm">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-black/45 backdrop-blur-sm text-[11px] sm:text-xs font-poppins-medium text-white/90">
+                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-brand" />
                       {slide.tag}
                     </span>
                   </div>
 
-                  <div className="space-y-3 sm:space-y-3.5 text-left">
+                  <div className="space-y-2.5 sm:space-y-3.5 text-left">
                     <div className="space-y-1.5">
                       <h2
-                        className="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-poppins-semi text-white tracking-tight leading-[1.15]"
+                        className="text-lg sm:text-2xl md:text-3xl lg:text-[32px] font-poppins-semi text-white tracking-tight leading-[1.2] line-clamp-2"
                         style={{
                           textShadow: "0 2px 14px rgba(0,0,0,0.9)",
                         }}
@@ -238,7 +239,7 @@ const ListBanner: React.FC = () => {
                         {slide.name}
                       </h2>
                       <p
-                        className="text-xs sm:text-sm text-zinc-100 leading-relaxed line-clamp-2 max-w-md font-poppins-regular"
+                        className="max-sm:!hidden text-sm text-zinc-200 leading-relaxed line-clamp-2 max-w-md font-poppins-regular"
                         style={{
                           textShadow: "0 1px 8px rgba(0,0,0,0.95)",
                         }}
@@ -247,9 +248,9 @@ const ListBanner: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                    <div className="flex items-center gap-3 sm:pt-0.5">
                       <span
-                        className="text-base sm:text-xl font-poppins-semi text-white tabular-nums tracking-tight"
+                        className="text-[15px] sm:text-xl font-poppins-semi text-white tabular-nums tracking-tight"
                         style={{
                           textShadow: "0 2px 10px rgba(0,0,0,0.9)",
                         }}
@@ -262,12 +263,12 @@ const ListBanner: React.FC = () => {
                         onClick={() => {
                           if (!isSlideUnavailable) handleAddFeaturedToCart(slide);
                         }}
-                        className={`h-9 sm:h-10 px-4 sm:px-5 rounded-lg text-xs sm:text-sm font-poppins-semi inline-flex items-center gap-2 transition-colors shadow-md ${
+                        className={`h-8 sm:h-10 px-3.5 sm:px-5 rounded-lg text-xs sm:text-sm font-poppins-semi inline-flex items-center gap-1.5 sm:gap-2 transition-colors shadow-md ${
                           isSlideUnavailable
                             ? "bg-zinc-900/90 border border-zinc-700 text-zinc-400 cursor-not-allowed"
                             : isAdded
                             ? "bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 backdrop-blur-sm"
-                            : "ui-btn-primary !h-9 sm:!h-10"
+                            : "ui-btn-primary !h-8 sm:!h-10"
                         }`}
                       >
                         {isSlideUnavailable ? (
@@ -280,7 +281,8 @@ const ListBanner: React.FC = () => {
                         ) : (
                           <>
                             <ShoppingCart className="w-4 h-4" />
-                            <span>Tambah ke Keranjang</span>
+                            <span className="sm:hidden">Tambah</span>
+                            <span className="hidden sm:inline">Tambah ke Keranjang</span>
                           </>
                         )}
                       </button>
@@ -293,7 +295,7 @@ const ListBanner: React.FC = () => {
         </div>
 
         {/* Kapsul Kontrol Terpadu di Pojok Kanan Bawah */}
-        <div className="absolute top-[30px] right-5 sm:top-auto sm:bottom-5 z-20 flex items-center gap-2 sm:rounded-lg sm:bg-black/55 sm:backdrop-blur-md sm:border sm:border-white/15 sm:px-2.5 sm:py-1.5">
+        <div className="absolute bottom-[26px] right-4 sm:bottom-5 sm:right-5 z-20 flex items-center gap-2 sm:rounded-lg sm:bg-black/55 sm:backdrop-blur-md sm:border sm:border-white/15 sm:px-2.5 sm:py-1.5">
           <div className="flex items-center gap-1.5 sm:pr-1">
             {slides.map((_, index) => (
               <button
@@ -348,7 +350,7 @@ const ListBanner: React.FC = () => {
       {/* Loading Bar Tipis Terpisah di Bawah Carousel (20 Blok Fade In–Out Tanpa Glow) */}
       <div
         aria-hidden="true"
-        className="w-full flex-none mt-2.5 grid gap-1.5 sm:gap-2 pointer-events-none"
+        className="w-full flex-none mt-2.5 hidden sm:grid gap-1.5 sm:gap-2 pointer-events-none"
         style={{
           gridTemplateColumns: `repeat(${PIXEL_BAR_COUNT}, minmax(0, 1fr))`,
         }}

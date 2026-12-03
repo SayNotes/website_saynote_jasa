@@ -34,10 +34,10 @@ const Footer: React.FC = () => {
   return (
     <>
       <footer className="w-full border-t border-zinc-800/80 bg-[#080b0e] text-left">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-zinc-800/70">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-20 sm:pb-8">
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-x-4 gap-y-8 md:gap-8 pb-8 border-b border-zinc-800/70">
             {/* Kolom 1: Identitas Toko & Jaminan */}
-            <div className="md:col-span-5 space-y-3.5">
+            <div className="col-span-2 md:col-span-5 space-y-3.5">
               <Link href="/home" className="inline-block">
                 <Image
                   src="/images/logo-saynote.png"
@@ -63,7 +63,7 @@ const Footer: React.FC = () => {
               <h3 className="text-xs uppercase tracking-[0.12em] text-zinc-500 font-poppins-semi">
                 Navigasi
               </h3>
-              <ul className="space-y-2 text-sm text-zinc-400 font-poppins-regular">
+              <ul className="space-y-2 text-[13px] sm:text-sm text-zinc-400 font-poppins-regular">
                 <li>
                   <Link
                     href="/home"
@@ -122,15 +122,15 @@ const Footer: React.FC = () => {
               <h3 className="text-xs uppercase tracking-[0.12em] text-zinc-500 font-poppins-semi">
                 Bantuan &amp; Ketentuan
               </h3>
-              <ul className="space-y-2 text-sm text-zinc-400 font-poppins-regular">
+              <ul className="space-y-2 text-[13px] sm:text-sm text-zinc-400 font-poppins-regular">
                 <li>
                   <a
                     href={waSupportUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-zinc-200 hover:text-white font-poppins-medium transition-colors"
+                    className="inline-flex items-start gap-1.5 text-left text-zinc-200 hover:text-white font-poppins-medium transition-colors"
                   >
-                    <WhatsappLogo className="w-4 h-4 text-emerald-400" />
+                    <WhatsappLogo className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-400" />
                     <span>Hubungi Admin WhatsApp</span>
                   </a>
                 </li>
@@ -151,7 +151,7 @@ const Footer: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLegalModal("terms")}
-                    className="hover:text-zinc-100 transition-colors"
+                    className="text-left hover:text-zinc-100 transition-colors"
                   >
                     Syarat &amp; Ketentuan Layanan
                   </button>
@@ -160,7 +160,7 @@ const Footer: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLegalModal("privacy")}
-                    className="hover:text-zinc-100 transition-colors"
+                    className="text-left hover:text-zinc-100 transition-colors"
                   >
                     Kebijakan Privasi &amp; Keamanan
                   </button>

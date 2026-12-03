@@ -139,7 +139,7 @@ const ListOption: React.FC = () => {
           </button>
         </div>
 
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 font-poppins-regular">
+        <ul className="grid grid-cols-2 lg:grid-cols-1 gap-1.5 font-poppins-regular">
           {games
             .filter((g) => (gameAvailability[g.name] || "active") !== "hidden")
             .map((game) => {
@@ -155,7 +155,7 @@ const ListOption: React.FC = () => {
                     onClick={() =>
                       dispatch(setSelectedGame(isActive ? "Semua" : game.name))
                     }
-                    className={`relative overflow-hidden w-full px-3 py-2.5 rounded-lg border flex items-center gap-3 transition-colors duration-200 text-left ${
+                    className={`relative overflow-hidden w-full h-full px-2 py-2 sm:px-3 sm:py-2.5 rounded-lg border flex items-center gap-2 sm:gap-3 transition-colors duration-200 text-left ${
                       isUnavailable
                         ? "bg-transparent border-zinc-800/50 opacity-55 cursor-not-allowed"
                         : isActive
@@ -175,15 +175,15 @@ const ListOption: React.FC = () => {
                       width={36}
                       height={36}
                       sizes="36px"
-                      className={`relative z-10 h-9 w-9 rounded-md object-cover flex-shrink-0 ${
+                      className={`relative z-10 h-8 w-8 sm:h-9 sm:w-9 rounded-md object-cover flex-shrink-0 ${
                         isUnavailable ? "grayscale" : isActive ? "ring-1 ring-white/30" : ""
                       }`}
                     />
                     <div className="relative z-10 min-w-0 flex-1">
-                      <h3 className={`text-[13px] font-poppins-semi truncate leading-tight ${isUnavailable ? "text-zinc-400" : isActive ? "text-white" : "text-zinc-200"}`}>
+                      <h3 className={`text-[12px] sm:text-[13px] font-poppins-semi line-clamp-2 sm:line-clamp-none sm:truncate leading-tight ${isUnavailable ? "text-zinc-400" : isActive ? "text-white" : "text-zinc-200"}`}>
                         {game.name}
                       </h3>
-                      <p className={`text-[11px] truncate leading-tight mt-1 ${isActive ? "text-white/75" : "text-zinc-500"}`}>
+                      <p className={`text-[11px] truncate leading-tight mt-0.5 sm:mt-1 ${isUnavailable ? "" : "hidden sm:block"} ${isActive ? "text-white/75" : "text-zinc-400"}`}>
                         {isUnavailable ? "Sedang tutup" : game.tag}
                       </p>
                     </div>
@@ -198,7 +198,7 @@ const ListOption: React.FC = () => {
       </div>
 
       {/* Kartu 2: Live Pembelian + Footer Testimoni Facebook */}
-      <div className="w-full flex-1 min-h-[188px] lg:min-h-0 bg-[#0f1418]/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-2 overflow-hidden">
+      <div className={`w-full flex-1 ${liveOrders.length === 0 ? "" : "min-h-[188px]"} lg:min-h-0 bg-[#0f1418]/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-2 overflow-hidden`}>
         <div className="flex items-center justify-between flex-none px-0.5">
           <span className="inline-flex items-center gap-2 text-xs font-poppins-semi text-zinc-100 tracking-tight">
             <span className="relative flex h-2 w-2 flex-shrink-0">
@@ -221,8 +221,8 @@ const ListOption: React.FC = () => {
           className="relative flex-1 min-h-0 overflow-hidden block"
         >
           {liveOrders.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-center px-3 py-5">
-              <p className="text-xs text-zinc-500 leading-relaxed">
+            <div className="h-full hidden lg:flex items-center justify-center text-center px-3 py-5">
+              <p className="text-xs text-zinc-400 leading-relaxed">
                 Transaksi terbaru pelanggan tampil otomatis secara real-time di sini.
               </p>
             </div>

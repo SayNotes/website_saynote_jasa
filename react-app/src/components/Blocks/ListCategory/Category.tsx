@@ -48,7 +48,7 @@ const Category: React.FC = () => {
           <ButtonFit
             key={cat}
             onClick={() => dispatch(setSelectedCategory(cat))}
-            classname={`flex-shrink-0 select-none px-4 h-10 text-sm whitespace-nowrap rounded-lg border font-poppins-medium transition-colors duration-150 flex items-center justify-center ${
+            classname={`flex-shrink-0 select-none px-3.5 sm:px-4 h-9 sm:h-10 text-[13px] sm:text-sm whitespace-nowrap rounded-lg border font-poppins-medium transition-colors duration-150 flex items-center justify-center ${
               isActive
                 ? "ui-chip-active"
                 : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white"

@@ -263,7 +263,7 @@ const RiwayatPage: React.FC = () => {
                     key={g.id}
                     type="button"
                     onClick={() => setGameFilter(g.id)}
-                    className={`h-10 px-3.5 rounded-lg text-sm border font-poppins-medium transition-colors duration-150 inline-flex items-center gap-2 whitespace-nowrap flex-shrink-0 select-none ${
+                    className={`h-9 sm:h-10 px-3 sm:px-3.5 rounded-lg text-[13px] sm:text-sm border font-poppins-medium transition-colors duration-150 inline-flex items-center gap-2 whitespace-nowrap flex-shrink-0 select-none ${
                       isSelected
                         ? "ui-chip-active"
                         : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white"

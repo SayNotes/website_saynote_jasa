@@ -105,12 +105,12 @@ const ListProduct: React.FC = () => {
   }
 
   return (
-    <section id="katalog-layanan" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-10">
+    <section id="katalog-layanan" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12 space-y-7 sm:space-y-10">
       {orderedCategories.map((categoryName) => {
         const categoryProducts = groupedByCategory.get(categoryName) || [];
 
         return (
-          <div key={categoryName} className="flex flex-col gap-3.5 min-w-0">
+          <div key={categoryName} className="flex flex-col gap-3 sm:gap-3.5 min-w-0">
             <ProductLabel
               categoryName={categoryName}
               count={categoryProducts.length}
@@ -120,7 +120,8 @@ const ListProduct: React.FC = () => {
               {categoryName}
             </ProductLabel>
 
-            <ScrollX classname="gap-3 sm:gap-4 flex items-stretch w-full font-poppins-regular py-0.5">
+            <div className="-mx-4 sm:mx-0 min-w-0">
+            <ScrollX classname="gap-2.5 sm:gap-4 flex items-stretch w-full font-poppins-regular py-0.5 px-4 sm:px-0 scroll-px-4 snap-x snap-mandatory sm:snap-none">
               {categoryProducts.map((product) => (
                 <Product
                   key={product.id}
@@ -164,6 +165,7 @@ const ListProduct: React.FC = () => {
                 </Product>
               ))}
             </ScrollX>
+            </div>
           </div>
         );
       })}

@@ -320,16 +320,16 @@ const Product: React.FC<ProductProps> = ({
   return (
     <>
       <div
-        className={`flex flex-col bg-[#0f1418] border p-2.5 sm:p-3.5 rounded-xl transition-colors duration-150 justify-between gap-3.5 ${
+        className={`flex flex-col bg-[#0f1418] border p-2 sm:p-3.5 rounded-xl transition-colors duration-150 justify-between gap-2.5 sm:gap-3.5 ${
           isUnavailable
             ? "border-zinc-800/60 opacity-65"
             : "border-zinc-800/80 hover:border-brand/40"
         } ${
-          fullWidth ? "w-full" : "flex-shrink-0 w-[46vw] max-w-[200px] sm:w-52 sm:max-w-none md:w-[224px]"
+          fullWidth ? "w-full" : "flex-shrink-0 snap-start w-[41vw] max-w-[180px] sm:w-52 sm:max-w-none md:w-[224px]"
         }`}
       >
         <div
-          className={`flex flex-col gap-2.5 ${
+          className={`flex flex-col gap-2 sm:gap-2.5 ${
             canOpenModal ? "cursor-pointer" : ""
           }`}
           onClick={() => {
@@ -349,7 +349,7 @@ const Product: React.FC<ProductProps> = ({
                 <span className="text-zinc-500"> · {estimatedTime}</span>
               )}
             </p>
-            <h3 className="text-[13px] sm:text-sm font-poppins-medium text-zinc-100 leading-snug line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem]" title={children}>
+            <h3 className="text-[13px] sm:text-sm font-poppins-medium text-zinc-100 leading-snug line-clamp-2 min-h-[2.25rem] sm:min-h-[2.75rem]" title={children}>
               {children}
             </h3>
             <div className="pt-0.5 flex items-center justify-between gap-2">
@@ -378,7 +378,7 @@ const Product: React.FC<ProductProps> = ({
         <div className="flex items-center gap-2">
           <ButtonFit
             onClick={handleDirectAdd}
-            classname={`flex-1 h-9 sm:h-10 text-xs sm:text-sm font-poppins-medium rounded-md border transition-colors flex items-center justify-center gap-1.5 ${
+            classname={`flex-1 h-9 sm:h-10 text-[12px] sm:text-sm font-poppins-medium rounded-lg sm:rounded-md border transition-colors flex items-center justify-center gap-1.5 ${
               isDisabledForOrder
                 ? "bg-transparent border-zinc-800/80 text-zinc-500 cursor-not-allowed"
                 : added
