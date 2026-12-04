@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X } from "@phosphor-icons/react/dist/ssr";
+import { Ticket, X, Check, LockSimple } from "@phosphor-icons/react/dist/ssr";
 import {
   CouponData,
   defaultCoupons,
@@ -200,6 +200,24 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
 
   return (
     <div className="space-y-2.5 pt-1 text-left">
+      <div className="flex items-center justify-between">
+        <span className="inline-flex items-center gap-1.5 text-xs font-poppins-medium text-zinc-200">
+          <Ticket className="w-3.5 h-3.5 text-zinc-400" />
+          <span>Kupon Diskon</span>
+        </span>
+        {appliedCoupon ? (
+          <span className="inline-flex items-center gap-1 text-xs font-poppins-semi text-emerald-400">
+            <Check className="w-3.5 h-3.5" />
+            Terpasang
+          </span>
+        ) : !authUser ? (
+          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+            <LockSimple className="w-3 h-3" />
+            Member
+          </span>
+        ) : null}
+      </div>
+
       {/* Wrapper Perspektif 3D + Drop Shadow Mengikuti Siluet Bergerigi */}
       <div
         onMouseMove={handleMouseMove}
@@ -291,19 +309,80 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
               ))}
             </g>
 
+            {/* Garis Sekat Teknis Atas & Bawah */}
+            <line
+              x1="146"
+              y1="25"
+              x2="434"
+              y2="25"
+              stroke="rgba(255,255,255,0.65)"
+              strokeWidth="1"
+            />
+            <line
+              x1="146"
+              y1="164"
+              x2="434"
+              y2="164"
+              stroke="rgba(255,255,255,0.65)"
+              strokeWidth="1"
+            />
+
+            <text
+              x="148"
+              y="19"
+              fill="rgba(255,255,255,0.92)"
+              fontSize="6.4"
+              fontWeight="700"
+              letterSpacing="1.2"
+            >
+              SAYNOTE STUDIO © 2026
+            </text>
+            <text
+              x="432"
+              y="19"
+              fill="rgba(255,255,255,0.92)"
+              fontSize="6.4"
+              fontWeight="700"
+              letterSpacing="1.1"
+              textAnchor="end"
+            >
+              {appliedCoupon
+                ? "STATUS: VERIFIED"
+                : authUser
+                  ? "REF: HOLO-001"
+                  : "AUTH: GOOGLE"}
+            </text>
+            <text
+              x="290"
+              y="175"
+              fill="rgba(255,255,255,0.88)"
+              fontSize="6"
+              fontWeight="600"
+              letterSpacing="1.5"
+              textAnchor="middle"
+            >
+              AUTHENTIC HOLOGRAPHIC VOUCHER PASS
+            </text>
           </svg>
 
           {/* Layer 6: Konten Interaktif */}
           <div className="relative z-10 w-full h-full">
             {/* Stub Kiri (x: 4.5% .. 22.8%) */}
-            <div className={`absolute left-[4.5%] w-[18.3%] inset-y-[7%] flex flex-col items-center ${appliedCoupon ? "justify-between" : "justify-center"} py-2.5 text-center drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]`}>
+            <div className="absolute left-[4.5%] w-[18.3%] inset-y-[7%] flex flex-col items-center justify-between py-2.5 text-center drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
               <img
                 src="/images/sn-mark.png"
                 alt="SN"
                 className="w-8 h-8 object-contain flex-shrink-0 select-none"
               />
 
-              {appliedCoupon && <p className="text-[10px] leading-none font-poppins-semi tracking-[0.08em] text-white uppercase">{appliedCoupon.badge}</p>}
+              <div className="leading-none">
+                <p className="text-[6.5px] font-poppins-semi tracking-[0.16em] text-white/90 uppercase">
+                  {appliedCoupon ? "ACTIVE" : "HOLO"}
+                </p>
+                <p className="text-[10px] font-poppins-semi tracking-[0.08em] text-white uppercase mt-0.5">
+                  {appliedCoupon ? appliedCoupon.badge : "PASS"}
+                </p>
+              </div>
             </div>
 
             {/* Badan Utama Kanan (x: 31.8% .. 94.5%, y: 15% .. 85%) */}
@@ -335,7 +414,12 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
                 </div>
               ) : !authUser ? (
                 <div className="w-full flex flex-col items-center justify-center">
-                  <p className="text-xs sm:text-sm font-poppins-semi tracking-[0.12em] text-white uppercase leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">Kupon Member</p>
+                  <p className="text-[7.5px] font-poppins-semi tracking-[0.2em] text-white/95 uppercase leading-none drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+                    MEMBER VOUCHER PASS
+                  </p>
+                  <p className="text-xs sm:text-sm font-poppins-semi tracking-[0.12em] text-white uppercase leading-tight mt-0.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                    WAJIB AKUN GOOGLE
+                  </p>
 
                   <button
                     type="button"
@@ -374,7 +458,12 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
                 </div>
               ) : (
                 <div className="w-full flex flex-col items-center justify-center">
-                  <p className="text-sm sm:text-base font-poppins-semi tracking-[0.16em] text-white uppercase leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">Kode Kupon</p>
+                  <p className="text-[7.5px] font-poppins-semi tracking-[0.22em] text-white/95 uppercase leading-none drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+                    TICKET TO THE
+                  </p>
+                  <p className="text-sm sm:text-base font-poppins-semi tracking-[0.16em] text-white uppercase leading-tight mt-0.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                    DISKON
+                  </p>
 
                   <form
                     onSubmit={handleApplyByCode}
@@ -387,7 +476,7 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
                         setCodeInput(e.target.value.toUpperCase());
                         if (couponError) setCouponError("");
                       }}
-                      placeholder="KODE"
+                      placeholder="MASUKKAN KODE"
                       className="flex-1 min-w-0 h-7 sm:h-8 px-2 text-[10px] sm:text-[11px] tracking-[0.08em] rounded-sm bg-black/65 backdrop-blur-md border border-white/55 text-white placeholder:text-white/65 focus:outline-none focus:border-white uppercase font-poppins-semi"
                     />
                     <button
