@@ -1297,11 +1297,12 @@ export const storeProducts: StoreProduct[] = [
     hasSlot: true,
     defaultStock: 5,
     hasDetail: true,
-    detailInfo: "• Rawat akun harian, mingguan, dan bulanan Talos-II.\n• Daily quest, habiskan stamina, pengelolaan AIC Factory & event harian 100% manual.",
+    detailInfo: "• Pilih paket Harian, Mingguan, Bulanan, atau Premium Bulanan Talos-II.\n• Premium Bulanan: semua event dikerjakan + eksplorasi map dicicil tiap hari. Perpanjangan cukup Rp 100.000.\n• Daily quest, habiskan stamina & pengelolaan AIC Factory 100% manual.",
     variants: [
-      { id: "ef-rawat-harian", label: "Harian (1 Hari)", price: 5000, description: "✔️ Daily Protocol Mission & Login Harian\n✔️ Habiskan Stamina / Sanity Harian (Bebas Request)\n✔️ Cek & Klaim Produksi AIC Factory\n❌ Weekly Mission & Target Mingguan\n❌ Clear Event Terbatas & Eksplorasi Zona" },
-      { id: "ef-rawat-mingguan", label: "Mingguan (7 Hari)", price: 25000, description: "✔️ Daily Protocol Mission & Login Harian\n✔️ Habiskan Stamina / Sanity Harian (Bebas Request)\n✔️ Optimasi & Klaim Produksi AIC Factory\n✔️ Weekly Mission & Target Mingguan\n❌ Clear Event Terbatas & Eksplorasi Zona" },
-      { id: "ef-rawat-bulanan", label: "Bulanan (30 Hari)", price: 80000, badge: "Hemat", description: "✔️ Daily Protocol Mission & Login Harian\n✔️ Habiskan Stamina / Sanity Harian (Bebas Request)\n✔️ Optimasi & Klaim Produksi AIC Factory\n✔️ Weekly Mission & Target Mingguan\n✔️ Clear Semua Event Terbatas Selama 30 Hari\n✔️ Laporan Screenshot Progres Berkala" },
+      { id: "ef-rawat-harian", label: "Harian (1 Hari)", price: 5000, description: "✔️ Daily Protocol Mission & Login Harian\n✔️ Habiskan Stamina / Sanity Harian (Bebas Request)\n✔️ Cek & Klaim Produksi AIC Factory\n❌ Weekly Mission & Target Mingguan\n❌ Semua Event Terbatas\n❌ Eksplorasi Map dicicil tiap hari" },
+      { id: "ef-rawat-mingguan", label: "Mingguan (7 Hari)", price: 25000, description: "✔️ Daily Protocol Mission & Login Harian\n✔️ Habiskan Stamina / Sanity Harian (Bebas Request)\n✔️ Optimasi & Klaim Produksi AIC Factory\n✔️ Weekly Mission & Target Mingguan\n❌ Semua Event Terbatas\n❌ Eksplorasi Map dicicil tiap hari" },
+      { id: "ef-rawat-bulanan", label: "Bulanan (30 Hari)", price: 80000, badge: "Hemat", description: "✔️ Daily Protocol Mission & Login Harian\n✔️ Habiskan Stamina / Sanity Harian (Bebas Request)\n✔️ Optimasi & Klaim Produksi AIC Factory\n✔️ Weekly Mission & Target Mingguan\n✔️ Laporan Screenshot Progres Berkala\n❌ Semua Event Terbatas\n❌ Eksplorasi Map dicicil tiap hari" },
+      { id: "ef-rawat-premium-bulanan", label: "Premium Bulanan (30 Hari)", price: 110000, badge: "All-In", description: "✔️ Daily Protocol Mission & Login Harian\n✔️ Habiskan Stamina / Sanity Harian (Bebas Request)\n✔️ Optimasi & Klaim Produksi AIC Factory\n✔️ Weekly Mission & Target Mingguan\n✔️ Semua Event Dikerjakan Selama 30 Hari\n✔️ Eksplorasi Map Dicicil Tiap Hari\n✔️ Laporan Screenshot Progres Berkala\n✔️ Perpanjangan Cukup Rp 100.000 (Diskon 10rb)" },
     ],
   },
   {
