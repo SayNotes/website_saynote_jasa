@@ -835,6 +835,14 @@ function SupabaseSync() {
           ) {
             return true;
           }
+          // Sinkronkan paket Rawat Akun Endfield (301): harga terbaru + varian Premium Bulanan
+          if (dp.id === 301) {
+            const sig = (vs?: { id: string; price: number; description?: string }[]) =>
+              JSON.stringify((vs || []).map((v) => [v.id, v.price, v.description || ""]));
+            if (sig(existing.variants) !== sig(dp.variants) || existing.detailInfo !== dp.detailInfo) {
+              return true;
+            }
+          }
           // Pulihkan minQty=10 pada produk regional (111..120) bila sempat terubah ke 1
           if (
             dp.id >= 111 &&
@@ -845,6 +853,18 @@ function SupabaseSync() {
             return true;
           }
           return false;
+        }).map((dp) => {
+          // Untuk produk 301, pertahankan stok slot & status tampil yang sudah diatur admin
+          const existing = existingMap.get(dp.id);
+          if (dp.id === 301 && existing) {
+            return {
+              ...dp,
+              stock: existing.stock,
+              active: existing.active,
+              availabilityMode: existing.availabilityMode,
+            };
+          }
+          return dp;
         });
         if (itemsToSync.length > 0) {
           await syncMissingCatalogServicesDb(itemsToSync);
