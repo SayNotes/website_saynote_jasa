@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
@@ -167,19 +167,22 @@ const CekOrderPage: React.FC = () => {
     return Array.from(map.values()).slice(0, 8);
   }, [recentInvoices, accountInvoices]);
 
+  const latestLookupRef = useRef("");
   const runLookup = async (rawKw: string) => {
     const clean = rawKw.trim();
+    latestLookupRef.current = clean;
     setSubmittedKeyword(clean);
-    if (!clean) {
+    if (clean.length < 4) {
       setMatchedOrders([]);
+      setSearching(false);
       return;
     }
     setSearching(true);
     try {
       const results = await lookupPublicOrdersDb(clean);
-      setMatchedOrders(results);
+      if (latestLookupRef.current === clean) setMatchedOrders(results);
     } finally {
-      setSearching(false);
+      if (latestLookupRef.current === clean) setSearching(false);
     }
   };
 
@@ -317,11 +320,15 @@ const CekOrderPage: React.FC = () => {
               Pesanan tidak ditemukan
             </p>
             <p className="text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-              Tidak ada order joki yang cocok dengan{" "}
-              <span className="text-zinc-100 font-poppins-medium">
-                &ldquo;{submittedKeyword}&rdquo;
-              </span>
-              . Periksa kembali penulisan Kode Invoice Anda (contoh: JOK-A1B2C3).
+              {submittedKeyword.length < 4 ? (
+                <>Masukkan minimal 4 karakter Kode Invoice (contoh: JOK-A1B2C3).</>
+              ) : (
+                <>
+                  Tidak ada order joki yang cocok dengan{" "}
+                  <span className="text-zinc-100 font-poppins-medium">&ldquo;{submittedKeyword}&rdquo;</span>
+                  . Periksa kembali penulisan Kode Invoice Anda (contoh: JOK-A1B2C3).
+                </>
+              )}
             </p>
           </div>
         ) : (

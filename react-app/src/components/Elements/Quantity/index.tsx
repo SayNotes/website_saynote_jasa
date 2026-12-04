@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Minus, Plus } from "@phosphor-icons/react/dist/ssr";
 
 interface QuantityProps {
@@ -17,6 +17,7 @@ const Quantity: React.FC<QuantityProps> = ({
   onChange,
 }) => {
   const [quantity, setQuantity] = useState<number | "">(initialQuantity);
+  useEffect(() => setQuantity(initialQuantity), [initialQuantity]);
 
   const updateQuantity = (newValue: number) => {
     if (newValue >= min && newValue <= max) {
@@ -40,8 +41,10 @@ const Quantity: React.FC<QuantityProps> = ({
   const handleBlur = () => {
     if (quantity === "" || quantity < min) {
       setQuantity(min);
+      onChange?.(min);
     } else if (quantity > max) {
       setQuantity(max);
+      onChange?.(max);
     }
   };
 

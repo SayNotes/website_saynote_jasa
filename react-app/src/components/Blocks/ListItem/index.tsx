@@ -338,6 +338,7 @@ const ListItem: React.FC = () => {
         title={cartConfirm?.title || ""}
         description={cartConfirm?.description || ""}
         confirmLabel={cartConfirm?.confirmLabel}
+        permanent={false}
         onConfirm={() => {
           cartConfirm?.onConfirm();
           setCartConfirm(null);

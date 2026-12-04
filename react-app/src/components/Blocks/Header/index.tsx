@@ -327,7 +327,7 @@ export default function Header({
       {/* Mobile Search Drawer */}
       <div
         className={`fixed top-0 left-0 w-full h-14 sm:h-16 bg-[#080b0e] border-b border-zinc-800 transition-transform duration-200 ${
-          isSearchOpen ? "translate-y-0" : "-translate-y-full"
+          isSearchOpen ? "translate-y-0" : "-translate-y-full invisible"
         } md:hidden flex items-center px-4 sm:px-6 gap-2.5 z-50`}
       >
         <div className="relative flex-1 flex items-center">

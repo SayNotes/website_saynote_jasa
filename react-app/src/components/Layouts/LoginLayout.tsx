@@ -93,7 +93,7 @@ const LoginLayout: React.FC<LoginLayoutProps> = ({ mode = "signin" }) => {
               </div>
               <div className="flex items-baseline gap-3">
                 <span className="text-zinc-500 font-poppins-semi tabular-nums">03</span>
-                <span>Simpan kontak WhatsApp untuk Express Checkout 1-klik</span>
+                <span>Simpan kontak WhatsApp agar admin mudah menghubungi</span>
               </div>
             </div>
           </div>

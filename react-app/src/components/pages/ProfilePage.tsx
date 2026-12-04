@@ -96,6 +96,7 @@ const ProfilePage: React.FC = () => {
     null
   );
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     const prefs = readLocalUidPrefs();
@@ -149,6 +150,8 @@ const ProfilePage: React.FC = () => {
   };
 
   const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     const supabase = getSupabaseBrowserClient();
     if (supabase) {
       await supabase.auth.signOut().catch(() => {});
@@ -156,6 +159,7 @@ const ProfilePage: React.FC = () => {
     dispatch(logoutUser());
     setConfirmLogoutOpen(false);
     dispatch(pushToast({ message: "Anda telah keluar dari akun", type: "info" }));
+    setLoggingOut(false);
     navigate("/home");
   };
 
@@ -173,7 +177,7 @@ const ProfilePage: React.FC = () => {
               Masuk ke Akun Kamu
             </h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              Login untuk menyimpan kontak WhatsApp untuk Express Checkout, mengakses riwayat invoice secara permanen, serta memantau bukti screenshot pengerjaan secara real-time.
+              Login untuk menyimpan kontak WhatsApp, mengakses riwayat invoice secara permanen, serta memantau bukti screenshot pengerjaan secara real-time.
             </p>
             <div className="flex pt-2">
               <Link href="/login" className="ui-btn-primary w-full">
@@ -246,7 +250,7 @@ const ProfilePage: React.FC = () => {
                 >
                   <div>
                     <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
-                      Nomor WhatsApp Aktif (Auto-fill Checkout)
+                      Nomor WhatsApp Aktif
                     </label>
                     <input
                       type="tel"
@@ -289,7 +293,7 @@ const ProfilePage: React.FC = () => {
 
                   {savedNotice && (
                     <p className="text-xs text-emerald-400 text-center font-poppins-medium">
-                      Kontak tersimpan! Otomatis terisi saat Checkout.
+                      Kontak tersimpan! Otomatis dikirim ke admin saat checkout.
                     </p>
                   )}
                 </form>
@@ -452,6 +456,8 @@ const ProfilePage: React.FC = () => {
         title="Keluar dari Akun?"
         description={`Sesi akun ${user?.email || ""} akan diakhiri di perangkat ini.`}
         confirmLabel="Ya, Logout"
+        permanent={false}
+        loading={loggingOut}
         onConfirm={handleLogout}
         onCancel={() => setConfirmLogoutOpen(false)}
       />

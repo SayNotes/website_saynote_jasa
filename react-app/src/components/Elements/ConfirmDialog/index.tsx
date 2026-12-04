@@ -11,6 +11,7 @@ export interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   loading?: boolean;
+  permanent?: boolean;
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
 }
@@ -22,6 +23,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   confirmLabel = "Ya, Lanjutkan",
   cancelLabel = "Batal",
   loading = false,
+  permanent = true,
   onConfirm,
   onCancel,
 }) => {
@@ -73,9 +75,11 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           </div>
         </div>
 
-        <div className="p-2.5 rounded-lg bg-zinc-950 border border-zinc-800/80 text-[11px] text-zinc-400">
-          Tindakan ini bersifat permanen dan tidak dapat dibatalkan setelah dikonfirmasi.
-        </div>
+        {permanent && (
+          <div className="p-2.5 rounded-lg bg-zinc-950 border border-zinc-800/80 text-[11px] text-zinc-400">
+            Tindakan ini bersifat permanen dan tidak dapat dibatalkan setelah dikonfirmasi.
+          </div>
+        )}
 
         <div className="flex items-center justify-end gap-2.5 pt-2">
           <button
