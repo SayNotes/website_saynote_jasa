@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
@@ -99,6 +99,21 @@ const maskCustomerPublic = (name: string): string => {
   return `${clean.slice(0, 3)}***`;
 };
 
+const splitOrderItems = (trx: StoreOrder): string[] => {
+  if (trx.itemsDetail?.length) return trx.itemsDetail.map((it) => (it.qty > 1 ? `${it.name} (x${it.qty})` : it.name));
+  return (trx.item || "").split(/,\s+/).map((x) => x.trim()).filter(Boolean);
+};
+
+const getOrderGames = (trx: StoreOrder): string[] => {
+  const games = new Set<string>();
+  if (trx.itemsDetail?.length) trx.itemsDetail.forEach((it) => it.game && games.add(it.game));
+  else {
+    games.add(trx.game);
+    Object.keys(GAME_META).forEach((g) => trx.item.includes(g) && games.add(g));
+  }
+  return Array.from(games);
+};
+
 const getStatusDotColor = (status: OrderStatus) => {
   if (status === "Completed") return "bg-emerald-400";
   if (status === "InProgress") return "bg-sky-400";
@@ -149,7 +164,9 @@ const RiwayatPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [liveOverride, setLiveOverride] = useState<StoreOrder[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
+  useEffect(() => setLiveOverride(null), [reduxOrders]);
   const rawOrders = liveOverride ?? (hydrated ? reduxOrders : defaultOrders);
 
   const visibleOrders = useMemo(
@@ -160,7 +177,7 @@ const RiwayatPage: React.FC = () => {
   const filtered = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return visibleOrders.filter((trx) => {
-      const matchGame = gameFilter === "Semua" || trx.game === gameFilter;
+      const matchGame = gameFilter === "Semua" || getOrderGames(trx).includes(gameFilter);
       const matchStatus =
         statusFilter === "ALL" || trx.status === statusFilter;
       const maskedCustomer = maskCustomerPublic(trx.customer).toLowerCase();
@@ -241,57 +258,61 @@ const RiwayatPage: React.FC = () => {
               </button>
               </span>
             </div>
-            <p className="text-sm text-zinc-400 mt-1">
-              Pantau aktivitas pemesanan &amp; progres pengerjaan jasa joki
-              terbaru di SAYNOTE JOKI secara transparan.
-            </p>
+            <p className="text-sm text-zinc-400 mt-1 inline-flex items-center gap-1.5"><LockSimple className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />Pesanan terbaru secara real-time. Nama &amp; invoice disamarkan.</p>
           </div>
 
         </div>
 
-        {/* Filter Game + Status + Pencarian */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <ScrollX
-              wheelToHorizontal
-              classname="flex items-center gap-2 py-0.5"
-            >
-              {GAME_OPTIONS.map((g) => {
-                const isSelected = gameFilter === g.id;
-                return (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => setGameFilter(g.id)}
-                    className={`h-9 sm:h-10 px-3 sm:px-3.5 rounded-lg text-[13px] sm:text-sm border font-poppins-medium transition-colors duration-150 inline-flex items-center gap-2 whitespace-nowrap flex-shrink-0 select-none ${
-                      isSelected
-                        ? "ui-chip-active"
-                        : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white"
-                    }`}
-                  >
-                    {g.icon && (
-                      <AppImage
-                        src={g.icon}
-                        alt={g.label}
-                        width={18}
-                        height={18}
-                        sizes="18px"
-                        className="w-[18px] h-[18px] rounded object-cover flex-shrink-0"
-                      />
-                    )}
-                    <span>{g.label}</span>
-                  </button>
-                );
-              })}
-            </ScrollX>
-          </div>
+        {/* Filter Game */}
+        <ScrollX
+          wheelToHorizontal
+          classname="flex items-center gap-2 py-0.5"
+        >
+          {GAME_OPTIONS.map((g) => {
+            const isSelected = gameFilter === g.id;
+            return (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => setGameFilter(g.id)}
+                className={`h-9 sm:h-10 px-3 sm:px-3.5 rounded-lg text-[13px] sm:text-sm border font-poppins-medium transition-colors duration-150 inline-flex items-center gap-2 whitespace-nowrap flex-shrink-0 select-none ${
+                  isSelected
+                    ? "ui-chip-active"
+                    : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white"
+                }`}
+              >
+                {g.icon && (
+                  <AppImage
+                    src={g.icon}
+                    alt={g.label}
+                    width={18}
+                    height={18}
+                    sizes="18px"
+                    className="w-[18px] h-[18px] rounded object-cover flex-shrink-0"
+                  />
+                )}
+                <span>{g.label}</span>
+              </button>
+            );
+          })}
+        </ScrollX>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
+        {/* Feed Terpadu Antrian & Transaksi */}
+        <div className="bg-[#10151a] border border-zinc-800/90 rounded-xl overflow-hidden">
+          <div className="px-4 sm:px-5 py-3 border-b border-zinc-800/80 bg-zinc-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="text-sm font-poppins-semi text-zinc-100">Aktivitas Terbaru</span>
+              <span className="text-xs text-zinc-500 tabular-nums">{filtered.length}</span>
+              {hasActiveFilters && (
+                <button type="button" onClick={resetAllFilters} className="text-xs text-zinc-300 hover:text-white underline underline-offset-2">Reset</button>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
               aria-label="Filter status pesanan"
-              className="h-10 px-3 rounded-lg bg-[#10151a] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
+              className="h-9 px-3 rounded-lg bg-[#10151a] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
             >
               <option value="ALL">Semua Status</option>
               <option value="InProgress">Dikerjakan</option>
@@ -300,14 +321,14 @@ const RiwayatPage: React.FC = () => {
               <option value="WaitingPayment">Menunggu</option>
             </select>
 
-            <div className="relative flex-1 sm:w-56">
+            <div className="relative flex-1 sm:w-60">
               <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Cari layanan, invoice..."
-                className="w-full h-10 pl-9 pr-8 text-sm rounded-lg bg-[#10151a] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+                className="w-full h-9 pl-9 pr-8 text-sm rounded-lg bg-[#10151a] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
               />
               {searchTerm && (
                 <button
@@ -320,34 +341,7 @@ const RiwayatPage: React.FC = () => {
                 </button>
               )}
             </div>
-          </div>
-        </div>
-
-        {/* Feed Terpadu Antrian & Transaksi */}
-        <div className="bg-[#10151a] border border-zinc-800/90 rounded-xl overflow-hidden">
-          <div className="px-4 sm:px-5 py-3 border-b border-zinc-800/80 bg-zinc-950/40 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="text-xs font-poppins-semi text-zinc-200">
-                Aktivitas &amp; Antrian Terbaru
-              </span>
-              <span className="text-xs text-zinc-500 tabular-nums">
-                {filtered.length} ditampilkan
-              </span>
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={resetAllFilters}
-                  className="text-xs text-zinc-300 hover:text-white underline underline-offset-2"
-                >
-                  Reset filter
-                </button>
-              )}
             </div>
-
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
-              <LockSimple className="w-3.5 h-3.5 text-zinc-500" />
-              <span>Nama &amp; kode invoice disamarkan demi privasi</span>
-            </span>
           </div>
 
           <div className="divide-y divide-zinc-800/80">
@@ -376,13 +370,18 @@ const RiwayatPage: React.FC = () => {
                 const maskedId = maskInvoicePublic(trx.id);
                 const maskedBuyer = maskCustomerPublic(trx.customer);
                 const statusDotColor = getStatusDotColor(trx.status);
+                const rowKey = `${trx.id}-${idx}`;
+                const itemList = splitOrderItems(trx);
+                const extraCount = Math.max(0, itemList.length - 1);
+                const isOpen = Boolean(expanded[rowKey]);
+                const games = getOrderGames(trx);
 
                 return (
                   <div
-                    key={`${trx.id}-${idx}`}
-                    className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 hover:bg-zinc-900/45 transition-colors"
+                    key={rowKey}
+                    className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 hover:bg-zinc-900/45 transition-colors"
                   >
-                    <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <div className="flex items-start gap-3.5 min-w-0 flex-1">
                       <div className="relative flex-shrink-0">
                         <AppImage
                           src={iconSrc}
@@ -397,47 +396,40 @@ const RiwayatPage: React.FC = () => {
                         />
                       </div>
 
-                      <div className="min-w-0 space-y-1.5">
-                        <p className="text-sm text-zinc-400 leading-snug">
-                          <span className="font-poppins-semi text-white">
-                            {maskedBuyer}
-                          </span>{" "}
-                          <span>memesan</span>{" "}
-                          <span className="font-poppins-medium text-zinc-100">
-                            {trx.item}
-                          </span>
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <p className="text-sm text-zinc-400 leading-snug line-clamp-1">
+                          <span className="font-poppins-semi text-white">{maskedBuyer}</span> memesan{" "}
+                          <span className="font-poppins-medium text-zinc-100">{itemList[0] || trx.item}</span>
                         </p>
-
-                        <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-poppins-medium ${
-                              meta?.badgeClass ||
-                              "bg-zinc-900 border-zinc-800 text-zinc-300"
-                            }`}
-                          >
-                            {trx.game}
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded bg-zinc-900/90 border border-zinc-800/90 text-[11px] text-zinc-400 font-poppins-medium tabular-nums">
-                            {maskedId}
-                          </span>
-                          {trx.amount > 0 && (
-                            <span className="text-zinc-300 font-poppins-medium tabular-nums">
-                              {formatIDR(trx.amount)}
-                            </span>
-                          )}
-                          {trx.workerName && (
-                            <span className="text-zinc-500">
-                              / Penjoki:{" "}
-                              <span className="text-zinc-300">
-                                {trx.workerName}
-                              </span>
-                            </span>
-                          )}
+                        {extraCount > 0 && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setExpanded((prev) => ({ ...prev, [rowKey]: !prev[rowKey] }))}
+                              aria-expanded={isOpen}
+                              className="text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"
+                            >
+                              {isOpen ? "Sembunyikan" : `+${extraCount} layanan lain`}
+                            </button>
+                            {isOpen && (
+                              <ul className="space-y-1 pl-3 border-l border-zinc-800 text-xs text-zinc-300 leading-relaxed">
+                                {itemList.slice(1).map((name, i) => <li key={i}>{name}</li>)}
+                              </ul>
+                            )}
+                          </>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                          {games.map((g) => (
+                            <span key={g} className={`inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-poppins-medium ${GAME_META[g]?.badgeClass || "bg-zinc-900 border-zinc-800 text-zinc-300"}`}>{g}</span>
+                          ))}
+                          <span className="px-1.5 py-0.5 rounded bg-zinc-900/90 border border-zinc-800/90 text-[11px] text-zinc-400 font-poppins-medium tabular-nums">{maskedId}</span>
+                          {trx.amount > 0 && <span className="text-zinc-300 font-poppins-medium tabular-nums">{formatIDR(trx.amount)}</span>}
+                          {trx.workerName && <span className="text-zinc-500">· Penjoki <span className="text-zinc-300">{trx.workerName}</span></span>}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:flex-col sm:items-end sm:justify-center gap-1.5 pl-[54px] sm:pl-0 flex-shrink-0">
+                    <div className="flex items-center justify-between sm:flex-col sm:items-end gap-1.5 pl-[54px] sm:pl-0 flex-shrink-0">
                       {renderStatusPill(trx.status)}
 
                       <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400 tabular-nums whitespace-nowrap">
@@ -455,13 +447,8 @@ const RiwayatPage: React.FC = () => {
         {/* Callout Bawah Menuju Cek Order */}
         <div className="bg-[#10151a] border border-zinc-800/90 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <p className="text-sm font-poppins-semi text-zinc-100">
-              Punya Kode Invoice pesanan sendiri?
-            </p>
-            <p className="text-xs text-zinc-400">
-              Masukkan Kode Invoice lengkap Anda di halaman Cek Order untuk
-              melihat catatan progres harian &amp; bukti screenshot pengerjaan.
-            </p>
+            <p className="text-sm font-poppins-semi text-zinc-100">Punya kode invoice?</p>
+            <p className="text-xs text-zinc-400">Lihat progres &amp; bukti pengerjaan pesananmu di Cek Order.</p>
           </div>
           <Link
             href="/cek-order"
