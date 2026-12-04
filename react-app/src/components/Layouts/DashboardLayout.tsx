@@ -105,6 +105,10 @@ import {
   upsertCouponDb,
   upsertServiceDb,
   upsertWorkerDb,
+  setCouponActiveDb,
+  patchServiceDb,
+  adjustServiceStockDb,
+  setWorkerStatusDb,
 } from "@/lib/supabase/api";
 import { InstantLink as Link } from "@/context/InstantNav";
 
@@ -431,8 +435,19 @@ const DashboardLayout: React.FC = () => {
     const rate = assignedWorker
       ? assignedWorker.commissionRate
       : storeConfig.defaultWorkerCommission ?? 0;
+    const commissionBase = Math.max(
+      0,
+      (Number(managingOrder.subTotal) || Number(managingOrder.amount) || 0) -
+        (Number(managingOrder.discount) || 0)
+    );
+    const keepOldCommission =
+      assignedWorker &&
+      managingOrder.workerId === assignedWorker.id &&
+      typeof managingOrder.workerCommission === "number";
     const computedCommission = assignedWorker
-      ? Math.round((managingOrder.amount * rate) / 100)
+      ? keepOldCommission
+        ? (managingOrder.workerCommission as number)
+        : Math.round((commissionBase * rate) / 100)
       : undefined;
 
     const updates = {
@@ -484,12 +499,20 @@ const DashboardLayout: React.FC = () => {
       workers.length === 1 &&
       targetOrd &&
       !targetOrd.workerId &&
-      nextStatus !== "Cancelled"
+      (nextStatus === "InProgress" || nextStatus === "Queued")
         ? workers[0]
         : null;
     const soloCommission =
       soloWorker && targetOrd
-        ? Math.round((targetOrd.amount * soloWorker.commissionRate) / 100)
+        ? Math.round(
+            (Math.max(
+              0,
+              (Number(targetOrd.subTotal) || Number(targetOrd.amount) || 0) -
+                (Number(targetOrd.discount) || 0)
+            ) *
+              soloWorker.commissionRate) /
+              100
+          )
         : undefined;
 
     const applyChange = async () => {
@@ -660,7 +683,12 @@ const DashboardLayout: React.FC = () => {
         : "Tersedia";
     const next = { ...w, status: nextStatus };
     dispatch(updateWorker(next));
-    upsertWorkerDb(next, false).catch(() => {});
+    try {
+      await setWorkerStatusDb(w.id, nextStatus);
+    } catch {
+      dispatch(updateWorker(w));
+      dispatch(pushToast({ message: "Gagal mengubah status penjoki", type: "error" }));
+    }
   };
 
   const requestDeleteWorker = (w: JokiWorker) => {
@@ -972,11 +1000,16 @@ const DashboardLayout: React.FC = () => {
     }
   };
 
-  const handleAdjustStock = (prod: ManagedProduct, delta: number) => {
+  const handleAdjustStock = async (prod: ManagedProduct, delta: number) => {
     const nextStock = Math.max(0, prod.stock + delta);
-    const next = { ...prod, stock: nextStock };
-    dispatch(updateProduct(next));
-    upsertServiceDb(next, false).catch(() => {});
+    dispatch(updateProduct({ ...prod, stock: nextStock }));
+    try {
+      const serverStock = await adjustServiceStockDb(prod.id, delta);
+      dispatch(updateProduct({ ...prod, stock: serverStock }));
+    } catch {
+      dispatch(updateProduct(prod));
+      dispatch(pushToast({ message: "Gagal mengubah stok slot", type: "error" }));
+    }
   };
 
   const requestDeleteProduct = (prod: ManagedProduct) => {
@@ -1058,7 +1091,10 @@ const DashboardLayout: React.FC = () => {
   const handleTogglePopular = (prod: ManagedProduct) => {
     const next = { ...prod, popular: !prod.popular };
     dispatch(updateProduct(next));
-    upsertServiceDb(next, false).catch(() => {});
+    patchServiceDb(prod.id, { is_popular: next.popular }).catch(() => {
+      dispatch(updateProduct(prod));
+      dispatch(pushToast({ message: "Gagal mengubah label populer", type: "error" }));
+    });
   };
 
   const handleChangeProductAvailability = async (
@@ -1072,7 +1108,10 @@ const DashboardLayout: React.FC = () => {
     };
     dispatch(updateProduct(next));
     try {
-      await upsertServiceDb(next, false);
+      await patchServiceDb(prod.id, {
+        availability_mode: nextMode,
+        is_active: nextMode !== "hidden",
+      });
       const statusText =
         nextMode === "active"
           ? "dibuka di toko"
@@ -1167,10 +1206,7 @@ const DashboardLayout: React.FC = () => {
     };
 
     try {
-      if (editingCouponCode && editingCouponCode !== cleanCode) {
-        await deleteCouponDb(editingCouponCode);
-      }
-      await upsertCouponDb(payload);
+      await upsertCouponDb(payload, editingCouponCode || undefined);
       if (editingCouponCode) {
         dispatch(updateCoupon({ originalCode: editingCouponCode, data: payload }));
       } else {
@@ -1191,7 +1227,10 @@ const DashboardLayout: React.FC = () => {
         data: next,
       })
     );
-    upsertCouponDb(next).catch(() => {});
+    setCouponActiveDb(coupon.code, next.active).catch(() => {
+      dispatch(updateCoupon({ originalCode: coupon.code, data: coupon }));
+      dispatch(pushToast({ message: "Gagal mengubah status kupon", type: "error" }));
+    });
   };
 
   const requestDeleteCoupon = (c: CouponData) => {
@@ -1384,7 +1423,7 @@ const DashboardLayout: React.FC = () => {
         sanitizeCsvCell(o.date),
       ].join(",");
     });
-    const blob = new Blob([headers.concat(rows).join("\n")], {
+    const blob = new Blob(["\uFEFF" + headers.concat(rows).join("\n")], {
       type: "text/csv;charset=utf-8;",
     });
     const url = URL.createObjectURL(blob);
@@ -1392,7 +1431,7 @@ const DashboardLayout: React.FC = () => {
     a.href = url;
     a.download = "order-joki-saynote.csv";
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const handleSaveSettings = async (e: React.FormEvent<HTMLFormElement>) => {

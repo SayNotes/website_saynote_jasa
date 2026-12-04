@@ -268,12 +268,24 @@ export async function fetchAdminBootstrap() {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return null;
 
+  const fetchAllOrders = async () => {
+    const pageSize = 1000;
+    const all: unknown[] = [];
+    for (let from = 0; from < 20000; from += pageSize) {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .range(from, from + pageSize - 1);
+      if (error) return { data: all.length ? all : null, error };
+      all.push(...(data || []));
+      if (!data || data.length < pageSize) break;
+    }
+    return { data: all, error: null };
+  };
+
   const [ordersRes, workersRes, couponsRes, servicesRes] = await Promise.all([
-    supabase
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(250),
+    fetchAllOrders(),
     supabase
       .from("joki_workers")
       .select("*")
@@ -582,7 +594,7 @@ export async function syncMissingCatalogServicesDb(
 
   const { data, error } = await supabase
     .from("services")
-    .upsert(payloads, { onConflict: "id" })
+    .upsert(payloads, { onConflict: "id", ignoreDuplicates: true })
     .select("*");
   if (error) throw new Error(error.message);
   return (data || []).map(mapServiceRow);
@@ -635,10 +647,10 @@ export async function deleteBannerDb(id: number) {
   if (error) throw new Error(error.message);
 }
 
-export async function upsertCouponDb(coupon: CouponData) {
+export async function upsertCouponDb(coupon: CouponData, originalCode?: string) {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return;
-  const { error } = await supabase.from("coupons").upsert({
+  const row = {
     code: coupon.code.toUpperCase(),
     title: coupon.title,
     description: coupon.description || "",
@@ -651,11 +663,89 @@ export async function upsertCouponDb(coupon: CouponData) {
     min_subtotal: Math.max(0, Math.round(coupon.minSubtotal || 0)),
     badge: coupon.badge || "",
     quota: Math.max(1, Math.round(coupon.quota || 50)),
-    used_count: Math.max(0, Math.round(coupon.usedCount || 0)),
     expires_at: coupon.expiresAt || "2027-12-31",
     is_active: Boolean(coupon.active),
-  });
+  };
+  if (originalCode) {
+    // Edit (termasuk ganti kode): UPDATE tanpa menyentuh used_count
+    const { data, error } = await supabase
+      .from("coupons")
+      .update(row)
+      .eq("code", originalCode.toUpperCase())
+      .select("code");
+    if (error) throw new Error(error.message);
+    if (!data || data.length === 0) throw new Error("Kupon tidak ditemukan atau tidak diizinkan.");
+    return;
+  }
+  const { error } = await supabase.from("coupons").insert({ ...row, used_count: 0 });
   if (error) throw new Error(error.message);
+}
+
+export async function setCouponActiveDb(code: string, active: boolean) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const { data, error } = await supabase
+    .from("coupons")
+    .update({ is_active: active })
+    .eq("code", code.toUpperCase())
+    .select("code");
+  if (error) throw new Error(error.message);
+  if (!data || data.length === 0) throw new Error("Kupon tidak ditemukan atau tidak diizinkan.");
+}
+
+export async function patchServiceDb(
+  id: number,
+  patch: Record<string, unknown>
+): Promise<ManagedProduct> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) throw new Error("Supabase tidak tersedia");
+  const { data, error } = await supabase
+    .from("services")
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("*")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Layanan tidak ditemukan atau tidak diizinkan.");
+  return mapServiceRow(data);
+}
+
+/** Ubah stok slot relatif terhadap nilai TERBARU di DB (optimistic concurrency). */
+export async function adjustServiceStockDb(id: number, delta: number): Promise<number> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) throw new Error("Supabase tidak tersedia");
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const { data: cur, error: readErr } = await supabase
+      .from("services")
+      .select("slot_stock")
+      .eq("id", id)
+      .maybeSingle();
+    if (readErr) throw new Error(readErr.message);
+    if (!cur) throw new Error("Layanan tidak ditemukan.");
+    const current = Number(cur.slot_stock) || 0;
+    const next = Math.max(0, current + delta);
+    const { data, error } = await supabase
+      .from("services")
+      .update({ slot_stock: next, updated_at: new Date().toISOString() })
+      .eq("id", id)
+      .eq("slot_stock", current)
+      .select("slot_stock");
+    if (error) throw new Error(error.message);
+    if (data && data.length > 0) return Number(data[0].slot_stock) || 0;
+  }
+  throw new Error("Stok sedang berubah, coba lagi.");
+}
+
+export async function setWorkerStatusDb(id: number, status: JokiWorker["status"]) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const { data, error } = await supabase
+    .from("joki_workers")
+    .update({ status: UI_TO_DB_WORKER_STATUS[status] || "Available" })
+    .eq("id", id)
+    .select("id");
+  if (error) throw new Error(error.message);
+  if (!data || data.length === 0) throw new Error("Penjoki tidak ditemukan atau tidak diizinkan.");
 }
 
 export async function deleteCouponDb(code: string) {
@@ -691,6 +781,7 @@ export async function upsertWorkerDb(
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (data) return mapWorkerRow(data);
+    throw new Error("Penjoki tidak ditemukan atau tidak diizinkan.");
   }
 
   const { data, error } = await supabase
@@ -739,19 +830,23 @@ export async function updateOrderDb(
   if (patch.deadline !== undefined) dbPatch.deadline = patch.deadline;
   if (patch.proofImages !== undefined) dbPatch.proof_images = patch.proofImages;
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("orders")
     .update(dbPatch)
-    .eq("invoice_code", invoiceCode);
+    .eq("invoice_code", invoiceCode)
+    .select("invoice_code");
   if (error) throw new Error(error.message);
+  if (!data || data.length === 0) throw new Error("Order tidak ditemukan atau tidak diizinkan.");
 }
 
 export async function deleteOrderDb(invoiceCode: string) {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return;
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("orders")
     .delete()
-    .eq("invoice_code", invoiceCode);
+    .eq("invoice_code", invoiceCode)
+    .select("invoice_code");
   if (error) throw new Error(error.message);
+  if (!data || data.length === 0) throw new Error("Order tidak ditemukan atau tidak diizinkan.");
 }

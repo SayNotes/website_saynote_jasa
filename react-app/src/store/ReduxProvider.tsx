@@ -815,6 +815,12 @@ function SupabaseSync() {
       if (!active) return;
       if (event === "SIGNED_OUT") {
         dispatch(hydrateAuth(null));
+        dispatch(hydrateCatalog({ orders: [], coupons: [], workers: [] }));
+        fetchStorefrontBootstrap()
+          .then((boot) => {
+            if (active && boot) dispatch(hydrateCatalog(boot));
+          })
+          .catch(() => {});
         return;
       }
       if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
@@ -843,49 +849,28 @@ function SupabaseSync() {
         const existingMap = new Map(
           (adminBoot.products || []).map((p) => [p.id, p])
         );
-        const itemsToSync = defaultManagedProducts.filter((dp) => {
-          const existing = existingMap.get(dp.id);
-          if (!existing) return true;
-          // Sinkronkan khusus produk Monster (121 & 122) ke format Per Item tanpa minimal (minQty = 1)
-          if (
-            (dp.id === 121 || dp.id === 122) &&
-            (existing.unitLabel !== "Item" ||
-              (existing.minQty ?? 10) !== 1 ||
-              existing.variants?.some((v) => Boolean(v.badge)))
-          ) {
-            return true;
-          }
-          // Sinkronkan paket Rawat Akun Endfield (301): harga terbaru + varian Premium Bulanan
-          if (dp.id === 301) {
-            const sig = (vs?: { id: string; price: number; description?: string }[]) =>
-              JSON.stringify((vs || []).map((v) => [v.id, v.price, v.description || ""]));
-            if (sig(existing.variants) !== sig(dp.variants) || existing.detailInfo !== dp.detailInfo) {
-              return true;
-            }
-          }
-          // Pulihkan minQty=10 pada produk regional (111..120) bila sempat terubah ke 1
-          if (
-            dp.id >= 111 &&
-            dp.id <= 120 &&
-            dp.pricingMode === "per_unit" &&
-            existing.minQty === 1
-          ) {
-            return true;
-          }
-          return false;
-        }).map((dp) => {
-          // Untuk produk 301, pertahankan stok slot & status tampil yang sudah diatur admin
-          const existing = existingMap.get(dp.id);
-          if (dp.id === 301 && existing) {
-            return {
-              ...dp,
-              stock: existing.stock,
-              active: existing.active,
-              availabilityMode: existing.availabilityMode,
-            };
-          }
-          return dp;
-        });
+        // Hanya tambahkan layanan bawaan yang BARU di kode: tidak menimpa editan admin
+        // dan tidak memunculkan lagi layanan yang sudah dihapus admin.
+        const SYNC_KEY = "saynote_catalog_synced_ids";
+        let stored: number[] | null = null;
+        try {
+          const raw = localStorage.getItem(SYNC_KEY);
+          stored = raw ? (JSON.parse(raw) as number[]) : null;
+        } catch {
+          stored = null;
+        }
+        const known = new Set<number>(
+          stored ?? (existingMap.size > 0 ? defaultManagedProducts.map((dp) => dp.id) : [])
+        );
+        const itemsToSync = defaultManagedProducts.filter(
+          (dp) => !existingMap.has(dp.id) && !known.has(dp.id)
+        );
+        defaultManagedProducts.forEach((dp) => known.add(dp.id));
+        try {
+          localStorage.setItem(SYNC_KEY, JSON.stringify(Array.from(known)));
+        } catch {
+          // ignore storage errors
+        }
         if (itemsToSync.length > 0) {
           await syncMissingCatalogServicesDb(itemsToSync);
           const refreshed = await fetchAdminBootstrap();
