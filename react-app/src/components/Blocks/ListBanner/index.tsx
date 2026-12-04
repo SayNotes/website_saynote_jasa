@@ -20,6 +20,7 @@ import {
   BannerSlide,
 } from "@/store/ReduxProvider";
 import AppImage, { DARK_BLUR_DATA_URL } from "@/components/Elements/AppImage";
+import { useInstantNav } from "@/context/InstantNav";
 
 const PIXEL_BAR_COUNT = 20;
 
@@ -28,6 +29,7 @@ const formatIDR = (num: number) =>
 
 const ListBanner: React.FC = () => {
   const dispatch = useAppDispatch();
+  const { navigate } = useInstantNav();
   const reduxBanners = useAppSelector((s) => s.catalog.banners);
   const reduxProducts = useAppSelector((s) => s.catalog.products);
   const reduxAvailability = useAppSelector(
@@ -46,7 +48,7 @@ const ListBanner: React.FC = () => {
     const visible = base.filter(
       (b) => (gameAvailability[b.game] || "active") !== "hidden"
     );
-    return visible.length > 0 ? visible : base;
+    return visible;
   }, [hydrated, reduxBanners, gameAvailability]);
 
   // Infinite seamless loop (clone slide terakhir di depan & slide pertama di belakang)
@@ -135,18 +137,37 @@ const ListBanner: React.FC = () => {
   );
 
   const handleAddFeaturedToCart = (slide: Omit<BannerSlide, "id">) => {
+    const product = reduxProducts.find((p) => p.id === slide.productId);
+    const needsChoice =
+      product &&
+      (product.pricingMode === "variants" || product.pricingMode === "per_unit") &&
+      (product.variants?.length || 0) > 0;
+    if (product && (needsChoice || (product.hasSlot && product.stock <= 0))) {
+      dispatch(
+        pushToast({
+          message: product.hasSlot && product.stock <= 0
+            ? `${product.name} sedang penuh`
+            : `Pilih paket ${product.name} di katalog`,
+          type: "info",
+        })
+      );
+      if (needsChoice) navigate(`/kategori?c=${encodeURIComponent(product.category)}`);
+      return;
+    }
     dispatch(
       addToCart({
-        id: slide.productId,
-        name: slide.name,
-        game: slide.game,
-        price: slide.price,
-        image: slide.productImage,
+        id: product?.id ?? slide.productId,
+        productId: product?.id ?? slide.productId,
+        name: product?.name ?? slide.name,
+        game: product?.game ?? slide.game,
+        price: product?.price ?? slide.price,
+        image: product?.image ?? slide.productImage,
+        maxQty: product?.hasSlot && product.stock > 0 ? product.stock : undefined,
       })
     );
     dispatch(
       pushToast({
-        message: `${slide.name} ditambahkan ke keranjang`,
+        message: `${product?.name ?? slide.name} ditambahkan ke keranjang`,
         type: "success",
       })
     );
@@ -159,6 +180,8 @@ const ListBanner: React.FC = () => {
     const interval = setInterval(nextSlide, DelaySlide);
     return () => clearInterval(interval);
   }, [isAutoPlaying, isTabVisible, nextSlide]);
+
+  if (slides.length === 0) return null;
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -181,7 +204,7 @@ const ListBanner: React.FC = () => {
               ? reduxProducts.find((p) => p.id === slide.productId)
               : undefined;
             const isSlideUnavailable =
-              (gameAvailability[slide.game] || "active") === "unavailable" ||
+              (gameAvailability[slide.game] || "active") !== "active" ||
               linkedProduct?.availabilityMode === "unavailable" ||
               linkedProduct?.availabilityMode === "hidden" ||
               linkedProduct?.active === false;
