@@ -26,7 +26,6 @@ import {
 import {
   placeValidatedOrderDb,
   readLocalUidPrefs,
-  saveLocalUidPrefs,
 } from "@/lib/supabase/api";
 import { saveRecentLocalInvoice } from "@/lib/localInvoices";
 
@@ -102,16 +101,6 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 
   const handleOpenCheckout = () => {
     if (items.length === 0) return;
-    const rawWa = customerWhatsapp.trim();
-    if (rawWa) {
-      const digits = rawWa.replace(/\D/g, "");
-      if (digits.length < 9 || digits.length > 15) {
-        setErrorMsg(
-          "Nomor WhatsApp tidak valid (masukkan 9–15 digit angka, atau kosongkan jika ingin langsung lanjut)."
-        );
-        return;
-      }
-    }
     setErrorMsg("");
     setShowModal(true);
   };
@@ -171,14 +160,12 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       typeof window !== "undefined" ? window.open("about:blank", "_blank") : null;
 
     try {
-      const cleanBuyerWa = normalizeWhatsappNumber(customerWhatsapp);
-      if (cleanBuyerWa) {
-        saveLocalUidPrefs({ savedWhatsapp: customerWhatsapp.trim() });
-      }
+      const waDigits = normalizeWhatsappNumber(customerWhatsapp);
+      const cleanBuyerWa = waDigits.length >= 9 && waDigits.length <= 15 ? waDigits : "";
 
       const customerLabel =
         authUser?.username ||
-        (cleanBuyerWa ? `Guest_${cleanBuyerWa.slice(-4)}` : "Pelanggan WA");
+        (cleanBuyerWa ? `Guest_${cleanBuyerWa.slice(-4)}` : "Tamu");
 
       const created = await placeValidatedOrderDb({
         customerName: customerLabel,
@@ -294,22 +281,8 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     <div className="w-full bg-[#0f1418] border border-zinc-800/90 p-4 sm:p-6 flex flex-col gap-4 rounded-xl text-left">
       <h3 className="text-base font-poppins-semi text-white tracking-tight">Ringkasan Pesanan</h3>
 
-      {/* Input Ringkas: Nomor WA + Catatan Lipat (Progressive Disclosure) */}
-      <div className="space-y-2.5">
-        <div>
-          <label className="block mb-1.5 text-xs text-zinc-200 font-poppins-medium">WhatsApp <span className="text-zinc-500 font-poppins-regular">(opsional)</span></label>
-          <input
-            type="tel"
-            value={customerWhatsapp}
-            onChange={(e) => {
-              setCustomerWhatsapp(e.target.value);
-              if (errorMsg) setErrorMsg("");
-            }}
-            placeholder="08xxxxxxxxxx"
-            className="w-full h-10 px-3.5 text-sm rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors tabular-nums"
-          />
-        </div>
-
+      {/* Catatan Lipat (Progressive Disclosure) */}
+      <div>
         {!showNoteInput && !requestNotes ? (
           <button
             type="button"
