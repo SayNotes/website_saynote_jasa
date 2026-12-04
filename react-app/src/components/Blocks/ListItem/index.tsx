@@ -58,7 +58,6 @@ const ListItem: React.FC = () => {
 
   const items = hydrated ? reduxItems : [];
 
-  const totalQty = items.reduce((acc, it) => acc + (it.qty || 0), 0);
   const subTotal = items.reduce((acc, it) => acc + it.price * (it.qty || 0), 0);
   const discount = items.length > 0 ? storeConfig.promoDiscount : 0;
 
@@ -94,13 +93,6 @@ const ListItem: React.FC = () => {
         <div>
           <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Lanjut belanja</span></Link>
           <Title>Keranjang Belanja</Title>
-          {(items.length > 0 || completedOrder) && (
-            <p className="text-sm text-zinc-400 mt-1">
-              {items.length > 0
-                ? `${totalQty} item siap diproses`
-                : "Pesanan kamu sudah tercatat dan diteruskan ke admin."}
-            </p>
-          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -139,9 +131,7 @@ const ListItem: React.FC = () => {
             <h3 className="text-lg sm:text-xl font-poppins-semi text-white">
               Pesanan Berhasil Dibuat
             </h3>
-            <p className="text-sm text-zinc-400 max-w-sm leading-relaxed">
-              Simpan kode invoice di bawah ini untuk memantau progres joki di halaman Profil dan koordinasi login bersama admin WhatsApp.
-            </p>
+            <p className="text-sm text-zinc-400">Simpan kode invoice untuk melacak pesanan.</p>
           </div>
 
           <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-3 text-sm">
@@ -164,13 +154,6 @@ const ListItem: React.FC = () => {
                   )}
                 </button>
               </div>
-            </div>
-
-            <div className="flex justify-between">
-              <span className="text-zinc-400">Koordinasi Akun</span>
-              <span className="text-zinc-100 font-poppins-medium">
-                Langsung via WhatsApp Admin
-              </span>
             </div>
 
             <div className="flex justify-between">
@@ -199,16 +182,14 @@ const ListItem: React.FC = () => {
             <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 text-center space-y-3">
               <div className="flex items-center justify-center gap-1.5 text-xs font-poppins-semi text-zinc-200">
                 <QrCode className="w-4 h-4 text-emerald-400" />
-                <span>Scan QRIS Resmi TOKO SAYNOTE</span>
+                <span>Scan QRIS</span>
               </div>
               <img
                 src="/images/qris-saynote.jpg"
                 alt="QRIS TOKO SAYNOTE"
                 className="w-56 sm:w-64 h-auto mx-auto rounded-lg bg-white p-2 border border-zinc-700"
               />
-              <p className="text-[11px] text-zinc-400">
-                NMID: ID1023258891473 · Bebas Biaya Admin (Rp 0)
-              </p>
+              <p className="text-[11px] text-zinc-500">NMID ID1023258891473</p>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
@@ -260,13 +241,7 @@ const ListItem: React.FC = () => {
 
           <div className="flex items-start gap-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 text-xs text-zinc-300 leading-relaxed">
             <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-            <span>
-              Demi keamanan, sampaikan detail login/OTP akun game{" "}
-              <strong className="text-white font-poppins-medium">
-                hanya di chat WhatsApp resmi Admin
-              </strong>
-              .
-            </span>
+            <span>Kirim detail login/OTP <strong className="text-white font-poppins-medium">hanya via WhatsApp Admin</strong>.</span>
           </div>
         </div>
       ) : items.length === 0 ? (
@@ -278,7 +253,7 @@ const ListItem: React.FC = () => {
             Keranjang Belanja Kosong
           </h3>
           <p className="text-sm text-zinc-400 mb-6 max-w-sm leading-relaxed">
-            Belum ada layanan yang dipilih. Yuk pilih paket joki untuk game favoritmu!
+            Belum ada layanan dipilih.
           </p>
           <Link href="/home" className="ui-btn-primary px-6">
             Lihat Katalog Joki
@@ -294,8 +269,7 @@ const ListItem: React.FC = () => {
                 "/images/e52da5a31de788599378924f0e639557.webp";
               return (
                 <section key={group.game} className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 px-1">
-                    <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0 px-1">
                       <AppImage
                         src={iconSrc}
                         alt={group.game}
@@ -307,10 +281,6 @@ const ListItem: React.FC = () => {
                       <h2 className="text-sm font-poppins-semi text-zinc-100 truncate">
                         {group.game}
                       </h2>
-                    </div>
-                    <span className="text-xs text-zinc-500 tabular-nums flex-shrink-0">
-                      {group.list.length} layanan
-                    </span>
                   </div>
 
                   <div className="flex flex-col gap-2.5 sm:gap-3">

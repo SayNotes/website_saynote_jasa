@@ -12,7 +12,6 @@ import {
   QrCode,
   ShieldCheck,
   Plus,
-  CaretRight,
 } from "@phosphor-icons/react/dist/ssr";
 import {
   CartItemState,
@@ -293,44 +292,12 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 
   return (
     <div className="w-full bg-[#0f1418] border border-zinc-800/90 p-4 sm:p-6 flex flex-col gap-4 rounded-xl text-left">
-      {/* Header & Alur Singkat 1 Baris */}
-      <div className="space-y-3 sm:pb-3.5 sm:border-b border-zinc-800/80">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base font-poppins-semi text-white tracking-tight">
-            Ringkasan Pesanan
-          </h3>
-          <span className="hidden sm:inline text-[11px] text-zinc-400 font-poppins-medium">
-            Tanpa Isi UID
-          </span>
-        </div>
-
-        <div className="hidden sm:flex items-center justify-between rounded-lg bg-zinc-950 border border-zinc-800/80 px-3 py-2 text-[11px] font-poppins-medium text-zinc-300">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="text-emerald-400 font-poppins-semi tabular-nums">01</span>
-            <span>Invoice</span>
-          </span>
-          <CaretRight className="w-3 h-3 text-zinc-600 flex-shrink-0" />
-          <span className="inline-flex items-center gap-1.5">
-            <span className="text-emerald-400 font-poppins-semi tabular-nums">02</span>
-            <span>QRIS</span>
-          </span>
-          <CaretRight className="w-3 h-3 text-zinc-600 flex-shrink-0" />
-          <span className="inline-flex items-center gap-1.5">
-            <span className="text-emerald-400 font-poppins-semi tabular-nums">03</span>
-            <span>WA Admin</span>
-          </span>
-        </div>
-      </div>
+      <h3 className="text-base font-poppins-semi text-white tracking-tight">Ringkasan Pesanan</h3>
 
       {/* Input Ringkas: Nomor WA + Catatan Lipat (Progressive Disclosure) */}
       <div className="space-y-2.5">
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs text-zinc-200 font-poppins-medium">
-              Nomor WhatsApp
-            </label>
-            <span className="text-[11px] text-zinc-400">Opsional</span>
-          </div>
+          <label className="block mb-1.5 text-xs text-zinc-200 font-poppins-medium">WhatsApp <span className="text-zinc-500 font-poppins-regular">(opsional)</span></label>
           <input
             type="tel"
             value={customerWhatsapp}
@@ -338,7 +305,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
               setCustomerWhatsapp(e.target.value);
               if (errorMsg) setErrorMsg("");
             }}
-            placeholder="08xxxxxxxxxx (untuk info progres)"
+            placeholder="08xxxxxxxxxx"
             className="w-full h-10 px-3.5 text-sm rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors tabular-nums"
           />
         </div>
@@ -350,7 +317,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200 font-poppins-medium transition-colors pt-0.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Tambah catatan pesanan</span>
+            <span>Tambah catatan</span>
           </button>
         ) : (
           <div>
@@ -386,14 +353,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             <div className="w-8 h-8 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center flex-shrink-0">
               <QrCode className="w-4 h-4 text-emerald-400" />
             </div>
-            <div className="min-w-0">
-              <p className="text-xs font-poppins-semi text-zinc-100 truncate">
-                QRIS All-Payment
-              </p>
-              <p className="text-[11px] text-zinc-400 truncate">
-                TOKO SAYNOTE · Bebas Biaya Admin
-              </p>
-            </div>
+            <p className="text-xs font-poppins-semi text-zinc-100 truncate">Bayar via QRIS</p>
           </div>
 
           <button
@@ -471,7 +431,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         className="ui-btn-primary w-full h-11 rounded-lg gap-2 shadow-sm"
       >
         <MessageCircle className="w-4 h-4" weight="fill" />
-        <span>Pesan &amp; Lanjut ke WhatsApp</span>
+        <span>Pesan via WhatsApp</span>
       </button>
 
       {/* Modal Konfirmasi Ringkas & Jelas */}
@@ -511,7 +471,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                   ))}
                 </div>
                 <div className="flex items-center justify-between pt-2.5 border-t border-zinc-800 text-sm font-poppins-semi text-white">
-                  <span>Total Bayar (QRIS)</span>
+                  <span>Total Bayar</span>
                   <span className="tabular-nums">{formatIDR(total)}</span>
                 </div>
               </div>
@@ -522,13 +482,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                   className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5"
                   weight="fill"
                 />
-                <span>
-                  Detail akun game &amp; jadwal main hanya dikoordinasikan melalui{" "}
-                  <strong className="text-white font-poppins-semi">
-                    WhatsApp resmi Admin
-                  </strong>{" "}
-                  setelah ini.
-                </span>
+                <span>Detail akun dikirim <strong className="text-white font-poppins-semi">hanya via WhatsApp Admin</strong>.</span>
               </div>
 
               <div className="flex gap-2.5 pt-1">
