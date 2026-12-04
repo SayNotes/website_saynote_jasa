@@ -199,7 +199,7 @@ export const defaultStoreConfig: StoreConfigState = {
   storeName: "SAYNOTE JOKI",
   waNumber: "6285156540163",
   facebookUrl: "https://www.facebook.com",
-  promoDiscount: 10000,
+  promoDiscount: 0,
   announcement:
     "Open Slot Joki Patch Terbaru — Rawat Akun, Endgame Clear & Eksplorasi 100% Manual! Login untuk dapatkan kupon",
   maintenanceMode: false,
