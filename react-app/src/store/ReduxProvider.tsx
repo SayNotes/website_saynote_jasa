@@ -22,6 +22,8 @@ export interface CartItemState {
   image: string;
   qty: number;
   unitLabel?: string;
+  minQty?: number;
+  maxQty?: number;
 }
 
 export interface AuthUser {
@@ -349,12 +351,24 @@ const cartSlice = createSlice({
       state,
       action: PayloadAction<Omit<CartItemState, "qty"> & { qty?: number }>
     ) => {
-      const addQty = Math.max(1, Number(action.payload.qty) || 1);
-      const existing = state.items.find((i) => i.id === action.payload.id);
+      const p = action.payload;
+      const addQty = Math.max(1, Number(p.qty) || 1);
+      const clamp = (q: number, it: { minQty?: number; maxQty?: number }) =>
+        Math.min(it.maxQty && it.maxQty > 0 ? it.maxQty : 10000, Math.max(it.minQty || 1, q));
+      // Gabung berdasarkan produk + varian (bukan id turunan yang bisa bentrok)
+      const existing = state.items.find((i) =>
+        p.productId !== undefined
+          ? (i.productId ?? i.id) === p.productId && (i.variantId || "") === (p.variantId || "")
+          : i.id === p.id
+      );
       if (existing) {
-        existing.qty += addQty;
+        existing.minQty = p.minQty ?? existing.minQty;
+        existing.maxQty = p.maxQty ?? existing.maxQty;
+        existing.qty = clamp(existing.qty + addQty, existing);
       } else {
-        state.items.push({ ...action.payload, qty: addQty });
+        let lineId = p.id;
+        while (state.items.some((i) => i.id === lineId)) lineId += 100000;
+        state.items.push({ ...p, id: lineId, qty: clamp(addQty, p) });
       }
     },
     updateCartQty: (
@@ -363,7 +377,8 @@ const cartSlice = createSlice({
     ) => {
       const item = state.items.find((i) => i.id === action.payload.id);
       if (item) {
-        item.qty = Math.max(1, action.payload.qty);
+        const max = item.maxQty && item.maxQty > 0 ? item.maxQty : 10000;
+        item.qty = Math.min(max, Math.max(item.minQty || 1, Math.floor(action.payload.qty) || 1));
       }
     },
     removeFromCart: (state, action: PayloadAction<number>) => {
@@ -754,7 +769,12 @@ function SupabaseSync() {
             .slice(0, 20)
             .map((it) => ({
               ...it,
-              qty: Math.min(10000, Math.max(1, Math.floor(it.qty))),
+              minQty: typeof it.minQty === "number" && it.minQty > 0 ? Math.floor(it.minQty) : undefined,
+              maxQty: typeof it.maxQty === "number" && it.maxQty > 0 ? Math.floor(it.maxQty) : undefined,
+              qty: Math.min(
+                typeof it.maxQty === "number" && it.maxQty > 0 ? it.maxQty : 10000,
+                Math.max(typeof it.minQty === "number" && it.minQty > 0 ? it.minQty : 1, Math.floor(it.qty))
+              ),
               image:
                 typeof it.image === "string" &&
                 (/^\/images\//.test(it.image) || /^https:\/\//i.test(it.image))

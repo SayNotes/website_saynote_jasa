@@ -238,6 +238,7 @@ const Product: React.FC<ProductProps> = ({
         price,
         image,
         qty: 1,
+        maxQty: hasSlot && typeof stock === "number" && stock > 0 ? stock : undefined,
       })
     );
     dispatch(
@@ -275,6 +276,7 @@ const Product: React.FC<ProductProps> = ({
           image: activeSingleVariant.image || image,
           qty: safeQty,
           unitLabel: uLabel,
+          minQty: minQty > 1 ? minQty : undefined,
         })
       );
       dispatch(

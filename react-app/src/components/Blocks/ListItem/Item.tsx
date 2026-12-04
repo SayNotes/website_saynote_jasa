@@ -14,6 +14,8 @@ interface ItemProps {
   unitLabel?: string;
   image?: string;
   initialQuantity?: number;
+  minQty?: number;
+  maxQty?: number;
   onDelete: (id: number) => void;
   onQuantityChange: (val: number) => void;
 }
@@ -26,6 +28,8 @@ const Item: React.FC<ItemProps> = ({
   unitLabel,
   image = "/images/image.png",
   initialQuantity = 1,
+  minQty = 1,
+  maxQty,
   onDelete,
   onQuantityChange,
 }) => {
@@ -67,7 +71,8 @@ const Item: React.FC<ItemProps> = ({
           <div className="flex items-center justify-between sm:justify-end gap-2.5 flex-shrink-0">
             <Quantity
               initialQuantity={initialQuantity}
-              min={1}
+              min={minQty}
+              max={maxQty && maxQty > 0 ? maxQty : 10000}
               onChange={onQuantityChange}
             />
             <button

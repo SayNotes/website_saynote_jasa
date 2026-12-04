@@ -293,6 +293,8 @@ const ListItem: React.FC = () => {
                         unitLabel={it.unitLabel}
                         image={it.image}
                         initialQuantity={it.qty}
+                        minQty={it.minQty}
+                        maxQty={it.maxQty}
                         onDelete={(id) =>
                           setCartConfirm({
                             title: "Hapus Layanan dari Keranjang?",
