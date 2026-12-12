@@ -28,6 +28,7 @@ import {
   readLocalUidPrefs,
 } from "@/lib/supabase/api";
 import { saveRecentLocalInvoice } from "@/lib/localInvoices";
+import { buildOrderWaUrl, NotaItem } from "@/lib/orderNota";
 
 export interface CompletedOrderSummary {
   order: StoreOrder;
@@ -110,46 +111,28 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     customerLabel: string,
     finalSub = sub,
     finalDiscount = totalDiscount,
-    finalTotal = total
-  ) => {
-    const itemLines = items
-      .map(
-        (it, idx) =>
-          `${idx + 1}. ${it.name} (${it.game}) x${it.qty} = ${formatIDR(
-            it.price * it.qty
-          )}`
-      )
-      .join("\n");
-
-    const messageLines = [
-      `Halo Admin SAYNOTE JOKI, saya ingin konfirmasi pesanan Jasa Joki:`,
-      ``,
-      `*Kode Invoice:* ${invoiceId}`,
-      `*Pemesan:* ${customerLabel}`,
-      `*Catatan Pesanan:* ${requestNotes.trim() || "Tidak ada catatan khusus"}`,
-      `*Metode Bayar:* QRIS All-Payment (Rp 0 Biaya Admin)`,
-      ``,
-      `*Daftar Layanan Joki:*`,
-      itemLines,
-      ``,
-      `Sub Total: ${formatIDR(finalSub)}`,
-      `Total Potongan: -${formatIDR(finalDiscount)}`,
-    ];
-
-    if (appliedCoupon) {
-      messageLines.push(`Kode Kupon: ${appliedCoupon.code}`);
-    }
-
-    messageLines.push(`*Total Bayar: ${formatIDR(finalTotal)}*`);
-    messageLines.push(``);
-    messageLines.push(
-      `_Halo kak, detail informasi akun game & jadwal main aman saya sampaikan langsung di chat ini ya._`
-    );
-
-    return `https://wa.me/${waNumber}?text=${encodeURIComponent(
-      messageLines.join("\n")
-    )}`;
-  };
+    finalTotal = total,
+    finalItems?: NotaItem[]
+  ) =>
+    buildOrderWaUrl(waNumber, {
+      invoiceId,
+      customer: customerLabel,
+      paymentMethod: "QRIS",
+      items:
+        finalItems && finalItems.length > 0
+          ? finalItems
+          : items.map((it) => ({
+              name: it.name,
+              game: it.game,
+              qty: it.qty,
+              price: it.price,
+            })),
+      subTotal: finalSub,
+      discount: finalDiscount,
+      couponCode: appliedCoupon?.code,
+      total: finalTotal,
+      notes: requestNotes,
+    });
 
   const handleConfirmOrder = async () => {
     if (submittingOrder) return;
@@ -193,7 +176,8 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         customerLabel,
         Number(created.subtotal),
         Number(created.discount_amount),
-        Number(created.amount)
+        Number(created.amount),
+        created.items
       );
 
       if (waWindow && !waWindow.closed) {
@@ -278,8 +262,11 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#0f1418] border border-zinc-800/90 p-4 sm:p-6 flex flex-col gap-4 rounded-xl text-left">
-      <h3 className="text-base font-poppins-semi text-white tracking-tight">Ringkasan Pesanan</h3>
+    <div className="sticker-panel w-full p-4 sm:p-6 flex flex-col gap-4 text-left">
+      <h3 className="flex items-center gap-2 text-base font-poppins-semi text-fg tracking-tight">
+        <span className="inline-block w-2.5 h-2.5 rotate-45 rounded-[2px] bg-spark" aria-hidden="true" />
+        Ringkasan Pesanan
+      </h3>
 
       {/* Catatan Lipat (Progressive Disclosure) */}
       <div>
@@ -320,7 +307,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       </div>
 
       {/* Metode Pembayaran: 1 Kartu Ringkas */}
-      <div className="rounded-lg bg-zinc-950 border border-zinc-800/90 p-3 space-y-2.5">
+      <div className="rounded-xl bg-zinc-950 border-2 border-line p-3 space-y-2.5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center flex-shrink-0">
@@ -357,7 +344,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       />
 
       {/* Rincian Tagihan */}
-      <div className="flex flex-col w-full font-poppins-regular gap-2 pt-3.5 border-t border-zinc-800/80">
+      <div className="flex flex-col w-full font-poppins-regular gap-2 pt-3.5 border-t-2 border-dashed border-line">
         <div className="flex justify-between items-center text-sm">
           <span className="text-zinc-400">Sub Total</span>
           <ItemPrice className="text-zinc-200">{sub}</ItemPrice>
@@ -386,9 +373,9 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             Rp 0
           </span>
         </div>
-        <div className="flex justify-between items-center pt-3 mt-1 border-t border-zinc-800/80 font-poppins-semi">
-          <span className="text-zinc-100 text-base">Total Bayar</span>
-          <ItemPrice className="text-white text-lg">{total}</ItemPrice>
+        <div className="flex justify-between items-center mt-2 -mx-1 px-4 py-3 rounded-xl bg-ink border-2 border-brand/30 font-poppins-semi">
+          <span className="text-[#c8f3fc] text-xs uppercase tracking-[0.18em]">Total Bayar</span>
+          <ItemPrice className="text-[#7ddcf3] text-xl">{total}</ItemPrice>
         </div>
       </div>
 
@@ -401,7 +388,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       <button
         type="button"
         onClick={handleOpenCheckout}
-        className="ui-btn-primary w-full h-11 rounded-lg gap-2 shadow-sm"
+        className="ui-btn-primary w-full h-12 text-[15px] gap-2"
       >
         <MessageCircle className="w-4 h-4" weight="fill" />
         <span>Pesan via WhatsApp</span>
@@ -418,10 +405,10 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             }}
           >
             <div
-              className="bg-[#10151a] border border-zinc-800 text-zinc-100 p-5 sm:p-6 rounded-xl shadow-2xl max-w-md w-full text-left space-y-4 my-auto"
+              className="sticker-panel text-zinc-100 p-5 sm:p-6 max-w-md w-full text-left space-y-4 my-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <h4 className="text-base sm:text-lg font-poppins-semi text-white">
+              <h4 className="text-base sm:text-lg font-poppins-semi text-fg">
                 Konfirmasi Pesanan
               </h4>
 
@@ -437,15 +424,15 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                         {it.name}{" "}
                         <span className="text-zinc-500">×{it.qty}</span>
                       </span>
-                      <span className="text-zinc-100 font-poppins-medium tabular-nums flex-shrink-0">
+                      <span className="font-price text-zinc-100 flex-shrink-0">
                         {formatIDR(it.price * it.qty)}
                       </span>
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-between pt-2.5 border-t border-zinc-800 text-sm font-poppins-semi text-white">
+                <div className="flex items-center justify-between pt-2.5 border-t border-zinc-800 text-sm font-poppins-semi text-fg">
                   <span>Total Bayar</span>
-                  <span className="tabular-nums">{formatIDR(total)}</span>
+                  <span className="font-price text-brand">{formatIDR(total)}</span>
                 </div>
               </div>
 
@@ -455,7 +442,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                   className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5"
                   weight="fill"
                 />
-                <span>Detail akun dikirim <strong className="text-white font-poppins-semi">hanya via WhatsApp Admin</strong>.</span>
+                <span>Detail akun dikirim <strong className="text-fg font-poppins-semi">hanya via WhatsApp Admin</strong>.</span>
               </div>
 
               <div className="flex gap-2.5 pt-1">

@@ -13,7 +13,7 @@ const ItemPrice: React.FC<ItemPriceProps> = ({
 }) => {
   const formatted = new Intl.NumberFormat("id-ID").format(Number(children) || 0);
   return (
-    <span className={`text-sm font-poppins-semi tabular-nums ${className}`}>
+    <span className={`font-price text-sm ${className}`}>
       {negative ? "-" : ""}Rp {formatted}
     </span>
   );

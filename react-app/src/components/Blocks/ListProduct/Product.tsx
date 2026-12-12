@@ -38,6 +38,10 @@ interface ProductProps {
   detailInfo?: string;
   isUnavailable?: boolean;
   fullWidth?: boolean;
+  /** Hanya tampilkan modal pilih paket (tanpa kartu), dikendalikan dari luar — dipakai banner. */
+  modalOnly?: boolean;
+  open?: boolean;
+  onClose?: () => void;
 }
 
 const GAME_SHORT: Record<string, string> = {
@@ -129,10 +133,22 @@ const Product: React.FC<ProductProps> = ({
   detailInfo,
   isUnavailable = false,
   fullWidth = false,
+  modalOnly = false,
+  open = false,
+  onClose,
 }) => {
   const dispatch = useAppDispatch();
   const [added, setAdded] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  const [internalShowModal, setInternalShowModal] = useState(false);
+  // Mode modalOnly: tampil/tutup dikendalikan induk lewat open & onClose
+  const showModal = modalOnly ? open : internalShowModal;
+  const setShowModal = (next: boolean) => {
+    if (modalOnly) {
+      if (!next) onClose?.();
+    } else {
+      setInternalShowModal(next);
+    }
+  };
 
   useEffect(() => {
     if (!showModal) return;
@@ -331,11 +347,10 @@ const Product: React.FC<ProductProps> = ({
 
   return (
     <>
+      {!modalOnly && (
       <div
-        className={`flex flex-col bg-[#0f1418] border p-2 sm:p-3.5 rounded-xl transition-colors duration-150 justify-between gap-2.5 sm:gap-3.5 ${
-          isUnavailable
-            ? "border-zinc-800/60 opacity-65"
-            : "border-zinc-800/80 hover:border-brand/40"
+        className={`sticker-card flex flex-col p-2 sm:p-3 justify-between gap-2.5 sm:gap-3 ${
+          isUnavailable ? "opacity-60" : "sticker-card-hover"
         } ${
           fullWidth ? "w-full" : "flex-shrink-0 snap-start w-[41vw] max-w-[180px] sm:w-52 sm:max-w-none md:w-[224px]"
         }`}
@@ -348,24 +363,29 @@ const Product: React.FC<ProductProps> = ({
             if (canOpenModal) openModal();
           }}
         >
-          <div className={`relative ${isUnavailable ? "grayscale" : ""}`}>
+          <div className={`relative rounded-xl overflow-hidden ${isUnavailable ? "grayscale" : ""}`}>
             <ImageCart images={image} />
+            {hasSlot && typeof stock === "number" && stock > 0 && (
+              <span className="absolute top-1.5 right-1.5 rounded-md bg-ink/85 px-1.5 py-0.5 font-price text-[10px] text-[#f3cf6a]">
+                {stock} slot
+              </span>
+            )}
             {(isUnavailable || isOutOfStock) && (
               <div className="absolute inset-0 bg-black/55 rounded-md" />
             )}
           </div>
-          <div className="space-y-1 text-left">
-            <p className="text-[11px] sm:text-xs text-zinc-400 font-poppins-regular truncate" title={game}>
-              {GAME_SHORT[game] || game}
+          <div className="space-y-1.5 text-left">
+            <div className="flex items-center gap-1.5 min-w-0" title={game}>
+              <span className="sticker-chip truncate">{GAME_SHORT[game] || game}</span>
               {hasEstimatedTime && estimatedTime && estimatedTime.trim() && (
-                <span className="text-zinc-500"> · {estimatedTime}</span>
+                <span className="text-[10px] sm:text-[11px] text-zinc-500 truncate">{estimatedTime}</span>
               )}
-            </p>
-            <h3 className="text-[13px] sm:text-sm font-poppins-medium text-zinc-100 leading-snug line-clamp-2 min-h-[2.25rem] sm:min-h-[2.75rem]" title={children}>
+            </div>
+            <h3 className="text-[13px] sm:text-sm font-poppins-semi text-zinc-100 leading-snug line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem]" title={children}>
               {children}
             </h3>
             <div className="pt-0.5 flex items-center justify-between gap-2">
-              <div className="flex items-baseline gap-1 min-w-0">
+              <div className="flex items-baseline gap-1 min-w-0 flex-wrap">
                 {hasVariants && (
                   <span className="text-[10px] text-zinc-400 font-poppins-regular flex-shrink-0">
                     Mulai
@@ -378,11 +398,6 @@ const Product: React.FC<ProductProps> = ({
                   </span>
                 )}
               </div>
-              {hasSlot && typeof stock === "number" && stock > 0 && (
-                <span className="text-[11px] text-emerald-400/90 tabular-nums flex-shrink-0">
-                  {stock} slot
-                </span>
-              )}
             </div>
           </div>
         </div>
@@ -390,11 +405,11 @@ const Product: React.FC<ProductProps> = ({
         <div className="flex items-center gap-2">
           <ButtonFit
             onClick={handleDirectAdd}
-            classname={`flex-1 h-9 sm:h-10 text-[12px] sm:text-sm font-poppins-medium rounded-lg sm:rounded-md border transition-colors flex items-center justify-center gap-1.5 ${
+            classname={`flex-1 h-9 sm:h-10 text-[12px] sm:text-sm flex items-center justify-center gap-1.5 ${
               isDisabledForOrder
-                ? "bg-transparent border-zinc-800/80 text-zinc-500 cursor-not-allowed"
+                ? "rounded-xl border-2 border-dashed border-zinc-800 text-zinc-500 cursor-not-allowed font-poppins-medium"
                 : added
-                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 font-poppins-semi"
+                ? "rounded-xl border-2 border-ink bg-spark text-ink font-poppins-semi"
                 : "ui-btn-tonal"
             }`}
           >
@@ -428,7 +443,7 @@ const Product: React.FC<ProductProps> = ({
             <button
               type="button"
               onClick={openModal}
-              className="h-9 w-9 sm:h-10 sm:w-10 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 transition-colors flex items-center justify-center flex-shrink-0"
+              className="ui-btn-secondary !px-0 h-9 w-9 sm:h-10 sm:w-10 flex-shrink-0 text-zinc-400"
               title="Informasi tambahan produk"
               aria-label={`Detail ${children}`}
             >
@@ -437,6 +452,7 @@ const Product: React.FC<ProductProps> = ({
           )}
         </div>
       </div>
+      )}
 
       {/* Modal Pemilih Varian / Kalkulator Per-Item / Detail Produk (Portal ke body agar bebas clipping) */}
       {showModal &&
@@ -452,7 +468,7 @@ const Product: React.FC<ProductProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={children}
-            className="bg-[#10151a] border border-zinc-800 rounded-t-2xl sm:rounded-xl max-w-lg w-full max-h-[90dvh] sm:max-h-[88vh] flex flex-col shadow-2xl text-left overflow-hidden animate-sheet-up sm:animate-none"
+            className="bg-card border-2 border-line-strong rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[90dvh] sm:max-h-[88vh] flex flex-col shadow-2xl text-left overflow-hidden animate-sheet-up sm:animate-none"
           >
             <div className="sm:hidden flex justify-center pt-2.5 flex-none" aria-hidden="true">
               <span className="w-10 h-1 rounded-full bg-zinc-700" />
@@ -489,7 +505,7 @@ const Product: React.FC<ProductProps> = ({
                     {game}
                     {category ? ` / ${category}` : ""}
                   </p>
-                  <h3 className="text-[15px] sm:text-lg font-poppins-semi text-white leading-snug mt-0.5 line-clamp-2">
+                  <h3 className="text-[15px] sm:text-lg font-poppins-semi text-fg leading-snug mt-0.5 line-clamp-2">
                     {children}
                   </h3>
                   {((hasEstimatedTime && estimatedTime && estimatedTime.trim()) || (hasSlot && typeof stock === "number")) && (
@@ -509,7 +525,7 @@ const Product: React.FC<ProductProps> = ({
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="w-8 h-8 -mr-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
+                className="w-8 h-8 -mr-1.5 rounded-md text-zinc-400 hover:text-fg hover:bg-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
                 aria-label="Tutup modal"
               >
                 <X className="w-4 h-4" />
@@ -533,7 +549,7 @@ const Product: React.FC<ProductProps> = ({
                           <button
                             type="button"
                             onClick={() => setSelectedVariantIds([])}
-                            className="text-xs text-zinc-300 hover:text-white underline underline-offset-2"
+                            className="text-xs text-zinc-300 hover:text-fg underline underline-offset-2"
                           >
                             Reset ({selectedVariantIds.length})
                           </button>
@@ -548,7 +564,7 @@ const Product: React.FC<ProductProps> = ({
                                 : variants.map((v) => v.id)
                             )
                           }
-                          className="text-xs text-zinc-300 hover:text-white underline underline-offset-2"
+                          className="text-xs text-zinc-300 hover:text-fg underline underline-offset-2"
                         >
                           {selectedVariantIds.length === variants.length
                             ? "Reset"
@@ -607,12 +623,12 @@ const Product: React.FC<ProductProps> = ({
                           key={v.id}
                           type="button"
                           onClick={() => toggleVariantSelection(v.id)}
-                          className={`w-full text-left rounded-lg border transition-colors ${
+                          className={`w-full text-left rounded-xl border-2 transition-[border-color,background-color,box-shadow] duration-100 ${
                             isPerUnit ? "p-2.5" : "px-3 py-2.5 sm:p-3"
                           } ${
                             isSelected
-                              ? "bg-brand/[0.07] border-brand/55 text-white"
-                              : "bg-zinc-950 border-zinc-800/90 text-zinc-300 hover:border-zinc-700"
+                              ? "bg-brand/[0.08] border-brand text-fg shadow-[0_3px_0_0_#1b7f9b]"
+                              : "bg-zinc-950 border-line text-zinc-300 hover:border-zinc-600"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2.5">
@@ -665,7 +681,7 @@ const Product: React.FC<ProductProps> = ({
                                   )}
                                 </div>
                                 {isPerUnit && (
-                                  <p className="text-[11px] font-poppins-semi text-zinc-300 tabular-nums mt-0.5">
+                                  <p className="font-price text-[11px] text-zinc-300 mt-0.5">
                                     {formatIDR(v.price)} / {uLabel}
                                   </p>
                                 )}
@@ -673,7 +689,7 @@ const Product: React.FC<ProductProps> = ({
                             </div>
 
                             {!isPerUnit && (
-                              <span className="text-xs sm:text-sm font-poppins-semi text-zinc-100 tabular-nums flex-shrink-0">
+                              <span className={`font-price text-xs sm:text-sm flex-shrink-0 ${isSelected ? "text-brand" : "text-zinc-100"}`}>
                                 {v.maxPrice && v.maxPrice > v.price
                                   ? `${formatIDR(v.price)} – ${formatIDR(v.maxPrice)}`
                                   : formatIDR(v.price)}
@@ -735,7 +751,7 @@ const Product: React.FC<ProductProps> = ({
                       onBlur={() => {
                         if (!unitQty || unitQty < minQty) setUnitQty(minQty);
                       }}
-                      className="flex-1 h-10 px-3 rounded-md bg-[#10151a] border border-zinc-800 text-center text-sm font-poppins-semi text-white tabular-nums focus:outline-none focus:border-zinc-500"
+                      className="flex-1 h-10 px-3 rounded-md bg-card border border-zinc-800 text-center text-sm font-poppins-semi text-fg tabular-nums focus:outline-none focus:border-zinc-500"
                     />
                     <button
                       type="button"
@@ -777,7 +793,7 @@ const Product: React.FC<ProductProps> = ({
             </div>
 
             {/* Footer Modal: Total Harga + Tombol Order */}
-            <div className="px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5 border-t border-zinc-800/70 bg-[#0c1014] flex items-center justify-between gap-3 flex-none">
+            <div className="px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5 border-t border-zinc-800/70 bg-sunken flex items-center justify-between gap-3 flex-none">
               <div className="min-w-0">
                 <p className="text-[11px] text-zinc-400">
                   {isPerUnit && activeSingleVariant
@@ -786,7 +802,7 @@ const Product: React.FC<ProductProps> = ({
                     ? `${selectedVariants.length} paket dipilih`
                     : "Total Harga"}
                 </p>
-                <p className="text-lg font-poppins-semi text-white tabular-nums">
+                <p className="font-price text-xl text-brand">
                   {formatIDR(modalSubtotal)}
                 </p>
               </div>

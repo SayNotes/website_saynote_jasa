@@ -18,8 +18,11 @@ import {
   DownloadSimple,
   QrCode,
   ShieldCheck,
+  Receipt,
+  ShareNetwork,
 } from "@phosphor-icons/react/dist/ssr";
 import { InstantLink as Link } from "@/context/InstantNav";
+import { downloadNota, shareNota, NotaData } from "@/lib/orderNota";
 import {
   useAppDispatch,
   useAppSelector,
@@ -49,6 +52,48 @@ const ListItem: React.FC = () => {
   const [completedOrder, setCompletedOrder] =
     useState<CompletedOrderSummary | null>(null);
   const [copiedId, setCopiedId] = useState(false);
+  const [notaBusy, setNotaBusy] = useState(false);
+
+  const toNotaData = (summary: CompletedOrderSummary): NotaData => {
+    const o = summary.order;
+    return {
+      invoiceId: o.id,
+      customer: o.customer,
+      paymentMethod: o.paymentMethod || "QRIS",
+      items:
+        o.itemsDetail && o.itemsDetail.length > 0
+          ? o.itemsDetail
+          : [{ name: o.item, game: o.game, qty: 1, price: o.subTotal }],
+      subTotal: o.subTotal,
+      discount: o.discount,
+      couponCode: o.couponCode,
+      total: o.amount,
+      notes: o.requestNotes,
+    };
+  };
+
+  const handleNota = async (mode: "download" | "share") => {
+    if (!completedOrder || notaBusy) return;
+    setNotaBusy(true);
+    try {
+      const data = toNotaData(completedOrder);
+      if (mode === "share" && (await shareNota(data))) return;
+      await downloadNota(data);
+      dispatch(
+        pushToast({
+          message:
+            mode === "share"
+              ? "Nota diunduh. Lampirkan gambarnya di chat WhatsApp Admin."
+              : "Nota berhasil diunduh",
+          type: "success",
+        })
+      );
+    } catch {
+      dispatch(pushToast({ message: "Gagal membuat nota", type: "error" }));
+    } finally {
+      setNotaBusy(false);
+    }
+  };
   const [cartConfirm, setCartConfirm] = useState<{
     title: string;
     description: string;
@@ -122,131 +167,177 @@ const ListItem: React.FC = () => {
       </div>
 
       {items.length === 0 && completedOrder ? (
-        /* Layar Struk Pesanan Berhasil Dibuat */
-        <div className="bg-[#0f1418] border border-zinc-800/90 rounded-xl p-6 sm:p-8 max-w-lg mx-auto space-y-5">
-          <div className="flex flex-col items-center text-center gap-2">
-            <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
-              <CheckCircle className="w-6 h-6" weight="fill" />
-            </div>
-            <h3 className="text-lg sm:text-xl font-poppins-semi text-white">
-              Pesanan Berhasil Dibuat
+        /* Layar sukses: tiket kertas terang, senada dengan nota PNG */
+        <div className="max-w-md mx-auto space-y-5 px-1">
+          <div className="flex flex-col items-center text-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 border-2 border-brand/35 px-3 py-1 text-xs font-poppins-semi text-brand-light">
+              <CheckCircle className="w-4 h-4" weight="fill" />
+              Pesanan tercatat
+            </span>
+            <h3 className="text-xl sm:text-2xl font-poppins-semi text-fg tracking-tight">
+              Tinggal bayar &amp; chat Admin
             </h3>
-            <p className="text-sm text-zinc-400">Simpan kode invoice untuk melacak pesanan.</p>
           </div>
 
-          <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-3 text-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-              <span className="text-zinc-400">Kode Invoice</span>
-              <div className="flex items-center gap-2">
-                <span className="font-poppins-semi text-zinc-100 tabular-nums">
-                  {completedOrder.order.id}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleCopyInvoice(completedOrder.order.id)}
-                  className="p-1.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
-                  aria-label="Salin invoice"
-                >
-                  {copiedId ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </button>
+          <div className="ticket-paper p-5">
+            <div className="flex flex-col items-center gap-2">
+              <img
+                src="/images/logo-saynote.png"
+                alt="SAYNOTE"
+                className="h-10 w-auto"
+              />
+              <p className="font-price text-[10px] tracking-[0.25em] text-zinc-500">
+                NOTA PESANAN · JASA JOKI
+              </p>
+            </div>
+
+            <div className="ticket-perf" />
+
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[10px] font-poppins-semi tracking-[0.18em] text-zinc-500">
+                  NO. INVOICE
+                </p>
+                <div className="flex items-center gap-2">
+                  <span className="font-price text-2xl text-ink truncate">
+                    {completedOrder.order.id}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyInvoice(completedOrder.order.id)}
+                    className="w-8 h-8 rounded-lg border-2 border-ink bg-white text-ink flex items-center justify-center shadow-[0_2px_0_0_#06222c] active:translate-y-[2px] active:shadow-none flex-shrink-0"
+                    aria-label="Salin kode invoice"
+                  >
+                    {copiedId ? (
+                      <Check className="w-4 h-4 text-emerald-600" weight="bold" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
               </div>
-            </div>
-
-            <div className="flex justify-between">
-              <span className="text-zinc-400">Metode Bayar</span>
-              <span className="text-zinc-100 font-poppins-medium">
-                {completedOrder.order.paymentMethod || "QRIS"}
+              <span className="mt-1 rounded-full border-2 border-ink bg-spark px-2.5 py-1 font-price text-[10px] tracking-wider text-ink flex-shrink-0">
+                BELUM DIBAYAR
               </span>
             </div>
 
-            <div className="flex justify-between gap-4">
-              <span className="text-zinc-400">Layanan Joki</span>
-              <span className="text-zinc-100 font-poppins-medium text-right">
-                {completedOrder.order.item}
-              </span>
-            </div>
+            <dl className="mt-4 space-y-2 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="text-zinc-500">Layanan</dt>
+                <dd className="text-ink font-poppins-medium text-right">
+                  {completedOrder.order.item}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-zinc-500">Bayar via</dt>
+                <dd className="text-ink font-poppins-medium">
+                  {completedOrder.order.paymentMethod || "QRIS"} · admin Rp 0
+                </dd>
+              </div>
+            </dl>
 
-            <div className="flex justify-between pt-3 border-t border-zinc-800 text-base font-poppins-semi text-white">
-              <span>Total Bayar</span>
-              <span className="tabular-nums">
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-ink px-4 py-3">
+              <span className="text-[11px] font-poppins-semi tracking-[0.18em] text-[#c8f3fc]">
+                TOTAL BAYAR
+              </span>
+              <span className="font-price text-2xl text-[#7ddcf3]">
                 {formatIDR(completedOrder.order.amount)}
               </span>
             </div>
+
+            {(completedOrder.order.paymentMethod || "QRIS") === "QRIS" && (
+              <>
+                <div className="ticket-perf" />
+                <div className="text-center space-y-3">
+                  <p className="flex items-center justify-center gap-1.5 text-xs font-poppins-semi text-ink">
+                    <QrCode className="w-4 h-4" />
+                    Scan QRIS untuk bayar
+                  </p>
+                  <img
+                    src="/images/qris-saynote.jpg"
+                    alt="QRIS TOKO SAYNOTE"
+                    className="w-56 h-auto mx-auto rounded-xl border-2 border-ink bg-white p-2"
+                  />
+                  <p className="font-price text-[10px] text-zinc-500">NMID ID1023258891473</p>
+                  <div className="flex items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nominal = String(completedOrder.order.amount);
+                        navigator.clipboard?.writeText(nominal).catch(() => {});
+                        dispatch(
+                          pushToast({
+                            message: `Nominal ${formatIDR(completedOrder.order.amount)} disalin`,
+                            type: "info",
+                          })
+                        );
+                      }}
+                      className="h-9 px-3 rounded-xl border-2 border-ink bg-white text-ink text-xs font-poppins-semi inline-flex items-center gap-1.5 shadow-[0_3px_0_0_#06222c] active:translate-y-[3px] active:shadow-none"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      Salin Nominal
+                    </button>
+                    <a
+                      href="/images/qris-saynote.jpg"
+                      download="QRIS-TOKO-SAYNOTE.jpg"
+                      className="h-9 px-3 rounded-xl border-2 border-ink bg-white text-ink text-xs font-poppins-semi inline-flex items-center gap-1.5 shadow-[0_3px_0_0_#06222c] active:translate-y-[3px] active:shadow-none"
+                    >
+                      <DownloadSimple className="w-3.5 h-3.5" />
+                      Unduh QRIS
+                    </a>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
-          {(completedOrder.order.paymentMethod || "QRIS") === "QRIS" && (
-            <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 text-center space-y-3">
-              <div className="flex items-center justify-center gap-1.5 text-xs font-poppins-semi text-zinc-200">
-                <QrCode className="w-4 h-4 text-emerald-400" />
-                <span>Scan QRIS</span>
-              </div>
-              <img
-                src="/images/qris-saynote.jpg"
-                alt="QRIS TOKO SAYNOTE"
-                className="w-56 sm:w-64 h-auto mx-auto rounded-lg bg-white p-2 border border-zinc-700"
-              />
-              <p className="text-[11px] text-zinc-500">NMID ID1023258891473</p>
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nominal = String(completedOrder.order.amount);
-                    navigator.clipboard?.writeText(nominal).catch(() => {});
-                    dispatch(
-                      pushToast({
-                        message: `Nominal ${formatIDR(completedOrder.order.amount)} disalin`,
-                        type: "info",
-                      })
-                    );
-                  }}
-                  className="ui-btn-secondary h-8 px-3 text-xs gap-1.5"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Salin Nominal</span>
-                </button>
-                <a
-                  href="/images/qris-saynote.jpg"
-                  download="QRIS-TOKO-SAYNOTE.jpg"
-                  className="ui-btn-secondary h-8 px-3 text-xs gap-1.5"
-                >
-                  <DownloadSimple className="w-3.5 h-3.5" />
-                  <span>Unduh QRIS</span>
-                </a>
-              </div>
-            </div>
-          )}
-
-          <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="space-y-2.5">
             <a
               href={completedOrder.waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 ui-btn-primary h-10 text-sm gap-2"
+              className="ui-btn-primary w-full h-12 text-[15px] gap-2"
             >
-              <WhatsappLogo className="w-4 h-4" />
-              <span>Buka WhatsApp Admin</span>
+              <WhatsappLogo className="w-5 h-5" weight="fill" />
+              <span>Kirim ke WhatsApp Admin</span>
             </a>
-            <Link
-              href={`/cek-order?id=${encodeURIComponent(completedOrder.order.id)}`}
-              className="ui-btn-secondary h-10 px-4 text-sm gap-2"
-            >
-              <UserCircle className="w-4 h-4" />
-              <span>Lacak Pesanan</span>
-            </Link>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => handleNota("share")}
+                disabled={notaBusy}
+                className="ui-btn-secondary h-11 !px-2 text-xs gap-1.5 disabled:opacity-60"
+              >
+                <ShareNetwork className="w-4 h-4" />
+                <span>Kirim Nota</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNota("download")}
+                disabled={notaBusy}
+                className="ui-btn-secondary h-11 !px-2 text-xs gap-1.5 disabled:opacity-60"
+              >
+                <Receipt className="w-4 h-4" />
+                <span>Unduh Nota</span>
+              </button>
+              <Link
+                href={`/cek-order?id=${encodeURIComponent(completedOrder.order.id)}`}
+                className="ui-btn-secondary h-11 !px-2 text-xs gap-1.5"
+              >
+                <UserCircle className="w-4 h-4" />
+                <span>Lacak</span>
+              </Link>
+            </div>
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 text-xs text-zinc-300 leading-relaxed">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-            <span>Kirim detail login/OTP <strong className="text-white font-poppins-medium">hanya via WhatsApp Admin</strong>.</span>
-          </div>
+          <p className="flex items-start gap-2 text-xs text-zinc-400 leading-relaxed px-1">
+            <ShieldCheck className="w-4 h-4 text-brand flex-shrink-0 mt-0.5" />
+            <span>Kirim detail login/OTP <strong className="text-fg font-poppins-medium">hanya via WhatsApp Admin</strong>.</span>
+          </p>
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-12 flex flex-col items-center justify-center text-center">
-          <div className="w-12 h-12 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center mb-4">
+        <div className="sticker-panel p-12 flex flex-col items-center justify-center text-center">
+          <div className="w-14 h-14 rounded-2xl bg-brand/10 border-2 border-brand/35 text-brand flex items-center justify-center mb-4 -rotate-6">
             <ShoppingBag className="w-6 h-6" />
           </div>
           <h3 className="text-lg font-poppins-semi text-zinc-100 mb-1.5">
