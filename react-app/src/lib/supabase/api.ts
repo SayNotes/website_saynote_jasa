@@ -168,7 +168,7 @@ export function mapSettingsRow(row: any): StoreConfigState {
       : {};
   return {
     storeName: String(row?.store_name || "SAYNOTE JOKI"),
-    waNumber: String(row?.wa_number || "6285156540163"),
+    waNumber: String(row?.wa_number || "628986025862"),
     facebookUrl: String(row?.facebook_url || "https://www.facebook.com"),
     promoDiscount: Number(row?.promo_discount ?? 0),
     announcement: String(row?.announcement ?? ""),

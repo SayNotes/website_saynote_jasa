@@ -150,7 +150,7 @@ const ListBanner: React.FC = () => {
   // Slide event/info (tanpa produk): arahkan ke katalog di bawah banner
   const scrollToCatalog = () => {
     document
-      .getElementById("katalog")
+      .getElementById("katalog-layanan")
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -384,6 +384,7 @@ const ListBanner: React.FC = () => {
 
       {pickerProduct && (
         <Product
+          key={pickerProduct.id}
           modalOnly
           open
           onClose={() => setPickerProductId(null)}

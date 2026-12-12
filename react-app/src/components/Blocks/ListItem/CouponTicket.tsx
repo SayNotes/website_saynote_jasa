@@ -23,7 +23,7 @@ export function calculateCouponDiscount(
   if (coupon.type === "fixed") {
     return Math.min(coupon.value, subTotal);
   }
-  const pct = Math.floor((subTotal * coupon.value) / 100);
+  const pct = Math.round((subTotal * coupon.value) / 100);
   return coupon.maxDiscount ? Math.min(pct, coupon.maxDiscount, subTotal) : pct;
 }
 

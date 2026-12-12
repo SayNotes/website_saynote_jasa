@@ -104,7 +104,10 @@ const ListItem: React.FC = () => {
   const items = hydrated ? reduxItems : [];
 
   const subTotal = items.reduce((acc, it) => acc + it.price * (it.qty || 0), 0);
-  const discount = 0;
+  const rawPromo = hydrated
+    ? Math.max(0, Number(storeConfig.promoDiscount) || 0)
+    : 0;
+  const discount = rawPromo > 0 && subTotal > rawPromo ? rawPromo : 0;
 
   const groupedItems = useMemo(() => {
     const groups: Array<{ game: string; list: CartItemState[] }> = [];

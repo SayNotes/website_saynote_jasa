@@ -84,8 +84,8 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const sub = Number(subTotal);
   const promoDis = Number(discount);
   const couponDis = calculateCouponDiscount(appliedCoupon, sub);
-  const totalDiscount = promoDis + couponDis;
-  const afterDiscount = sub - totalDiscount < 0 ? 0 : sub - totalDiscount;
+  const totalDiscount = Math.min(sub, Math.max(0, promoDis + couponDis));
+  const afterDiscount = Math.max(0, sub - totalDiscount);
   const total = afterDiscount;
 
   useEffect(() => {
@@ -181,6 +181,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       );
 
       if (waWindow && !waWindow.closed) {
+        waWindow.opener = null;
         waWindow.location.href = waUrl;
       }
 

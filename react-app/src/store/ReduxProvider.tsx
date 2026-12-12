@@ -199,7 +199,7 @@ export const defaultManagedProducts: ManagedProduct[] = storeProducts.map(
 
 export const defaultStoreConfig: StoreConfigState = {
   storeName: "SAYNOTE JOKI",
-  waNumber: "6285156540163",
+  waNumber: "628986025862",
   facebookUrl: "https://www.facebook.com",
   promoDiscount: 0,
   announcement:

@@ -20,7 +20,7 @@ const Footer: React.FC = () => {
   );
 
   const isAdmin = hydrated && userRole === "Admin";
-  const cleanWa = (waNumber || "6285156540163").replace(/\D/g, "") || "6285156540163";
+  const cleanWa = (waNumber || "628986025862").replace(/\D/g, "") || "628986025862";
   const cleanFb = (facebookUrl || "").trim();
   const hasCustomFacebook =
     /^https:\/\/[^\s"'<>]+$/i.test(cleanFb) &&
