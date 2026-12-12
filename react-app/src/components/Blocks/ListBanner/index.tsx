@@ -10,6 +10,7 @@ import {
   Check,
   ListChecks,
   SquaresFour,
+  LockSimple,
 } from "@phosphor-icons/react/dist/ssr";
 import Product from "@/components/Blocks/ListProduct/Product";
 import {
@@ -265,62 +266,64 @@ const ListBanner: React.FC = () => {
                   placeholder="blur"
                   blurDataURL={DARK_BLUR_DATA_URL}
                   className={`object-cover object-center ${
-                    isSlideUnavailable ? "grayscale opacity-60" : ""
+                    isSlideUnavailable ? "saturate-[0.35] brightness-75" : ""
                   }`}
                 />
 
-                {/* Scrim sinematik kiri & kiri-bawah agar teks selalu terbaca tajam di atas banner terang sekalipun */}
+                {/* Scrim lembut: gambar tetap hidup, area teks di kiri-bawah tetap terbaca */}
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background: [
-                      "radial-gradient(95% 90% at 0% 100%, rgba(9,9,11,0.96) 0%, rgba(9,9,11,0.82) 44%, rgba(9,9,11,0.32) 72%, rgba(9,9,11,0) 100%)",
-                      "linear-gradient(90deg, rgba(9,9,11,0.88) 0%, rgba(9,9,11,0.58) 42%, rgba(9,9,11,0.12) 72%, rgba(9,9,11,0) 100%)",
-                      "linear-gradient(0deg, rgba(9,9,11,0.90) 0%, rgba(9,9,11,0.42) 34%, rgba(9,9,11,0) 62%)",
+                      "linear-gradient(0deg, rgba(6,14,18,0.92) 0%, rgba(6,14,18,0.55) 30%, rgba(6,14,18,0) 58%)",
+                      "linear-gradient(90deg, rgba(6,14,18,0.55) 0%, rgba(6,14,18,0) 55%)",
                     ].join(", "),
                   }}
                 />
 
-                {/* Konten Kiri Bawah dengan Ruang Aman dari Kontrol Kanan Bawah */}
-                <div className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-7 lg:p-9 sm:pb-8 max-w-full sm:max-w-[64%]">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f3cf6a] border-2 border-[#06222c] text-[11px] sm:text-xs font-poppins-semi text-[#06222c] -rotate-2 shadow-[0_2px_0_0_#06222c]">
-                      <span aria-hidden="true" className="inline-block w-2 h-2 rotate-45 rounded-[1px] bg-[#06222c]" />
-                      {slide.tag}
+                {/* Label kiri-atas */}
+                <div className="absolute top-3.5 left-3.5 sm:top-5 sm:left-5 z-10 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f3cf6a] border-2 border-[#06222c] text-[11px] sm:text-xs font-poppins-semi text-[#06222c] -rotate-2 shadow-[0_2px_0_0_#06222c]">
+                    <span aria-hidden="true" className="inline-block w-2 h-2 rotate-45 rounded-[1px] bg-[#06222c]" />
+                    {slide.tag}
+                  </span>
+                  {isSlideUnavailable && (
+                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-600 border-2 border-[#06222c] text-[11px] sm:text-xs font-poppins-semi text-white shadow-[0_2px_0_0_#06222c]">
+                      <LockSimple className="w-3 h-3" weight="bold" />
+                      Sedang tutup
                     </span>
-                  </div>
+                  )}
+                </div>
 
-                  <div className="space-y-2.5 sm:space-y-3.5 text-left">
-                    <div className="space-y-1.5">
-                      <h2
-                        className="text-lg sm:text-2xl md:text-3xl lg:text-[32px] font-poppins-semi text-white tracking-tight leading-[1.2] line-clamp-2"
-                        style={{
-                          textShadow: "0 2px 14px rgba(0,0,0,0.9)",
-                        }}
-                      >
-                        {slide.name}
-                      </h2>
-                      <p
-                        className="max-sm:!hidden text-sm text-zinc-200 leading-relaxed line-clamp-2 max-w-md font-poppins-regular"
-                        style={{
-                          textShadow: "0 1px 8px rgba(0,0,0,0.95)",
-                        }}
-                      >
+                {/* Kartu info kiri-bawah */}
+                <div className="absolute inset-x-3 bottom-3 sm:inset-x-auto sm:left-5 sm:bottom-5 z-10 sm:max-w-[min(560px,62%)]">
+                  <div className="rounded-2xl border-2 border-white/10 bg-[#06141a]/75 backdrop-blur-md p-3.5 sm:p-5 text-left shadow-[0_6px_0_0_rgba(0,0,0,0.35)]">
+                    <p className="text-[10px] sm:text-[11px] font-poppins-semi uppercase tracking-[0.18em] text-[#7ddcf3]/90">
+                      {slide.game}
+                    </p>
+                    <h2 className="mt-1 text-base sm:text-2xl lg:text-[28px] font-poppins-semi text-white tracking-tight leading-[1.2] line-clamp-2">
+                      {slide.name}
+                    </h2>
+                    {slide.subtitle && (
+                      <p className="max-sm:!hidden mt-1.5 text-sm text-white/75 leading-relaxed line-clamp-2">
                         {slide.subtitle}
                       </p>
-                    </div>
+                    )}
 
-                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 sm:pt-1">
+                    <div className="mt-3 sm:mt-4 flex items-center justify-between sm:justify-start gap-3">
                       {showPrice && (
-                      <span className="inline-flex items-baseline gap-1.5 rounded-xl bg-[#06222c]/85 backdrop-blur-sm border-2 border-[#7ddcf3]/40 px-3 py-1.5 sm:py-2">
-                        {slideNeedsChoice && (
-                          <span className="text-[10px] sm:text-xs text-[#c8f3fc]/80 font-poppins-medium">Mulai</span>
-                        )}
-                        <span className="font-price text-[15px] sm:text-xl text-[#7ddcf3]">
-                          {formatIDR(slideMinPrice)}
-                        </span>
-                      </span>
+                        <div className="leading-tight">
+                          <p className="text-[10px] sm:text-[11px] text-white/55 font-poppins-medium">
+                            {slideNeedsChoice ? "Mulai dari" : "Harga"}
+                          </p>
+                          <p className="font-price text-lg sm:text-2xl text-[#7ddcf3]">
+                            {formatIDR(slideMinPrice)}
+                          </p>
+                        </div>
+                      )}
+                      {showPrice && (
+                        <span aria-hidden="true" className="hidden sm:block self-stretch w-px bg-white/10" />
                       )}
                       <button
                         type="button"
@@ -328,16 +331,19 @@ const ListBanner: React.FC = () => {
                         onClick={() => {
                           if (!isSlideUnavailable) handleAddFeaturedToCart(slide);
                         }}
-                        className={`h-9 sm:h-11 px-3.5 sm:px-5 text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 ${
+                        className={`h-10 sm:h-11 px-4 sm:px-5 text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 flex-shrink-0 ${
                           isSlideUnavailable
-                            ? "rounded-xl border-2 border-dashed border-white/25 bg-black/40 text-white/60 cursor-not-allowed font-poppins-medium"
+                            ? "rounded-xl border-2 border-white/15 bg-white/5 text-white/55 cursor-not-allowed font-poppins-medium"
                             : isAdded
                             ? "rounded-xl border-2 border-[#06222c] bg-[#f3cf6a] text-[#06222c] font-poppins-semi"
-                            : "ui-btn-primary !h-9 sm:!h-11"
+                            : "ui-btn-primary !h-10 sm:!h-11"
                         }`}
                       >
                         {isSlideUnavailable ? (
-                          <span>Layanan Tutup</span>
+                          <>
+                            <LockSimple className="w-4 h-4" />
+                            <span>Belum bisa dipesan</span>
+                          </>
                         ) : isEventSlide ? (
                           <>
                             <SquaresFour className="w-4 h-4" />
