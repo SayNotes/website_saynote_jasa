@@ -25,12 +25,6 @@ import {
 } from "@/store/ReduxProvider";
 import AppImage, { DARK_BLUR_DATA_URL } from "@/components/Elements/AppImage";
 
-const GAME_SHORT: Record<string, string> = {
-  "Wuthering Waves": "WuWa",
-  "Genshin Impact": "Genshin",
-  "Honkai Star Rail": "HSR",
-  "Arknights: Endfield": "Endfield",
-};
 
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(num);
@@ -277,20 +271,20 @@ const ListBanner: React.FC = () => {
                   }`}
                 />
 
-                {/* Scrim lembut: gambar tetap hidup, area teks di kiri-bawah tetap terbaca */}
+                {/* Scrim: gelap halus di kiri-bawah agar teks terbaca, sisa gambar tetap terang */}
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background: [
-                      "linear-gradient(0deg, rgba(6,14,18,0.92) 0%, rgba(6,14,18,0.55) 30%, rgba(6,14,18,0) 58%)",
-                      "linear-gradient(90deg, rgba(6,14,18,0.55) 0%, rgba(6,14,18,0) 55%)",
+                      "linear-gradient(0deg, rgba(5,10,13,0.94) 0%, rgba(5,10,13,0.6) 32%, rgba(5,10,13,0) 64%)",
+                      "linear-gradient(90deg, rgba(5,10,13,0.7) 0%, rgba(5,10,13,0.25) 45%, rgba(5,10,13,0) 70%)",
                     ].join(", "),
                   }}
                 />
 
                 {/* Label kiri-atas */}
-                <div className="absolute top-3.5 left-3.5 sm:top-5 sm:left-5 z-10 flex flex-wrap items-center gap-2">
+                <div className="absolute top-3.5 left-3.5 sm:top-5 sm:left-6 z-10 flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f3cf6a] border-2 border-[#06222c] text-[11px] sm:text-xs font-poppins-semi text-[#06222c] -rotate-2 shadow-[0_2px_0_0_#06222c]">
                     <span aria-hidden="true" className="inline-block w-2 h-2 rotate-45 rounded-[1px] bg-[#06222c]" />
                     {slide.tag}
@@ -303,78 +297,79 @@ const ListBanner: React.FC = () => {
                   )}
                 </div>
 
-                {/* Kartu info kiri-bawah */}
-                <div className="absolute inset-x-3 bottom-3 sm:inset-x-auto sm:left-5 sm:bottom-5 z-10 sm:max-w-[min(560px,62%)]">
-                  <div className="rounded-2xl border-2 border-white/10 bg-[#06141a]/75 backdrop-blur-md p-3.5 sm:p-5 text-left shadow-[0_6px_0_0_rgba(0,0,0,0.35)]">
-                    <p className="text-[10px] sm:text-[11px] font-poppins-semi uppercase tracking-[0.18em] text-[#7ddcf3]/90">
-                      {slide.game}
+                {/* Teks langsung di atas gambar, kiri-bawah */}
+                <div className="absolute left-4 right-4 bottom-4 sm:left-6 sm:right-auto sm:bottom-6 lg:left-8 lg:bottom-8 z-10 sm:max-w-[60%] text-left">
+                  <p className="text-[10px] sm:text-xs font-poppins-semi uppercase tracking-[0.2em] text-[#7ddcf3]">
+                    {slide.game}
+                  </p>
+                  <h2
+                    className="mt-1.5 text-lg sm:text-3xl lg:text-[34px] font-poppins-semi text-white tracking-tight leading-[1.15] line-clamp-2"
+                    style={{ textShadow: "0 2px 18px rgba(0,0,0,0.6)" }}
+                  >
+                    {slide.name}
+                  </h2>
+                  {slide.subtitle && (
+                    <p className="max-sm:!hidden mt-2 text-sm lg:text-[15px] text-white/75 leading-relaxed line-clamp-2 max-w-md">
+                      {slide.subtitle}
                     </p>
-                    <h2 className="mt-1 text-base sm:text-2xl lg:text-[28px] font-poppins-semi text-white tracking-tight leading-[1.2] line-clamp-2">
-                      {slide.name}
-                    </h2>
-                    {slide.subtitle && (
-                      <p className="max-sm:!hidden mt-1.5 text-sm text-white/75 leading-relaxed line-clamp-2">
-                        {slide.subtitle}
+                  )}
+
+                  <div className="mt-3.5 sm:mt-5 flex items-center gap-4 sm:gap-5">
+                    <button
+                      type="button"
+                      disabled={isSlideUnavailable}
+                      onClick={() => {
+                        if (!isSlideUnavailable) handleAddFeaturedToCart(slide);
+                      }}
+                      className={`h-10 sm:h-11 px-4 sm:px-5 text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 flex-shrink-0 ${
+                        isSlideUnavailable
+                          ? "rounded-xl border-2 border-white/20 bg-black/30 text-white/60 cursor-not-allowed font-poppins-medium"
+                          : isAdded
+                          ? "rounded-xl border-2 border-[#06222c] bg-[#f3cf6a] text-[#06222c] font-poppins-semi"
+                          : "ui-btn-primary !h-10 sm:!h-11"
+                      }`}
+                    >
+                      {isSlideUnavailable ? (
+                        <>
+                          <LockSimple className="w-4 h-4" />
+                          <span>Belum bisa dipesan</span>
+                        </>
+                      ) : isEventSlide ? (
+                        <>
+                          <SquaresFour className="w-4 h-4" />
+                          <span>Lihat Katalog</span>
+                        </>
+                      ) : isAdded ? (
+                        <>
+                          <Check className="w-4 h-4" weight="bold" />
+                          <span>Ditambahkan</span>
+                        </>
+                      ) : slideNeedsChoice ? (
+                        <>
+                          <ListChecks className="w-4 h-4" />
+                          <span>Pilih Paket</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingCart className="w-4 h-4" />
+                          <span className="sm:hidden">Tambah</span>
+                          <span className="hidden sm:inline">Tambah ke Keranjang</span>
+                        </>
+                      )}
+                    </button>
+                    {showPrice && (
+                      <p className="leading-tight">
+                        <span className="block text-[10px] sm:text-[11px] text-white/60">
+                          {slideNeedsChoice ? "Mulai dari" : "Harga"}
+                        </span>
+                        <span
+                          className="font-price text-base sm:text-xl text-white"
+                          style={{ textShadow: "0 1px 10px rgba(0,0,0,0.6)" }}
+                        >
+                          {formatIDR(slideMinPrice)}
+                        </span>
                       </p>
                     )}
-
-                    <div className="mt-3 sm:mt-4 flex items-center justify-between sm:justify-start gap-3">
-                      {showPrice && (
-                        <div className="leading-tight">
-                          <p className="text-[10px] sm:text-[11px] text-white/55 font-poppins-medium">
-                            {slideNeedsChoice ? "Mulai dari" : "Harga"}
-                          </p>
-                          <p className="font-price text-lg sm:text-2xl text-[#7ddcf3]">
-                            {formatIDR(slideMinPrice)}
-                          </p>
-                        </div>
-                      )}
-                      {showPrice && (
-                        <span aria-hidden="true" className="hidden sm:block self-stretch w-px bg-white/10" />
-                      )}
-                      <button
-                        type="button"
-                        disabled={isSlideUnavailable}
-                        onClick={() => {
-                          if (!isSlideUnavailable) handleAddFeaturedToCart(slide);
-                        }}
-                        className={`h-10 sm:h-11 px-4 sm:px-5 text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 flex-shrink-0 ${
-                          isSlideUnavailable
-                            ? "rounded-xl border-2 border-white/15 bg-white/5 text-white/55 cursor-not-allowed font-poppins-medium"
-                            : isAdded
-                            ? "rounded-xl border-2 border-[#06222c] bg-[#f3cf6a] text-[#06222c] font-poppins-semi"
-                            : "ui-btn-primary !h-10 sm:!h-11"
-                        }`}
-                      >
-                        {isSlideUnavailable ? (
-                          <>
-                            <LockSimple className="w-4 h-4" />
-                            <span>Belum bisa dipesan</span>
-                          </>
-                        ) : isEventSlide ? (
-                          <>
-                            <SquaresFour className="w-4 h-4" />
-                            <span>Lihat Katalog</span>
-                          </>
-                        ) : isAdded ? (
-                          <>
-                            <Check className="w-4 h-4" weight="bold" />
-                            <span>Ditambahkan</span>
-                          </>
-                        ) : slideNeedsChoice ? (
-                          <>
-                            <ListChecks className="w-4 h-4" />
-                            <span>Pilih Paket</span>
-                          </>
-                        ) : (
-                          <>
-                            <ShoppingCart className="w-4 h-4" />
-                            <span className="sm:hidden">Tambah</span>
-                            <span className="hidden sm:inline">Tambah ke Keranjang</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -414,13 +409,12 @@ const ListBanner: React.FC = () => {
         </Product>
       )}
 
-      {/* Bar slide: tab per slide dengan progres putar otomatis + kontrol */}
-      <div className="flex-none mt-3 flex items-stretch gap-2">
+      {/* Bar slide minimal: garis tipis per slide (terisi saat diputar) + kontrol kecil */}
+      <div className="flex-none mt-2.5 flex items-center gap-3">
         <div
           role="tablist"
           aria-label="Pilih slide banner"
-          className="flex-1 min-w-0 grid gap-1.5 sm:gap-2"
-          style={{ gridTemplateColumns: `repeat(${slides.length}, minmax(0, 1fr))` }}
+          className="flex-1 min-w-0 flex items-center gap-1.5"
         >
           {slides.map((s, index) => {
             const active = activeDotIndex === index;
@@ -432,36 +426,24 @@ const ListBanner: React.FC = () => {
                 key={s.id}
                 aria-selected={active}
                 aria-label={`Slide ${index + 1}: ${s.name}`}
+                title={s.name}
                 onClick={() => goToSlide(index)}
-                className={`group relative min-w-0 text-left transition-[border-color,background-color] duration-150 max-sm:py-2.5 sm:rounded-xl sm:border-2 sm:px-3 sm:pt-2 sm:pb-3 ${
-                  active
-                    ? "sm:border-brand/70 sm:bg-card sm:shadow-[0_3px_0_0_#1b7f9b]"
-                    : "sm:border-line sm:bg-card/60 sm:hover:border-line-strong"
-                }`}
+                className="group flex-1 py-2"
               >
-                <span className="hidden sm:block text-[10px] font-poppins-semi uppercase tracking-[0.14em] text-zinc-500 truncate">
-                  {GAME_SHORT[s.game] || s.game}
-                </span>
-                <span
-                  className={`hidden sm:block text-xs font-poppins-semi truncate ${
-                    active ? "text-fg" : "text-zinc-400 group-hover:text-zinc-200"
-                  }`}
-                >
-                  {s.tag || s.name}
-                </span>
-                {/* Track progres */}
                 <span
                   aria-hidden="true"
-                  className="block sm:absolute sm:left-3 sm:right-3 sm:bottom-1.5 h-1 rounded-full bg-zinc-800 overflow-hidden"
+                  className={`block h-[3px] rounded-full overflow-hidden transition-colors ${
+                    active ? "bg-zinc-700" : "bg-zinc-800 group-hover:bg-zinc-600"
+                  }`}
                 >
                   {active && (
                     <span
-                      key={`${index}-${activeDotIndex}`}
-                      className="block h-full rounded-full bg-brand banner-progress"
-                      style={{
-                        animationDuration: `${DelaySlide}ms`,
-                        animationPlayState: running ? "running" : "paused",
-                      }}
+                      key={`${index}-${activeDotIndex}-${running ? "run" : "hold"}`}
+                      className={`block h-full rounded-full bg-brand ${
+                        // Saat dijeda, garis aktif tampil penuh agar slide aktif tetap jelas
+                        running ? "banner-progress" : "w-full"
+                      }`}
+                      style={running ? { animationDuration: `${DelaySlide}ms` } : undefined}
                     />
                   )}
                 </span>
@@ -470,34 +452,38 @@ const ListBanner: React.FC = () => {
           })}
         </div>
 
-        <div className="hidden sm:flex items-center gap-1.5">
+        <div className="hidden sm:flex items-center gap-0.5 text-zinc-500">
+          <span className="font-price text-[11px] tabular-nums mr-1.5" aria-live="polite">
+            {String(activeDotIndex + 1).padStart(2, "0")}
+            <span className="text-zinc-700"> / {String(slides.length).padStart(2, "0")}</span>
+          </span>
           <button
             type="button"
             onClick={prevSlide}
-            className="nav-icon-btn w-9"
+            className="w-7 h-7 rounded-lg hover:bg-zinc-900 hover:text-fg transition-colors flex items-center justify-center"
             aria-label="Slide sebelumnya"
           >
-            <ChevronLeft className="h-4 w-4" weight="bold" />
+            <ChevronLeft className="h-3.5 w-3.5" weight="bold" />
           </button>
           <button
             type="button"
             onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-            className="nav-icon-btn w-9"
+            className="w-7 h-7 rounded-lg hover:bg-zinc-900 hover:text-fg transition-colors flex items-center justify-center"
             aria-label={isAutoPlaying ? "Jeda putar otomatis" : "Lanjutkan putar otomatis"}
           >
             {isAutoPlaying ? (
-              <Pause className="h-4 w-4" weight="fill" />
+              <Pause className="h-3.5 w-3.5" weight="fill" />
             ) : (
-              <Play className="h-4 w-4" weight="fill" />
+              <Play className="h-3.5 w-3.5" weight="fill" />
             )}
           </button>
           <button
             type="button"
             onClick={nextSlide}
-            className="nav-icon-btn w-9"
+            className="w-7 h-7 rounded-lg hover:bg-zinc-900 hover:text-fg transition-colors flex items-center justify-center"
             aria-label="Slide berikutnya"
           >
-            <ChevronRight className="h-4 w-4" weight="bold" />
+            <ChevronRight className="h-3.5 w-3.5" weight="bold" />
           </button>
         </div>
       </div>
