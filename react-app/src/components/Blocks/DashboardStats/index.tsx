@@ -63,22 +63,22 @@ const DashboardStats: React.FC<DashboardStatsProps> = ({
   ];
 
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       {stats.map((item, i) => {
         const Icon = item.icon;
         return (
           <div
             key={i}
-            className="bg-[#0f1418] border border-zinc-800/80 p-4 rounded-xl flex flex-col justify-between gap-2.5"
+            className="bg-[#0f1418] border border-zinc-800/80 p-3.5 sm:p-4 rounded-xl flex flex-col justify-between gap-2.5 min-w-0"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-zinc-400 text-xs font-poppins-medium">
+              <span className="text-zinc-400 text-xs font-poppins-medium truncate">
                 {item.label}
               </span>
               <Icon className="w-4 h-4 text-zinc-500 flex-shrink-0" />
             </div>
             <div>
-              <p className="text-xl font-poppins-semi text-white tabular-nums tracking-tight truncate">
+              <p className="text-lg sm:text-xl font-poppins-semi text-white tabular-nums tracking-tight truncate">
                 {item.value}
               </p>
               <p className="text-xs text-zinc-500 mt-0.5 truncate">

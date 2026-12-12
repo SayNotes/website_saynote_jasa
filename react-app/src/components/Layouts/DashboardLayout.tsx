@@ -162,46 +162,84 @@ const commissionBaseOf = (o: StoreOrder) =>
 const errorText = (err: unknown, fallback: string) =>
   err instanceof Error && err.message ? `${fallback}: ${err.message}` : fallback;
 
-const renderStatusPill = (status: OrderStatus) => {
-  if (status === "Completed") {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 text-xs font-poppins-medium">
-        <CheckCircle2 className="w-3.5 h-3.5" weight="fill" />
-        <span>Selesai</span>
-      </span>
-    );
-  }
-  if (status === "InProgress") {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-sky-500/10 border-sky-500/30 text-sky-400 text-xs font-poppins-medium">
-        <PlayCircle className="w-3.5 h-3.5" weight="fill" />
-        <span>Dikerjakan</span>
-      </span>
-    );
-  }
-  if (status === "Queued") {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-amber-500/10 border-amber-500/30 text-amber-400 text-xs font-poppins-medium">
-        <Hourglass className="w-3.5 h-3.5" />
-        <span>Antrian</span>
-      </span>
-    );
-  }
-  if (status === "Cancelled") {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-rose-500/10 border-rose-500/30 text-rose-400 text-xs font-poppins-medium">
-        <XCircle className="w-3.5 h-3.5" weight="fill" />
-        <span>Batal</span>
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border bg-zinc-800 border-zinc-700 text-zinc-300 text-xs font-poppins-medium">
-      <Clock className="w-3.5 h-3.5" />
-      <span>Menunggu Bayar</span>
-    </span>
-  );
+const ORDER_STATUSES: OrderStatus[] = [
+  "WaitingPayment",
+  "Queued",
+  "InProgress",
+  "Completed",
+  "Cancelled",
+];
+
+const STATUS_TONE: Record<OrderStatus, string> = {
+  WaitingPayment: "bg-zinc-900 border-zinc-700 text-zinc-300",
+  Queued: "bg-amber-500/10 border-amber-500/30 text-amber-300",
+  InProgress: "bg-sky-500/10 border-sky-500/30 text-sky-300",
+  Completed: "bg-emerald-500/10 border-emerald-500/30 text-emerald-300",
+  Cancelled: "bg-rose-500/10 border-rose-500/30 text-rose-300",
 };
+
+const STATUS_DOT: Record<OrderStatus, string> = {
+  WaitingPayment: "bg-zinc-400",
+  Queued: "bg-amber-400",
+  InProgress: "bg-sky-400",
+  Completed: "bg-emerald-400",
+  Cancelled: "bg-rose-400",
+};
+
+const hasGameUid = (o: StoreOrder) =>
+  Boolean(o.uid && o.uid !== "-" && o.uid !== "Koordinasi WA");
+
+const accessText = (o: StoreOrder) =>
+  hasGameUid(o) ? `UID ${o.uid} (${o.server})` : "Koordinasi via WA";
+
+const buildWaUpdateUrl = (
+  o: StoreOrder,
+  status: OrderStatus = o.status,
+  note: string | undefined = o.progressNote
+) => {
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const text = `Halo ${o.customer}, update order *${o.id}* (${o.item}):\nStatus: *${STATUS_LABEL[status]}*\n${
+    note ? `Catatan: ${note}\n` : ""
+  }Cek progres & bukti di sini: ${origin}/cek-order?id=${encodeURIComponent(o.id)}`;
+  return `https://wa.me/${o.customerWhatsapp}?text=${encodeURIComponent(text)}`;
+};
+
+const StatusSelect: React.FC<{
+  value: OrderStatus;
+  onChange: (next: OrderStatus) => void;
+  label: string;
+  className?: string;
+}> = ({ value, onChange, label, className = "" }) => (
+  <select
+    value={value}
+    aria-label={label}
+    onChange={(e) => onChange(e.target.value as OrderStatus)}
+    className={`h-8 pl-2.5 pr-7 rounded-md border text-xs font-poppins-medium focus:outline-none focus:ring-1 focus:ring-zinc-500 cursor-pointer ${STATUS_TONE[value]} ${className}`}
+  >
+    {ORDER_STATUSES.map((st) => (
+      <option key={st} value={st} className="bg-zinc-950 text-zinc-200">
+        {STATUS_LABEL[st]}
+      </option>
+    ))}
+  </select>
+);
+
+const inputCls =
+  "w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500";
+
+const SettingsSection: React.FC<{
+  title: string;
+  desc?: string;
+  children: React.ReactNode;
+}> = ({ title, desc, children }) => (
+  <section className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-5 sm:p-6 grid gap-4 md:grid-cols-[200px_minmax(0,1fr)] md:gap-8">
+    <div>
+      <h2 className="text-sm font-poppins-semi text-zinc-100">{title}</h2>
+      {desc && <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{desc}</p>}
+    </div>
+    <div className="space-y-4 min-w-0">{children}</div>
+  </section>
+);
 
 const AVAILABILITY_MODES: Array<{
   id: GameAvailabilityMode;
@@ -1790,6 +1828,155 @@ const DashboardLayout: React.FC = () => {
       ? { label: "Tambah Kupon", handler: openAddCouponModal }
       : {};
 
+  const renderOrderCard = (ord: StoreOrder) => (
+    <div key={ord.id} className="p-4 space-y-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-poppins-semi text-zinc-100 tabular-nums">{ord.id}</p>
+          <p className="text-[11px] text-zinc-500">{ord.date}</p>
+        </div>
+        <StatusSelect
+          value={ord.status}
+          label={`Status ${ord.id}`}
+          onChange={(st) => handleQuickOrderStatusChange(ord.id, st)}
+        />
+      </div>
+      <div className="min-w-0">
+        <p className="text-sm font-poppins-medium text-zinc-100 truncate">{ord.item}</p>
+        <p className="text-xs text-zinc-500 truncate">
+          {ord.customer} · {ord.game} · {accessText(ord)}
+        </p>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="text-xs min-w-0">
+          <p className="font-poppins-semi text-white tabular-nums">{formatIDR(ord.amount)}</p>
+          <p className="text-zinc-500 truncate">
+            {ord.workerName ? `Penjoki: ${ord.workerName}` : "Belum ditugaskan"}
+            {ord.proofImages?.length ? ` · ${ord.proofImages.length} bukti` : ""}
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          {ord.customerWhatsapp && (
+            <a
+              href={buildWaUpdateUrl(ord)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Kirim update ${ord.id} ke WhatsApp pembeli`}
+              className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-400"
+            >
+              <WhatsappLogo className="w-4 h-4" />
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => openManageOrderModal(ord)}
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-200 text-xs font-poppins-medium transition-colors"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Kelola</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderOrderTable = (list: StoreOrder[], compact = false) => (
+    <div className="hidden md:block overflow-x-auto">
+      <table className="w-full text-sm text-left text-zinc-200">
+        <thead>
+          <tr className="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 font-poppins-medium">
+            <th className="py-3 px-4">Invoice</th>
+            <th className="py-3 px-3">Layanan & Pelanggan</th>
+            <th className="py-3 px-3">Penjoki</th>
+            <th className="py-3 px-3 text-right">Nominal</th>
+            <th className="py-3 px-3">Status</th>
+            <th className="py-3 px-4 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-zinc-800/60">
+          {list.map((ord) => (
+            <tr key={ord.id} className="hover:bg-zinc-900/40 transition-colors align-middle">
+              <td className="py-3 px-4 whitespace-nowrap">
+                <p className="font-poppins-semi text-zinc-100 tabular-nums text-xs">{ord.id}</p>
+                <p className="text-[11px] text-zinc-500">{ord.date}</p>
+              </td>
+              <td className="py-3 px-3 max-w-[320px]">
+                <p className="text-zinc-100 font-poppins-medium truncate">{ord.item}</p>
+                <p className="text-xs text-zinc-500 truncate">
+                  {ord.customer} · {ord.game} · {accessText(ord)}
+                </p>
+                {!compact && (ord.customerWhatsapp || (ord.loginMethod && ord.loginMethod !== "Koordinasi WA")) && (
+                  <p className="text-[11px] text-zinc-500 truncate">
+                    {ord.customerWhatsapp && (
+                      <span className="text-emerald-400/90 tabular-nums">+{ord.customerWhatsapp}</span>
+                    )}
+                    {ord.customerWhatsapp && ord.loginMethod && ord.loginMethod !== "Koordinasi WA" ? " · " : ""}
+                    {ord.loginMethod && ord.loginMethod !== "Koordinasi WA"
+                      ? `${ord.loginMethod} / ${ord.safePlayHours || "Bebas"}`
+                      : ""}
+                  </p>
+                )}
+              </td>
+              <td className="py-3 px-3 text-xs whitespace-nowrap">
+                {ord.workerName ? (
+                  <>
+                    <p className="text-zinc-200 font-poppins-medium">{ord.workerName}</p>
+                    {typeof ord.workerCommission === "number" && (
+                      <p className="text-[11px] text-zinc-500 tabular-nums">
+                        Komisi {formatIDR(ord.workerCommission)}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-zinc-500">Belum ditugaskan</span>
+                )}
+              </td>
+              <td className="py-3 px-3 text-right whitespace-nowrap">
+                <p className="font-poppins-semi text-zinc-100 tabular-nums text-sm">
+                  {formatIDR(ord.amount)}
+                </p>
+                <p className="text-[11px] text-zinc-500">
+                  {ord.proofImages?.length ? `${ord.proofImages.length} bukti` : "Belum ada bukti"}
+                </p>
+              </td>
+              <td className="py-3 px-3 whitespace-nowrap">
+                <StatusSelect
+                  value={ord.status}
+                  label={`Status ${ord.id}`}
+                  onChange={(st) => handleQuickOrderStatusChange(ord.id, st)}
+                />
+              </td>
+              <td className="py-3 px-4 text-right whitespace-nowrap">
+                <div className="inline-flex items-center justify-end gap-1.5">
+                  {ord.customerWhatsapp && (
+                    <a
+                      href={buildWaUpdateUrl(ord)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Kirim update progres ke WhatsApp pembeli"
+                      aria-label={`Kirim update ${ord.id} ke WhatsApp pembeli`}
+                      className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-emerald-500/15 border border-emerald-500/35 hover:bg-emerald-500/25 text-emerald-400 transition-colors"
+                    >
+                      <WhatsappLogo className="w-4 h-4" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => openManageOrderModal(ord)}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-200 text-xs font-poppins-medium transition-colors"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Kelola</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
   // Sebelum data pertama dari database masuk, jangan tampilkan data contoh
   // (penjoki/kupon bawaan) yang tombol-tombolnya pasti gagal saat diklik.
   const viewTab = syncState.at === null ? "__gate" : activeTab;
@@ -1875,7 +2062,7 @@ const DashboardLayout: React.FC = () => {
               />
 
               {/* Ringkasan 4 Game */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {ALL_GAMES.map((gameName) => {
                   const count = products.filter(
                     (p) => p.game === gameName
@@ -1898,7 +2085,7 @@ const DashboardLayout: React.FC = () => {
                         setProductSearchLocal("");
                         setActiveTab("products");
                       }}
-                      className="bg-[#0f1418] border border-zinc-800/80 hover:border-zinc-700 rounded-xl p-4 text-left transition-colors flex flex-col justify-between gap-2"
+                      className="bg-[#0f1418] border border-zinc-800/80 hover:border-zinc-600 rounded-xl p-3.5 sm:p-4 text-left transition-colors flex flex-col justify-between gap-2 min-w-0"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-poppins-semi text-zinc-200 truncate">
@@ -1923,7 +2110,8 @@ const DashboardLayout: React.FC = () => {
                       </div>
                       <div>
                         <p className="text-sm font-poppins-semi text-white tabular-nums">
-                          {count} Layanan / {totalSlots} Slot
+                          {count} layanan
+                          <span className="text-zinc-500 font-poppins-medium"> · {totalSlots} slot</span>
                         </p>
                         <p className="text-xs text-zinc-500 mt-0.5 tabular-nums">
                           {activeGameOrders} antrian aktif
@@ -2016,14 +2204,14 @@ const DashboardLayout: React.FC = () => {
               </div>
 
               {/* Antrian Joki Terbaru */}
-              <section className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <section className="bg-[#0f1418] border border-zinc-800/80 rounded-xl overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-4 border-b border-zinc-800/80">
                   <div>
                     <h2 className="text-base font-poppins-semi text-zinc-100 tracking-tight">
-                      Antrian & Pengerjaan Terbaru
+                      Order Terbaru
                     </h2>
                     <p className="text-xs text-zinc-500 mt-0.5">
-                      Ubah status langsung dari tabel atau klik Kelola untuk assign penjoki & bukti pengerjaan
+                      Ubah status langsung, atau Kelola untuk assign penjoki & bukti
                     </p>
                   </div>
                   <button
@@ -2034,7 +2222,6 @@ const DashboardLayout: React.FC = () => {
                     Semua Order →
                   </button>
                 </div>
-
                 {orders.length === 0 ? (
                   <EmptyState
                     icon={<ClipboardText className="w-5 h-5" />}
@@ -2042,110 +2229,12 @@ const DashboardLayout: React.FC = () => {
                     desc="Order dari halaman toko akan muncul di sini otomatis (dicek tiap 45 detik)."
                   />
                 ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left text-zinc-200">
-                    <thead>
-                      <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500 font-poppins-medium">
-                        <th className="py-3 px-2">Invoice</th>
-                        <th className="py-3 px-2">Pelanggan & Layanan</th>
-                        <th className="py-3 px-2">Penjoki</th>
-                        <th className="py-3 px-2">Bukti & Target</th>
-                        <th className="py-3 px-2">Status</th>
-                        <th className="py-3 px-2 text-right">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-800/60">
-                      {orders.slice(0, 5).map((ord) => (
-                        <tr
-                          key={ord.id}
-                          className="hover:bg-zinc-900/50 transition-colors"
-                        >
-                          <td className="py-3 px-2 font-poppins-semi text-zinc-100 tabular-nums">
-                            {ord.id}
-                          </td>
-                          <td className="py-3 px-2">
-                            <p className="font-poppins-medium text-zinc-100">
-                              {ord.customer} — {ord.item}
-                            </p>
-                            <p className="text-xs text-zinc-500">
-                              {ord.game}
-                              {ord.uid &&
-                              ord.uid !== "-" &&
-                              ord.uid !== "Koordinasi WA"
-                                ? ` / UID ${ord.uid} (${ord.server})`
-                                : " / Koordinasi WA"}
-                            </p>
-                          </td>
-                          <td className="py-3 px-2 text-xs text-zinc-300">
-                            {ord.workerName || (
-                              <span className="text-zinc-500 italic">
-                                Belum ditugaskan
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3 px-2 text-xs text-zinc-400">
-                            <p className="text-zinc-200">
-                              {ord.deadline || "Sesuai estimasi"}
-                            </p>
-                            <p className="text-[11px] text-zinc-500">
-                              {ord.proofImages?.length
-                                ? `${ord.proofImages.length} bukti terlampir`
-                                : "Belum ada bukti"}
-                            </p>
-                          </td>
-                          <td className="py-3 px-2">
-                            <select
-                              value={ord.status}
-                              onChange={(e) =>
-                                handleQuickOrderStatusChange(
-                                  ord.id,
-                                  e.target.value as OrderStatus
-                                )
-                              }
-                              className={`h-7 px-2 rounded-md border text-xs font-poppins-medium focus:outline-none cursor-pointer ${
-                                ord.status === "Completed"
-                                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
-                                  : ord.status === "InProgress"
-                                  ? "bg-sky-500/10 border-sky-500/30 text-sky-300"
-                                  : ord.status === "Queued"
-                                  ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
-                                  : ord.status === "Cancelled"
-                                  ? "bg-rose-500/10 border-rose-500/30 text-rose-300"
-                                  : "bg-zinc-900 border-zinc-700 text-zinc-300"
-                              }`}
-                            >
-                              <option value="WaitingPayment" className="bg-zinc-950 text-zinc-200">
-                                Menunggu Bayar
-                              </option>
-                              <option value="Queued" className="bg-zinc-950 text-zinc-200">
-                                Antrian
-                              </option>
-                              <option value="InProgress" className="bg-zinc-950 text-zinc-200">
-                                Dikerjakan
-                              </option>
-                              <option value="Completed" className="bg-zinc-950 text-zinc-200">
-                                Selesai
-                              </option>
-                              <option value="Cancelled" className="bg-zinc-950 text-zinc-200">
-                                Batal
-                              </option>
-                            </select>
-                          </td>
-                          <td className="py-3 px-2 text-right">
-                            <button
-                              type="button"
-                              onClick={() => openManageOrderModal(ord)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-200 text-xs font-poppins-medium transition-colors"
-                            >
-                              <SlidersHorizontal className="w-3.5 h-3.5" />
-                              <span>Kelola</span>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                  <>
+                    <div className="md:hidden divide-y divide-zinc-800/70">
+                      {orders.slice(0, 5).map(renderOrderCard)}
+                    </div>
+                    {renderOrderTable(orders.slice(0, 5), true)}
+                  </>
                 )}
               </section>
             </>
@@ -2153,232 +2242,115 @@ const DashboardLayout: React.FC = () => {
 
           {/* TAB 2: ORDER & ANTRIAN JOKI */}
           {viewTab === "orders" && (
-            <section className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-5 space-y-4">
-              {/* Bar Filter Rapi 1 Baris */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div className="relative flex-1 max-w-sm">
-                  <MagnifyingGlass className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari invoice, nomor WA, nama pelanggan, penjoki..."
-                    className="w-full h-9 pl-9 pr-3 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
+            <section className="space-y-4">
+              <div
+                role="group"
+                aria-label="Filter status order"
+                className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1"
+              >
+                {(["Semua", ...ORDER_STATUSES] as Array<"Semua" | OrderStatus>).map((st) => {
+                  const count =
+                    st === "Semua" ? orders.length : orders.filter((o) => o.status === st).length;
+                  const on = orderStatusFilter === st;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setOrderStatusFilter(st)}
+                      className={`flex-shrink-0 inline-flex items-center gap-2 h-9 px-3 rounded-lg border text-xs font-poppins-medium transition-colors ${
+                        on
+                          ? "bg-zinc-100 text-zinc-950 border-zinc-100"
+                          : "bg-[#0f1418] border-zinc-800 text-zinc-300 hover:border-zinc-600"
+                      }`}
+                    >
+                      {st !== "Semua" && (
+                        <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[st]}`} />
+                      )}
+                      <span>{st === "Semua" ? "Semua" : STATUS_LABEL[st]}</span>
+                      <span className={`tabular-nums text-[11px] ${on ? "text-zinc-500" : "text-zinc-500"}`}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl overflow-hidden">
+                <div className="p-3 sm:p-4 flex flex-col md:flex-row md:items-center gap-2.5 border-b border-zinc-800/80">
+                  <div className="relative flex-1 min-w-0">
+                    <MagnifyingGlass className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Cari invoice, WA, pelanggan, layanan, penjoki..."
+                      aria-label="Cari order"
+                      className="w-full h-9 pl-9 pr-3 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={orderGameFilter}
+                      onChange={(e) => setOrderGameFilter(e.target.value)}
+                      aria-label="Filter game"
+                      className="flex-1 md:flex-none px-3 h-9 rounded-md text-xs bg-zinc-950 border border-zinc-800 text-zinc-200 focus:outline-none focus:border-zinc-500"
+                    >
+                      <option value="Semua">Semua Game</option>
+                      {ALL_GAMES.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleExportCSV}
+                      className="ui-btn-secondary h-9 px-3 text-xs gap-1.5 flex-shrink-0"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Export CSV</span>
+                    </button>
+                  </div>
+                </div>
+
+                {filteredOrders.length === 0 ? (
+                  <EmptyState
+                    icon={<MagnifyingGlass className="w-5 h-5" />}
+                    title={orders.length === 0 ? "Belum ada order" : "Tidak ada order yang cocok"}
+                    desc={
+                      orders.length === 0
+                        ? "Order baru dari toko akan muncul di sini otomatis."
+                        : "Coba ubah kata kunci atau filter game/status."
+                    }
+                    action={
+                      orders.length > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery("");
+                            setOrderGameFilter("Semua");
+                            setOrderStatusFilter("Semua");
+                          }}
+                          className="ui-btn-secondary h-8 px-3 text-xs mx-auto"
+                        >
+                          Reset Filter
+                        </button>
+                      ) : undefined
+                    }
                   />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    value={orderGameFilter}
-                    onChange={(e) => setOrderGameFilter(e.target.value)}
-                    className="px-3 h-9 rounded-md text-xs bg-zinc-950 border border-zinc-800 text-zinc-200 focus:outline-none focus:border-zinc-500"
-                  >
-                    <option value="Semua">Semua Game</option>
-                    {ALL_GAMES.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={orderStatusFilter}
-                    onChange={(e) => setOrderStatusFilter(e.target.value)}
-                    className="px-3 h-9 rounded-md text-xs bg-zinc-950 border border-zinc-800 text-zinc-200 focus:outline-none focus:border-zinc-500"
-                  >
-                    <option value="Semua">Semua Status ({orders.length})</option>
-                    <option value="WaitingPayment">Menunggu Bayar</option>
-                    <option value="Queued">Antrian</option>
-                    <option value="InProgress">Dikerjakan</option>
-                    <option value="Completed">Selesai</option>
-                    <option value="Cancelled">Batal</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={handleExportCSV}
-                    className="ui-btn-secondary h-9 px-3 text-xs gap-1.5"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Export CSV</span>
-                  </button>
-                </div>
+                ) : (
+                  <>
+                    <div className="md:hidden divide-y divide-zinc-800/70">
+                      {filteredOrders.map(renderOrderCard)}
+                    </div>
+                    {renderOrderTable(filteredOrders)}
+                    <p className="px-4 py-2.5 border-t border-zinc-800/80 text-[11px] text-zinc-500 tabular-nums">
+                      Menampilkan {filteredOrders.length} dari {orders.length} order
+                    </p>
+                  </>
+                )}
               </div>
-
-              {filteredOrders.length === 0 ? (
-                <EmptyState
-                  icon={<MagnifyingGlass className="w-5 h-5" />}
-                  title={orders.length === 0 ? "Belum ada order" : "Tidak ada order yang cocok"}
-                  desc={
-                    orders.length === 0
-                      ? "Order baru dari toko akan muncul di sini otomatis."
-                      : "Coba ubah kata kunci atau filter game/status."
-                  }
-                  action={
-                    orders.length > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearchQuery("");
-                          setOrderGameFilter("Semua");
-                          setOrderStatusFilter("Semua");
-                        }}
-                        className="ui-btn-secondary h-8 px-3 text-xs mx-auto"
-                      >
-                        Reset Filter
-                      </button>
-                    ) : undefined
-                  }
-                />
-              ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left text-zinc-200">
-                  <thead>
-                    <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500 font-poppins-medium">
-                      <th className="py-3 px-2">Invoice</th>
-                      <th className="py-3 px-2">Pelanggan & Akses</th>
-                      <th className="py-3 px-2">Layanan</th>
-                      <th className="py-3 px-2">Penjoki</th>
-                      <th className="py-3 px-2">Nominal</th>
-                      <th className="py-3 px-2">Status Cepat</th>
-                      <th className="py-3 px-2 text-right">Detail</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-800/60">
-                    {filteredOrders.map((ord) => (
-                      <tr
-                        key={ord.id}
-                        className="hover:bg-zinc-900/40 transition-colors"
-                      >
-                        <td className="py-3.5 px-2 whitespace-nowrap">
-                          <p className="font-poppins-semi text-zinc-100 tabular-nums text-xs">
-                            {ord.id}
-                          </p>
-                          <p className="text-[11px] text-zinc-500">{ord.date}</p>
-                        </td>
-                        <td className="py-3.5 px-2">
-                          <p className="font-poppins-medium text-zinc-100 text-sm">
-                            {ord.customer}
-                          </p>
-                          {ord.uid &&
-                          ord.uid !== "-" &&
-                          ord.uid !== "Koordinasi WA" ? (
-                            <p className="text-xs text-zinc-400 tabular-nums">
-                              UID {ord.uid} ({ord.server})
-                            </p>
-                          ) : (
-                            <p className="text-xs text-zinc-500">
-                              Koordinasi Akun via WA
-                            </p>
-                          )}
-                          {ord.loginMethod &&
-                            ord.loginMethod !== "Koordinasi WA" && (
-                              <p className="text-[11px] text-zinc-500">
-                                {ord.loginMethod} / {ord.safePlayHours || "Bebas"}
-                              </p>
-                            )}
-                          {ord.customerWhatsapp && (
-                            <p className="text-[11px] text-emerald-400/90 tabular-nums mt-0.5">
-                              WA: +{ord.customerWhatsapp}
-                            </p>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-2 max-w-[230px]">
-                          <p className="text-zinc-100 font-poppins-medium truncate">
-                            {ord.item}
-                          </p>
-                          <p className="text-xs text-zinc-500 mt-0.5">
-                            {ord.game}
-                            {ord.proofImages?.length
-                              ? ` (${ord.proofImages.length} bukti)`
-                              : ""}
-                          </p>
-                        </td>
-                        <td className="py-3.5 px-2 text-xs whitespace-nowrap">
-                          {ord.workerName ? (
-                            <div>
-                              <p className="text-zinc-200 font-poppins-medium">
-                                {ord.workerName}
-                              </p>
-                              {typeof ord.workerCommission === "number" && (
-                                <p className="text-[11px] text-zinc-500 tabular-nums">
-                                  Komisi {formatIDR(ord.workerCommission)}
-                                </p>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-zinc-500">Belum ditugaskan</span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-2 font-poppins-semi text-zinc-100 tabular-nums whitespace-nowrap text-xs sm:text-sm">
-                          {formatIDR(ord.amount)}
-                        </td>
-                        <td className="py-3.5 px-2 whitespace-nowrap">
-                          <select
-                            value={ord.status}
-                            onChange={(e) =>
-                              handleQuickOrderStatusChange(
-                                ord.id,
-                                e.target.value as OrderStatus
-                              )
-                            }
-                            className={`h-8 px-2.5 rounded-md border text-xs font-poppins-medium focus:outline-none cursor-pointer ${
-                              ord.status === "Completed"
-                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                                : ord.status === "InProgress"
-                                ? "bg-sky-500/10 border-sky-500/30 text-sky-300"
-                                : ord.status === "Queued"
-                                ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
-                                : ord.status === "Cancelled"
-                                ? "bg-rose-500/10 border-rose-500/30 text-rose-400"
-                                : "bg-zinc-900 border-zinc-800 text-zinc-300"
-                            }`}
-                          >
-                            <option value="WaitingPayment" className="bg-zinc-950 text-zinc-200">
-                              Menunggu Bayar
-                            </option>
-                            <option value="Queued" className="bg-zinc-950 text-zinc-200">
-                              Antrian
-                            </option>
-                            <option value="InProgress" className="bg-zinc-950 text-zinc-200">
-                              Dikerjakan
-                            </option>
-                            <option value="Completed" className="bg-zinc-950 text-zinc-200">
-                              Selesai
-                            </option>
-                            <option value="Cancelled" className="bg-zinc-950 text-zinc-200">
-                              Batal
-                            </option>
-                          </select>
-                        </td>
-                        <td className="py-3.5 px-2 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center justify-end gap-1.5">
-                            {ord.customerWhatsapp && (
-                              <a
-                                href={`https://wa.me/${ord.customerWhatsapp}?text=${encodeURIComponent(
-                                  `Halo ${ord.customer}, update order *${ord.id}* (${ord.item}):\nStatus: *${STATUS_LABEL[ord.status]}*\n${ord.progressNote ? `Catatan: ${ord.progressNote}\n` : ""}Cek progres & bukti di sini: ${typeof window !== "undefined" ? window.location.origin : ""}/cek-order?id=${encodeURIComponent(ord.id)}`
-                                )}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title="Kirim update progres 1-klik ke WhatsApp Pembeli"
-                                className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-emerald-500/15 border border-emerald-500/35 hover:bg-emerald-500/25 text-emerald-400 transition-colors"
-                              >
-                                <WhatsappLogo className="w-4 h-4" />
-                              </a>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => openManageOrderModal(ord)}
-                              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-zinc-900 border border-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 text-zinc-200 text-xs font-poppins-medium transition-colors"
-                            >
-                              <span>Kelola</span>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              )}
             </section>
           )}
 
@@ -2944,206 +2916,199 @@ const DashboardLayout: React.FC = () => {
 
           {/* TAB 6: KUPON & VOUCHER */}
           {viewTab === "coupons" && (
-            <section className="space-y-4">
-              <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl overflow-hidden">
-                <div className="px-4 py-3.5 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-sm font-poppins-semi text-zinc-100">Kode Kupon</h2>
-                    <p className="text-xs text-zinc-500 mt-0.5 tabular-nums">
-                      {coupons.length} kupon · {coupons.filter((c) => c.active).length} aktif · klik status untuk menyalakan/mematikan
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={openAddCouponModal}
-                    className="ui-btn-primary h-9 px-3.5 text-xs gap-1.5"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Tambah Kupon</span>
-                  </button>
+            <section className="bg-[#0f1418] border border-zinc-800/80 rounded-xl overflow-hidden">
+              <div className="px-4 sm:px-5 py-4 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-poppins-semi text-zinc-100">Kode Kupon</h2>
+                  <p className="text-xs text-zinc-500 mt-0.5 tabular-nums">
+                    {coupons.length} kupon · {coupons.filter((c) => c.active).length} aktif · klik status untuk menyalakan/mematikan
+                  </p>
                 </div>
-                {coupons.length === 0 ? (
-                  <EmptyState
-                    icon={<Ticket className="w-5 h-5" />}
-                    title="Belum ada kupon"
-                    desc="Buat kode diskon untuk promo atau pelanggan setia."
-                  />
-                ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left text-zinc-200">
-                    <thead className="bg-zinc-900/70 text-xs uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
-                      <tr>
-                        <th className="py-3.5 px-4">Kode Kupon</th>
-                        <th className="py-3.5 px-4">Potongan</th>
-                        <th className="py-3.5 px-4">Min. Order</th>
-                        <th className="py-3.5 px-4">Kuota</th>
-                        <th className="py-3.5 px-4">Kedaluwarsa</th>
-                        <th className="py-3.5 px-4">Status</th>
-                        <th className="py-3.5 px-4 text-right">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-800">
-                      {coupons.map((c) => {
-                        const isFull = c.usedCount >= c.quota;
-                        return (
-                          <tr key={c.code} className="hover:bg-zinc-900/40">
-                            <td className="py-3.5 px-4">
-                              <p className="font-mono font-semibold text-zinc-100 tracking-wider">
-                                {c.code}
-                              </p>
-                              <p className="text-xs text-zinc-400">{c.title}</p>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <span className="px-2.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-100 text-xs font-poppins-semi tabular-nums">
-                                {c.type === "percent"
-                                  ? `${c.value}%`
-                                  : formatIDR(c.value)}
-                              </span>
-                              {c.type === "percent" && c.maxDiscount && (
-                                <p className="text-[11px] text-zinc-500 mt-0.5">
-                                  Maks. {formatIDR(c.maxDiscount)}
-                                </p>
-                              )}
-                            </td>
-                            <td className="py-3.5 px-4 text-zinc-300 tabular-nums">
-                              {c.minSubtotal > 0
-                                ? formatIDR(c.minSubtotal)
-                                : "Tanpa min."}
-                            </td>
-                            <td className="py-3.5 px-4 tabular-nums">
-                              <span
-                                className={`text-xs font-poppins-medium ${
-                                  isFull ? "text-rose-400" : "text-zinc-200"
-                                }`}
-                              >
-                                {c.usedCount} / {c.quota}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4 text-xs tabular-nums">
-                              <span
-                                className={
-                                  c.expiresAt < new Date().toISOString().slice(0, 10)
-                                    ? "text-rose-400"
-                                    : "text-zinc-400"
-                                }
-                              >
-                                {c.expiresAt}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleCouponActive(c)}
-                                aria-pressed={c.active}
-                                title="Klik untuk menyalakan/mematikan"
-                                className={`px-2.5 py-0.5 rounded border text-xs font-poppins-medium transition-colors ${
-                                  c.active
-                                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                                    : "bg-zinc-900 border-zinc-700 text-zinc-400"
-                                }`}
-                              >
-                                {c.active ? "Aktif" : "Nonaktif"}
-                              </button>
-                            </td>
-                            <td className="py-3.5 px-4 text-right">
-                              <div className="inline-flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => openEditCouponModal(c)}
-                                  className="p-1.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-100 hover:text-zinc-950"
-                                  title="Edit kupon"
-                                >
-                                  <Pencil className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => requestDeleteCoupon(c)}
-                                  className="p-1.5 rounded bg-zinc-900 border border-zinc-800 text-rose-400 hover:bg-rose-600 hover:text-white"
-                                  title="Hapus kupon"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                )}
+                <button
+                  type="button"
+                  onClick={openAddCouponModal}
+                  className="ui-btn-primary h-9 px-3.5 text-xs gap-1.5"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tambah Kupon</span>
+                </button>
               </div>
+              {coupons.length === 0 ? (
+                <EmptyState
+                  icon={<Ticket className="w-5 h-5" />}
+                  title="Belum ada kupon"
+                  desc="Buat kode diskon untuk promo atau pelanggan setia."
+                />
+              ) : (
+                <ul className="divide-y divide-zinc-800/70">
+                  {coupons.map((c) => {
+                    const used = Math.min(c.usedCount, c.quota);
+                    const pct = c.quota > 0 ? Math.round((used / c.quota) * 100) : 0;
+                    const isFull = c.usedCount >= c.quota;
+                    const expired = c.expiresAt < new Date().toISOString().slice(0, 10);
+                    return (
+                      <li
+                        key={c.code}
+                        className="px-4 sm:px-5 py-3.5 grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center hover:bg-zinc-900/30 transition-colors"
+                      >
+                        <div className="flex items-start justify-between gap-3 min-w-0">
+                          <div className="min-w-0">
+                            <p className="font-mono font-semibold text-zinc-100 tracking-wider truncate">
+                              {c.code}
+                            </p>
+                            <p className="text-xs text-zinc-500 truncate">{c.title}</p>
+                          </div>
+                          <span className="md:hidden flex-shrink-0 px-2.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-100 text-xs font-poppins-semi tabular-nums">
+                            {c.type === "percent" ? `${c.value}%` : formatIDR(c.value)}
+                          </span>
+                        </div>
+                        <div className="hidden md:block text-xs">
+                          <p className="font-poppins-semi text-zinc-100 tabular-nums">
+                            {c.type === "percent" ? `Diskon ${c.value}%` : `Potong ${formatIDR(c.value)}`}
+                          </p>
+                          <p className="text-zinc-500 tabular-nums">
+                            {c.minSubtotal > 0 ? `Min. ${formatIDR(c.minSubtotal)}` : "Tanpa minimum"}
+                            {c.type === "percent" && c.maxDiscount ? ` · Maks. ${formatIDR(c.maxDiscount)}` : ""}
+                          </p>
+                        </div>
+                        <div className="text-xs">
+                          <div className="flex items-center justify-between gap-2 tabular-nums">
+                            <span className={isFull ? "text-rose-400" : "text-zinc-300"}>
+                              {c.usedCount}/{c.quota} terpakai
+                            </span>
+                            <span className={expired ? "text-rose-400" : "text-zinc-500"}>
+                              {expired ? "Kedaluwarsa" : `s/d ${c.expiresAt}`}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-1 rounded-full bg-zinc-800 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${isFull ? "bg-rose-400" : "bg-brand"}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <p className="md:hidden mt-1.5 text-zinc-500 tabular-nums">
+                            {c.minSubtotal > 0 ? `Min. ${formatIDR(c.minSubtotal)}` : "Tanpa minimum"}
+                            {c.type === "percent" && c.maxDiscount ? ` · Maks. ${formatIDR(c.maxDiscount)}` : ""}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleCouponActive(c)}
+                            aria-pressed={c.active}
+                            title="Klik untuk menyalakan/mematikan"
+                            className={`h-8 px-3 rounded-md border text-xs font-poppins-medium transition-colors ${
+                              c.active
+                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                                : "bg-zinc-900 border-zinc-700 text-zinc-400"
+                            }`}
+                          >
+                            {c.active ? "Aktif" : "Nonaktif"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEditCouponModal(c)}
+                            aria-label={`Edit kupon ${c.code}`}
+                            title="Edit kupon"
+                            className="h-8 w-8 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 flex items-center justify-center transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => requestDeleteCoupon(c)}
+                            aria-label={`Hapus kupon ${c.code}`}
+                            title="Hapus kupon"
+                            className="h-8 w-8 rounded-md bg-zinc-900 border border-zinc-800 text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </section>
           )}
 
           {/* TAB 9: PENGATURAN */}
           {viewTab === "settings" && (
-            <section className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-5 sm:p-6 max-w-2xl">
-              <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 mb-1">
-                Pengaturan Layanan Jasa Joki
-              </h2>
-              <p className="text-xs text-zinc-400 mb-5">
-                Perubahan langsung diterapkan ke halaman Katalog, Checkout WhatsApp, & hitungan komisi penjoki
-              </p>
-
-              <form onSubmit={handleSaveSettings} className="space-y-4 text-sm">
+            <form onSubmit={handleSaveSettings} className="max-w-4xl space-y-4">
+              <SettingsSection
+                title="Profil Toko"
+                desc="Dipakai di header, footer, dan tujuan pesan checkout WhatsApp."
+              >
                 <div>
-                  <label className="block text-xs text-zinc-400 mb-1">
-                    Nama Brand Jasa Joki
+                  <label htmlFor="set-name" className="block text-xs text-zinc-400 mb-1.5">
+                    Nama brand
                   </label>
                   <input
+                    id="set-name"
                     type="text"
                     value={storeConfig.storeName}
-                    onChange={(e) =>
-                      editStoreConfig({
-                        ...storeConfig,
-                        storeName: e.target.value,
-                      })
-                    }
-                    className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    onChange={(e) => editStoreConfig({ ...storeConfig, storeName: e.target.value })}
+                    className={inputCls}
                   />
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs text-zinc-400 mb-1">
-                      WhatsApp Admin
+                    <label htmlFor="set-wa" className="block text-xs text-zinc-400 mb-1.5">
+                      WhatsApp admin
                     </label>
                     <input
+                      id="set-wa"
                       type="tel"
                       inputMode="numeric"
                       placeholder="6285xxxxxxxxx"
                       value={storeConfig.waNumber}
-                      onChange={(e) =>
-                        editStoreConfig({
-                          ...storeConfig,
-                          waNumber: e.target.value,
-                        })
-                      }
-                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                      onChange={(e) => editStoreConfig({ ...storeConfig, waNumber: e.target.value })}
+                      className={inputCls}
                     />
+                    <p className="text-[11px] text-zinc-500 mt-1">Format 62…, tanpa spasi atau tanda +.</p>
                   </div>
                   <div>
-                    <label className="block text-xs text-zinc-400 mb-1">
-                      Diskon Promo (Rp)
+                    <label htmlFor="set-fb" className="block text-xs text-zinc-400 mb-1.5">
+                      Link testimoni Facebook
                     </label>
                     <input
+                      id="set-fb"
+                      type="url"
+                      placeholder="https://www.facebook.com/..."
+                      value={storeConfig.facebookUrl || ""}
+                      onChange={(e) => editStoreConfig({ ...storeConfig, facebookUrl: e.target.value })}
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+              </SettingsSection>
+
+              <SettingsSection
+                title="Harga & Komisi"
+                desc="Diskon promo berlaku di checkout. Komisi default dipakai saat order belum punya penjoki."
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="set-promo" className="block text-xs text-zinc-400 mb-1.5">
+                      Diskon promo (Rp)
+                    </label>
+                    <input
+                      id="set-promo"
                       type="number"
+                      min={0}
                       value={storeConfig.promoDiscount}
                       onChange={(e) =>
-                        editStoreConfig({
-                          ...storeConfig,
-                          promoDiscount: Number(e.target.value),
-                        })
+                        editStoreConfig({ ...storeConfig, promoDiscount: Number(e.target.value) })
                       }
-                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                      className={inputCls}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-zinc-400 mb-1">
-                      Komisi Penjoki Default (%)
+                    <label htmlFor="set-comm" className="block text-xs text-zinc-400 mb-1.5">
+                      Komisi penjoki default (%)
                     </label>
                     <input
+                      id="set-comm"
                       type="number"
                       min={0}
                       max={100}
@@ -3154,65 +3119,51 @@ const DashboardLayout: React.FC = () => {
                           defaultWorkerCommission: Number(e.target.value),
                         })
                       }
-                      className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                      className={inputCls}
                     />
-                    <p className="text-[11px] text-zinc-500 mt-1">
-                      Isi 0% jika dikerjakan sendiri (Owner).
-                    </p>
+                    <p className="text-[11px] text-zinc-500 mt-1">Isi 0% jika dikerjakan sendiri.</p>
                   </div>
                 </div>
+              </SettingsSection>
 
+              <SettingsSection title="Pengumuman" desc="Teks di bar paling atas halaman toko.">
                 <div>
-                  <label className="block text-xs text-zinc-400 mb-1">
-                    Link Testimoni Facebook
-                  </label>
-                  <input
-                    type="url"
-                    placeholder="https://www.facebook.com/..."
-                    value={storeConfig.facebookUrl || ""}
-                    onChange={(e) =>
-                      editStoreConfig({
-                        ...storeConfig,
-                        facebookUrl: e.target.value,
-                      })
-                    }
-                    className="w-full h-10 px-3.5 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
-                  />
-                  <p className="text-[11px] text-zinc-500 mt-1">
-                    Digunakan pada tombol Testimoni Facebook di halaman utama & footer toko.
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">
-                    Pengumuman Banner Atas
+                  <label htmlFor="set-ann" className="sr-only">
+                    Pengumuman
                   </label>
                   <textarea
-                    rows={2}
+                    id="set-ann"
+                    rows={3}
                     value={storeConfig.announcement}
-                    onChange={(e) =>
-                      editStoreConfig({
-                        ...storeConfig,
-                        announcement: e.target.value,
-                      })
-                    }
-                    className="w-full p-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-zinc-500 resize-y"
+                    onChange={(e) => editStoreConfig({ ...storeConfig, announcement: e.target.value })}
+                    className="w-full p-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 text-sm leading-relaxed focus:outline-none focus:border-zinc-500 resize-y"
                   />
+                  <p className="text-[11px] text-zinc-500 mt-1 tabular-nums">
+                    {storeConfig.announcement.length} karakter · kosongkan untuk menyembunyikan bar
+                  </p>
                 </div>
+              </SettingsSection>
 
-                <div className="flex items-center justify-between gap-4 p-4 rounded-lg bg-zinc-950 border border-zinc-800">
+              <SettingsSection
+                title="Maintenance"
+                desc="Tutup order baru sementara saat patch game atau antrian penuh."
+              >
+                <div className="flex items-center justify-between gap-4 p-3.5 rounded-lg bg-zinc-950 border border-zinc-800">
                   <div>
                     <p className="font-poppins-medium text-zinc-100 text-sm">
-                      Tutup Slot Sementara (Maintenance)
+                      {storeConfig.maintenanceMode ? "Toko sedang ditutup" : "Toko menerima order"}
                     </p>
-                    <p className="text-xs text-zinc-400 mt-0.5">
-                      Tutup order baru sementara saat patch game atau antrian penuh
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      {storeConfig.maintenanceMode
+                        ? "Pembeli tidak bisa checkout sampai dibuka lagi."
+                        : "Aktifkan untuk menutup checkout sementara."}
                     </p>
                   </div>
                   <button
                     type="button"
                     role="switch"
                     aria-checked={storeConfig.maintenanceMode}
+                    aria-label="Mode maintenance"
                     onClick={() =>
                       editStoreConfig({
                         ...storeConfig,
@@ -3220,28 +3171,35 @@ const DashboardLayout: React.FC = () => {
                       })
                     }
                     className={`w-10 h-5 rounded-full transition-colors relative flex-shrink-0 ${
-                      storeConfig.maintenanceMode ? "bg-emerald-500" : "bg-zinc-700"
+                      storeConfig.maintenanceMode ? "bg-amber-500" : "bg-zinc-700"
                     }`}
                   >
                     <span
                       className={`block w-4 h-4 rounded-full bg-white transition-transform absolute top-0.5 ${
-                        storeConfig.maintenanceMode
-                          ? "translate-x-5"
-                          : "translate-x-0.5"
+                        storeConfig.maintenanceMode ? "translate-x-5" : "translate-x-0.5"
                       }`}
                     />
                   </button>
                 </div>
+              </SettingsSection>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <button
-                    type="submit"
-                    disabled={savingSettings}
-                    className="ui-btn-primary px-6 gap-2 disabled:opacity-60"
-                  >
-                    <Save className="w-4 h-4" />
-                    <span>{savingSettings ? "Menyimpan..." : "Simpan Pengaturan"}</span>
-                  </button>
+              <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-[#0f1418]/95 px-4 py-3 shadow-2xl shadow-black/40">
+                <span
+                  className={`text-xs ${
+                    savedNotice
+                      ? "text-emerald-400"
+                      : settingsDirty
+                      ? "text-amber-300"
+                      : "text-zinc-500"
+                  }`}
+                >
+                  {savedNotice
+                    ? "Pengaturan tersimpan & aktif"
+                    : settingsDirty
+                    ? "Ada perubahan yang belum disimpan"
+                    : "Semua pengaturan sudah tersimpan"}
+                </span>
+                <div className="flex items-center gap-2">
                   {settingsDirty && !savingSettings && (
                     <button
                       type="button"
@@ -3249,22 +3207,22 @@ const DashboardLayout: React.FC = () => {
                         setSettingsDirty(false);
                         setStoreConfig(globalConfig);
                       }}
-                      className="ui-btn-secondary px-4"
+                      className="ui-btn-secondary h-9 px-4 text-xs"
                     >
                       Batalkan Perubahan
                     </button>
                   )}
-                  {settingsDirty && !savedNotice && (
-                    <span className="text-xs text-amber-300">Ada perubahan yang belum disimpan</span>
-                  )}
-                  {savedNotice && (
-                    <span className="text-xs text-emerald-400 font-poppins-medium">
-                      Pengaturan tersimpan & aktif!
-                    </span>
-                  )}
+                  <button
+                    type="submit"
+                    disabled={savingSettings || !settingsDirty}
+                    className="ui-btn-primary h-9 px-5 text-xs gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{savingSettings ? "Menyimpan..." : "Simpan Pengaturan"}</span>
+                  </button>
                 </div>
-              </form>
-            </section>
+              </div>
+            </form>
           )}
         </main>
       </div>
