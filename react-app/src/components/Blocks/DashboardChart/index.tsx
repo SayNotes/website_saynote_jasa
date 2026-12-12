@@ -20,13 +20,15 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
 }) => {
   const [mode, setMode] = useState<"game" | "status">("game");
 
+  const completedCount = orders.filter((o) => o.status === "Completed").length;
+
   const gameBars = [
     {
       label: "Wuthering Waves",
       short: "WuWa",
       color: "bg-zinc-200/85 group-hover:bg-white",
       orders: orders.filter(
-        (o) => o.game === "Wuthering Waves" && o.status !== "Cancelled"
+        (o) => o.game === "Wuthering Waves" && o.status === "Completed"
       ),
     },
     {
@@ -34,7 +36,7 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
       short: "Genshin",
       color: "bg-zinc-300/80 group-hover:bg-white",
       orders: orders.filter(
-        (o) => o.game === "Genshin Impact" && o.status !== "Cancelled"
+        (o) => o.game === "Genshin Impact" && o.status === "Completed"
       ),
     },
     {
@@ -42,7 +44,7 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
       short: "HSR",
       color: "bg-zinc-400/80 group-hover:bg-zinc-100",
       orders: orders.filter(
-        (o) => o.game === "Honkai Star Rail" && o.status !== "Cancelled"
+        (o) => o.game === "Honkai Star Rail" && o.status === "Completed"
       ),
     },
     {
@@ -50,7 +52,7 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
       short: "Endfield",
       color: "bg-zinc-500/80 group-hover:bg-zinc-200",
       orders: orders.filter(
-        (o) => o.game === "Arknights: Endfield" && o.status !== "Cancelled"
+        (o) => o.game === "Arknights: Endfield" && o.status === "Completed"
       ),
     },
   ].map((g) => {
@@ -113,7 +115,9 @@ const DashboardChart: React.FC<DashboardChartProps> = ({
               : "Distribusi Status Antrian"}
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5 tabular-nums">
-            Dihitung dari {orders.length} data pesanan di sistem
+            {mode === "game"
+              ? `Dihitung dari ${completedCount} pesanan selesai`
+              : `Dihitung dari ${orders.length} data pesanan di sistem`}
           </p>
         </div>
 

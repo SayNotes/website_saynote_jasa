@@ -86,9 +86,9 @@ const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(Number(num) || 0));
 
 const maskInvoicePublic = (id: string): string => {
-  if (!id) return "JOK-****";
+  if (!id) return "JOK-******";
   if (id.includes("*")) return id;
-  return `JOK-****${id.slice(-2)}`;
+  return "JOK-******";
 };
 
 const maskCustomerPublic = (name: string): string => {

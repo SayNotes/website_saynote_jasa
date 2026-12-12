@@ -262,6 +262,24 @@ export async function fetchStorefrontBootstrap() {
   };
 }
 
+async function fetchAllOrdersPaginated(
+  supabase: NonNullable<ReturnType<typeof getSupabaseBrowserClient>>
+) {
+  const pageSize = 1000;
+  const all: unknown[] = [];
+  for (let from = 0; from < 20000; from += pageSize) {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .range(from, from + pageSize - 1);
+    if (error) return { data: all.length ? all : null, error };
+    all.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+  }
+  return { data: all, error: null };
+}
+
 /**
  * Fetch full operational data for Admin Dashboard (orders, workers & secret coupons)
  */
@@ -269,24 +287,8 @@ export async function fetchAdminBootstrap() {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return null;
 
-  const fetchAllOrders = async () => {
-    const pageSize = 1000;
-    const all: unknown[] = [];
-    for (let from = 0; from < 20000; from += pageSize) {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .range(from, from + pageSize - 1);
-      if (error) return { data: all.length ? all : null, error };
-      all.push(...(data || []));
-      if (!data || data.length < pageSize) break;
-    }
-    return { data: all, error: null };
-  };
-
   const [ordersRes, workersRes, couponsRes, servicesRes] = await Promise.all([
-    fetchAllOrders(),
+    fetchAllOrdersPaginated(supabase),
     supabase
       .from("joki_workers")
       .select("*")
@@ -325,11 +327,7 @@ export async function fetchDashboardSnapshot() {
 
   const [ordersRes, workersRes, couponsRes, servicesRes, bannersRes, settingsRes] =
     await Promise.all([
-      supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(2000),
+      fetchAllOrdersPaginated(supabase),
       supabase
         .from("joki_workers")
         .select("*")
