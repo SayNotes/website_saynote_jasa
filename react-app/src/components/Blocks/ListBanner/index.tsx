@@ -285,12 +285,12 @@ const ListBanner: React.FC = () => {
 
                 {/* Label kiri-atas */}
                 <div className="absolute top-3.5 left-3.5 sm:top-5 sm:left-6 z-10 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f3cf6a] border-2 border-[#06222c] text-[11px] sm:text-xs font-poppins-semi text-[#06222c] -rotate-2 shadow-[0_2px_0_0_#06222c]">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#f3cf6a] border-2 border-[#06222c] text-[10px] sm:text-[11px] font-poppins-semi text-[#06222c] -rotate-2 shadow-[0_2px_0_0_#06222c]">
                     <span aria-hidden="true" className="inline-block w-2 h-2 rotate-45 rounded-[1px] bg-[#06222c]" />
                     {slide.tag}
                   </span>
                   {isSlideUnavailable && (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-600 border-2 border-[#06222c] text-[11px] sm:text-xs font-poppins-semi text-white shadow-[0_2px_0_0_#06222c]">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-600 border-2 border-[#06222c] text-[10px] sm:text-[11px] font-poppins-semi text-white shadow-[0_2px_0_0_#06222c]">
                       <LockSimple className="w-3 h-3" weight="bold" />
                       Sedang tutup
                     </span>
@@ -299,34 +299,35 @@ const ListBanner: React.FC = () => {
 
                 {/* Teks langsung di atas gambar, kiri-bawah */}
                 <div className="absolute left-4 right-4 bottom-4 sm:left-6 sm:right-auto sm:bottom-6 lg:left-8 lg:bottom-8 z-10 sm:max-w-[60%] text-left">
-                  <p className="text-[10px] sm:text-xs font-poppins-semi uppercase tracking-[0.2em] text-[#7ddcf3]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/35 backdrop-blur-sm border border-white/15 pl-1.5 pr-2.5 py-0.5 text-[10px] sm:text-[11px] font-poppins-medium text-white/85">
+                    <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#7ddcf3]" />
                     {slide.game}
-                  </p>
+                  </span>
                   <h2
-                    className="mt-1.5 text-lg sm:text-3xl lg:text-[34px] font-poppins-semi text-white tracking-tight leading-[1.15] line-clamp-2"
+                    className="mt-2 text-base sm:text-2xl lg:text-[26px] font-poppins-semi text-white tracking-tight leading-[1.2] line-clamp-2"
                     style={{ textShadow: "0 2px 18px rgba(0,0,0,0.6)" }}
                   >
                     {slide.name}
                   </h2>
                   {slide.subtitle && (
-                    <p className="max-sm:!hidden mt-2 text-sm lg:text-[15px] text-white/75 leading-relaxed line-clamp-2 max-w-md">
+                    <p className="max-sm:!hidden mt-1.5 text-xs lg:text-[13px] text-white/70 leading-relaxed line-clamp-2 max-w-md">
                       {slide.subtitle}
                     </p>
                   )}
 
-                  <div className="mt-3.5 sm:mt-5 flex items-center gap-4 sm:gap-5">
+                  <div className="mt-3 sm:mt-4 flex items-center gap-3.5 sm:gap-4">
                     <button
                       type="button"
                       disabled={isSlideUnavailable}
                       onClick={() => {
                         if (!isSlideUnavailable) handleAddFeaturedToCart(slide);
                       }}
-                      className={`h-10 sm:h-11 px-4 sm:px-5 text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 flex-shrink-0 ${
+                      className={`h-9 sm:h-10 px-3.5 sm:px-4 text-xs sm:text-[13px] inline-flex items-center gap-1.5 flex-shrink-0 ${
                         isSlideUnavailable
                           ? "rounded-xl border-2 border-white/20 bg-black/30 text-white/60 cursor-not-allowed font-poppins-medium"
                           : isAdded
                           ? "rounded-xl border-2 border-[#06222c] bg-[#f3cf6a] text-[#06222c] font-poppins-semi"
-                          : "ui-btn-primary !h-10 sm:!h-11"
+                          : "ui-btn-primary !h-9 sm:!h-10"
                       }`}
                     >
                       {isSlideUnavailable ? (
@@ -359,11 +360,11 @@ const ListBanner: React.FC = () => {
                     </button>
                     {showPrice && (
                       <p className="leading-tight">
-                        <span className="block text-[10px] sm:text-[11px] text-white/60">
+                        <span className="block text-[10px] text-white/60">
                           {slideNeedsChoice ? "Mulai dari" : "Harga"}
                         </span>
                         <span
-                          className="font-price text-base sm:text-xl text-white"
+                          className="font-price text-sm sm:text-lg text-white"
                           style={{ textShadow: "0 1px 10px rgba(0,0,0,0.6)" }}
                         >
                           {formatIDR(slideMinPrice)}
