@@ -211,30 +211,28 @@
 }
 
 
-@keyframes bannerPixelFade {
-  0% {
-    opacity: 0.14;
+/* Bar progres slide banner (durasi & jeda diatur inline dari komponen) */
+@keyframes banner-progress {
+  from {
+    width: 0%;
   }
-  20% {
-    opacity: 0.92;
-  }
-  58% {
-    opacity: 0.48;
-  }
-  86% {
-    opacity: 0.38;
-  }
-  100% {
-    opacity: 0.14;
+  to {
+    width: 100%;
   }
 }
 
-.banner-pixel-segment {
-  opacity: 0.14;
-  animation-name: bannerPixelFade;
-  animation-timing-function: ease-in-out;
-  animation-fill-mode: both;
-  will-change: opacity;
+.banner-progress {
+  width: 0%;
+  animation-name: banner-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-progress {
+    animation: none;
+    width: 100%;
+  }
 }
 
 /* Hilangkan panah spinner putih bawaan browser di input number agar konsisten dark mode */

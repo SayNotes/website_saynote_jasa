@@ -25,7 +25,12 @@ import {
 } from "@/store/ReduxProvider";
 import AppImage, { DARK_BLUR_DATA_URL } from "@/components/Elements/AppImage";
 
-const PIXEL_BAR_COUNT = 20;
+const GAME_SHORT: Record<string, string> = {
+  "Wuthering Waves": "WuWa",
+  "Genshin Impact": "Genshin",
+  "Honkai Star Rail": "HSR",
+  "Arknights: Endfield": "Endfield",
+};
 
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(num);
@@ -198,11 +203,13 @@ const ListBanner: React.FC = () => {
     setTimeout(() => setAddedSlideId(null), 1200);
   };
 
+  // Timer dimulai ulang tiap slide berganti (termasuk klik manual),
+  // sehingga bar progres di bawah selalu sinkron dengan pergantian slide.
   useEffect(() => {
     if (!isAutoPlaying || !isTabVisible) return;
-    const interval = setInterval(nextSlide, DelaySlide);
-    return () => clearInterval(interval);
-  }, [isAutoPlaying, isTabVisible, nextSlide]);
+    const timer = setTimeout(nextSlide, DelaySlide);
+    return () => clearTimeout(timer);
+  }, [isAutoPlaying, isTabVisible, nextSlide, activeDotIndex]);
 
   if (slides.length === 0) return null;
 
@@ -375,57 +382,6 @@ const ListBanner: React.FC = () => {
           })}
         </div>
 
-        {/* Kapsul Kontrol Terpadu di Pojok Kanan Bawah */}
-        <div className="absolute bottom-[26px] right-4 sm:bottom-5 sm:right-5 z-20 flex items-center gap-2 sm:rounded-xl sm:bg-black/60 sm:backdrop-blur-md sm:border-2 sm:border-white/15 sm:px-2.5 sm:py-1.5">
-          <div className="flex items-center gap-1.5 sm:pr-1">
-            {slides.map((_, index) => (
-              <button
-                type="button"
-                key={index}
-                onClick={() => goToSlide(index)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  activeDotIndex === index
-                    ? "bg-[#7ddcf3] w-6"
-                    : "bg-white/35 hover:bg-white/70 w-1.5"
-                }`}
-                aria-label={`Ke slide ${index + 1}`}
-              />
-            ))}
-          </div>
-
-          <span aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-white/15" />
-
-          <div className="hidden sm:flex items-center gap-1">
-            <button
-              type="button"
-              onClick={prevSlide}
-              className="w-7 h-7 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition-colors flex items-center justify-center"
-              aria-label="Slide sebelumnya"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-              className="w-7 h-7 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition-colors flex items-center justify-center"
-              aria-label={isAutoPlaying ? "Jeda putar otomatis" : "Lanjutkan putar otomatis"}
-            >
-              {isAutoPlaying ? (
-                <Pause className="h-3.5 w-3.5" />
-              ) : (
-                <Play className="h-3.5 w-3.5" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={nextSlide}
-              className="w-7 h-7 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition-colors flex items-center justify-center"
-              aria-label="Slide berikutnya"
-            >
-              <ChevronRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
       </div>
 
       {pickerProduct && (
@@ -458,36 +414,92 @@ const ListBanner: React.FC = () => {
         </Product>
       )}
 
-      {/* Loading Bar Tipis Terpisah di Bawah Carousel (20 Blok Fade In–Out Tanpa Glow) */}
-      <div
-        aria-hidden="true"
-        className="w-full flex-none mt-2.5 hidden sm:grid gap-1.5 sm:gap-2 pointer-events-none"
-        style={{
-          gridTemplateColumns: `repeat(${PIXEL_BAR_COUNT}, minmax(0, 1fr))`,
-        }}
-      >
-        {Array.from({ length: PIXEL_BAR_COUNT }).map((_, idx) => {
-          const startMs = Math.round((idx / PIXEL_BAR_COUNT) * (DelaySlide * 0.84));
-          const durMs = Math.max(450, DelaySlide - startMs);
-          return (
-            <span
-              key={`${activeDotIndex}-${idx}`}
-              className={`h-[3.5px] rounded-[1px] bg-brand ${
-                isTabVisible ? "banner-pixel-segment" : "opacity-15"
-              }`}
-              style={
-                isTabVisible
-                  ? {
-                      animationDelay: `${startMs}ms`,
-                      animationDuration: `${durMs}ms`,
-                      animationPlayState:
-                        !isAutoPlaying || isTransitioning ? "paused" : "running",
-                    }
-                  : undefined
-              }
-            />
-          );
-        })}
+      {/* Bar slide: tab per slide dengan progres putar otomatis + kontrol */}
+      <div className="flex-none mt-3 flex items-stretch gap-2">
+        <div
+          role="tablist"
+          aria-label="Pilih slide banner"
+          className="flex-1 min-w-0 grid gap-1.5 sm:gap-2"
+          style={{ gridTemplateColumns: `repeat(${slides.length}, minmax(0, 1fr))` }}
+        >
+          {slides.map((s, index) => {
+            const active = activeDotIndex === index;
+            const running = isAutoPlaying && isTabVisible && !isTransitioning;
+            return (
+              <button
+                type="button"
+                role="tab"
+                key={s.id}
+                aria-selected={active}
+                aria-label={`Slide ${index + 1}: ${s.name}`}
+                onClick={() => goToSlide(index)}
+                className={`group relative min-w-0 text-left transition-[border-color,background-color] duration-150 max-sm:py-2.5 sm:rounded-xl sm:border-2 sm:px-3 sm:pt-2 sm:pb-3 ${
+                  active
+                    ? "sm:border-brand/70 sm:bg-card sm:shadow-[0_3px_0_0_#1b7f9b]"
+                    : "sm:border-line sm:bg-card/60 sm:hover:border-line-strong"
+                }`}
+              >
+                <span className="hidden sm:block text-[10px] font-poppins-semi uppercase tracking-[0.14em] text-zinc-500 truncate">
+                  {GAME_SHORT[s.game] || s.game}
+                </span>
+                <span
+                  className={`hidden sm:block text-xs font-poppins-semi truncate ${
+                    active ? "text-fg" : "text-zinc-400 group-hover:text-zinc-200"
+                  }`}
+                >
+                  {s.tag || s.name}
+                </span>
+                {/* Track progres */}
+                <span
+                  aria-hidden="true"
+                  className="block sm:absolute sm:left-3 sm:right-3 sm:bottom-1.5 h-1 rounded-full bg-zinc-800 overflow-hidden"
+                >
+                  {active && (
+                    <span
+                      key={`${index}-${activeDotIndex}`}
+                      className="block h-full rounded-full bg-brand banner-progress"
+                      style={{
+                        animationDuration: `${DelaySlide}ms`,
+                        animationPlayState: running ? "running" : "paused",
+                      }}
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="hidden sm:flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={prevSlide}
+            className="nav-icon-btn w-9"
+            aria-label="Slide sebelumnya"
+          >
+            <ChevronLeft className="h-4 w-4" weight="bold" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+            className="nav-icon-btn w-9"
+            aria-label={isAutoPlaying ? "Jeda putar otomatis" : "Lanjutkan putar otomatis"}
+          >
+            {isAutoPlaying ? (
+              <Pause className="h-4 w-4" weight="fill" />
+            ) : (
+              <Play className="h-4 w-4" weight="fill" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={nextSlide}
+            className="nav-icon-btn w-9"
+            aria-label="Slide berikutnya"
+          >
+            <ChevronRight className="h-4 w-4" weight="bold" />
+          </button>
+        </div>
       </div>
     </div>
   );
