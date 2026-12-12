@@ -224,6 +224,8 @@ const ListBanner: React.FC = () => {
             const isAdded = addedSlideId === slide.productId;
             const bgSrc = slide.bannerImage || slide.productImage;
             const isPrioritySlide = slideIdx === 1;
+            // Hanya slide aktif & tetangganya yang dimuat segera; sisanya lazy
+            const isNearActive = Math.abs(slideIdx - currentIndex) <= 1;
             const linkedProduct = hydrated
               ? reduxProducts.find((p) => p.id === slide.productId)
               : undefined;
@@ -261,7 +263,7 @@ const ListBanner: React.FC = () => {
                   alt={slide.name}
                   fill
                   priority={isPrioritySlide}
-                  loading="eager"
+                  loading={isPrioritySlide || isNearActive ? "eager" : "lazy"}
                   sizes="(max-width: 1024px) 100vw, 75vw"
                   quality={82}
                   placeholder="blur"
