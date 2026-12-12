@@ -2,13 +2,21 @@
 
 import React, { useState } from "react";
 import { InstantLink as Link } from "@/context/InstantNav";
-import { CaretDown as ChevronDown, ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import {
+  ArrowRight,
+  ShoppingCartSimple,
+  QrCode,
+  WhatsappLogo,
+  MagnifyingGlass,
+  Plus,
+} from "@phosphor-icons/react/dist/ssr";
+import type { Icon } from "@phosphor-icons/react";
 
-const steps = [
-  { title: "Pilih layanan", desc: "Masukkan paket ke keranjang." },
-  { title: "Bayar via QRIS", desc: "Tanpa isi UID/password, tanpa biaya admin." },
-  { title: "Chat Admin", desc: "Kirim detail akun & jam main lewat WhatsApp." },
-  { title: "Pantau progres", desc: "Cek status & bukti dengan kode invoice." },
+const steps: { title: string; desc: string; icon: Icon }[] = [
+  { title: "Pilih layanan", desc: "Masukkan paket ke keranjang.", icon: ShoppingCartSimple },
+  { title: "Bayar via QRIS", desc: "Tanpa isi UID/password, tanpa biaya admin.", icon: QrCode },
+  { title: "Chat Admin", desc: "Kirim detail akun & jam main lewat WhatsApp.", icon: WhatsappLogo },
+  { title: "Pantau progres", desc: "Cek status & bukti dengan kode invoice.", icon: MagnifyingGlass },
 ];
 
 const faqs = [
@@ -34,50 +42,131 @@ const faqs = [
   },
 ];
 
+/** Judul bagian, sama seperti judul baris katalog (garis cyan di kiri). */
+const SectionTitle: React.FC<{ children: React.ReactNode; aside?: React.ReactNode }> = ({
+  children,
+  aside,
+}) => (
+  <div className="flex items-center justify-between gap-3 mb-4">
+    <h2 className="flex items-center gap-2.5 text-lg sm:text-xl font-poppins-semi text-zinc-100 tracking-tight">
+      <span className="w-1 h-5 rounded-full bg-brand" aria-hidden="true" />
+      {children}
+    </h2>
+    {aside}
+  </div>
+);
+
 const FaqSection: React.FC = () => {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12 sm:pb-16">
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-12 sm:pb-16">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 text-left">
+        {/* ===== Cara order ===== */}
         <div className="lg:col-span-5">
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 tracking-tight">Cara order</h2>
-            <Link href="/cek-order" className="inline-flex items-center gap-1 text-xs sm:text-sm text-zinc-300 hover:text-brand-light font-poppins-medium transition-colors group">
-              <span>Lacak pesanan</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-          <ol className="grid grid-cols-2 gap-2.5">
-            {steps.map((step, idx) => (
-              <li key={step.title} className="rounded-xl bg-[#0f1418] border border-zinc-800/80 p-3 sm:p-3.5">
-                <span className="text-xs font-poppins-semi text-brand-light tabular-nums">{idx + 1}</span>
-                <h3 className="mt-1 text-[13px] sm:text-sm font-poppins-semi text-zinc-100 leading-snug">{step.title}</h3>
-                <p className="mt-0.5 text-xs text-zinc-400 leading-relaxed">{step.desc}</p>
-              </li>
-            ))}
+          <SectionTitle>Cara order</SectionTitle>
+
+          <ol className="grid grid-cols-2 gap-3">
+            {steps.map((step, idx) => {
+              const StepIcon = step.icon;
+              return (
+                <li key={step.title} className="sticker-card p-3.5 sm:p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="font-price w-9 h-9 rounded-xl bg-brand text-ink border-2 border-ink flex items-center justify-center text-base -rotate-6 shadow-[0_3px_0_0_#1b7f9b]"
+                      aria-hidden="true"
+                    >
+                      {idx + 1}
+                    </span>
+                    <StepIcon className="w-5 h-5 text-zinc-500" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm sm:text-[15px] font-poppins-semi text-zinc-100 leading-snug">
+                      <span className="sr-only">Langkah {idx + 1}: </span>
+                      {step.title}
+                    </h3>
+                    <p className="mt-1 text-xs sm:text-[13px] text-zinc-400 leading-relaxed">
+                      {step.desc}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
+
+          <Link
+            href="/cek-order"
+            className="ui-btn-secondary mt-4 w-full h-11 justify-between gap-2 group"
+          >
+            <span className="flex items-center gap-2">
+              <MagnifyingGlass className="w-4 h-4" />
+              Sudah order? Lacak pesananmu
+            </span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
 
+        {/* ===== Pertanyaan umum ===== */}
         <div className="lg:col-span-7">
-          <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 tracking-tight mb-2">Pertanyaan umum</h2>
-          <div className="divide-y divide-zinc-800/70 border-y border-zinc-800/70">
+          <SectionTitle>Pertanyaan umum</SectionTitle>
+
+          <div className="flex flex-col gap-2.5">
             {faqs.map((item, idx) => {
               const isOpen = openIndex === idx;
+              const panelId = `faq-panel-${idx}`;
+              const buttonId = `faq-button-${idx}`;
               return (
-                <div key={item.q}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenIndex(isOpen ? null : idx)}
-                    aria-expanded={isOpen}
-                    className="w-full py-3.5 flex items-center justify-between gap-4 text-left group"
+                <div
+                  key={item.q}
+                  className={`rounded-2xl border-2 transition-[border-color,box-shadow,background-color] duration-150 ${
+                    isOpen
+                      ? "bg-card border-brand/70 shadow-[0_4px_0_0_#1b7f9b]"
+                      : "bg-card border-line hover:border-line-strong shadow-[0_3px_0_0_var(--shadow-hard)]"
+                  }`}
+                >
+                  <h3>
+                    <button
+                      id={buttonId}
+                      type="button"
+                      onClick={() => setOpenIndex(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      className="w-full px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-4 text-left"
+                    >
+                      <span
+                        className={`text-sm sm:text-[15px] font-poppins-semi leading-snug transition-colors ${
+                          isOpen ? "text-fg" : "text-zinc-200"
+                        }`}
+                      >
+                        {item.q}
+                      </span>
+                      <span
+                        className={`w-8 h-8 rounded-lg border-2 flex items-center justify-center flex-shrink-0 transition-[transform,background-color,border-color,color] duration-200 ${
+                          isOpen
+                            ? "bg-brand border-ink text-ink rotate-45"
+                            : "bg-raised border-line-strong text-zinc-400"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <Plus className="w-4 h-4" weight="bold" />
+                      </span>
+                    </button>
+                  </h3>
+                  {/* grid-rows 0fr -> 1fr: buka/tutup halus tanpa tinggi tetap */}
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={buttonId}
+                    className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+                      isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                    }`}
                   >
-                    <span className={`text-[13px] sm:text-sm font-poppins-medium leading-snug transition-colors ${isOpen ? "text-white" : "text-zinc-300 group-hover:text-white"}`}>
-                      {item.q}
-                    </span>
-                    <ChevronDown className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180 text-brand-light" : "text-zinc-500"}`} />
-                  </button>
-                  {isOpen && <p className="pb-4 pr-8 text-xs sm:text-sm text-zinc-400 leading-relaxed">{item.a}</p>}
+                    <div className="overflow-hidden">
+                      <p className="px-4 sm:px-5 pb-4 pr-14 text-[13px] sm:text-sm text-zinc-400 leading-relaxed">
+                        {item.a}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}

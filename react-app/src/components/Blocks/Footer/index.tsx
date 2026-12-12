@@ -33,104 +33,111 @@ const Footer: React.FC = () => {
 
   return (
     <>
-      <footer className="w-full border-t border-zinc-800/80 bg-[#080b0e] text-left">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-20 sm:pb-8">
-          <div className="grid grid-cols-2 md:grid-cols-12 gap-x-4 gap-y-8 md:gap-8 pb-8 border-b border-zinc-800/70">
-            {/* Kolom 1: Identitas Toko & Jaminan */}
-            <div className="col-span-2 md:col-span-5 space-y-3.5">
+      <footer className="w-full border-t-2 border-line bg-sunken text-left">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-24 sm:pb-8">
+          {/* Ajakan bantuan: kartu stiker dengan tombol WhatsApp */}
+          <div className="sticker-panel relative overflow-hidden p-5 sm:p-6 mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <span
+              className="absolute -right-6 -top-6 w-24 h-24 rotate-45 rounded-2xl bg-brand/10"
+              aria-hidden="true"
+            />
+            <div className="relative">
+              <p className="flex items-center gap-2 text-base sm:text-lg font-poppins-semi text-fg">
+                <span className="inline-block w-2.5 h-2.5 rotate-45 rounded-[2px] bg-spark" aria-hidden="true" />
+                Masih ragu atau mau tanya dulu?
+              </p>
+              <p className="mt-1 text-xs sm:text-sm text-zinc-400">
+                Chat Admin untuk konsultasi paket, jadwal main, atau request khusus.
+              </p>
+            </div>
+            <a
+              href={waSupportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative ui-btn-primary h-11 px-5 gap-2 self-start sm:self-auto"
+            >
+              <WhatsappLogo className="w-5 h-5" weight="fill" />
+              Chat Admin WhatsApp
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-x-4 gap-y-8 md:gap-8 pb-8">
+            {/* Identitas toko */}
+            <div className="col-span-2 md:col-span-5 space-y-4">
               <Link href="/home" className="inline-block">
                 <Image
                   src="/images/logo-saynote.png"
                   alt="SAYNOTE JOKI"
                   width={664}
                   height={196}
-                  sizes="120px"
-                  className="h-7 w-auto object-contain"
+                  sizes="140px"
+                  className="h-9 w-auto object-contain"
                 />
               </Link>
               <p className="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">
                 Layanan joki game 100% pengerjaan manual dengan Express Checkout,
                 QRIS resmi bebas biaya admin, dan pelacakan progres transparan.
               </p>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0f1418] border border-zinc-800 text-xs text-zinc-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
-                <span>100% Manual · Tanpa Isi Password di Website</span>
-              </div>
+              <ul className="flex flex-wrap gap-1.5" aria-label="Jaminan layanan">
+                {["100% Manual", "Tanpa isi password", "QRIS Rp 0 admin"].map((t) => (
+                  <li key={t} className="sticker-chip normal-case tracking-normal text-[11px] sm:text-xs px-2 py-1">
+                    {t}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Kolom 2: Navigasi Utama */}
-            <div className="md:col-span-3 space-y-3">
-              <h3 className="text-xs uppercase tracking-[0.12em] text-zinc-500 font-poppins-semi">
+            {/* Navigasi */}
+            <nav className="md:col-span-3 space-y-3" aria-label="Navigasi footer">
+              <h3 className="text-[11px] uppercase tracking-[0.16em] text-zinc-500 font-poppins-semi">
                 Navigasi
               </h3>
-              <ul className="space-y-2 text-[13px] sm:text-sm text-zinc-400 font-poppins-regular">
-                <li>
-                  <Link
-                    href="/home"
-                    className="hover:text-zinc-100 transition-colors"
-                  >
-                    Katalog Layanan
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/cart"
-                    className="hover:text-zinc-100 transition-colors"
-                  >
-                    Keranjang Belanja
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/cek-order"
-                    className="hover:text-zinc-100 transition-colors"
-                  >
-                    Cek Status Invoice
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/riwayat"
-                    className="hover:text-zinc-100 transition-colors"
-                  >
-                    Live Pembelian
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/profil"
-                    className="hover:text-zinc-100 transition-colors"
-                  >
-                    Profil &amp; Riwayat
-                  </Link>
-                </li>
+              <ul className="space-y-2.5 text-[13px] sm:text-sm text-zinc-300">
+                {[
+                  { href: "/home", label: "Katalog Layanan" },
+                  { href: "/cart", label: "Keranjang Belanja" },
+                  { href: "/cek-order", label: "Cek Status Invoice" },
+                  { href: "/riwayat", label: "Live Pembelian" },
+                  { href: "/profil", label: "Profil & Riwayat" },
+                ].map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      href={l.href}
+                      className="group inline-flex items-center gap-1.5 hover:text-fg transition-colors"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-zinc-700 group-hover:bg-brand transition-colors" aria-hidden="true" />
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
                 {isAdmin && (
                   <li>
                     <Link
                       href="/dashboard"
-                      className="text-orange-400 hover:text-orange-300 font-poppins-medium transition-colors"
+                      className="inline-flex items-center gap-1.5 text-orange-400 hover:text-orange-300 font-poppins-medium transition-colors"
                     >
+                      <span className="w-1.5 h-1.5 rounded-full bg-orange-400" aria-hidden="true" />
                       Dashboard Admin
                     </Link>
                   </li>
                 )}
               </ul>
-            </div>
+            </nav>
 
-            {/* Kolom 3: Bantuan, Kontak, & Ketentuan */}
+            {/* Bantuan & ketentuan */}
             <div className="md:col-span-4 space-y-3">
-              <h3 className="text-xs uppercase tracking-[0.12em] text-zinc-500 font-poppins-semi">
+              <h3 className="text-[11px] uppercase tracking-[0.16em] text-zinc-500 font-poppins-semi">
                 Bantuan &amp; Ketentuan
               </h3>
-              <ul className="space-y-2 text-[13px] sm:text-sm text-zinc-400 font-poppins-regular">
+              <ul className="space-y-2.5 text-[13px] sm:text-sm text-zinc-300">
                 <li>
                   <a
                     href={waSupportUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-start gap-1.5 text-left text-zinc-200 hover:text-white font-poppins-medium transition-colors"
+                    className="inline-flex items-center gap-1.5 hover:text-fg font-poppins-medium transition-colors"
                   >
-                    <WhatsappLogo className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-400" />
+                    <WhatsappLogo className="w-4 h-4 flex-shrink-0 text-emerald-400" />
                     <span>Hubungi Admin WhatsApp</span>
                   </a>
                 </li>
@@ -140,7 +147,7 @@ const Footer: React.FC = () => {
                       href={facebookUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 hover:text-zinc-100 transition-colors"
+                      className="inline-flex items-center gap-1 hover:text-fg transition-colors"
                     >
                       <span>Testimoni Facebook</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-zinc-500" />
@@ -151,7 +158,7 @@ const Footer: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLegalModal("terms")}
-                    className="text-left hover:text-zinc-100 transition-colors"
+                    className="text-left hover:text-fg underline decoration-zinc-700 underline-offset-4 hover:decoration-brand transition-colors"
                   >
                     Syarat &amp; Ketentuan Layanan
                   </button>
@@ -160,7 +167,7 @@ const Footer: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLegalModal("privacy")}
-                    className="text-left hover:text-zinc-100 transition-colors"
+                    className="text-left hover:text-fg underline decoration-zinc-700 underline-offset-4 hover:decoration-brand transition-colors"
                   >
                     Kebijakan Privasi &amp; Keamanan
                   </button>
@@ -169,15 +176,19 @@ const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Baris Bawah Hak Cipta & Game Didukung */}
-          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500">
+          {/* Baris bawah */}
+          <div className="pt-6 border-t-2 border-dashed border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500">
             <p>
               &copy; 2026 SAYNOTE JOKI. Seluruh merek dagang game merupakan milik
               pengembang resminya.
             </p>
-            <p className="text-zinc-500">
-              Wuthering Waves · Genshin Impact · Honkai: Star Rail · Arknights: Endfield
-            </p>
+            <ul className="flex flex-wrap gap-1.5" aria-label="Game yang didukung">
+              {["Wuthering Waves", "Genshin Impact", "Honkai: Star Rail", "Arknights: Endfield"].map((g) => (
+                <li key={g} className="px-2 py-0.5 rounded-md border border-line bg-card text-[11px] text-zinc-400">
+                  {g}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </footer>
@@ -189,10 +200,10 @@ const Footer: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#10151a] border border-zinc-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl text-left"
+            className="sticker-panel max-w-md w-full p-6 space-y-4 text-left"
           >
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
-              <h3 className="text-base sm:text-lg font-poppins-semi text-white">
+            <div className="flex items-center justify-between border-b-2 border-dashed border-line pb-3.5">
+              <h3 className="text-base sm:text-lg font-poppins-semi text-fg">
                 {legalModal === "terms"
                   ? "Syarat & Ketentuan Layanan"
                   : "Kebijakan Privasi & Keamanan"}
@@ -200,7 +211,7 @@ const Footer: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLegalModal(null)}
-                className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                className="nav-icon-btn w-9"
                 aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
@@ -211,14 +222,14 @@ const Footer: React.FC = () => {
               <div className="space-y-3 text-sm text-zinc-300 leading-relaxed">
                 <p>
                   1. Setelah membuat Kode Invoice di website, pembeli mengoordinasikan{" "}
-                  <strong className="text-white font-semibold">
+                  <strong className="text-fg font-semibold">
                     detail akun game &amp; jadwal jam main
                   </strong>{" "}
                   langsung melalui WhatsApp resmi Admin.
                 </p>
                 <p>
                   2. Selama status pesanan{" "}
-                  <strong className="text-white font-semibold">Dikerjakan</strong>,
+                  <strong className="text-fg font-semibold">Dikerjakan</strong>,
                   pemilik akun dimohon mengabari Admin terlebih dahulu jika ingin
                   login mendadak agar sesi tidak bertabrakan.
                 </p>
@@ -228,7 +239,7 @@ const Footer: React.FC = () => {
                 </p>
                 <p>
                   4. Setelah status{" "}
-                  <strong className="text-white font-semibold">Selesai</strong>,
+                  <strong className="text-fg font-semibold">Selesai</strong>,
                   pemilik akun dapat memeriksa bukti screenshot di halaman Cek
                   Order / Profil dan disarankan memperbarui password akun bila
                   diperlukan.
@@ -238,7 +249,7 @@ const Footer: React.FC = () => {
               <div className="space-y-3 text-sm text-zinc-300 leading-relaxed">
                 <p>
                   1. Website SAYNOTE JOKI{" "}
-                  <strong className="text-white font-semibold">
+                  <strong className="text-fg font-semibold">
                     tidak pernah
                   </strong>{" "}
                   meminta maupun menyimpan UID, password, atau kode OTP akun game

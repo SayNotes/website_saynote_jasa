@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
+import ThemeToggle from "@/components/Elements/ThemeToggle";
 import type { Icon } from "@phosphor-icons/react";
 import {
   MagnifyingGlass as Search,
@@ -86,7 +87,7 @@ export default function Header({
   const isProfileActive = view === "profil" || view === "login";
 
   return (
-    <nav className="fixed top-0 z-50 left-0 w-full bg-[#080b0e]/90 backdrop-blur-md border-b border-zinc-800/80">
+    <nav className="fixed top-0 z-50 left-0 w-full bg-page/85 backdrop-blur-md border-b-2 border-line">
       <div className="flex items-center justify-between max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 gap-3">
         {/* Kiri: Hamburger Mobile + Logo + Navigasi Desktop */}
         <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
@@ -96,8 +97,9 @@ export default function Header({
               setIsSearchOpen(false);
               setIsMobileMenuOpen((prev) => !prev);
             }}
-            className="lg:hidden h-9 w-9 rounded-lg border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors flex items-center justify-center flex-shrink-0"
+            className="lg:hidden nav-icon-btn w-9"
             aria-label="Menu navigasi"
+            aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? (
               <X className="h-4 w-4" />
@@ -130,38 +132,33 @@ export default function Header({
             />
           </Link>
 
-          <span
-            aria-hidden="true"
-            className="hidden lg:block h-4 w-px bg-zinc-800/90 ml-1"
-          />
-
-          <div className="hidden lg:flex items-center gap-1 text-xs xl:text-sm font-poppins-medium">
+          <div className="hidden lg:flex items-center gap-1 p-1 ml-2 rounded-xl border-2 border-line bg-sunken text-xs xl:text-sm font-poppins-semi">
             <Link
               href="/home"
-              className={`px-3 py-1.5 rounded-lg transition-colors ${
+              className={`px-3 py-1.5 rounded-lg border-2 transition-[background-color,color,border-color] duration-100 ${
                 isCatalogActive
-                  ? "bg-brand/10 text-brand-light border border-brand/20"
-                  : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50 border border-transparent"
+                  ? "bg-brand text-ink border-ink shadow-[0_2px_0_0_#1b7f9b]"
+                  : "text-zinc-400 hover:text-fg border-transparent"
               }`}
             >
               Katalog
             </Link>
             <Link
               href="/cek-order"
-              className={`px-3 py-1.5 rounded-lg transition-colors ${
+              className={`px-3 py-1.5 rounded-lg border-2 transition-[background-color,color,border-color] duration-100 ${
                 isTrackActive
-                  ? "bg-brand/10 text-brand-light border border-brand/20"
-                  : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50 border border-transparent"
+                  ? "bg-brand text-ink border-ink shadow-[0_2px_0_0_#1b7f9b]"
+                  : "text-zinc-400 hover:text-fg border-transparent"
               }`}
             >
               Cek Order
             </Link>
             <Link
               href="/riwayat"
-              className={`px-3 py-1.5 rounded-lg transition-colors ${
+              className={`px-3 py-1.5 rounded-lg border-2 transition-[background-color,color,border-color] duration-100 ${
                 isLiveActive
-                  ? "bg-brand/10 text-brand-light border border-brand/20"
-                  : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50 border border-transparent"
+                  ? "bg-brand text-ink border-ink shadow-[0_2px_0_0_#1b7f9b]"
+                  : "text-zinc-400 hover:text-fg border-transparent"
               }`}
             >
               Live Pembelian
@@ -179,7 +176,7 @@ export default function Header({
               value={searchQuery}
               onChange={handleSearchChange}
               onKeyDown={handleSearchKeyDown}
-              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-zinc-900/75 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg focus:outline-none focus:border-brand/60 transition-colors"
+              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-sunken border-2 border-line text-zinc-100 placeholder:text-zinc-500 rounded-xl focus:outline-none focus:border-brand transition-colors"
             />
             {searchQuery && (
               <button
@@ -196,8 +193,8 @@ export default function Header({
           <button
             type="button"
             onClick={toggleSearch}
-            className="md:hidden h-9 w-9 rounded-lg border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors flex items-center justify-center"
-            aria-label="Toggle search"
+            className="md:hidden nav-icon-btn w-9"
+            aria-label="Cari layanan"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -205,7 +202,7 @@ export default function Header({
           {displayUser?.role === "Admin" && (
             <Link
               href="/dashboard"
-              className="hidden sm:flex h-9 px-3 rounded-lg border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors items-center gap-1.5 text-xs sm:text-sm font-poppins-medium"
+              className="hidden sm:flex nav-icon-btn px-3 gap-1.5 text-xs sm:text-sm font-poppins-medium"
               title="Dashboard Admin"
             >
               <LayoutDashboard className="h-4 w-4 text-orange-400" />
@@ -213,12 +210,12 @@ export default function Header({
             </Link>
           )}
 
+          <ThemeToggle />
+
           <Link
             href={displayUser ? "/profil" : "/login"}
-            className={`h-9 w-9 sm:w-auto sm:px-3 rounded-lg border transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm font-poppins-medium ${
-              isProfileActive
-                ? "border-zinc-700 bg-zinc-900 text-white"
-                : "border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-zinc-700"
+            className={`nav-icon-btn w-9 sm:w-auto sm:px-3 gap-1.5 text-xs sm:text-sm font-poppins-medium ${
+              isProfileActive ? "!border-brand/70 !text-fg" : ""
             }`}
             title={displayUser ? `Profil ${displayUser.username}` : "Masuk"}
           >
@@ -239,12 +236,12 @@ export default function Header({
 
           <Link
             href={linked}
-            className={`relative h-9 w-9 rounded-lg transition-colors flex items-center justify-center flex-shrink-0 ${view === "cart" ? "bg-brand/20 border border-brand/50 text-brand-light" : "ui-btn-tonal"}`}
+            className={`relative h-9 w-9 flex-shrink-0 ${view === "cart" ? "ui-btn-primary !px-0" : "ui-btn-tonal flex items-center justify-center"}`}
             aria-label={iconName === "cart" ? "Keranjang" : "Beranda"}
           >
             <IconComponent className="h-[18px] w-[18px]" />
             {iconName === "cart" && totalCartCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-spark text-ink border-2 border-[#080b0e] text-[10px] font-poppins-semi flex items-center justify-center tabular-nums leading-none">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-spark text-ink border-2 border-page text-[10px] font-poppins-semi flex items-center justify-center tabular-nums leading-none">
                 {totalCartCount}
               </span>
             )}
@@ -254,14 +251,15 @@ export default function Header({
 
       {/* Mobile Navigation Dropdown */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-[#0c1014]/95 backdrop-blur-md border-b border-zinc-800 px-4 py-3 space-y-1 text-sm font-poppins-medium">
+        <div className="lg:hidden px-3 pb-3">
+          <div className="sticker-panel p-2 space-y-1 text-sm font-poppins-semi">
           <Link
             href="/home"
             onClick={() => setIsMobileMenuOpen(false)}
-            className={`block px-3 py-2 rounded-lg transition-colors ${
+            className={`block px-3 py-2.5 rounded-xl border-2 transition-colors ${
               isCatalogActive
-                ? "bg-zinc-900 text-white"
-                : "text-zinc-300 hover:bg-zinc-900/70 hover:text-white"
+                ? "bg-brand/10 border-brand/60 text-fg"
+                : "border-transparent text-zinc-300 hover:bg-raised hover:text-fg"
             }`}
           >
             Katalog Toko
@@ -269,10 +267,10 @@ export default function Header({
           <Link
             href="/cek-order"
             onClick={() => setIsMobileMenuOpen(false)}
-            className={`block px-3 py-2 rounded-lg transition-colors ${
+            className={`block px-3 py-2.5 rounded-xl border-2 transition-colors ${
               isTrackActive
-                ? "bg-zinc-900 text-white"
-                : "text-zinc-300 hover:bg-zinc-900/70 hover:text-white"
+                ? "bg-brand/10 border-brand/60 text-fg"
+                : "border-transparent text-zinc-300 hover:bg-raised hover:text-fg"
             }`}
           >
             Cek Order
@@ -280,10 +278,10 @@ export default function Header({
           <Link
             href="/riwayat"
             onClick={() => setIsMobileMenuOpen(false)}
-            className={`block px-3 py-2 rounded-lg transition-colors ${
+            className={`block px-3 py-2.5 rounded-xl border-2 transition-colors ${
               isLiveActive
-                ? "bg-zinc-900 text-white"
-                : "text-zinc-300 hover:bg-zinc-900/70 hover:text-white"
+                ? "bg-brand/10 border-brand/60 text-fg"
+                : "border-transparent text-zinc-300 hover:bg-raised hover:text-fg"
             }`}
           >
             Live Pembelian
@@ -291,10 +289,10 @@ export default function Header({
           <Link
             href="/cart"
             onClick={() => setIsMobileMenuOpen(false)}
-            className={`block px-3 py-2 rounded-lg transition-colors ${
+            className={`block px-3 py-2.5 rounded-xl border-2 transition-colors ${
               view === "cart"
-                ? "bg-zinc-900 text-white"
-                : "text-zinc-300 hover:bg-zinc-900/70 hover:text-white"
+                ? "bg-brand/10 border-brand/60 text-fg"
+                : "border-transparent text-zinc-300 hover:bg-raised hover:text-fg"
             }`}
           >
             Keranjang Belanja {totalCartCount > 0 ? `(${totalCartCount})` : ""}
@@ -302,10 +300,10 @@ export default function Header({
           <Link
             href={displayUser ? "/profil" : "/login"}
             onClick={() => setIsMobileMenuOpen(false)}
-            className={`block px-3 py-2 rounded-lg transition-colors ${
+            className={`block px-3 py-2.5 rounded-xl border-2 transition-colors ${
               isProfileActive
-                ? "bg-zinc-900 text-white"
-                : "text-zinc-300 hover:bg-zinc-900/70 hover:text-white"
+                ? "bg-brand/10 border-brand/60 text-fg"
+                : "border-transparent text-zinc-300 hover:bg-raised hover:text-fg"
             }`}
           >
             {displayUser
@@ -316,17 +314,18 @@ export default function Header({
             <Link
               href="/dashboard"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg text-orange-400 hover:bg-zinc-900/70"
+              className="block px-3 py-2.5 rounded-xl border-2 border-transparent text-orange-400 hover:bg-raised"
             >
               Dashboard Admin
             </Link>
           )}
+          </div>
         </div>
       )}
 
       {/* Mobile Search Drawer */}
       <div
-        className={`fixed top-0 left-0 w-full h-14 sm:h-16 bg-[#080b0e] border-b border-zinc-800 transition-transform duration-200 ${
+        className={`fixed top-0 left-0 w-full h-14 sm:h-16 bg-page border-b-2 border-line transition-transform duration-200 ${
           isSearchOpen ? "translate-y-0" : "-translate-y-full invisible"
         } md:hidden flex items-center px-4 sm:px-6 gap-2.5 z-50`}
       >
@@ -338,14 +337,14 @@ export default function Header({
             value={searchQuery}
             onChange={handleSearchChange}
             onKeyDown={handleSearchKeyDown}
-            className="w-full h-9 pl-9 pr-4 bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg focus:outline-none focus:border-zinc-600 text-sm"
+            className="w-full h-9 pl-9 pr-4 bg-sunken border-2 border-line text-zinc-100 placeholder:text-zinc-500 rounded-xl focus:outline-none focus:border-brand text-sm"
           />
         </div>
         <button
           type="button"
           onClick={toggleSearch}
-          className="h-9 w-9 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center flex-shrink-0"
-          aria-label="Close search"
+          className="nav-icon-btn w-9"
+          aria-label="Tutup pencarian"
         >
           <X className="h-4 w-4" />
         </button>
