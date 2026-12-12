@@ -35,15 +35,33 @@ export async function middleware(request: NextRequest) {
   // Validate and refresh JWT session cookie safely via getClaims()
   const { data } = await supabase.auth.getClaims();
 
-  // Gate /dashboard at middleware layer for unauthenticated requests
-  if (
-    request.nextUrl.pathname.startsWith("/dashboard") &&
-    !data?.claims?.sub
-  ) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", "/dashboard");
-    return NextResponse.redirect(loginUrl);
+  // Gate /dashboard at middleware layer for unauthenticated and non-admin requests
+  const isDashboardRoute =
+    request.nextUrl.pathname === "/dashboard" ||
+    request.nextUrl.pathname.startsWith("/dashboard/");
+
+  if (isDashboardRoute) {
+    if (!data?.claims?.sub) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.searchParams.set("next", "/dashboard");
+      return NextResponse.redirect(loginUrl);
+    }
+
+    const { data: isAdmin, error: adminCheckError } = await supabase.rpc(
+      "check_is_admin"
+    );
+
+    if (adminCheckError || isAdmin !== true) {
+      const homeUrl = request.nextUrl.clone();
+      homeUrl.pathname = "/home";
+      homeUrl.search = "";
+      const redirectResponse = NextResponse.redirect(homeUrl);
+      supabaseResponse.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.set(cookie);
+      });
+      return redirectResponse;
+    }
   }
 
   return supabaseResponse;

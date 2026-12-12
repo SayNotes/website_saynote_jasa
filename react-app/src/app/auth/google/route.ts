@@ -5,10 +5,22 @@ function getOAuthCookieName(isHttps: boolean): string {
   return isHttps ? "__Host-saynote_google_oauth" : "saynote_google_oauth";
 }
 
-function signOAuthPayload(payloadJson: string, secret: string): string {
+function deriveOAuthStateKey(clientSecret: string): Buffer {
+  const dedicatedSecret = process.env.OAUTH_STATE_SECRET?.trim();
+  const baseKey =
+    dedicatedSecret && dedicatedSecret.length >= 32
+      ? dedicatedSecret
+      : clientSecret;
+  return crypto
+    .createHmac("sha256", baseKey)
+    .update("saynote:google-oauth-state:v1")
+    .digest();
+}
+
+function signOAuthPayload(payloadJson: string, signingKey: Buffer): string {
   const payloadB64 = Buffer.from(payloadJson, "utf8").toString("base64url");
   const sigB64 = crypto
-    .createHmac("sha256", secret)
+    .createHmac("sha256", signingKey)
     .update(payloadB64)
     .digest("base64url");
   return `${payloadB64}.${sigB64}`;
@@ -69,9 +81,10 @@ export async function GET(request: Request) {
     .digest("hex");
   const exp = Date.now() + 10 * 60 * 1000;
 
+  const signingKey = deriveOAuthStateKey(clientSecret);
   const signedCookieValue = signOAuthPayload(
     JSON.stringify({ state, rawNonce, next, exp }),
-    clientSecret
+    signingKey
   );
 
   const redirectUri = `${baseOrigin}/auth/google/callback`;

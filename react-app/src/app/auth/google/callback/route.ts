@@ -21,9 +21,21 @@ function safeEqualStrings(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+function deriveOAuthStateKey(clientSecret: string): Buffer {
+  const dedicatedSecret = process.env.OAUTH_STATE_SECRET?.trim();
+  const baseKey =
+    dedicatedSecret && dedicatedSecret.length >= 32
+      ? dedicatedSecret
+      : clientSecret;
+  return crypto
+    .createHmac("sha256", baseKey)
+    .update("saynote:google-oauth-state:v1")
+    .digest();
+}
+
 function verifySignedOAuthPayload(
   token: string,
-  secret: string
+  signingKey: Buffer
 ): StoredOAuthState | null {
   const dotIdx = token.indexOf(".");
   if (dotIdx <= 0 || dotIdx !== token.lastIndexOf(".")) return null;
@@ -31,7 +43,7 @@ function verifySignedOAuthPayload(
   const payloadB64 = token.slice(0, dotIdx);
   const sigB64 = token.slice(dotIdx + 1);
   const expectedSigB64 = crypto
-    .createHmac("sha256", secret)
+    .createHmac("sha256", signingKey)
     .update(payloadB64)
     .digest("base64url");
 
@@ -134,7 +146,8 @@ export async function GET(request: Request) {
     return failRedirect();
   }
 
-  const stored = verifySignedOAuthPayload(rawCookie, clientSecret);
+  const signingKey = deriveOAuthStateKey(clientSecret);
+  const stored = verifySignedOAuthPayload(rawCookie, signingKey);
   if (!stored || !safeEqualStrings(returnedState, stored.state)) {
     return failRedirect();
   }

@@ -79,10 +79,10 @@ export default function PrivacyPolicyPage() {
               Jika Anda memiliki pertanyaan terkait kebijakan privasi atau ingin
               mengajukan penghapusan data akun, hubungi kami melalui email{" "}
               <a
-                href="mailto:sultangrowsgt@gmail.com"
+                href="mailto:saynote.joki@gmail.com"
                 className="text-zinc-100 underline underline-offset-4 hover:text-fg"
               >
-                sultangrowsgt@gmail.com
+                saynote.joki@gmail.com
               </a>
               .
             </p>

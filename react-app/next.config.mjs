@@ -4,6 +4,18 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isDev = process.env.NODE_ENV === "development";
 
+const supabaseHostname = (() => {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (raw) {
+    try {
+      return new URL(raw).hostname;
+    } catch {
+      // Fallback to default configured Supabase project hostname
+    }
+  }
+  return "nnzniybppinvkjcjqgpb.supabase.co";
+})();
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -12,9 +24,9 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co https://*.googleusercontent.com",
+  `img-src 'self' data: blob: https://${supabaseHostname} https://*.googleusercontent.com`,
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  `connect-src 'self' https://${supabaseHostname} wss://${supabaseHostname}`,
 ].join("; ");
 
 /** @type {import('next').NextConfig} */
@@ -44,7 +56,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "nnzniybppinvkjcjqgpb.supabase.co",
+        hostname: supabaseHostname,
         pathname: "/storage/v1/object/public/**",
       },
     ],

@@ -25,6 +25,15 @@ function sanitizeInternalPath(raw: string | null): string {
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
+  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(
+    /\/+$/,
+    ""
+  );
+  const safeBaseOrigin =
+    process.env.NODE_ENV === "development" || !configuredSiteUrl
+      ? origin
+      : configuredSiteUrl;
+
   const code = searchParams.get("code");
   const next = sanitizeInternalPath(searchParams.get("next"));
 
@@ -41,19 +50,10 @@ export async function GET(request: Request) {
           }
         }
 
-        const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(
-          /\/+$/,
-          ""
-        );
-        const safeBaseOrigin =
-          process.env.NODE_ENV === "development" || !configuredSiteUrl
-            ? origin
-            : configuredSiteUrl;
-
         return NextResponse.redirect(`${safeBaseOrigin}${targetPath}`);
       }
     }
   }
 
-  return NextResponse.redirect(`${origin}/login?error=oauth_failed`);
+  return NextResponse.redirect(`${safeBaseOrigin}/login?error=oauth_failed`);
 }
