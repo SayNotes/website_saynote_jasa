@@ -10,17 +10,27 @@ import {
   InstantLink as Link,
 } from "@/context/InstantNav";
 import HomePage from "@/components/pages/HomePage";
-import CartPage from "@/components/pages/CartPage";
-import LoginPage from "@/components/pages/LoginPage";
-import RiwayatPage from "@/components/pages/RiwayatPage";
-import CekOrderPage from "@/components/pages/CekOrderPage";
-import ProfilePage from "@/components/pages/ProfilePage";
-import CategoryPage from "@/components/pages/CategoryPage";
 import FloatingWhatsApp from "@/components/Elements/FloatingWhatsApp";
 import FloatingCartBar from "@/components/Elements/FloatingCartBar";
 import ToastContainer from "@/components/Elements/ToastContainer";
 import { useAppSelector, useHydrated } from "@/store/ReduxProvider";
 import { Wrench, WhatsappLogo, Lock } from "@phosphor-icons/react/dist/ssr";
+
+// Halaman selain beranda dipisah dari bundle awal (lebih ringan di setiap halaman),
+// lalu dimuat diam-diam saat browser senggang agar pindah halaman tetap instan.
+const viewFallback = () => <div className="min-h-screen bg-page" />;
+const loadCart = () => import("@/components/pages/CartPage");
+const loadLogin = () => import("@/components/pages/LoginPage");
+const loadRiwayat = () => import("@/components/pages/RiwayatPage");
+const loadCekOrder = () => import("@/components/pages/CekOrderPage");
+const loadProfile = () => import("@/components/pages/ProfilePage");
+const loadCategory = () => import("@/components/pages/CategoryPage");
+const CartPage = dynamic(loadCart, { loading: viewFallback });
+const LoginPage = dynamic(loadLogin, { loading: viewFallback });
+const RiwayatPage = dynamic(loadRiwayat, { loading: viewFallback });
+const CekOrderPage = dynamic(loadCekOrder, { loading: viewFallback });
+const ProfilePage = dynamic(loadProfile, { loading: viewFallback });
+const CategoryPage = dynamic(loadCategory, { loading: viewFallback });
 
 // Hanya Dashboard Admin (~120KB) yang dipisah dari bundle awal storefront,
 // lalu di-preload otomatis di background saat user berstatus Admin agar buka tanpa kedip
@@ -36,6 +46,25 @@ function ActiveView() {
   const announcement = useAppSelector((s) => s.catalog.config.announcement);
   const waNumber = useAppSelector((s) => s.catalog.config.waNumber);
   const userRole = useAppSelector((s) => s.auth.user?.role);
+
+  // Prefetch halaman lain saat browser senggang (setelah halaman pertama tampil)
+  useEffect(() => {
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const prefetch = () => {
+      [loadCategory, loadCart, loadCekOrder, loadRiwayat, loadProfile, loadLogin].forEach(
+        (load) => load().catch(() => {})
+      );
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(prefetch, { timeout: 4000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(prefetch, 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   // Dashboard admin selalu gelap; halaman lain mengikuti pilihan pengguna
   useEffect(() => {
