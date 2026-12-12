@@ -16,7 +16,12 @@ const ImageCart: React.FC<ImageCartProps> = ({ images }) => {
     imgSrc.includes("/images/sn-mark.png");
 
   return (
-    <div className="w-full aspect-square overflow-hidden rounded-md bg-zinc-950 border border-zinc-800/80 relative flex items-center justify-center">
+    <div
+      className={`w-full aspect-square overflow-hidden rounded-md relative flex items-center justify-center border ${
+        // Ikon putih (emblem/material) butuh latar gelap di kedua tema
+        isMaterialIcon ? "bg-[#121a20] border-[#232b31]" : "bg-zinc-950 border-zinc-800/80"
+      }`}
+    >
       <AppImage
         src={imgSrc}
         alt="Layanan Joki"

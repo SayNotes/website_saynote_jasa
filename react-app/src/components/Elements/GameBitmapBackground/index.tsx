@@ -159,7 +159,7 @@ const GameBitmapBackground: React.FC = () => {
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)",
+            "linear-gradient(to right, rgb(var(--fg) / 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--fg) / 0.05) 1px, transparent 1px)",
           backgroundSize: "32px 32px",
           maskImage:
             "radial-gradient(ellipse 80% 75% at 50% 10%, black 25%, transparent 90%)",
@@ -191,17 +191,17 @@ const GameBitmapBackground: React.FC = () => {
       >
         <canvas
           ref={canvasRef}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover invert opacity-50 dark:invert-0 dark:opacity-100"
           style={{ imageRendering: "pixelated" }}
         />
       </div>
 
-      {/* Fade bersih ke #080b0e di batas bawah hero */}
+      {/* Fade bersih ke warna halaman (ikut tema) di batas bawah hero */}
       <div
         className="absolute inset-x-0 bottom-0 h-28"
         style={{
           background:
-            "linear-gradient(to bottom, rgba(9,9,11,0) 0%, #080b0e 100%)",
+            "linear-gradient(to bottom, rgb(var(--page) / 0) 0%, rgb(var(--page)) 100%)",
         }}
       />
     </div>

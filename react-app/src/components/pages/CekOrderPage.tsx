@@ -201,7 +201,7 @@ const CekOrderPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex flex-col justify-between">
+    <div className="min-h-screen bg-page text-zinc-100 flex flex-col justify-between">
       <Header linked="/cart" iconName="cart" />
 
       <main className="max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-14 space-y-6">
@@ -217,7 +217,7 @@ const CekOrderPage: React.FC = () => {
         </div>
 
         {/* Form Pencarian Invoice / UID */}
-        <section className="bg-[#10151a] border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-4">
+        <section className="bg-card border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-4">
           <form
             onSubmit={handleSearch}
             className="flex flex-col sm:flex-row gap-2.5"
@@ -273,7 +273,7 @@ const CekOrderPage: React.FC = () => {
                       setKeyword(inv.invoice);
                       runLookup(inv.invoice);
                     }}
-                    className="px-2.5 py-1 font-poppins-medium tabular-nums hover:text-white"
+                    className="px-2.5 py-1 font-poppins-medium tabular-nums hover:text-fg"
                     title={`${inv.game} — ${inv.item}`}
                   >
                     {inv.invoice}
@@ -299,7 +299,7 @@ const CekOrderPage: React.FC = () => {
 
         {/* Hasil Pelacakan */}
         {!submittedKeyword ? (
-          <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
+          <div className="bg-card border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
             <div className="w-12 h-12 mx-auto rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center">
               <Receipt className="w-6 h-6" />
             </div>
@@ -311,11 +311,11 @@ const CekOrderPage: React.FC = () => {
             </p>
           </div>
         ) : searching ? (
-          <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-10 text-center text-sm text-zinc-400">
+          <div className="bg-card border border-zinc-800/80 rounded-xl p-10 text-center text-sm text-zinc-400">
             Memeriksa status pesanan di database...
           </div>
         ) : matchedOrders.length === 0 ? (
-          <div className="bg-[#0f1418] border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
+          <div className="bg-card border border-zinc-800/80 rounded-xl p-10 text-center space-y-3">
             <p className="text-base font-poppins-semi text-zinc-100">
               Pesanan tidak ditemukan
             </p>
@@ -348,7 +348,7 @@ const CekOrderPage: React.FC = () => {
               return (
                 <div
                   key={o.id}
-                  className="bg-[#10151a] border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-5"
+                  className="bg-card border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-5"
                 >
                   {/* Atas: Identitas Order & Status */}
                   <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-zinc-800/80">
@@ -370,7 +370,7 @@ const CekOrderPage: React.FC = () => {
                             {o.game} / {o.date}
                           </span>
                         </div>
-                        <h3 className="text-base sm:text-lg font-poppins-semi text-white">
+                        <h3 className="text-base sm:text-lg font-poppins-semi text-fg">
                           {o.item}
                         </h3>
                         <p className="text-xs text-zinc-400">
@@ -393,7 +393,7 @@ const CekOrderPage: React.FC = () => {
 
                     <div className="flex flex-col items-end gap-1.5">
                       {renderStatusBadge(o.status)}
-                      <span className="text-base font-poppins-semi text-white tabular-nums">
+                      <span className="text-base font-poppins-semi text-fg tabular-nums">
                         {formatIDR(o.amount)}
                       </span>
                     </div>

@@ -5,8 +5,8 @@ import { Warning as AlertTriangle } from "@phosphor-icons/react/dist/ssr";
 
 const ErrorPage: React.FC = () => {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-[#080b0e] text-zinc-100 px-4 text-center">
-      <div className="bg-[#10151a] border border-zinc-800 rounded-md p-8 max-w-md w-full flex flex-col items-center">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-page text-zinc-100 px-4 text-center">
+      <div className="bg-card border border-zinc-800 rounded-md p-8 max-w-md w-full flex flex-col items-center">
         <div className="p-3 rounded-md bg-zinc-900 border border-zinc-800 text-rose-400 mb-3">
           <AlertTriangle className="w-7 h-7" />
         </div>

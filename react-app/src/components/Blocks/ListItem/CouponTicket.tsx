@@ -397,7 +397,7 @@ const CouponTicketSection: React.FC<CouponTicketSectionProps> = ({
                     }}
                     title="Hapus kupon"
                     aria-label="Hapus kupon"
-                    className="absolute top-0 right-0 w-6 h-6 rounded-full border border-white/80 bg-black/55 hover:bg-white hover:text-zinc-950 text-white flex items-center justify-center transition-colors"
+                    className="absolute top-0 right-0 w-6 h-6 rounded-full border border-white/80 bg-black/55 hover:bg-white hover:text-ink text-white flex items-center justify-center transition-colors"
                   >
                     <X className="w-3 h-3" />
                   </button>

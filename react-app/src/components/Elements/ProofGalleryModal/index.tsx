@@ -72,7 +72,7 @@ const ProofGalleryModal: React.FC<ProofGalleryModalProps> = ({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="bg-[#10151a] border border-zinc-800 rounded-xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto"
+          className="bg-card border border-zinc-800 rounded-xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto"
         >
           <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5 gap-3">
             <div className="min-w-0">

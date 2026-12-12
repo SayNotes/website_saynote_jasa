@@ -18,11 +18,11 @@ const SUPPORTED_GAMES = [
 
 const LoginLayout: React.FC<LoginLayoutProps> = ({ mode = "signin" }) => {
   return (
-    <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-page text-zinc-100 flex items-center justify-center p-4 sm:p-6 lg:p-8">
       {/* Satu Kartu Terpadu (Unified Split-Card Container) */}
-      <div className="w-full max-w-[980px] bg-[#0f1418] border border-zinc-800/90 rounded-2xl p-3 sm:p-3.5 shadow-[0_24px_64px_rgba(0,0,0,0.65)] grid grid-cols-1 lg:grid-cols-12">
+      <div className="w-full max-w-[980px] bg-card border border-zinc-800/90 rounded-2xl p-3 sm:p-3.5 shadow-[0_24px_64px_rgba(0,0,0,0.65)] grid grid-cols-1 lg:grid-cols-12">
         {/* Panel Visual Kiri */}
-        <div className="lg:col-span-5 relative rounded-xl overflow-hidden flex flex-col justify-between p-6 sm:p-8 min-h-[260px] lg:min-h-[540px] bg-[#080b0e] border border-zinc-800/80">
+        <div className="lg:col-span-5 relative rounded-xl overflow-hidden flex flex-col justify-between p-6 sm:p-8 min-h-[260px] lg:min-h-[540px] bg-page border border-zinc-800/80">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-55 pointer-events-none"
             style={{ backgroundImage: "url('/images/banner-wuwa.jpg')" }}
@@ -77,7 +77,7 @@ const LoginLayout: React.FC<LoginLayoutProps> = ({ mode = "signin" }) => {
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 100% Pengerjaan Manual
               </span>
-              <h2 className="text-xl sm:text-2xl font-poppins-semi text-white tracking-tight leading-snug">
+              <h2 className="text-xl sm:text-2xl font-poppins-semi text-fg tracking-tight leading-snug">
                 Satu akun untuk pantau progres &amp; bukti joki Anda.
               </h2>
             </div>
@@ -116,7 +116,7 @@ const LoginLayout: React.FC<LoginLayoutProps> = ({ mode = "signin" }) => {
 
           <div className="w-full max-w-[380px] mx-auto my-8 space-y-6">
             <div className="text-left space-y-1.5">
-              <h1 className="text-2xl sm:text-[26px] font-poppins-semi text-white tracking-tight">
+              <h1 className="text-2xl sm:text-[26px] font-poppins-semi text-fg tracking-tight">
                 Masuk ke Akun
               </h1>
               <p className="text-sm text-zinc-400 leading-relaxed">
@@ -131,7 +131,7 @@ const LoginLayout: React.FC<LoginLayoutProps> = ({ mode = "signin" }) => {
             Butuh bantuan pesanan? Cek status langsung di{" "}
             <Link
               href="/cek-order"
-              className="text-zinc-300 hover:text-white underline underline-offset-4 transition-colors"
+              className="text-zinc-300 hover:text-fg underline underline-offset-4 transition-colors"
             >
               Halaman Cek Order
             </Link>

@@ -1,5 +1,10 @@
+// Warna yang ikut tema memakai CSS variable (lihat src/index.css):
+// :root = mode terang (default), .dark = mode gelap.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: [
     "./src/**/*.{js,ts,jsx,tsx,mdx}"
   ],
@@ -7,14 +12,22 @@ export default {
     extend: {
       colors: {
         dark: {
-          bg: '#080b0e',
-          surface: '#10151a',
-          elevated: '#151b20',
-          border: '#232b31',
-          borderHover: '#343e45',
+          bg: v('page'),
+          surface: v('card'),
+          elevated: v('raised'),
+          border: v('line'),
+          borderHover: v('zinc-700'),
           primary: '#7ddcf3',
           primaryHover: '#a3e8f8',
         },
+        // Token permukaan & teks yang ikut tema
+        page: v('page'),
+        card: v('card'),
+        sunken: v('sunken'),
+        raised: v('raised'),
+        line: v('line'),
+        'line-strong': v('line-strong'),
+        fg: v('fg'),
         // Palet dari logo SAYNOTE: huruf es-cyan (gradasi putih -> cyan), outline gelap,
         // dan kilau bintang emas sebagai aksen komplementer (dipakai <= 10%).
         brand: {
@@ -30,17 +43,17 @@ export default {
         },
         // Netral sedikit kebiruan (hue ~205deg) agar selaras dengan cyan logo
         zinc: {
-          50: '#f7fafb',
-          100: '#eff4f6',
-          200: '#dfe6ea',
-          300: '#c7d1d7',
-          400: '#97a4ac',
-          500: '#69767e',
-          600: '#4b565e',
-          700: '#343e45',
-          800: '#232b31',
-          900: '#151b20',
-          950: '#0a0e12',
+          50: v('zinc-50'),
+          100: v('zinc-100'),
+          200: v('zinc-200'),
+          300: v('zinc-300'),
+          400: v('zinc-400'),
+          500: v('zinc-500'),
+          600: v('zinc-600'),
+          700: v('zinc-700'),
+          800: v('zinc-800'),
+          900: v('zinc-900'),
+          950: v('zinc-950'),
         },
       },
       keyframes: {

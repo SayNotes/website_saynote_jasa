@@ -189,14 +189,14 @@ const ScrollX: React.FC<ScrollXProps> = ({
       {canScrollLeft && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-8 bg-gradient-to-r from-[#080b0e]/90 to-transparent z-10"
+          className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-8 bg-gradient-to-r from-page/90 to-transparent z-10"
         />
       )}
 
       {canScrollRight && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-8 bg-gradient-to-l from-[#080b0e]/90 to-transparent z-10"
+          className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-8 bg-gradient-to-l from-page/90 to-transparent z-10"
         />
       )}
 

@@ -53,7 +53,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-desc"
-        className="bg-[#10151a] border border-zinc-800 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4 text-left"
+        className="bg-card border border-zinc-800 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4 text-left"
       >
         <div className="flex items-start gap-3.5">
           <div className="w-10 h-10 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center flex-shrink-0">

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { applyTheme, readStoredTheme } from "@/lib/theme";
 import dynamic from "next/dynamic";
 import {
   useInstantNav,
@@ -24,7 +25,7 @@ import { Wrench, WhatsappLogo, Lock } from "@phosphor-icons/react/dist/ssr";
 // Hanya Dashboard Admin (~120KB) yang dipisah dari bundle awal storefront,
 // lalu di-preload otomatis di background saat user berstatus Admin agar buka tanpa kedip
 const DashboardPage = dynamic(() => import("@/components/pages/DashboardPage"), {
-  loading: () => <div className="min-h-screen bg-[#080b0e]" />,
+  loading: () => <div className="min-h-screen bg-page" />,
 });
 
 function ActiveView() {
@@ -35,6 +36,11 @@ function ActiveView() {
   const announcement = useAppSelector((s) => s.catalog.config.announcement);
   const waNumber = useAppSelector((s) => s.catalog.config.waNumber);
   const userRole = useAppSelector((s) => s.auth.user?.role);
+
+  // Dashboard admin selalu gelap; halaman lain mengikuti pilihan pengguna
+  useEffect(() => {
+    applyTheme(view === "dashboard" ? "dark" : readStoredTheme());
+  }, [view]);
 
   useEffect(() => {
     if (userRole !== "Admin") return;
@@ -53,8 +59,8 @@ function ActiveView() {
 
   if (isMaintenanceBlocked) {
     return (
-      <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex items-center justify-center p-4">
-        <div className="bg-[#0f1418] border border-zinc-800 rounded-lg p-8 max-w-md w-full text-center space-y-5">
+      <div className="min-h-screen bg-page text-zinc-100 flex items-center justify-center p-4">
+        <div className="bg-card border border-zinc-800 rounded-lg p-8 max-w-md w-full text-center space-y-5">
           <div className="w-12 h-12 mx-auto rounded-md bg-orange-500/15 border border-orange-500/30 text-orange-400 flex items-center justify-center">
             <Wrench className="w-6 h-6" />
           </div>
@@ -62,7 +68,7 @@ function ActiveView() {
             <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-poppins-medium">
               {storeName}
             </p>
-            <h1 className="text-lg sm:text-xl font-poppins-semi text-white">
+            <h1 className="text-lg sm:text-xl font-poppins-semi text-fg">
               Toko Sedang Maintenance
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">

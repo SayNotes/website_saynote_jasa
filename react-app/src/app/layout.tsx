@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "../index.css";
 import { ReduxProvider } from "@/store/ReduxProvider";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const poppins = localFont({
   src: [
@@ -87,7 +88,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className={poppins.variable}>
+    <html lang="id" className={`${poppins.variable} dark`} suppressHydrationWarning>
+      <head>
+        {/* Pasang tema (terang/gelap) sebelum halaman tampil agar tidak berkedip */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <ReduxProvider>{children}</ReduxProvider>
       </body>

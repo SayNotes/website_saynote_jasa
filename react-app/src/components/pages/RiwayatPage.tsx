@@ -228,7 +228,7 @@ const RiwayatPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex flex-col justify-between">
+    <div className="min-h-screen bg-page text-zinc-100 flex flex-col justify-between">
       <Header linked="/cart" iconName="cart" />
 
       <main className="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16 space-y-6 text-left">
@@ -278,7 +278,7 @@ const RiwayatPage: React.FC = () => {
                 className={`h-9 sm:h-10 px-3 sm:px-3.5 rounded-lg text-[13px] sm:text-sm border font-poppins-medium transition-colors duration-150 inline-flex items-center gap-2 whitespace-nowrap flex-shrink-0 select-none ${
                   isSelected
                     ? "ui-chip-active"
-                    : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white"
+                    : "bg-card border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-fg"
                 }`}
               >
                 {g.icon && (
@@ -298,13 +298,13 @@ const RiwayatPage: React.FC = () => {
         </ScrollX>
 
         {/* Feed Terpadu Antrian & Transaksi */}
-        <div className="bg-[#10151a] border border-zinc-800/90 rounded-xl overflow-hidden">
+        <div className="bg-card border border-zinc-800/90 rounded-xl overflow-hidden">
           <div className="px-4 sm:px-5 py-3 border-b border-zinc-800/80 bg-zinc-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
               <span className="text-sm font-poppins-semi text-zinc-100">Aktivitas Terbaru</span>
               <span className="text-xs text-zinc-500 tabular-nums">{filtered.length}</span>
               {hasActiveFilters && (
-                <button type="button" onClick={resetAllFilters} className="text-xs text-zinc-300 hover:text-white underline underline-offset-2">Reset</button>
+                <button type="button" onClick={resetAllFilters} className="text-xs text-zinc-300 hover:text-fg underline underline-offset-2">Reset</button>
               )}
             </div>
             <div className="flex items-center gap-2">
@@ -312,7 +312,7 @@ const RiwayatPage: React.FC = () => {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
               aria-label="Filter status pesanan"
-              className="h-9 px-3 rounded-lg bg-[#10151a] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
+              className="h-9 px-3 rounded-lg bg-card border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
             >
               <option value="ALL">Semua Status</option>
               <option value="InProgress">Dikerjakan</option>
@@ -328,13 +328,13 @@ const RiwayatPage: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Cari layanan, invoice..."
-                className="w-full h-9 pl-9 pr-8 text-sm rounded-lg bg-[#10151a] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+                className="w-full h-9 pl-9 pr-8 text-sm rounded-lg bg-card border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-fg"
                   aria-label="Hapus pencarian"
                 >
                   <X className="w-4 h-4" />
@@ -392,13 +392,13 @@ const RiwayatPage: React.FC = () => {
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg object-cover border border-zinc-800"
                         />
                         <span
-                          className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#10151a] ${statusDotColor}`}
+                          className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-card ${statusDotColor}`}
                         />
                       </div>
 
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <p className="text-sm text-zinc-400 leading-snug line-clamp-1">
-                          <span className="font-poppins-semi text-white">{maskedBuyer}</span> memesan{" "}
+                          <span className="font-poppins-semi text-fg">{maskedBuyer}</span> memesan{" "}
                           <span className="font-poppins-medium text-zinc-100">{itemList[0] || trx.item}</span>
                         </p>
                         {extraCount > 0 && (
@@ -445,7 +445,7 @@ const RiwayatPage: React.FC = () => {
         </div>
 
         {/* Callout Bawah Menuju Cek Order */}
-        <div className="bg-[#10151a] border border-zinc-800/90 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-card border border-zinc-800/90 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <p className="text-sm font-poppins-semi text-zinc-100">Punya kode invoice?</p>
             <p className="text-xs text-zinc-400">Lihat progres &amp; bukti pengerjaan pesananmu di Cek Order.</p>

@@ -9,13 +9,13 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="min-h-screen bg-[#080b0e] text-zinc-200 py-16 px-4 sm:px-6">
+    <main className="min-h-screen bg-page text-zinc-200 py-16 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto space-y-6">
         <div className="space-y-2 border-b border-zinc-800 pb-5">
           <p className="text-xs uppercase tracking-wider text-zinc-500 font-poppins-semi">
             SAYNOTE JOKI · saynotejasa.my.id
           </p>
-          <h1 className="text-2xl sm:text-3xl font-poppins-semi text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-poppins-semi text-fg tracking-tight">
             Kebijakan Privasi &amp; Keamanan
           </h1>
           <p className="text-xs text-zinc-500">
@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
           </p>
 
           <div className="space-y-1.5">
-            <h2 className="text-base font-poppins-semi text-white">
+            <h2 className="text-base font-poppins-semi text-fg">
               1. Data Login Google (Google OAuth)
             </h2>
             <p>
@@ -46,7 +46,7 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="text-base font-poppins-semi text-white">
+            <h2 className="text-base font-poppins-semi text-fg">
               2. Keamanan Akun Game
             </h2>
             <p>
@@ -60,7 +60,7 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="text-base font-poppins-semi text-white">
+            <h2 className="text-base font-poppins-semi text-fg">
               3. Perlindungan &amp; Penggunaan Data
             </h2>
             <p>
@@ -72,7 +72,7 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="text-base font-poppins-semi text-white">
+            <h2 className="text-base font-poppins-semi text-fg">
               4. Kontak Layanan
             </h2>
             <p>
@@ -80,7 +80,7 @@ export default function PrivacyPolicyPage() {
               mengajukan penghapusan data akun, hubungi kami melalui email{" "}
               <a
                 href="mailto:sultangrowsgt@gmail.com"
-                className="text-zinc-100 underline underline-offset-4 hover:text-white"
+                className="text-zinc-100 underline underline-offset-4 hover:text-fg"
               >
                 sultangrowsgt@gmail.com
               </a>
@@ -93,7 +93,7 @@ export default function PrivacyPolicyPage() {
           <Link href="/home" className="ui-btn-secondary h-10 px-4 text-sm">
             Kembali ke Beranda
           </Link>
-          <Link href="/terms" className="text-xs text-zinc-400 hover:text-white">
+          <Link href="/terms" className="text-xs text-zinc-400 hover:text-fg">
             Lihat Syarat &amp; Ketentuan
           </Link>
         </div>

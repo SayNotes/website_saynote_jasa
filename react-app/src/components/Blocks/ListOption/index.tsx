@@ -73,7 +73,7 @@ const ListOption: React.FC = () => {
       subtitle: "Solaris-3 World",
       tag: "Action RPG",
       activeClass:
-        "border-sky-400/55 text-white shadow-[0_6px_20px_rgba(56,189,248,0.22)]",
+        "border-sky-400/55 text-fg shadow-[0_6px_20px_rgba(56,189,248,0.22)]",
       baseGradient:
         "linear-gradient(115deg, #0b0e14 0%, #151e30 38%, #1f3564 60%, #2f559e 78%, #7aa7e8 91%, #e2ecfb 100%)",
       glowGradient:
@@ -85,7 +85,7 @@ const ListOption: React.FC = () => {
       subtitle: "Teyvat World",
       tag: "RPG",
       activeClass:
-        "border-indigo-400/55 text-white shadow-[0_6px_20px_rgba(79,107,219,0.24)]",
+        "border-indigo-400/55 text-fg shadow-[0_6px_20px_rgba(79,107,219,0.24)]",
       baseGradient:
         "linear-gradient(115deg, #0b0d17 0%, #131830 38%, #22306b 60%, #3b55b8 78%, #6488ea 91%, #dbeafe 100%)",
       glowGradient:
@@ -97,7 +97,7 @@ const ListOption: React.FC = () => {
       subtitle: "Astral Express",
       tag: "Turn-Based",
       activeClass:
-        "border-pink-400/55 text-white shadow-[0_6px_20px_rgba(236,72,153,0.24)]",
+        "border-pink-400/55 text-fg shadow-[0_6px_20px_rgba(236,72,153,0.24)]",
       baseGradient:
         "linear-gradient(115deg, #120c14 0%, #231326 38%, #5b1d4e 60%, #b82d7a 78%, #f472b6 91%, #fce7f3 100%)",
       glowGradient:
@@ -109,7 +109,7 @@ const ListOption: React.FC = () => {
       subtitle: "Talos-II Frontier",
       tag: "3D Action",
       activeClass:
-        "border-yellow-400/55 text-white shadow-[0_6px_20px_rgba(234,179,8,0.22)]",
+        "border-yellow-400/55 text-fg shadow-[0_6px_20px_rgba(234,179,8,0.22)]",
       baseGradient:
         "linear-gradient(115deg, #11110d 0%, #222010 38%, #4d430d 60%, #9a840c 78%, #e2c914 91%, #fef08a 100%)",
       glowGradient:
@@ -120,7 +120,7 @@ const ListOption: React.FC = () => {
   return (
     <div className="w-full h-full flex flex-col gap-3">
       {/* Kartu 1: Daftar Pilihan Game */}
-      <div className="bg-[#0f1418]/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-3 flex-none">
+      <div className="bg-card/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-3 flex-none">
         <div className="flex items-center justify-between px-0.5">
           <span className="inline-flex items-center gap-1.5 text-sm font-poppins-semi text-zinc-100 tracking-tight">
             <Gamepad2 className="w-4 h-4 text-zinc-400" />
@@ -132,7 +132,7 @@ const ListOption: React.FC = () => {
             className={`px-2.5 py-0.5 rounded-md text-xs transition-colors ${
               isAllActive
                 ? "border ui-chip-active"
-                : "bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 font-poppins-medium"
+                : "bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-fg hover:border-zinc-700 font-poppins-medium"
             }`}
           >
             Semua
@@ -180,10 +180,10 @@ const ListOption: React.FC = () => {
                       }`}
                     />
                     <div className="relative z-10 min-w-0 flex-1">
-                      <h3 className={`text-[12px] sm:text-[13px] font-poppins-semi line-clamp-2 sm:line-clamp-none sm:truncate leading-tight ${isUnavailable ? "text-zinc-400" : isActive ? "text-white" : "text-zinc-200"}`}>
+                      <h3 className={`text-[12px] sm:text-[13px] font-poppins-semi line-clamp-2 sm:line-clamp-none sm:truncate leading-tight ${isUnavailable ? "text-zinc-400" : isActive ? "text-fg" : "text-zinc-200"}`}>
                         {game.name}
                       </h3>
-                      <p className={`text-[11px] truncate leading-tight mt-0.5 sm:mt-1 ${isUnavailable ? "" : "hidden sm:block"} ${isActive ? "text-white/75" : "text-zinc-400"}`}>
+                      <p className={`text-[11px] truncate leading-tight mt-0.5 sm:mt-1 ${isUnavailable ? "" : "hidden sm:block"} ${isActive ? "text-fg/75" : "text-zinc-400"}`}>
                         {isUnavailable ? "Sedang tutup" : game.tag}
                       </p>
                     </div>
@@ -198,7 +198,7 @@ const ListOption: React.FC = () => {
       </div>
 
       {/* Kartu 2: Live Pembelian + Footer Testimoni Facebook */}
-      <div className={`w-full flex-1 ${liveOrders.length === 0 ? "" : "min-h-[188px]"} lg:min-h-0 bg-[#0f1418]/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-2 overflow-hidden`}>
+      <div className={`w-full flex-1 ${liveOrders.length === 0 ? "" : "min-h-[188px]"} lg:min-h-0 bg-card/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-2 overflow-hidden`}>
         <div className="flex items-center justify-between flex-none px-0.5">
           <span className="inline-flex items-center gap-2 text-xs font-poppins-semi text-zinc-100 tracking-tight">
             <span className="relative flex h-2 w-2 flex-shrink-0">
@@ -279,7 +279,7 @@ const ListOption: React.FC = () => {
               </div>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#0f1418] via-[#0f1418]/75 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-card via-card/75 to-transparent"
               />
             </>
           )}

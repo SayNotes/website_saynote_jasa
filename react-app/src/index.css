@@ -1,10 +1,73 @@
+/* Angka & harga memakai JetBrains Mono (SIL OFL) — sama seperti nota PNG */
+@font-face {
+    font-family: "SayNoteMono";
+    src: url("/fonts/nota/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: "SayNoteMono";
+    src: url("/fonts/nota/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+    /* ===== Tema =====
+       :root = mode TERANG. .dark (dipasang di <html>) = mode GELAP, default.
+       Nilai berupa kanal RGB agar bisa dipakai dengan opasitas Tailwind (bg-card/95). */
+    :root {
+        color-scheme: light;
+        --page: 244 248 250;
+        --card: 255 255 255;
+        --sunken: 238 243 246;
+        --raised: 247 250 251;
+        --line: 220 229 234;
+        --line-strong: 201 213 219;
+        --fg: 11 26 32;
+        --shadow-hard: #d3dee5;
+        /* skala netral dibalik: teks "terang" di mode gelap jadi gelap di sini */
+        --zinc-50: 10 14 18;
+        --zinc-100: 21 27 32;
+        --zinc-200: 35 43 49;
+        --zinc-300: 52 62 69;
+        --zinc-400: 75 86 94;
+        --zinc-500: 105 118 126;
+        --zinc-600: 151 164 172;
+        --zinc-700: 199 209 215;
+        --zinc-800: 223 230 234;
+        --zinc-900: 239 244 246;
+        --zinc-950: 247 250 251;
+    }
+    .dark {
+        color-scheme: dark;
+        --page: 8 11 14;
+        --card: 16 21 26;
+        --sunken: 10 14 18;
+        --raised: 21 27 32;
+        --line: 35 43 49;
+        --line-strong: 42 52 59;
+        --fg: 255 255 255;
+        --shadow-hard: #05080a;
+        --zinc-50: 247 250 251;
+        --zinc-100: 239 244 246;
+        --zinc-200: 223 230 234;
+        --zinc-300: 199 209 215;
+        --zinc-400: 151 164 172;
+        --zinc-500: 105 118 126;
+        --zinc-600: 75 86 94;
+        --zinc-700: 52 62 69;
+        --zinc-800: 35 43 49;
+        --zinc-900: 21 27 32;
+        --zinc-950: 10 14 18;
+    }
     body {
-        @apply bg-[#080b0e] text-zinc-100 font-sans text-sm leading-relaxed antialiased selection:bg-brand/25 selection:text-white;
+        @apply bg-page text-zinc-100 font-sans text-sm leading-relaxed antialiased selection:bg-brand/30 selection:text-fg;
+        transition: background-color 0.2s ease, color 0.2s ease;
     }
 }
 
@@ -21,6 +84,13 @@
         font-family: var(--font-poppins), sans-serif;
         font-weight: 600;
     }
+    /* Harga & kode: monospace ala struk */
+    .font-price {
+        font-family: "SayNoteMono", ui-monospace, Consolas, monospace;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.01em;
+    }
 }
 
 @layer components {
@@ -28,19 +98,79 @@
         @apply text-lg sm:text-xl text-zinc-100 font-semibold tracking-tight;
     }
     .ui-card {
-        @apply bg-[#10151a] border border-zinc-800/90 rounded-lg;
+        @apply bg-card border-2 border-line rounded-2xl;
     }
+    /* ===== Gaya stiker SAYNOTE: outline tebal + bayangan keras =====
+       Diambil dari logo: huruf es-cyan, garis tinta, kilau emas. */
     .ui-btn-primary {
-        @apply px-4 h-10 text-sm whitespace-nowrap text-ink border border-brand-deep/60 font-semibold rounded-md bg-gradient-to-b from-brand-light to-brand shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_1px_0_rgba(0,0,0,0.4)] hover:from-white hover:to-brand-hover active:translate-y-px transition-[background-color,box-shadow,transform] duration-150 flex items-center justify-center disabled:from-zinc-800 disabled:to-zinc-800 disabled:border-zinc-800 disabled:text-zinc-500 disabled:shadow-none;
+        @apply px-4 h-10 text-sm whitespace-nowrap text-ink font-poppins-semi rounded-xl bg-brand border-2 border-ink flex items-center justify-center transition-[transform,box-shadow,background-color] duration-100 hover:bg-brand-light active:translate-y-[3px] disabled:bg-zinc-800 disabled:border-zinc-800 disabled:text-zinc-500 disabled:shadow-none disabled:translate-y-0;
+        box-shadow: 0 4px 0 0 #1b7f9b, inset 0 2px 0 rgba(255, 255, 255, 0.55);
+    }
+    .ui-btn-primary:active:not(:disabled) {
+        box-shadow: 0 1px 0 0 #1b7f9b, inset 0 2px 0 rgba(255, 255, 255, 0.55);
     }
     .ui-chip-active {
-        @apply bg-brand/[0.12] border-brand/50 text-brand-light font-poppins-semi;
+        @apply bg-brand text-ink border-ink font-poppins-semi;
+        box-shadow: 0 3px 0 0 #1b7f9b;
     }
     .ui-btn-secondary {
-        @apply px-4 h-10 text-sm whitespace-nowrap bg-zinc-900 text-zinc-200 border border-zinc-800 font-medium rounded-md hover:border-brand/40 hover:text-brand-light transition-colors duration-150 flex items-center justify-center;
+        @apply px-4 h-10 text-sm whitespace-nowrap bg-raised text-zinc-100 border-2 border-line-strong font-poppins-medium rounded-xl hover:border-brand/60 hover:text-brand-light active:translate-y-[2px] transition-[transform,border-color,color] duration-100 flex items-center justify-center;
+        box-shadow: 0 3px 0 0 var(--shadow-hard);
     }
     .ui-btn-tonal {
-        @apply bg-brand/10 text-brand-light border border-brand/25 font-medium rounded-md hover:bg-brand/[0.18] hover:border-brand/45 hover:text-white transition-colors duration-150;
+        @apply bg-brand/10 text-brand-light border-2 border-brand/35 font-poppins-semi rounded-xl hover:bg-brand hover:text-ink hover:border-ink active:translate-y-[2px] transition-[transform,background-color,color,border-color] duration-100;
+        box-shadow: 0 3px 0 0 rgba(56, 191, 224, 0.28);
+    }
+    .ui-btn-tonal:hover {
+        box-shadow: 0 3px 0 0 #1b7f9b;
+    }
+    /* Tombol ikon kecil di navbar (menu, cari, tema, profil) */
+    .nav-icon-btn {
+        @apply h-9 min-w-9 rounded-xl border-2 border-line bg-raised text-zinc-300 hover:text-fg hover:border-brand/60 active:translate-y-[2px] transition-[transform,border-color,color] duration-100 flex items-center justify-center flex-shrink-0;
+        box-shadow: 0 2px 0 0 var(--shadow-hard);
+    }
+    .nav-icon-btn:active {
+        box-shadow: none;
+    }
+    /* Kartu stiker: pop sedikit + bayangan cyan keras saat hover */
+    .sticker-card {
+        @apply bg-card border-2 border-line rounded-2xl transition-[transform,border-color,box-shadow] duration-150;
+        box-shadow: 0 4px 0 0 var(--shadow-hard);
+    }
+    .sticker-card-hover:hover {
+        @apply border-brand/70 -translate-y-1;
+        box-shadow: 0 6px 0 0 #1b7f9b;
+    }
+    .sticker-panel {
+        @apply bg-card border-2 border-line rounded-2xl;
+        box-shadow: 0 5px 0 0 var(--shadow-hard);
+    }
+    .sticker-chip {
+        @apply inline-flex items-center gap-1 rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] sm:text-[11px] font-poppins-semi uppercase tracking-wide text-brand-light;
+    }
+    .sticker-chip-gold {
+        @apply inline-flex items-center gap-1 rounded-md bg-spark/15 px-1.5 py-0.5 text-[10px] sm:text-[11px] font-poppins-semi text-spark-soft;
+    }
+    /* Tiket kertas terang (dipakai layar sukses, senada dengan nota PNG) */
+    .ticket-paper {
+        @apply relative bg-[#FBFEFF] text-ink border-[3px] border-ink rounded-2xl;
+        box-shadow: 0 7px 0 0 #1b7f9b;
+    }
+    .ticket-perf {
+        @apply relative my-4 border-t-2 border-dashed border-[#DCE6EA];
+    }
+    .ticket-perf::before,
+    .ticket-perf::after {
+        content: "";
+        @apply absolute -top-[13px] w-6 h-6 rounded-full bg-page border-[3px] border-ink;
+    }
+    .ticket-perf::before {
+        @apply -left-[33px];
+        clip-path: inset(0 0 0 50%);
+    }
+    .ticket-perf::after {
+        @apply -right-[33px];
+        clip-path: inset(0 50% 0 0);
     }
     .btn-primary {
         @apply ui-btn-primary;
@@ -118,3 +248,31 @@ input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* ===== Mode terang: teks aksen dibuat lebih pekat agar kontras di latar putih =====
+   (warna terang seperti cyan #7ddcf3 dirancang untuk latar gelap) */
+html:not(.dark) .text-brand { color: #0b7591; }
+html:not(.dark) .text-brand-light,
+html:not(.dark) .hover\:text-brand-light:hover { color: #0a6a84; }
+html:not(.dark) .text-brand-deep { color: #08607a; }
+html:not(.dark) .text-spark,
+html:not(.dark) .text-spark-soft { color: #9a6700; }
+html:not(.dark) .text-emerald-300,
+html:not(.dark) .text-emerald-400 { color: #047857; }
+html:not(.dark) .text-rose-300,
+html:not(.dark) .text-rose-400 { color: #be123c; }
+html:not(.dark) .text-amber-300,
+html:not(.dark) .text-amber-400 { color: #b45309; }
+html:not(.dark) .text-orange-400 { color: #c2410c; }
+html:not(.dark) .text-sky-300,
+html:not(.dark) .text-sky-400 { color: #0369a1; }
+html:not(.dark) .text-violet-300,
+html:not(.dark) .text-violet-400 { color: #6d28d9; }
+/* Kelas komponen yang memakai @apply text-brand-light */
+html:not(.dark) .ui-btn-tonal,
+html:not(.dark) .sticker-chip,
+html:not(.dark) .ui-btn-secondary:hover { color: #0a6a84; }
+html:not(.dark) .sticker-chip-gold { color: #8a5a00; }
+/* Tombol tonal: teks gelap saat aktif (hover) tetap ink */
+html:not(.dark) .ui-btn-tonal:hover { color: #06222c; }
+html:not(.dark) .ui-chip-active { color: #06222c; }

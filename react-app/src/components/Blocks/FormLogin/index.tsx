@@ -118,7 +118,7 @@ const FormLogin: React.FC<FormLoginProps> = () => {
         type="button"
         disabled={loadingGoogle}
         onClick={handleGoogleLogin}
-        className="w-full h-12 px-4 rounded-lg bg-white hover:bg-zinc-100 active:scale-[0.99] disabled:opacity-60 text-zinc-950 font-poppins-semi text-sm transition-all flex items-center justify-center gap-3 shadow-sm"
+        className="w-full h-12 px-4 rounded-lg bg-white hover:bg-[#eef3f6] border-2 border-line active:scale-[0.99] disabled:opacity-60 text-ink font-poppins-semi text-sm transition-all flex items-center justify-center gap-3 shadow-sm"
       >
         <svg
           className="w-[18px] h-[18px] flex-shrink-0"
@@ -159,7 +159,7 @@ const FormLogin: React.FC<FormLoginProps> = () => {
       {/* Tombol Sekunder Guest Checkout */}
       <Link
         href="/home"
-        className="w-full h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-200 hover:text-white text-sm font-poppins-medium transition-colors flex items-center justify-center gap-2"
+        className="w-full h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-200 hover:text-fg text-sm font-poppins-medium transition-colors flex items-center justify-center gap-2"
       >
         <ShoppingBag className="w-4 h-4 text-zinc-400" />
         <span>Belanja Tanpa Login (Guest)</span>

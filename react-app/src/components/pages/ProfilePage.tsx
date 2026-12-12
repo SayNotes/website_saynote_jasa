@@ -164,16 +164,16 @@ const ProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex flex-col justify-between">
+    <div className="min-h-screen bg-page text-zinc-100 flex flex-col justify-between">
       <Header linked="/cart" iconName="cart" />
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6">
         {!user ? (
-          <div className="bg-[#10151a] border border-zinc-800/90 rounded-xl p-10 max-w-md mx-auto text-center space-y-4">
+          <div className="bg-card border border-zinc-800/90 rounded-xl p-10 max-w-md mx-auto text-center space-y-4">
             <div className="w-12 h-12 mx-auto rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-200">
               <UserCircle className="w-7 h-7" />
             </div>
-            <h2 className="text-lg sm:text-xl font-poppins-semi text-white">
+            <h2 className="text-lg sm:text-xl font-poppins-semi text-fg">
               Masuk ke Akun Kamu
             </h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
@@ -217,7 +217,7 @@ const ProfilePage: React.FC = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
               {/* Kartu Info & Form UID Favorit */}
-              <div className="lg:col-span-1 bg-[#10151a] border border-zinc-800/90 rounded-xl p-5 space-y-5">
+              <div className="lg:col-span-1 bg-card border border-zinc-800/90 rounded-xl p-5 space-y-5">
                 <div className="flex items-center gap-3 pb-4 border-b border-zinc-800">
                   {user.avatarUrl ? (
                     <img
@@ -232,7 +232,7 @@ const ProfilePage: React.FC = () => {
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="text-base font-poppins-semi text-white truncate">
+                    <p className="text-base font-poppins-semi text-fg truncate">
                       {user.username}
                     </p>
                     <p className="text-xs text-zinc-400 truncate">
@@ -300,9 +300,9 @@ const ProfilePage: React.FC = () => {
               </div>
 
               {/* Tracking Progres Order Joki Pribadi */}
-              <div className="lg:col-span-2 bg-[#10151a] border border-zinc-800/90 rounded-xl overflow-hidden">
+              <div className="lg:col-span-2 bg-card border border-zinc-800/90 rounded-xl overflow-hidden">
                 <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
-                  <h3 className="text-base font-poppins-semi text-white flex items-center gap-2">
+                  <h3 className="text-base font-poppins-semi text-fg flex items-center gap-2">
                     <ReceiptText className="w-4 h-4 text-zinc-400" />
                     <span>Order Joki Saya ({personalOrders.length})</span>
                   </h3>
@@ -362,7 +362,7 @@ const ProfilePage: React.FC = () => {
                                     : ` / ${o.date}`}
                                 </span>
                               </div>
-                              <h4 className="text-base font-poppins-semi text-white">
+                              <h4 className="text-base font-poppins-semi text-fg">
                                 {o.item}
                               </h4>
                               <p className="text-xs text-zinc-400">
@@ -375,7 +375,7 @@ const ProfilePage: React.FC = () => {
 
                             <div className="flex flex-col items-end gap-1.5">
                               {renderStatusBadge(o.status)}
-                              <span className="text-sm font-poppins-semi text-white tabular-nums">
+                              <span className="text-sm font-poppins-semi text-fg tabular-nums">
                                 {formatIDR(o.amount)}
                               </span>
                             </div>

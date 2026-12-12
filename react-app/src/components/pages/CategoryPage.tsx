@@ -109,7 +109,7 @@ const CategoryPage: React.FC = () => {
     });
 
   return (
-    <div className="min-h-screen bg-[#080b0e] text-zinc-100 flex flex-col justify-between">
+    <div className="min-h-screen bg-page text-zinc-100 flex flex-col justify-between">
       <Header linked="/cart" iconName="cart" />
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6">
@@ -118,7 +118,7 @@ const CategoryPage: React.FC = () => {
           <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Beranda</span></Link>
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-poppins-semi text-white truncate tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-poppins-semi text-fg truncate tracking-tight">
                 {categoryName}
               </h1>
             </div>
@@ -134,7 +134,7 @@ const CategoryPage: React.FC = () => {
           <div className="min-w-0">
             <ScrollX
               wheelToHorizontal
-              classname="flex items-center gap-2 py-0.5"
+              classname="flex items-center gap-2 pt-0.5 pb-1.5"
             >
               {allCategories.map((cat) => {
                 const isActive = cat === categoryName;
@@ -145,7 +145,7 @@ const CategoryPage: React.FC = () => {
                     className={`flex-shrink-0 select-none h-9 px-3.5 rounded-lg text-xs sm:text-sm border font-poppins-medium inline-flex items-center whitespace-nowrap transition-colors ${
                       isActive
                         ? "ui-chip-active"
-                        : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                        : "bg-card border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-fg"
                     }`}
                   >
                     {cat}
@@ -166,13 +166,13 @@ const CategoryPage: React.FC = () => {
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
                 placeholder={`Cari di kategori ${categoryName}...`}
-                className="w-full h-10 pl-10 pr-8 text-sm rounded-md bg-[#10151a] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+                className="w-full h-10 pl-10 pr-8 text-sm rounded-md bg-card border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
               />
               {localSearch && (
                 <button
                   type="button"
                   onClick={() => setLocalSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-fg"
                   aria-label="Hapus pencarian"
                 >
                   <X className="w-4 h-4" />
@@ -186,7 +186,7 @@ const CategoryPage: React.FC = () => {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortMode)}
                 aria-label="Urutkan produk"
-                className="w-full sm:w-auto h-10 pl-9 pr-3.5 rounded-md bg-[#10151a] border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
+                className="w-full sm:w-auto h-10 pl-9 pr-3.5 rounded-md bg-card border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
               >
                 <option value="default">Urutkan: Default</option>
                 <option value="price_asc">Harga Termurah</option>
@@ -200,7 +200,7 @@ const CategoryPage: React.FC = () => {
             <div className="min-w-0 max-w-full md:max-w-md">
               <ScrollX
                 wheelToHorizontal
-                classname="flex items-center gap-2 py-0.5"
+                classname="flex items-center gap-2 pt-0.5 pb-1.5"
               >
                 {["Semua", ...availableGames].map((g) => (
                   <button
@@ -210,7 +210,7 @@ const CategoryPage: React.FC = () => {
                     className={`flex-shrink-0 select-none whitespace-nowrap px-3.5 h-9 sm:h-10 rounded-md text-[13px] sm:text-sm border font-poppins-medium transition-colors ${
                       gameFilter === g
                         ? "ui-chip-active"
-                        : "bg-[#10151a] border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                        : "bg-card border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-fg"
                     }`}
                   >
                     {g}
@@ -223,10 +223,10 @@ const CategoryPage: React.FC = () => {
 
         {/* Grid Penuh Produk Khusus Kategori Ini */}
         {filtered.length === 0 ? (
-          <div className="bg-[#10151a] border border-zinc-800 rounded-md p-10 text-center space-y-3">
+          <div className="bg-card border border-zinc-800 rounded-md p-10 text-center space-y-3">
             <p className="text-xs sm:text-sm text-zinc-400">
               Belum ada produk yang cocok di kategori{" "}
-              <span className="text-white font-poppins-medium">
+              <span className="text-fg font-poppins-medium">
                 {categoryName}
               </span>
               .
