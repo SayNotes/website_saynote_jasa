@@ -153,6 +153,9 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 /** Dasar komisi = subtotal - diskon (tanpa biaya pembayaran). Dipakai di preview & simpan. */
+/** Kolom Rupiah: ketik "10.000" atau "10000" → yang disimpan 10000 (bukan 10). */
+const onlyDigits = (v: string) => v.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+
 const commissionBaseOf = (o: StoreOrder) =>
   Math.max(
     0,
@@ -476,6 +479,8 @@ const DashboardLayout: React.FC = () => {
     error?: string;
   }>({ status: "loading", at: null });
   const refreshingRef = useRef(false);
+  const backdropPressRef = useRef(false);
+  const [savingForm, setSavingForm] = useState<string | null>(null);
 
   const refreshData = useCallback(
     async (silent = false) => {
@@ -597,6 +602,8 @@ const DashboardLayout: React.FC = () => {
       proofImages: orderEditForm.proofImages,
     };
 
+    if (savingForm) return;
+    setSavingForm("order");
     try {
       await updateOrderDb(managingOrder.id, {
         status: updates.status,
@@ -629,6 +636,8 @@ const DashboardLayout: React.FC = () => {
           type: "error",
         })
       );
+    } finally {
+      setSavingForm(null);
     }
   };
 
@@ -797,6 +806,8 @@ const DashboardLayout: React.FC = () => {
       maxSlots: Math.max(1, Number(workerForm.maxSlots) || 4),
       status: workerForm.status,
     };
+    if (savingForm) return;
+    setSavingForm("worker");
     try {
       const saved = await upsertWorkerDb(payload, isNew);
       if (!isNew) {
@@ -811,6 +822,8 @@ const DashboardLayout: React.FC = () => {
       dispatch(
         pushToast({ message: errorText(err, "Gagal menyimpan data penjoki"), type: "error" })
       );
+    } finally {
+      setSavingForm(null);
     }
   };
 
@@ -1043,13 +1056,33 @@ const DashboardLayout: React.FC = () => {
       return;
     }
 
+    if (productForm.pricingMode !== "fixed") {
+      const problem = productForm.variants
+        .map((v, idx) => {
+          const hasLabel = Boolean(v.label?.trim());
+          const price = Number(v.price) || 0;
+          const max = Number(v.maxPrice) || 0;
+          if (!hasLabel && price <= 0) return null; // baris kosong diabaikan
+          if (!hasLabel) return `Varian #${idx + 1} belum diberi nama`;
+          if (price <= 0) return `Varian "${v.label.trim()}" belum diberi harga`;
+          if (max > 0 && max <= price)
+            return `Harga maks varian "${v.label.trim()}" harus lebih besar dari harga awal`;
+          return null;
+        })
+        .find(Boolean);
+      if (problem) {
+        dispatch(pushToast({ message: problem, type: "error" }));
+        return;
+      }
+    }
+
     const cleanVariants =
       productForm.pricingMode !== "fixed"
         ? productForm.variants
             .map((v, idx) => ({
               ...v,
               id: v.id || `v-${Date.now()}-${idx + 1}`,
-              label: v.label.trim(),
+              label: (v.label || "").trim(),
               price: Math.max(0, Number(v.price) || 0),
               maxPrice:
                 v.maxPrice && Number(v.maxPrice) > Number(v.price)
@@ -1132,6 +1165,8 @@ const DashboardLayout: React.FC = () => {
     };
 
     const isNew = editingProductId === null;
+    if (savingForm) return;
+    setSavingForm("product");
     try {
       const saved = await upsertServiceDb(payload, isNew);
       if (!isNew) {
@@ -1147,6 +1182,8 @@ const DashboardLayout: React.FC = () => {
       dispatch(
         pushToast({ message: errorText(err, "Gagal menyimpan layanan"), type: "error" })
       );
+    } finally {
+      setSavingForm(null);
     }
   };
 
@@ -1369,6 +1406,8 @@ const DashboardLayout: React.FC = () => {
       active: couponForm.active,
     };
 
+    if (savingForm) return;
+    setSavingForm("coupon");
     try {
       await upsertCouponDb(payload, editingCouponCode || undefined);
       if (editingCouponCode) {
@@ -1382,6 +1421,8 @@ const DashboardLayout: React.FC = () => {
       dispatch(
         pushToast({ message: errorText(err, "Gagal menyimpan kupon"), type: "error" })
       );
+    } finally {
+      setSavingForm(null);
     }
   };
 
@@ -1518,6 +1559,8 @@ const DashboardLayout: React.FC = () => {
       accentGlow: glowMap[bannerForm.game],
     };
 
+    if (savingForm) return;
+    setSavingForm("banner");
     try {
       const saved = await upsertBannerDb(payload, isNew);
       if (!isNew) {
@@ -1532,6 +1575,8 @@ const DashboardLayout: React.FC = () => {
       dispatch(
         pushToast({ message: errorText(err, "Gagal menyimpan banner"), type: "error" })
       );
+    } finally {
+      setSavingForm(null);
     }
   };
 
@@ -1621,6 +1666,11 @@ const DashboardLayout: React.FC = () => {
     const next: StoreConfigState = {
       ...storeConfig,
       waNumber: storeConfig.waNumber.replace(/[^0-9]/g, ""),
+      facebookUrl: (() => {
+        const raw = (storeConfig.facebookUrl || "").trim();
+        if (!raw) return "";
+        return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+      })(),
       promoDiscount: Math.max(0, Number(storeConfig.promoDiscount) || 0),
       defaultWorkerCommission: Math.min(
         100,
@@ -1827,6 +1877,19 @@ const DashboardLayout: React.FC = () => {
       : activeTab === "coupons"
       ? { label: "Tambah Kupon", handler: openAddCouponModal }
       : {};
+
+  // Tutup modal hanya bila klik BENAR-BENAR dimulai & diakhiri di latar gelap.
+  // Sebelumnya, memblok teks di dalam form lalu melepas mouse di luar
+  // langsung menutup modal dan semua isian hilang tanpa tersimpan.
+  const backdropClose = (close: () => void) => ({
+    onMouseDown: (e: React.MouseEvent<HTMLDivElement>) => {
+      backdropPressRef.current = e.target === e.currentTarget;
+    },
+    onClick: (e: React.MouseEvent<HTMLDivElement>) => {
+      if (backdropPressRef.current && e.target === e.currentTarget) close();
+      backdropPressRef.current = false;
+    },
+  });
 
   const renderOrderCard = (ord: StoreOrder) => (
     <div key={ord.id} className="p-4 space-y-3">
@@ -3073,7 +3136,8 @@ const DashboardLayout: React.FC = () => {
                     </label>
                     <input
                       id="set-fb"
-                      type="url"
+                      type="text"
+                      inputMode="url"
                       placeholder="https://www.facebook.com/..."
                       value={storeConfig.facebookUrl || ""}
                       onChange={(e) => editStoreConfig({ ...storeConfig, facebookUrl: e.target.value })}
@@ -3094,11 +3158,13 @@ const DashboardLayout: React.FC = () => {
                     </label>
                     <input
                       id="set-promo"
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
                       min={0}
                       value={storeConfig.promoDiscount}
                       onChange={(e) =>
-                        editStoreConfig({ ...storeConfig, promoDiscount: Number(e.target.value) })
+                        editStoreConfig({ ...storeConfig, promoDiscount: Number(onlyDigits(e.target.value)) })
                       }
                       className={inputCls}
                     />
@@ -3231,7 +3297,7 @@ const DashboardLayout: React.FC = () => {
       {managingOrder && (
         <div
           className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
-          onClick={() => setManagingOrder(null)}
+          {...backdropClose(() => setManagingOrder(null))}
         >
           <div
             className="flex flex-col lg:flex-row items-stretch justify-center gap-4 w-full max-w-5xl my-auto"
@@ -3508,8 +3574,8 @@ const DashboardLayout: React.FC = () => {
                   >
                     Batal
                   </button>
-                  <button type="submit" className="ui-btn-primary px-5">
-                    Simpan Update Joki
+                  <button type="submit" disabled={savingForm === "order"} className="ui-btn-primary px-5 disabled:opacity-60">
+                    {savingForm === "order" ? "Menyimpan..." : "Simpan Update Joki"}
                   </button>
                 </div>
               </div>
@@ -3534,7 +3600,7 @@ const DashboardLayout: React.FC = () => {
       {showWorkerModal && (
         <div
           className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-          onClick={() => setShowWorkerModal(false)}
+          {...backdropClose(() => setShowWorkerModal(false))}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -3666,8 +3732,8 @@ const DashboardLayout: React.FC = () => {
                 >
                   Batal
                 </button>
-                <button type="submit" className="ui-btn-primary px-5">
-                  Simpan Penjoki
+                <button type="submit" disabled={savingForm === "worker"} className="ui-btn-primary px-5 disabled:opacity-60">
+                  {savingForm === "worker" ? "Menyimpan..." : "Simpan Penjoki"}
                 </button>
               </div>
             </form>
@@ -3679,7 +3745,7 @@ const DashboardLayout: React.FC = () => {
       {showProductModal && (
         <div
           className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
-          onClick={() => setShowProductModal(false)}
+          {...backdropClose(() => setShowProductModal(false))}
         >
           <div
             className="flex flex-col lg:flex-row items-stretch justify-center gap-4 w-full max-w-5xl my-auto"
@@ -3830,12 +3896,14 @@ const DashboardLayout: React.FC = () => {
                     Harga (Rp)
                   </label>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
                     required
                     placeholder="150000"
                     value={productForm.price}
                     onChange={(e) =>
-                      setProductForm({ ...productForm, price: e.target.value })
+                      setProductForm({ ...productForm, price: onlyDigits(e.target.value) })
                     }
                     className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
@@ -4002,23 +4070,27 @@ const DashboardLayout: React.FC = () => {
                             className="col-span-6 h-8 px-2.5 rounded bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-zinc-500"
                           />
                           <input
-                            type="number"
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="off"
                             placeholder="Harga"
                             value={v.price || ""}
                             onChange={(e) =>
                               handleUpdateVariantField(idx, {
-                                price: Number(e.target.value) || 0,
+                                price: Number(onlyDigits(e.target.value)) || 0,
                               })
                             }
                             className="col-span-3 h-8 px-2 rounded bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 tabular-nums focus:outline-none focus:border-zinc-500"
                           />
                           <input
-                            type="number"
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="off"
                             placeholder="Maks (ops.)"
                             value={v.maxPrice || ""}
                             onChange={(e) =>
                               handleUpdateVariantField(idx, {
-                                maxPrice: Number(e.target.value) || undefined,
+                                maxPrice: Number(onlyDigits(e.target.value)) || undefined,
                               })
                             }
                             className="col-span-2 h-8 px-2 rounded bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 tabular-nums focus:outline-none focus:border-zinc-500"
@@ -4437,9 +4509,12 @@ const DashboardLayout: React.FC = () => {
                 <button
                   type="submit"
                   form="product-editor-form"
-                  className="ui-btn-primary px-5"
+                  disabled={savingForm === "product"}
+                  className="ui-btn-primary px-5 disabled:opacity-60"
                 >
-                  {editingProductId !== null
+                  {savingForm === "product"
+                    ? "Menyimpan..."
+                    : editingProductId !== null
                     ? "Simpan Perubahan"
                     : "Simpan Layanan"}
                 </button>
@@ -4489,7 +4564,7 @@ const DashboardLayout: React.FC = () => {
       {showCouponModal && (
         <div
           className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-          onClick={() => setShowCouponModal(false)}
+          {...backdropClose(() => setShowCouponModal(false))}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -4562,11 +4637,13 @@ const DashboardLayout: React.FC = () => {
                       : "Nominal Diskon (Rp)"}
                   </label>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
                     required
                     value={couponForm.value}
                     onChange={(e) =>
-                      setCouponForm({ ...couponForm, value: e.target.value })
+                      setCouponForm({ ...couponForm, value: onlyDigits(e.target.value) })
                     }
                     className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
@@ -4576,12 +4653,14 @@ const DashboardLayout: React.FC = () => {
                     Min. Order (Rp)
                   </label>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
                     value={couponForm.minSubtotal}
                     onChange={(e) =>
                       setCouponForm({
                         ...couponForm,
-                        minSubtotal: e.target.value,
+                        minSubtotal: onlyDigits(e.target.value),
                       })
                     }
                     className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
@@ -4595,13 +4674,15 @@ const DashboardLayout: React.FC = () => {
                     Maks. Potongan (Rp, opsional)
                   </label>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
                     placeholder="35000"
                     value={couponForm.maxDiscount}
                     onChange={(e) =>
                       setCouponForm({
                         ...couponForm,
-                        maxDiscount: e.target.value,
+                        maxDiscount: onlyDigits(e.target.value),
                       })
                     }
                     className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
@@ -4678,8 +4759,8 @@ const DashboardLayout: React.FC = () => {
                 >
                   Batal
                 </button>
-                <button type="submit" className="ui-btn-primary px-5">
-                  {editingCouponCode ? "Simpan Perubahan" : "Simpan Kupon"}
+                <button type="submit" disabled={savingForm === "coupon"} className="ui-btn-primary px-5 disabled:opacity-60">
+                  {savingForm === "coupon" ? "Menyimpan..." : editingCouponCode ? "Simpan Perubahan" : "Simpan Kupon"}
                 </button>
               </div>
             </form>
@@ -4691,7 +4772,7 @@ const DashboardLayout: React.FC = () => {
       {showBannerModal && (
         <div
           className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
-          onClick={() => setShowBannerModal(false)}
+          {...backdropClose(() => setShowBannerModal(false))}
         >
           <div
             className="flex flex-col lg:flex-row items-stretch justify-center gap-4 w-full max-w-5xl my-auto"
@@ -4837,12 +4918,14 @@ const DashboardLayout: React.FC = () => {
                   Harga (Rp)
                 </label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
                   min={0}
                   placeholder={bannerForm.productId ? "Otomatis dari produk" : "Kosongkan untuk sembunyikan harga"}
                   value={bannerForm.price}
                   onChange={(e) =>
-                    setBannerForm({ ...bannerForm, price: e.target.value })
+                    setBannerForm({ ...bannerForm, price: onlyDigits(e.target.value) })
                   }
                   className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />
@@ -4928,8 +5011,10 @@ const DashboardLayout: React.FC = () => {
                 >
                   Batal
                 </button>
-                <button type="submit" className="ui-btn-primary px-5">
-                  {editingBannerId !== null
+                <button type="submit" disabled={savingForm === "banner"} className="ui-btn-primary px-5 disabled:opacity-60">
+                  {savingForm === "banner"
+                    ? "Menyimpan..."
+                    : editingBannerId !== null
                     ? "Simpan Perubahan"
                     : "Simpan Banner"}
                 </button>

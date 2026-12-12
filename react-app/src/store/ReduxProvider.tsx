@@ -799,7 +799,13 @@ function SupabaseSync() {
         if (!active) return;
 
         if (boot) {
-          dispatch(hydrateCatalog(boot));
+          // Admin memakai data order lengkap dari dashboard; jangan isi state
+          // dengan daftar order publik yang namanya disamarkan.
+          dispatch(
+            hydrateCatalog(
+              profile?.role === "Admin" ? { ...boot, orders: undefined } : boot
+            )
+          );
         }
         dispatch(hydrateAuth(profile));
       } catch {
