@@ -314,6 +314,66 @@ export async function fetchAdminBootstrap() {
   };
 }
 
+/**
+ * Snapshot lengkap untuk dashboard admin. Berbeda dengan fetchAdminBootstrap,
+ * fungsi ini MELEMPAR error bila query utama gagal, supaya dashboard bisa
+ * menampilkan status "gagal sinkron" alih-alih diam-diam memakai data lama.
+ */
+export async function fetchDashboardSnapshot() {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) throw new Error("Koneksi database belum terkonfigurasi.");
+
+  const [ordersRes, workersRes, couponsRes, servicesRes, bannersRes, settingsRes] =
+    await Promise.all([
+      supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(2000),
+      supabase
+        .from("joki_workers")
+        .select("*")
+        .eq("is_active", true)
+        .order("id", { ascending: true }),
+      supabase.from("coupons").select("*").order("created_at", { ascending: false }),
+      supabase
+        .from("services")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true }),
+      supabase
+        .from("banners")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true }),
+      supabase.from("store_settings").select("*").eq("id", 1).maybeSingle(),
+    ]);
+
+  const firstError =
+    ordersRes.error ||
+    workersRes.error ||
+    couponsRes.error ||
+    servicesRes.error ||
+    bannersRes.error;
+  if (firstError) throw new Error(firstError.message);
+
+  return {
+    orders: (ordersRes.data || []).map(mapOrderRow),
+    workers: (workersRes.data || []).map(mapWorkerRow),
+    coupons: (couponsRes.data || []).map(mapCouponRow),
+    products:
+      servicesRes.data && servicesRes.data.length > 0
+        ? servicesRes.data.map(mapServiceRow)
+        : undefined,
+    banners:
+      bannersRes.data && bannersRes.data.length > 0
+        ? bannersRes.data.map(mapBannerRow)
+        : undefined,
+    config: settingsRes.data ? mapSettingsRow(settingsRes.data) : undefined,
+  };
+}
+
 export async function validateCouponCodeDb(
   code: string,
   subTotal: number
@@ -483,8 +543,8 @@ export async function placeValidatedOrderDb(payload: PlaceOrderPayload) {
 
 export async function saveStoreSettingsDb(config: StoreConfigState) {
   const supabase = getSupabaseBrowserClient();
-  if (!supabase) return;
-  const { error } = await supabase.from("store_settings").upsert({
+  if (!supabase) throw new Error("Koneksi database belum terkonfigurasi.");
+  const { data, error } = await supabase.from("store_settings").upsert({
     id: 1,
     store_name: config.storeName,
     wa_number: config.waNumber,
@@ -498,8 +558,10 @@ export async function saveStoreSettingsDb(config: StoreConfigState) {
     ),
     game_availability: config.gameAvailability || defaultGameAvailability,
     updated_at: new Date().toISOString(),
-  });
+  }).select("id");
   if (error) throw new Error(error.message);
+  if (!data || data.length === 0)
+    throw new Error("Pengaturan tidak tersimpan (akses ditolak).");
 }
 
 export async function upsertServiceDb(
@@ -558,8 +620,14 @@ export async function upsertServiceDb(
 export async function deleteServiceDb(id: number) {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return;
-  const { error } = await supabase.from("services").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("services")
+    .delete()
+    .eq("id", id)
+    .select("id");
   if (error) throw new Error(error.message);
+  if (!data || data.length === 0)
+    throw new Error("Layanan tidak ditemukan atau tidak diizinkan.");
 }
 
 export async function syncMissingCatalogServicesDb(
@@ -644,8 +712,14 @@ export async function upsertBannerDb(
 export async function deleteBannerDb(id: number) {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return;
-  const { error } = await supabase.from("banners").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("banners")
+    .delete()
+    .eq("id", id)
+    .select("id");
   if (error) throw new Error(error.message);
+  if (!data || data.length === 0)
+    throw new Error("Banner tidak ditemukan atau tidak diizinkan.");
 }
 
 export async function upsertCouponDb(coupon: CouponData, originalCode?: string) {
@@ -752,8 +826,14 @@ export async function setWorkerStatusDb(id: number, status: JokiWorker["status"]
 export async function deleteCouponDb(code: string) {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return;
-  const { error } = await supabase.from("coupons").delete().eq("code", code);
+  const { data, error } = await supabase
+    .from("coupons")
+    .delete()
+    .eq("code", code.toUpperCase())
+    .select("code");
   if (error) throw new Error(error.message);
+  if (!data || data.length === 0)
+    throw new Error("Kupon tidak ditemukan atau tidak diizinkan.");
 }
 
 export async function upsertWorkerDb(
@@ -797,11 +877,14 @@ export async function upsertWorkerDb(
 export async function deleteWorkerDb(id: number) {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return;
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("joki_workers")
     .update({ is_active: false })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
   if (error) throw new Error(error.message);
+  if (!data || data.length === 0)
+    throw new Error("Penjoki tidak ditemukan atau tidak diizinkan.");
 }
 
 export async function updateOrderDb(
