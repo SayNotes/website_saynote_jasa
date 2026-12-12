@@ -8,7 +8,10 @@ import {
   CaretRight as ChevronRight,
   ShoppingCart,
   Check,
+  ListChecks,
+  SquaresFour,
 } from "@phosphor-icons/react/dist/ssr";
+import Product from "@/components/Blocks/ListProduct/Product";
 import {
   useAppDispatch,
   useAppSelector,
@@ -20,7 +23,6 @@ import {
   BannerSlide,
 } from "@/store/ReduxProvider";
 import AppImage, { DARK_BLUR_DATA_URL } from "@/components/Elements/AppImage";
-import { useInstantNav } from "@/context/InstantNav";
 
 const PIXEL_BAR_COUNT = 20;
 
@@ -29,7 +31,6 @@ const formatIDR = (num: number) =>
 
 const ListBanner: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { navigate } = useInstantNav();
   const reduxBanners = useAppSelector((s) => s.catalog.banners);
   const reduxProducts = useAppSelector((s) => s.catalog.products);
   const reduxAvailability = useAppSelector(
@@ -136,38 +137,59 @@ const ListBanner: React.FC = () => {
     [isTransitioning, handleSlideChange]
   );
 
+  // Produk banner yang punya pilihan paket: modal pilih paket dibuka langsung di sini
+  const [pickerProductId, setPickerProductId] = useState<number | null>(null);
+  const pickerProduct = useMemo(
+    () =>
+      pickerProductId === null
+        ? undefined
+        : reduxProducts.find((p) => p.id === pickerProductId),
+    [pickerProductId, reduxProducts]
+  );
+
+  // Slide event/info (tanpa produk): arahkan ke katalog di bawah banner
+  const scrollToCatalog = () => {
+    document
+      .getElementById("katalog")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleAddFeaturedToCart = (slide: Omit<BannerSlide, "id">) => {
-    const product = reduxProducts.find((p) => p.id === slide.productId);
+    const product = slide.productId
+      ? reduxProducts.find((p) => p.id === slide.productId)
+      : undefined;
+    // Jangan pernah memasukkan item "palsu" ke keranjang: tanpa produk = slide event
+    if (!product) {
+      scrollToCatalog();
+      return;
+    }
     const needsChoice =
       product &&
       (product.pricingMode === "variants" || product.pricingMode === "per_unit") &&
       (product.variants?.length || 0) > 0;
-    if (product && (needsChoice || (product.hasSlot && product.stock <= 0))) {
-      dispatch(
-        pushToast({
-          message: product.hasSlot && product.stock <= 0
-            ? `${product.name} sedang penuh`
-            : `Pilih paket ${product.name} di katalog`,
-          type: "info",
-        })
-      );
-      if (needsChoice) navigate(`/kategori?c=${encodeURIComponent(product.category)}`);
+    if (product && product.hasSlot && product.stock <= 0) {
+      dispatch(pushToast({ message: `${product.name} sedang penuh`, type: "info" }));
+      return;
+    }
+    if (product && needsChoice) {
+      setIsAutoPlaying(false); // jangan geser slide saat pengguna memilih paket
+      setPickerProductId(product.id);
       return;
     }
     dispatch(
       addToCart({
-        id: product?.id ?? slide.productId,
-        productId: product?.id ?? slide.productId,
-        name: product?.name ?? slide.name,
-        game: product?.game ?? slide.game,
-        price: product?.price ?? slide.price,
-        image: product?.image ?? slide.productImage,
-        maxQty: product?.hasSlot && product.stock > 0 ? product.stock : undefined,
+        id: product.id,
+        productId: product.id,
+        name: product.name,
+        game: product.game,
+        price: product.price,
+        image: product.image,
+        maxQty: product.hasSlot && product.stock > 0 ? product.stock : undefined,
       })
     );
     dispatch(
       pushToast({
-        message: `${product?.name ?? slide.name} ditambahkan ke keranjang`,
+        message: `${product.name} ditambahkan ke keranjang`,
         type: "success",
       })
     );
@@ -185,7 +207,7 @@ const ListBanner: React.FC = () => {
 
   return (
     <div className="w-full h-full flex flex-col">
-      <div className="relative w-full flex-1 min-h-[268px] aspect-[16/10] sm:aspect-video lg:aspect-auto overflow-hidden rounded-xl border border-zinc-800/90 bg-[#0a0e12] group">
+      <div className="relative w-full flex-1 min-h-[268px] aspect-[16/10] sm:aspect-video lg:aspect-auto overflow-hidden rounded-2xl border-2 border-line bg-sunken group shadow-[0_5px_0_0_var(--shadow-hard)]">
         <div
           className="flex h-full will-change-transform"
           style={{
@@ -203,6 +225,24 @@ const ListBanner: React.FC = () => {
             const linkedProduct = hydrated
               ? reduxProducts.find((p) => p.id === slide.productId)
               : undefined;
+            // Slide event: tidak tertaut produk (atau produknya sudah dihapus)
+            const isEventSlide =
+              !slide.productId || (hydrated && !linkedProduct);
+            const slideNeedsChoice =
+              !!linkedProduct &&
+              (linkedProduct.pricingMode === "variants" ||
+                linkedProduct.pricingMode === "per_unit") &&
+              (linkedProduct.variants?.length || 0) > 0;
+            // Harga selalu dari produk terkini; harga di banner hanya cadangan
+            const variantPrices = (linkedProduct?.variants || [])
+              .map((v) => v.price)
+              .filter((pr) => pr > 0);
+            const slideMinPrice = linkedProduct
+              ? slideNeedsChoice && variantPrices.length > 0
+                ? Math.min(...variantPrices)
+                : linkedProduct.price
+              : slide.price;
+            const showPrice = slideMinPrice > 0;
             const isSlideUnavailable =
               (gameAvailability[slide.game] || "active") !== "active" ||
               linkedProduct?.availabilityMode === "unavailable" ||
@@ -245,8 +285,8 @@ const ListBanner: React.FC = () => {
                 {/* Konten Kiri Bawah dengan Ruang Aman dari Kontrol Kanan Bawah */}
                 <div className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-7 lg:p-9 sm:pb-8 max-w-full sm:max-w-[64%]">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-black/45 backdrop-blur-sm text-[11px] sm:text-xs font-poppins-medium text-white/90">
-                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-brand" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f3cf6a] border-2 border-[#06222c] text-[11px] sm:text-xs font-poppins-semi text-[#06222c] -rotate-2 shadow-[0_2px_0_0_#06222c]">
+                      <span aria-hidden="true" className="inline-block w-2 h-2 rotate-45 rounded-[1px] bg-[#06222c]" />
                       {slide.tag}
                     </span>
                   </div>
@@ -271,35 +311,47 @@ const ListBanner: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-3 sm:pt-0.5">
-                      <span
-                        className="text-[15px] sm:text-xl font-poppins-semi text-white tabular-nums tracking-tight"
-                        style={{
-                          textShadow: "0 2px 10px rgba(0,0,0,0.9)",
-                        }}
-                      >
-                        {formatIDR(slide.price)}
+                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 sm:pt-1">
+                      {showPrice && (
+                      <span className="inline-flex items-baseline gap-1.5 rounded-xl bg-[#06222c]/85 backdrop-blur-sm border-2 border-[#7ddcf3]/40 px-3 py-1.5 sm:py-2">
+                        {slideNeedsChoice && (
+                          <span className="text-[10px] sm:text-xs text-[#c8f3fc]/80 font-poppins-medium">Mulai</span>
+                        )}
+                        <span className="font-price text-[15px] sm:text-xl text-[#7ddcf3]">
+                          {formatIDR(slideMinPrice)}
+                        </span>
                       </span>
+                      )}
                       <button
                         type="button"
                         disabled={isSlideUnavailable}
                         onClick={() => {
                           if (!isSlideUnavailable) handleAddFeaturedToCart(slide);
                         }}
-                        className={`h-8 sm:h-10 px-3.5 sm:px-5 rounded-lg text-xs sm:text-sm font-poppins-semi inline-flex items-center gap-1.5 sm:gap-2 transition-colors shadow-md ${
+                        className={`h-9 sm:h-11 px-3.5 sm:px-5 text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 ${
                           isSlideUnavailable
-                            ? "bg-zinc-900/90 border border-zinc-700 text-zinc-400 cursor-not-allowed"
+                            ? "rounded-xl border-2 border-dashed border-white/25 bg-black/40 text-white/60 cursor-not-allowed font-poppins-medium"
                             : isAdded
-                            ? "bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 backdrop-blur-sm"
-                            : "ui-btn-primary !h-8 sm:!h-10"
+                            ? "rounded-xl border-2 border-[#06222c] bg-[#f3cf6a] text-[#06222c] font-poppins-semi"
+                            : "ui-btn-primary !h-9 sm:!h-11"
                         }`}
                       >
                         {isSlideUnavailable ? (
                           <span>Layanan Tutup</span>
+                        ) : isEventSlide ? (
+                          <>
+                            <SquaresFour className="w-4 h-4" />
+                            <span>Lihat Katalog</span>
+                          </>
                         ) : isAdded ? (
                           <>
                             <Check className="w-4 h-4" weight="bold" />
                             <span>Ditambahkan</span>
+                          </>
+                        ) : slideNeedsChoice ? (
+                          <>
+                            <ListChecks className="w-4 h-4" />
+                            <span>Pilih Paket</span>
                           </>
                         ) : (
                           <>
@@ -318,7 +370,7 @@ const ListBanner: React.FC = () => {
         </div>
 
         {/* Kapsul Kontrol Terpadu di Pojok Kanan Bawah */}
-        <div className="absolute bottom-[26px] right-4 sm:bottom-5 sm:right-5 z-20 flex items-center gap-2 sm:rounded-lg sm:bg-black/55 sm:backdrop-blur-md sm:border sm:border-white/15 sm:px-2.5 sm:py-1.5">
+        <div className="absolute bottom-[26px] right-4 sm:bottom-5 sm:right-5 z-20 flex items-center gap-2 sm:rounded-xl sm:bg-black/60 sm:backdrop-blur-md sm:border-2 sm:border-white/15 sm:px-2.5 sm:py-1.5">
           <div className="flex items-center gap-1.5 sm:pr-1">
             {slides.map((_, index) => (
               <button
@@ -327,10 +379,10 @@ const ListBanner: React.FC = () => {
                 onClick={() => goToSlide(index)}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   activeDotIndex === index
-                    ? "bg-brand w-5"
+                    ? "bg-[#7ddcf3] w-6"
                     : "bg-white/35 hover:bg-white/70 w-1.5"
                 }`}
-                aria-label={`Go to slide ${index + 1}`}
+                aria-label={`Ke slide ${index + 1}`}
               />
             ))}
           </div>
@@ -341,16 +393,16 @@ const ListBanner: React.FC = () => {
             <button
               type="button"
               onClick={prevSlide}
-              className="w-6 h-6 rounded-md hover:bg-brand/20 text-zinc-200 hover:text-brand-light transition-colors flex items-center justify-center"
-              aria-label="Previous slide"
+              className="w-7 h-7 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition-colors flex items-center justify-center"
+              aria-label="Slide sebelumnya"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
               onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-              className="w-6 h-6 rounded-md hover:bg-brand/20 text-zinc-200 hover:text-brand-light transition-colors flex items-center justify-center"
-              aria-label="Toggle autoplay"
+              className="w-7 h-7 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition-colors flex items-center justify-center"
+              aria-label={isAutoPlaying ? "Jeda putar otomatis" : "Lanjutkan putar otomatis"}
             >
               {isAutoPlaying ? (
                 <Pause className="h-3.5 w-3.5" />
@@ -361,14 +413,44 @@ const ListBanner: React.FC = () => {
             <button
               type="button"
               onClick={nextSlide}
-              className="w-6 h-6 rounded-md hover:bg-brand/20 text-zinc-200 hover:text-brand-light transition-colors flex items-center justify-center"
-              aria-label="Next slide"
+              className="w-7 h-7 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition-colors flex items-center justify-center"
+              aria-label="Slide berikutnya"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       </div>
+
+      {pickerProduct && (
+        <Product
+          modalOnly
+          open
+          onClose={() => setPickerProductId(null)}
+          id={pickerProduct.id}
+          game={pickerProduct.game}
+          category={pickerProduct.category}
+          image={pickerProduct.image}
+          price={pickerProduct.price}
+          pricingMode={pickerProduct.pricingMode}
+          allowMultiSelect={pickerProduct.allowMultiSelect}
+          unitLabel={pickerProduct.unitLabel}
+          minQty={pickerProduct.minQty}
+          variants={pickerProduct.variants}
+          hasEstimatedTime={
+            typeof pickerProduct.hasEstimatedTime === "boolean"
+              ? pickerProduct.hasEstimatedTime
+              : true
+          }
+          estimatedTime={pickerProduct.estimatedTime}
+          hasSlot={pickerProduct.hasSlot}
+          stock={pickerProduct.stock}
+          hasDetail={pickerProduct.hasDetail}
+          detailInfo={pickerProduct.detailInfo}
+        >
+          {pickerProduct.name}
+        </Product>
+      )}
 
       {/* Loading Bar Tipis Terpisah di Bawah Carousel (20 Blok Fade In–Out Tanpa Glow) */}
       <div

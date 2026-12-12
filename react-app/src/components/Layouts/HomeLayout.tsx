@@ -34,8 +34,11 @@ const HomeLayout: React.FC = () => {
         </section>
       </div>
 
-      <ListCategory />
-      <ListProduct />
+      {/* Tujuan tombol "Lihat Katalog" pada slide event di banner */}
+      <div id="katalog" className="scroll-mt-20">
+        <ListCategory />
+        <ListProduct />
+      </div>
       <FaqSection />
       <Footer />
     </>

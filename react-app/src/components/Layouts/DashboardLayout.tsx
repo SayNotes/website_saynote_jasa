@@ -328,6 +328,8 @@ const DashboardLayout: React.FC = () => {
     tag: string;
     price: string;
     productImage: string;
+    /** "" = slide event/info tanpa produk */
+    productId: string;
   }>({
     name: "",
     subtitle: "",
@@ -335,6 +337,7 @@ const DashboardLayout: React.FC = () => {
     tag: "Promo Joki",
     price: "",
     productImage: "/images/banner-genshin.jpg",
+    productId: "",
   });
 
   // Modal Tambah / Edit Kupon
@@ -1270,6 +1273,7 @@ const DashboardLayout: React.FC = () => {
       tag: "Promo Joki",
       price: "",
       productImage: "/images/banner-genshin.jpg",
+      productId: "",
     });
     setShowBannerModal(true);
   };
@@ -1281,8 +1285,12 @@ const DashboardLayout: React.FC = () => {
       subtitle: banner.subtitle,
       game: banner.game,
       tag: banner.tag,
-      price: String(banner.price),
+      price: banner.price ? String(banner.price) : "",
       productImage: banner.bannerImage || banner.productImage,
+      productId:
+        banner.productId && products.some((p) => p.id === banner.productId)
+          ? String(banner.productId)
+          : "",
     });
     setShowBannerModal(true);
   };
@@ -1316,7 +1324,7 @@ const DashboardLayout: React.FC = () => {
 
   const handleSaveBanner = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!bannerForm.name.trim() || !bannerForm.price) return;
+    if (!bannerForm.name.trim()) return;
 
     const glowMap: Record<BannerSlide["game"], string> = {
       "Wuthering Waves":
@@ -1334,7 +1342,8 @@ const DashboardLayout: React.FC = () => {
     const imgSrc = bannerForm.productImage || "/images/banner-genshin.jpg";
     const payload: BannerSlide = {
       id: editingBannerId ?? 0,
-      productId: existing?.productId ?? 200 + banners.length + 1,
+      // Produk tertaut bisa diganti kapan saja (event berganti); 0 = slide event/info
+      productId: Number(bannerForm.productId) || 0,
       name: bannerForm.name.trim(),
       subtitle:
         bannerForm.subtitle.trim() || `Paket joki pilihan ${bannerForm.game}`,
@@ -4436,12 +4445,17 @@ const DashboardLayout: React.FC = () => {
                   </label>
                   <select
                     value={bannerForm.game}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const game = e.target.value as BannerSlide["game"];
+                      const stillMatches = products.some(
+                        (p) => String(p.id) === bannerForm.productId && p.game === game
+                      );
                       setBannerForm({
                         ...bannerForm,
-                        game: e.target.value as BannerSlide["game"],
-                      })
-                    }
+                        game,
+                        productId: stillMatches ? bannerForm.productId : "",
+                      });
+                    }}
                     className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   >
                     {ALL_GAMES.map((g) => (
@@ -4466,6 +4480,49 @@ const DashboardLayout: React.FC = () => {
                     className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="banner-product" className="block text-xs text-zinc-400 mb-1">
+                  Produk yang dipromosikan
+                </label>
+                <select
+                  id="banner-product"
+                  value={bannerForm.productId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    const prod = products.find((p) => String(p.id) === id);
+                    const variantPrices = (prod?.variants || [])
+                      .map((v) => v.price)
+                      .filter((pr) => pr > 0);
+                    const livePrice = prod
+                      ? variantPrices.length > 0
+                        ? Math.min(...variantPrices)
+                        : prod.price
+                      : 0;
+                    setBannerForm({
+                      ...bannerForm,
+                      productId: id,
+                      price: prod ? String(livePrice) : bannerForm.price,
+                      name: bannerForm.name || prod?.name || "",
+                    });
+                  }}
+                  className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
+                >
+                  <option value="">Tanpa produk (slide event / info)</option>
+                  {products
+                    .filter((p) => p.game === bannerForm.game && p.active !== false)
+                    .map((p) => (
+                      <option key={p.id} value={String(p.id)}>
+                        {p.name} · {p.category}
+                      </option>
+                    ))}
+                </select>
+                <p className="mt-1 text-[11px] text-zinc-500 leading-relaxed">
+                  {bannerForm.productId
+                    ? "Tombol banner otomatis jadi “Pilih Paket” / “Tambah ke Keranjang” untuk produk ini, dengan harga terkini. Ganti produknya kapan saja saat event berganti."
+                    : "Slide tanpa produk menampilkan tombol “Lihat Katalog”. Cocok untuk pengumuman event."}
+                </p>
               </div>
 
               <div>
@@ -4505,8 +4562,8 @@ const DashboardLayout: React.FC = () => {
                 </label>
                 <input
                   type="number"
-                  required
-                  placeholder="185000"
+                  min={0}
+                  placeholder={bannerForm.productId ? "Otomatis dari produk" : "Kosongkan untuk sembunyikan harga"}
                   value={bannerForm.price}
                   onChange={(e) =>
                     setBannerForm({ ...bannerForm, price: e.target.value })

@@ -110,7 +110,8 @@ export function mapServiceRow(row: any): ManagedProduct {
 export function mapBannerRow(row: any): BannerSlide {
   return {
     id: Number(row.id),
-    productId: Number(row.product_id) || 201,
+    // 0 = slide event/info tanpa produk tertaut
+    productId: Number(row.product_id) || 0,
     name: String(row.name || ""),
     subtitle: String(row.subtitle || ""),
     game: (row.game || "Wuthering Waves") as GameTitle,
@@ -608,7 +609,7 @@ export async function upsertBannerDb(
   if (!supabase) return banner;
 
   const rowPayload: Record<string, unknown> = {
-    product_id: banner.productId || 201,
+    product_id: banner.productId > 0 ? banner.productId : null,
     name: banner.name,
     subtitle: banner.subtitle || "",
     game: banner.game,
