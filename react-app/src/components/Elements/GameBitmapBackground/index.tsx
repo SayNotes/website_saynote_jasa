@@ -142,10 +142,26 @@ const GameBitmapBackground: React.FC = () => {
       };
     };
 
-    runDither();
+    // Dekorasi saja: di layar kecil siluet hampir tak terlihat, jadi dilewati
+    if (window.matchMedia("(max-width: 639px)").matches) return;
+
+    // Jalankan saat browser senggang agar tidak bersaing dengan render awal halaman
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    if (w.requestIdleCallback) {
+      idleId = w.requestIdleCallback(runDither, { timeout: 2000 });
+    } else {
+      timeoutId = setTimeout(runDither, 400);
+    }
 
     return () => {
       cancelled = true;
+      if (idleId !== null) w.cancelIdleCallback?.(idleId);
+      if (timeoutId !== null) clearTimeout(timeoutId);
     };
   }, [imageSrc]);
 
