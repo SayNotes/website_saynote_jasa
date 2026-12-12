@@ -301,7 +301,7 @@ const ListBanner: React.FC = () => {
 
                 {/* Teks langsung di atas gambar, kiri-bawah */}
                 <div className="absolute left-4 right-4 bottom-4 sm:left-6 sm:right-auto sm:bottom-6 lg:left-8 lg:bottom-8 z-10 sm:max-w-[60%] text-left">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/35 backdrop-blur-sm border border-white/15 pl-1.5 pr-2.5 py-0.5 text-[10px] sm:text-[11px] font-poppins-medium text-white/85">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 border border-white/15 pl-1.5 pr-2.5 py-0.5 text-[10px] sm:text-[11px] font-poppins-medium text-white/85">
                     <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#7ddcf3]" />
                     {slide.game}
                   </span>

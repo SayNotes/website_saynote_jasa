@@ -181,6 +181,11 @@
     .card-item {
         @apply ui-card w-full;
     }
+    /* Lewati render bagian yang belum terlihat di layar (hemat CPU saat halaman panjang) */
+    .cv-auto {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 460px;
+    }
     .gap-section {
         @apply pb-6 sm:pb-8;
     }

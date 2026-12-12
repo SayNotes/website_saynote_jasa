@@ -87,7 +87,7 @@ export default function Header({
   const isProfileActive = view === "profil" || view === "login";
 
   return (
-    <nav className="fixed top-0 z-50 left-0 w-full bg-page/85 backdrop-blur-md border-b-2 border-line">
+    <nav className="fixed top-0 z-50 left-0 w-full bg-page/95 border-b-2 border-line">
       <div className="flex items-center justify-between max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 gap-3">
         {/* Kiri: Hamburger Mobile + Logo + Navigasi Desktop */}
         <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">

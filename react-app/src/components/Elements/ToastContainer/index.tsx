@@ -25,7 +25,7 @@ const SingleToast: React.FC<{ toast: ToastItem }> = ({ toast }) => {
   }, [dispatch, toast.id]);
 
   return (
-    <div className="pointer-events-auto flex items-center gap-2.5 bg-card/95 backdrop-blur-md border border-zinc-700/90 text-zinc-100 rounded-md px-3.5 py-2.5 shadow-xl max-w-xs w-full">
+    <div className="pointer-events-auto flex items-center gap-2.5 bg-card border border-zinc-700/90 text-zinc-100 rounded-md px-3.5 py-2.5 shadow-xl max-w-xs w-full">
       {toast.type === "error" ? (
         <WarningCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
       ) : toast.type === "info" ? (
