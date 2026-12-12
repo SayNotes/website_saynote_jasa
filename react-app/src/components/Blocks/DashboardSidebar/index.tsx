@@ -138,14 +138,14 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                         }}
                         className={`flex items-center justify-between w-full text-left px-2.5 h-9 rounded-md transition-colors ${
                           isActive
-                            ? "bg-zinc-800/90 text-white font-poppins-medium"
+                            ? "bg-zinc-800/90 text-white font-poppins-medium shadow-[inset_2px_0_0_#7ddcf3]"
                             : "text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-200"
                         }`}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <Icon
                             className={`h-4 w-4 flex-shrink-0 ${
-                              isActive ? "text-zinc-100" : "text-zinc-500"
+                              isActive ? "text-brand" : "text-zinc-500"
                             }`}
                           />
                           <span className="truncate">{item.label}</span>
@@ -154,8 +154,8 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                           <span
                             className={`px-1.5 py-0.5 rounded text-[11px] tabular-nums font-poppins-medium ${
                               isActive
-                                ? "bg-zinc-700 text-white"
-                                : "bg-zinc-900 text-zinc-400"
+                                ? "bg-brand text-[#06222c]"
+                                : "bg-zinc-900 text-zinc-300"
                             }`}
                           >
                             {badgeCount}
