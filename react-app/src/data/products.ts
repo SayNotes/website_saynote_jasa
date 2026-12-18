@@ -400,6 +400,8 @@ export const storeProducts: StoreProduct[] = [
       { id: "wuwa-eq-ashenfox", label: "Mengzhou — Tales from the Capsule: Ashen Fox", price: 20000 },
       { id: "wuwa-eq-autopuppets", label: "Mengzhou — Autopuppets in Fog Veiled Chambers", price: 20000 },
       { id: "wuwa-eq-skyfall", label: "Mengzhou — Faithful Heart Tested at Skyfall", price: 15000 },
+      { id: "wuwa-eq-pastdreams", label: "Mengzhou — Past Dreams, Traced Seals", price: 20000 },
+      { id: "wuwa-eq-moonlike", label: "Mengzhou — Moonlike Heart, Mortal Longing", price: 15000 },
     ],
   },
   {
@@ -679,7 +681,7 @@ export const storeProducts: StoreProduct[] = [
     popular: true,
     hasSlot: false,
     hasDetail: true,
-    detailInfo: "• Chapter VII Region Snezhnaya terbaru (Act 1–6).\n• Bisa centang beberapa Act sekaligus dalam satu pesanan.",
+    detailInfo: "• Chapter VII Region Snezhnaya terbaru (Act 1–8).\n• Bisa centang beberapa Act sekaligus dalam satu pesanan.",
     variants: [
       { id: "gi-snez-1", label: "Act 1: Everwinter Without Mercy", price: 20000 },
       { id: "gi-snez-2", label: "Act 2: Wraith's Nocturne", price: 38000 },
@@ -687,6 +689,8 @@ export const storeProducts: StoreProduct[] = [
       { id: "gi-snez-4", label: "Act 4: A Rekviem for the Underworld", price: 35000 },
       { id: "gi-snez-5", label: "Act 5: Hour of Ruin", price: 35000 },
       { id: "gi-snez-6", label: "Act 6: A Yesterday Sent From Beyond", price: 30000 },
+      { id: "gi-snez-7", label: "Act 7: To a Dawn Unstained", price: 30000 },
+      { id: "gi-snez-8", label: "Act 8: The World She Loves", price: 35000 },
     ],
   },
   {
@@ -891,6 +895,10 @@ export const storeProducts: StoreProduct[] = [
       { id: "gi-sq-varesa-3", label: "Varesa (Tribal) — Act III", price: 15000, description: "Estimasi speedrun ± 1 jam 30 menit" },
       { id: "gi-sq-mavuika", label: "Mavuika — Act I", price: 15000, description: "Estimasi speedrun ± 1 jam 30 menit" },
       { id: "gi-sq-skirk", label: "Skirk — Act I", price: 17500, description: "Estimasi speedrun ± 1 jam 45 menit" },
+      { id: "gi-sq-durin", label: "Durin — Act I", price: 15000, description: "Estimasi speedrun ± 1 jam 30 menit" },
+      { id: "gi-sq-varka", label: "Varka — Act I", price: 17500, description: "Estimasi speedrun ± 1 jam 45 menit" },
+      { id: "gi-sq-linnea", label: "Linnea — Act I", price: 15000, description: "Estimasi speedrun ± 1 jam 30 menit" },
+      { id: "gi-sq-lohen", label: "Lohen — Act I", price: 15000, description: "Estimasi speedrun ± 1 jam 30 menit" },
     ],
   },
   {
@@ -1522,6 +1530,12 @@ export const storeProducts: StoreProduct[] = [
     variants: [
       { id: "ef-ch2-p1", label: "Process 1: Lost in the Marsh (Arrival & Qingbo Stockade)", price: 20000 },
       { id: "ef-ch2-p2", label: "Process 2: The Way of Water", price: 25000 },
+      { id: "ef-ch2-p3", label: "Process 3: The Long Feud", price: 25000 },
+      { id: "ef-ch2-p4", label: "Process 4: Tales of Old", price: 25000 },
+      { id: "ef-ch2-p5", label: "Process 5: Wrothful Tide", price: 25000 },
+      { id: "ef-ch2-p6", label: "Process 6: Ponderous Load", price: 25000 },
+      { id: "ef-ch2-p7", label: "Process 7: Ruins in the Miasma", price: 25000 },
+      { id: "ef-ch2-p8", label: "Process 8: Sanctuary From the Rift", price: 25000 },
     ],
   },
   {
@@ -1571,6 +1585,8 @@ export const storeProducts: StoreProduct[] = [
       { id: "ef-eq-expanse", label: "Talos-II — Beyond the World's Expanse (I – IV)", price: 25000 },
       { id: "ef-eq-ashenpast", label: "OMV Dijiang — Let Fire Consume the Ashen Past (Full)", price: 20000 },
       { id: "ef-eq-aberrant", label: "OMV Dijiang — Aberrant Exploration (I – III)", price: 20000 },
+      { id: "ef-eq-dreamscape", label: "Snowy Forest — Dreamscape of Wind and Snow", price: 20000 },
+      { id: "ef-eq-waffles", label: "Old Dam — Waffles to the Rescue (World o'Shrooms)", price: 20000 },
     ],
   },
   {
