@@ -1787,7 +1787,8 @@ const DashboardLayout: React.FC = () => {
       !q ||
       p.name.toLowerCase().includes(q) ||
       p.game.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q);
+      p.category.toLowerCase().includes(q) ||
+      (p.variants || []).some((v) => v.label.toLowerCase().includes(q));
     return matchGame && matchCat && matchSearch;
   });
 

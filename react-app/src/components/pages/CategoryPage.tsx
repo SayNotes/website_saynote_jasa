@@ -98,7 +98,8 @@ const CategoryPage: React.FC = () => {
       const matchSearch =
         !q ||
         p.name.toLowerCase().includes(q) ||
-        p.game.toLowerCase().includes(q);
+        p.game.toLowerCase().includes(q) ||
+        (p.variants || []).some((v) => v.label.toLowerCase().includes(q));
       return matchGame && matchSearch;
     })
     .sort((a, b) => {
