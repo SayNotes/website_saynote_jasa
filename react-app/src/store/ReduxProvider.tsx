@@ -15,6 +15,7 @@ import {
 export interface CartItemState {
   id: number;
   productId?: number;
+  bannerId?: number;
   variantId?: string;
   name: string;
   game: string;
@@ -355,11 +356,15 @@ const cartSlice = createSlice({
       const addQty = Math.max(1, Number(p.qty) || 1);
       const clamp = (q: number, it: { minQty?: number; maxQty?: number }) =>
         Math.min(it.maxQty && it.maxQty > 0 ? it.maxQty : 10000, Math.max(it.minQty || 1, q));
-      // Gabung berdasarkan produk + varian (bukan id turunan yang bisa bentrok)
+      // Gabung berdasarkan banner non-produk, atau produk + varian
       const existing = state.items.find((i) =>
-        p.productId !== undefined
-          ? (i.productId ?? i.id) === p.productId && (i.variantId || "") === (p.variantId || "")
-          : i.id === p.id
+        p.bannerId !== undefined
+          ? i.bannerId === p.bannerId
+          : p.productId !== undefined
+          ? !i.bannerId &&
+            (i.productId ?? i.id) === p.productId &&
+            (i.variantId || "") === (p.variantId || "")
+          : !i.bannerId && i.id === p.id
       );
       if (existing) {
         existing.minQty = p.minQty ?? existing.minQty;
@@ -769,6 +774,12 @@ function SupabaseSync() {
             .slice(0, 20)
             .map((it) => ({
               ...it,
+              bannerId:
+                typeof it.bannerId === "number" &&
+                Number.isInteger(it.bannerId) &&
+                it.bannerId > 0
+                  ? it.bannerId
+                  : undefined,
               minQty: typeof it.minQty === "number" && it.minQty > 0 ? Math.floor(it.minQty) : undefined,
               maxQty: typeof it.maxQty === "number" && it.maxQty > 0 ? Math.floor(it.maxQty) : undefined,
               qty: Math.min(

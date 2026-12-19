@@ -485,6 +485,7 @@ export interface PlaceOrderPayload {
   items: Array<{
     id: number;
     productId?: number;
+    bannerId?: number;
     name: string;
     qty: number;
     variantId?: string;

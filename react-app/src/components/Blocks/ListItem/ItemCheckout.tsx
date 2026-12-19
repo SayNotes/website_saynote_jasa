@@ -163,7 +163,8 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         couponCode: appliedCoupon?.code,
         items: items.map((it) => ({
           id: it.id,
-          productId: it.productId ?? it.id,
+          productId: it.bannerId ? undefined : it.productId ?? it.id,
+          bannerId: it.bannerId,
           variantId: it.variantId,
           name: it.name,
           qty: it.qty,

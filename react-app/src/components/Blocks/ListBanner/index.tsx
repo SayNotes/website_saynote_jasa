@@ -54,11 +54,22 @@ const ListBanner: React.FC = () => {
 
   // Infinite seamless loop (clone slide terakhir di depan & slide pertama di belakang)
   const extendedSlides = useMemo(
-    () => [
-      { ...slides[slides.length - 1], id: "last" as number | string },
-      ...slides,
-      { ...slides[0], id: "first" as number | string },
-    ],
+    () =>
+      slides.length > 0
+        ? [
+            {
+              ...slides[slides.length - 1],
+              bannerId: slides[slides.length - 1].id,
+              id: "last" as number | string,
+            },
+            ...slides.map((s) => ({ ...s, bannerId: s.id })),
+            {
+              ...slides[0],
+              bannerId: slides[0].id,
+              id: "first" as number | string,
+            },
+          ]
+        : [],
     [slides]
   );
 
@@ -154,12 +165,36 @@ const ListBanner: React.FC = () => {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleAddFeaturedToCart = (slide: Omit<BannerSlide, "id">) => {
+  const handleAddFeaturedToCart = (
+    slide: Omit<BannerSlide, "id"> & { bannerId: number }
+  ) => {
     const product = slide.productId
       ? reduxProducts.find((p) => p.id === slide.productId)
       : undefined;
-    // Jangan pernah memasukkan item "palsu" ke keranjang: tanpa produk = slide event
+    // Banner non-produk: jika punya harga > 0 bisa langsung ditambah ke keranjang;
+    // hanya banner tanpa harga (Rp 0) yang diarahkan ke katalog.
     if (!product) {
+      if (slide.price > 0 && slide.bannerId > 0) {
+        dispatch(
+          addToCart({
+            id: 9000000 + slide.bannerId,
+            bannerId: slide.bannerId,
+            name: slide.name,
+            game: slide.game,
+            price: slide.price,
+            image: slide.productImage || slide.bannerImage || "/images/default.jpg",
+          })
+        );
+        dispatch(
+          pushToast({
+            message: `${slide.name} ditambahkan ke keranjang`,
+            type: "success",
+          })
+        );
+        setAddedSlideId(slide.bannerId);
+        setTimeout(() => setAddedSlideId(null), 1200);
+        return;
+      }
       scrollToCatalog();
       return;
     }
@@ -193,7 +228,7 @@ const ListBanner: React.FC = () => {
         type: "success",
       })
     );
-    setAddedSlideId(slide.productId);
+    setAddedSlideId(slide.bannerId);
     setTimeout(() => setAddedSlideId(null), 1200);
   };
 
@@ -221,7 +256,7 @@ const ListBanner: React.FC = () => {
           onTransitionEnd={handleTransitionEnd}
         >
           {extendedSlides.map((slide, slideIdx) => {
-            const isAdded = addedSlideId === slide.productId;
+            const isAdded = addedSlideId === slide.bannerId;
             const bgSrc = slide.bannerImage || slide.productImage;
             const isPrioritySlide = slideIdx === 1;
             // Hanya slide aktif & tetangganya yang dimuat segera; sisanya lazy
@@ -229,9 +264,10 @@ const ListBanner: React.FC = () => {
             const linkedProduct = hydrated
               ? reduxProducts.find((p) => p.id === slide.productId)
               : undefined;
-            // Slide event: tidak tertaut produk (atau produknya sudah dihapus)
+            // Slide info-only: tidak tertaut produk DAN tidak punya harga (> 0 bisa masuk keranjang)
             const isEventSlide =
-              !slide.productId || (hydrated && !linkedProduct);
+              (!slide.productId || (hydrated && !linkedProduct)) &&
+              slide.price <= 0;
             const slideNeedsChoice =
               !!linkedProduct &&
               (linkedProduct.pricingMode === "variants" ||
