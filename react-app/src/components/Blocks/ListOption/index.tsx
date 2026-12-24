@@ -142,6 +142,11 @@ const ListOption: React.FC = () => {
         <ul className="grid grid-cols-2 lg:grid-cols-1 gap-1.5 font-poppins-regular">
           {games
             .filter((g) => (gameAvailability[g.name] || "active") !== "hidden")
+            .sort(
+              (a, b) =>
+                Number((gameAvailability[a.name] || "active") === "unavailable") -
+                Number((gameAvailability[b.name] || "active") === "unavailable")
+            )
             .map((game) => {
               const mode = gameAvailability[game.name] || "active";
               const isUnavailable = mode === "unavailable";

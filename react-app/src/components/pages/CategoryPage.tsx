@@ -56,8 +56,16 @@ const CategoryPage: React.FC = () => {
       (gameAvailability[p.game] || "active") !== "hidden"
   );
 
+  const isProductUnavailable = (p: (typeof products)[number]) =>
+    (gameAvailability[p.game] || "active") === "unavailable" ||
+    ("availabilityMode" in p && p.availabilityMode === "unavailable");
+
   const availableGames = Array.from(
     new Set(categoryProducts.map((p) => p.game))
+  ).sort(
+    (a, b) =>
+      Number((gameAvailability[a] || "active") === "unavailable") -
+      Number((gameAvailability[b] || "active") === "unavailable")
   );
 
   const allCategories = useMemo(() => {
@@ -103,6 +111,9 @@ const CategoryPage: React.FC = () => {
       return matchGame && matchSearch;
     })
     .sort((a, b) => {
+      const availDiff =
+        Number(isProductUnavailable(a)) - Number(isProductUnavailable(b));
+      if (availDiff !== 0) return availDiff;
       if (sortBy === "price_asc") return a.price - b.price;
       if (sortBy === "price_desc") return b.price - a.price;
       if (sortBy === "name_asc") return a.name.localeCompare(b.name);

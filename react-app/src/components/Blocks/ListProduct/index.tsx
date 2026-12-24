@@ -72,6 +72,16 @@ const ListProduct: React.FC = () => {
       }
     }
 
+    const isProductUnavailable = (p: (typeof products)[number]) =>
+      (gameAvailability[p.game] || "active") === "unavailable" ||
+      ("availabilityMode" in p && p.availabilityMode === "unavailable");
+
+    for (const bucket of map.values()) {
+      bucket.sort(
+        (a, b) => Number(isProductUnavailable(a)) - Number(isProductUnavailable(b))
+      );
+    }
+
     const present = Array.from(map.keys());
     const ordered = [
       ...PREFERRED_CATEGORY_ORDER.filter((c) => map.has(c)),
