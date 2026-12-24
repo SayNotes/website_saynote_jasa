@@ -1568,7 +1568,7 @@ export const storeProducts: StoreProduct[] = [
     popular: true,
     hasSlot: false,
     hasDetail: true,
-    detailInfo: "• Explore Only 100% (Tanpa World Quest — pastikan area / World Quest prasyarat sudah terbuka atau pesan quest terpisah).\n• Seluruh area resmi World Map Mondstadt: Ver. 1.0, Dragonspine Ver. 1.2, hingga Ver. Luna VI (6.5) Windrest Peak (termasuk Dornman Port & Millhaven) & Temple of Space.\n• Bisa centang beberapa area sekaligus — 100% manual tanpa cheat.",
+    detailInfo: "• Explore Only 100% (Tanpa World Quest — 100% manual tanpa cheat, bisa centang beberapa area sekaligus).\n• Untuk 100%, syarat wajib sudah selesai World Quest berikut:\n- Starfell Valley / Galesong Hill / Windwail Highland / Brightcrown Mountains — Archon Quest Mondstadt (Prologue Act 1–3) untuk membuka Stormterror's Lair\n- Dragonspine — In the Mountains (pembuka puncak & Frostbearing Tree)\n- Windrest Peak (Dornman Port & Millhaven) — A Long Day in the Mountains\n- Temple of Space — The Wind Has Ceased & Winds Beneath the Tower of Silence",
     variants: [
       { id: "gi-exp-mond-starfell", label: "Starfell Valley (100%) — Ver. 1.0", price: 15000 },
       { id: "gi-exp-mond-galesong", label: "Galesong Hill (100%) — Ver. 1.0", price: 15000 },
@@ -1593,7 +1593,7 @@ export const storeProducts: StoreProduct[] = [
     popular: false,
     hasSlot: false,
     hasDetail: true,
-    detailInfo: "• Explore Only 100% (Tanpa World Quest — pastikan area / World Quest prasyarat sudah terbuka atau pesan quest terpisah).\n• Seluruh area resmi World Map Liyue: Ver. 1.0, The Chasm Ver. 2.6, hingga Chenyu Vale Ver. 4.4 (Chest, Seelie, Puzzle, Waypoint & Shrine of Depths).\n• Bisa centang beberapa area sekaligus — 100% manual tanpa cheat.",
+    detailInfo: "• Explore Only 100% (Tanpa World Quest — 100% manual tanpa cheat, bisa centang beberapa area sekaligus).\n• Untuk 100%, syarat wajib sudah selesai World Quest berikut:\n- Bishui Plain / Qiongji Estuary / Minlin / Lisha / Sea of Clouds — Nine Pillars of Peace, Chi of Yore & The Tree Who Stands Alone\n- The Chasm & The Chasm: Underground Mines — Surreptitious Seven-Star Seal Sundering & The Chasm Delvers (Full Series)\n- Chenyu Vale (Upper Vale, Southern Mountain & Mt. Laixin) — Chenyu's Blessings of Sunken Jade (Full Series)",
     variants: [
       { id: "gi-exp-liyue-bishui", label: "Bishui Plain (100%) — Ver. 1.0", price: 20000 },
       { id: "gi-exp-liyue-qiongji", label: "Qiongji Estuary (100%) — Ver. 1.0", price: 20000 },
@@ -1621,7 +1621,7 @@ export const storeProducts: StoreProduct[] = [
     popular: false,
     hasSlot: false,
     hasDetail: true,
-    detailInfo: "• Explore Only 100% (Tanpa World Quest — pastikan pulau / World Quest pembuka seperti Tsurumi & Enkanomiya sudah terbuka atau pesan quest terpisah).\n• Seluruh 6 pulau Region Inazuma (Ver. 2.0–2.2) hingga Enkanomiya (Ver. 2.4): Chest, Electro Seelie, Puzzle, Waypoint & Shrine of Depths.\n• Bisa centang beberapa pulau sekaligus — 100% manual tanpa cheat.",
+    detailInfo: "• Explore Only 100% (Tanpa World Quest — 100% manual tanpa cheat, bisa centang beberapa pulau sekaligus).\n• Untuk 100%, syarat wajib sudah selesai World Quest berikut:\n- Narukami Island — Sacred Sakura Cleansing Ritual (Full Series)\n- Kannazuka — Tatara Tales (Full Series)\n- Yashiori Island — Orobashi's Legacy (Full Series)\n- Watatsumi Island — The Moon-Bathed Deep (Full Series)\n- Seirai Island — Seirai Stormchasers (Full Series)\n- Tsurumi Island — Through the Mists (Full 4 Hari)\n- Enkanomiya — From Dusk to Dawn in Byakuyakoku (pembuka area & mekanisme Whitenight/Evernight)",
     variants: [
       { id: "gi-exp-ina-narukami", label: "Narukami Island (100%) — Ver. 2.0", price: 25000 },
       { id: "gi-exp-ina-kannazuka", label: "Kannazuka (100%) — Ver. 2.0", price: 20000 },
@@ -1646,7 +1646,7 @@ export const storeProducts: StoreProduct[] = [
     popular: false,
     hasSlot: false,
     hasDetail: true,
-    detailInfo: "• Explore Only 100% (Tanpa World Quest — pastikan World Quest pembuka seperti Aranyaka / Golden Slumber / Dirge of Bilqis sudah selesai atau pesan quest terpisah).\n• Seluruh 13 area resmi World Map Sumeru: Rainforest Ver. 3.0 (termasuk Vanarana & Lost Nursery) hingga Desert Ver. 3.1, 3.4, dan 3.6.\n• Bisa centang beberapa area sekaligus — 100% manual tanpa cheat.",
+    detailInfo: "• Explore Only 100% (Tanpa World Quest — 100% manual tanpa cheat, bisa centang beberapa area sekaligus).\n• Untuk 100%, syarat wajib sudah selesai World Quest berikut:\n- Avidya Forest / Lokapala Jungle / Ardravi Valley / Ashavan Realm / Vissudha Field / Vanarana / Lost Nursery — Aranyaka (Full Chapter)\n- Hypostyle Desert / Land of Lower Setekh / Land of Upper Setekh — Golden Slumber & Dual Evidence (Full Clearance Scarlet Sand Slate)\n- Desert of Hadramaveth — The Dirge of Bilqis & Apocalypse Lost (Full Liloupar)\n- Gavireh Lajavard / Realm of Farakhkert — Khvarena of Good and Evil (Full Series)",
     variants: [
       { id: "gi-exp-sum-avidya", label: "Avidya Forest (100%) — Ver. 3.0", price: 20000 },
       { id: "gi-exp-sum-lokapala", label: "Lokapala Jungle (100%) — Ver. 3.0", price: 20000 },
@@ -1677,7 +1677,7 @@ export const storeProducts: StoreProduct[] = [
     popular: true,
     hasSlot: false,
     hasDetail: true,
-    detailInfo: "• Explore Only 100% (Tanpa World Quest — pastikan area / World Quest prasyarat sudah terbuka atau pesan quest terpisah).\n• Seluruh 9 area resmi World Map Fontaine: darat & bawah air Ver. 4.0–4.2 hingga Nostoi Region & Sea of Bygone Eras Ver. 4.6.\n• Bisa centang beberapa area sekaligus — 100% manual tanpa cheat.",
+    detailInfo: "• Explore Only 100% (Tanpa World Quest — 100% manual tanpa cheat, bisa centang beberapa area sekaligus).\n• Untuk 100%, syarat wajib sudah selesai World Quest berikut:\n- Court of Fontaine Region — Ann of the Narzissenkreuz & Aqueous Tidemarks\n- Beryl Region & Belleau Region — Ancient Colors (Full Series)\n- Fontaine Research Institute of Kinetic Energy Engineering Region — Fontaine Research Institute Chronicles\n- Liffey Region — Unfinished Comedy (Fortress of Meropide)\n- Morte Region — In the Wake of Narcissus (Narzissenkreuz Finale)\n- Erinnyes Forest — The Wild Fairy of Erinnyes\n- Nostoi Region & Sea of Bygone Eras — Canticles of Harmony (Full Series Remuria)",
     variants: [
       { id: "gi-exp-fon-court", label: "Court of Fontaine Region (100%) — Ver. 4.0", price: 30000 },
       { id: "gi-exp-fon-belleau", label: "Belleau Region (100%) — Ver. 4.0", price: 20000 },
@@ -1704,7 +1704,7 @@ export const storeProducts: StoreProduct[] = [
     popular: true,
     hasSlot: false,
     hasDetail: true,
-    detailInfo: "• Explore Only 100% (Tanpa World Quest — pastikan area / World Quest pembuka seperti Ancient Sacred Mountain sudah terbuka atau pesan quest terpisah).\n• Seluruh 10 area resmi World Map Natlan: Ver. 5.0, Ver. 5.2 (Ochkanatlan), Ver. 5.5 (Atocpan & Ancient Sacred Mountain), hingga Ver. 5.8 (Easybreeze Holiday Resort).\n• Bisa centang beberapa area sekaligus — 100% manual tanpa cheat.",
+    detailInfo: "• Explore Only 100% (Tanpa World Quest — 100% manual tanpa cheat, bisa centang beberapa area sekaligus).\n• Untuk 100%, syarat wajib sudah selesai World Quest berikut:\n- Basin of Unnumbered Flames / Tequemecan Valley / Coatepec Mountain / Toyac Springs — In the Footsteps of the Chosen of Dragons (Shadows of the Mountains, Between Pledge and Forgettance & Tale of Dreams Plucked From Fire)\n- Tezcatepetonco Range / Quahuacan Cliff / Ochkanatlan — Lost Traveler in the Ashen Realm (City Buried by Ash)\n- Atocpan & Ancient Sacred Mountain — Investigator of Ancient Ruins & Chronicler of the Crumbling City (Nahuatzin's Leap)\n- Easybreeze Holiday Resort — Easybreeze Holiday Resort World Quest Series (Traces of Chroma & The Last Survivor of Tenochzitoc)",
     variants: [
       { id: "gi-exp-nat-basin", label: "Basin of Unnumbered Flames (100%) — Ver. 5.0", price: 25000 },
       { id: "gi-exp-nat-tequemecan", label: "Tequemecan Valley (100%) — Ver. 5.0", price: 25000 },
@@ -1732,7 +1732,7 @@ export const storeProducts: StoreProduct[] = [
     popular: true,
     hasSlot: false,
     hasDetail: true,
-    detailInfo: "• Explore Only 100% (Tanpa World Quest — pastikan area / World Quest pembuka seperti Moon Gazing ke Frost Moon sudah terbuka atau pesan quest terpisah).\n• Seluruh 10 area resmi World Map Nod-Krai: Ver. Luna I (6.0), Ver. Luna IV (6.3, termasuk Piramida di Voidsea Outlook), hingga Ver. Luna VIII (6.7) Dunanna Pit & Frost Moon (Lunar Highlands, Moontide Sea, Dark Side of the Moon).\n• Bisa centang beberapa area sekaligus — 100% manual tanpa cheat.",
+    detailInfo: "• Explore Only 100% (Tanpa World Quest — 100% manual tanpa cheat, bisa centang beberapa area sekaligus).\n• Untuk 100%, syarat wajib sudah selesai World Quest berikut:\n- Lempo Isle — The Tale-Telling Heart & Whisper Beneath the Waves\n- Hiisi Island — For a Green Island & The Mirrors, the Maze, and the Tsar\n- Paha Isle — Priorities First & Drifting Toward a Promised Sky\n- Voidsea Outlook (Piramida) / Wavechaser Plain / Ashveil Peak — A Star Out of Time (The Last Night, the First Light), Prelude to the Night Vigil & Nightingale's Song\n- Dunanna Pit & Frost Moon (Lunar Highlands, Moontide Sea, Dark Side of the Moon) — Moon Gazing & Project Moongazer",
     variants: [
       { id: "gi-exp-nk-lempo", label: "Lempo Isle (100%) — Ver. Luna I (6.0)", price: 35000 },
       { id: "gi-exp-nk-hiisi", label: "Hiisi Island (100%) — Ver. Luna I (6.0)", price: 25000 },
@@ -1760,7 +1760,7 @@ export const storeProducts: StoreProduct[] = [
     popular: true,
     hasSlot: false,
     hasDetail: true,
-    detailInfo: "• Explore Only 100% (Tanpa World Quest — pastikan area / World Quest pembuka seperti Shadow Realm di Novokitezhgrad & Wingspan Peak sudah terbuka atau pesan quest terpisah).\n• Seluruh 7 area resmi World Map Snezhnaya: Ver. 7.0 (5 area, termasuk Snezhnograd di Everfrozen Earth) & Ver. 7.2 (Novokitezhgrad termasuk Port Belovodye, serta Wingspan Peak). Catatan: Ver. 7.1 & Ver. 7.3 tidak menambahkan area map baru.\n• Bisa centang beberapa area sekaligus — 100% manual tanpa cheat.",
+    detailInfo: "• Explore Only 100% (Tanpa World Quest — 100% manual tanpa cheat, bisa centang beberapa area sekaligus). Catatan: Ver. 7.1 & Ver. 7.3 tidak menambah area map baru.\n• Untuk 100%, syarat wajib sudah selesai World Quest berikut:\n- Semua Area Ver. 7.0 (Syarat Gadget) — Archon Quest Snezhnaya Act 1–2 (untuk membuka Eye of Graeae)\n- Volkodlak Tundra — Burn the Storehouses and the Stables\n- Everfrozen Earth (Snezhnograd) & White Birch Snowgrave — Her Palace Collapses Into the Blizzard & Disputes Without Honor and Humanity\n- Flamefeather Valley — In the Dwelling of Life (Her Palace Collapses Into the Blizzard)\n- Fellfrost Peak — Hesperides of Love and Hate (Her Palace Collapses Into the Blizzard)\n- Novokitezhgrad (termasuk Port Belovodye) & Wingspan Peak — The Crystal City in the Gorge's Depths & An Ancient Song of Flowing Crystal and Stone Chests (pembuka Shadow Realm)",
     variants: [
       { id: "gi-exp-snez-volkodlak", label: "Volkodlak Tundra (100%) — Ver. 7.0", price: 30000 },
       { id: "gi-exp-snez-whitebirch", label: "White Birch Snowgrave (100%) — Ver. 7.0", price: 30000 },
