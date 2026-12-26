@@ -174,7 +174,7 @@ const Product: React.FC<ProductProps> = ({
     variants.length > 0 ? [variants[0].id] : []
   );
   const [unitQty, setUnitQty] = useState<number>(
-    isPerUnit ? Math.max(minQty, 100) : Math.max(1, minQty)
+    isPerUnit ? Math.max(minQty, price >= 500 ? 5 : 100) : Math.max(1, minQty)
   );
   const [variantSearch, setVariantSearch] = useState("");
 
@@ -197,6 +197,10 @@ const Product: React.FC<ProductProps> = ({
       variants.find((v) => v.id === selectedVariantIds[0]) || variants[0]
     );
   }, [variants, selectedVariantIds]);
+
+  const isSmallStepUnit = isPerUnit && (activeSingleVariant?.price ?? price) >= 500;
+  const unitStep = isSmallStepUnit ? 1 : 10;
+  const unitPresets = isSmallStepUnit ? [1, 5, 10, 20, 50] : [50, 100, 168, 250];
 
   const selectedVariants = useMemo(() => {
     if (!hasVariants) return [];
@@ -732,11 +736,11 @@ const Product: React.FC<ProductProps> = ({
                     <button
                       type="button"
                       onClick={() =>
-                        setUnitQty((q) => Math.max(minQty, (q || minQty) - 10))
+                        setUnitQty((q) => Math.max(minQty, (q || minQty) - unitStep))
                       }
                       className="h-9 w-9 sm:h-10 sm:w-10 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200 font-poppins-semi"
                     >
-                      -10
+                      -{unitStep}
                     </button>
                     <input
                       type="number"
@@ -757,15 +761,15 @@ const Product: React.FC<ProductProps> = ({
                     />
                     <button
                       type="button"
-                      onClick={() => setUnitQty((q) => (q || 0) + 10)}
+                      onClick={() => setUnitQty((q) => (q || 0) + unitStep)}
                       className="h-9 w-9 sm:h-10 sm:w-10 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-200 font-poppins-semi"
                     >
-                      +10
+                      +{unitStep}
                     </button>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {[50, 100, 168, 250].map((preset) => (
+                    {unitPresets.map((preset) => (
                       <button
                         key={preset}
                         type="button"
