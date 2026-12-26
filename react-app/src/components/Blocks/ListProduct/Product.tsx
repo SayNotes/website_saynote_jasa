@@ -6,6 +6,7 @@ import ImageCart from "@/components/Elements/ImageCart";
 import AppImage from "@/components/Elements/AppImage";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import ProductPrice from "./ProductPrice";
+import DetailInfoView from "./DetailInfoView";
 import { useAppDispatch, addToCart, pushToast } from "@/store/ReduxProvider";
 import type { ProductPricingMode, ProductVariant } from "@/data/products";
 import {
@@ -789,12 +790,7 @@ const Product: React.FC<ProductProps> = ({
 
               {/* Informasi Detail Layanan */}
               {detailInfo && detailInfo.trim() && (
-                <div className="space-y-1.5 pt-1">
-                  <p className="text-sm font-poppins-semi text-zinc-100">Keterangan</p>
-                  <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed whitespace-pre-line">
-                    {detailInfo}
-                  </p>
-                </div>
+                <DetailInfoView text={detailInfo} />
               )}
             </div>
 
