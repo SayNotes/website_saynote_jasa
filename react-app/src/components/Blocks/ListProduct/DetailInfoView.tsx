@@ -1,13 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import {
-  CaretDown,
-  Check,
-  Info,
-  WarningCircle,
-  X,
-} from "@phosphor-icons/react/dist/ssr";
+import React, { useMemo } from "react";
+import { Check, X } from "@phosphor-icons/react/dist/ssr";
 
 type BulletKind = "info" | "check" | "cross";
 
@@ -85,7 +79,6 @@ function parseDetailInfo(raw: string): DetailBlock[] {
   while (i < lines.length) {
     const current = lines[i];
 
-    // Kumpulan sub-item ("- Area — Syarat") yang didahului baris judul
     if (!isSubLine(current) && i + 1 < lines.length && isSubLine(lines[i + 1])) {
       const { text: headerText } = stripBulletPrefix(current);
       const title = headerText
@@ -102,7 +95,6 @@ function parseDetailInfo(raw: string): DetailBlock[] {
       continue;
     }
 
-    // Sub-item tanpa baris judul sebelumnya
     if (isSubLine(current)) {
       const items: DetailGroupItem[] = [];
       while (i < lines.length && isSubLine(lines[i])) {
@@ -122,87 +114,6 @@ function parseDetailInfo(raw: string): DetailBlock[] {
   return blocks;
 }
 
-interface DetailGroupCardProps {
-  group: DetailGroup;
-}
-
-const DetailGroupCard: React.FC<DetailGroupCardProps> = ({ group }) => {
-  const [expanded, setExpanded] = useState(true);
-  const isRequirement = /syarat|wajib|quest/i.test(group.title);
-
-  return (
-    <div
-      className={`rounded-lg border overflow-hidden ${
-        isRequirement
-          ? "border-amber-500/30 dark:border-spark/25 bg-amber-500/[0.04] dark:bg-spark/[0.04]"
-          : "border-zinc-800/80 bg-card/70"
-      }`}
-    >
-      <button
-        type="button"
-        onClick={() => setExpanded((prev) => !prev)}
-        aria-expanded={expanded}
-        className="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-zinc-900/40 transition-colors"
-      >
-        <div className="flex items-start gap-2 min-w-0">
-          {isRequirement ? (
-            <WarningCircle
-              className="w-4 h-4 text-amber-600 dark:text-spark flex-shrink-0 mt-0.5"
-              weight="fill"
-            />
-          ) : (
-            <Info
-              className="w-4 h-4 text-brand-deep dark:text-brand flex-shrink-0 mt-0.5"
-              weight="bold"
-            />
-          )}
-          <span className="text-xs font-poppins-semi text-zinc-100 leading-snug">
-            {group.title}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5 flex-shrink-0">
-          <span className="text-[10px] font-poppins-medium px-1.5 py-0.5 rounded bg-zinc-900/90 border border-zinc-800 text-zinc-400 tabular-nums">
-            {group.items.length}{" "}
-            {group.items.every((it) => Boolean(it.label)) && isRequirement
-              ? "area"
-              : "poin"}
-          </span>
-          <CaretDown
-            className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-150 ${
-              expanded ? "rotate-180" : ""
-            }`}
-            weight="bold"
-          />
-        </div>
-      </button>
-
-      {expanded && (
-        <ul className="divide-y divide-zinc-800/60 border-t border-zinc-800/60 bg-card/60">
-          {group.items.map((item, idx) => (
-            <li key={idx} className="px-3 py-2.5">
-              {item.label ? (
-                <div className="space-y-0.5">
-                  <p className="text-[11.5px] sm:text-xs font-poppins-semi text-zinc-100 leading-snug">
-                    {item.label}
-                  </p>
-                  <p className="text-[11px] sm:text-xs text-zinc-400 leading-relaxed">
-                    {item.detail}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-[11.5px] sm:text-xs text-zinc-300 leading-relaxed">
-                  {item.detail}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-};
-
 interface DetailInfoViewProps {
   text: string;
 }
@@ -211,7 +122,6 @@ const DetailInfoView: React.FC<DetailInfoViewProps> = ({ text }) => {
   const blocks = useMemo(() => parseDetailInfo(text), [text]);
   if (blocks.length === 0) return null;
 
-  // Gabungkan bullet berurutan ke dalam <ul> agar semantik & jaraknya konsisten
   const sections: Array<
     { type: "bullets"; items: DetailBullet[] } | { type: "group"; group: DetailGroup }
   > = [];
@@ -230,68 +140,89 @@ const DetailInfoView: React.FC<DetailInfoViewProps> = ({ text }) => {
   }
 
   return (
-    <div className="rounded-xl border border-zinc-800/90 bg-zinc-950/75 overflow-hidden">
-      <div className="px-3.5 py-2.5 border-b border-zinc-800/70 flex items-center gap-2">
-        <Info
-          className="w-3.5 h-3.5 text-brand-deep dark:text-brand flex-shrink-0"
-          weight="bold"
-        />
-        <p className="text-xs sm:text-[13px] font-poppins-semi text-zinc-100">
-          Keterangan
-        </p>
-      </div>
+    <div className="border-t border-zinc-800/70 pt-4 space-y-4">
+      <p className="text-sm font-poppins-semi text-zinc-100">Keterangan</p>
 
-      <div className="p-3.5 space-y-3">
-        {sections.map((section, sIdx) => {
-          if (section.type === "group") {
-            return <DetailGroupCard key={sIdx} group={section.group} />;
-          }
-
+      {sections.map((section, sIdx) => {
+        if (section.type === "group") {
           return (
-            <ul key={sIdx} className="space-y-2">
-              {section.items.map((item, bIdx) => (
-                <li key={bIdx} className="flex items-start gap-2.5">
-                  {item.kind === "check" ? (
-                    <Check
-                      className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 flex-shrink-0 mt-[3px]"
-                      weight="bold"
-                    />
-                  ) : item.kind === "cross" ? (
-                    <X
-                      className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0 mt-[3px]"
-                      weight="bold"
-                    />
-                  ) : (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full bg-brand-deep dark:bg-brand flex-shrink-0 mt-[7px]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <p
-                      className={`text-xs sm:text-[13px] leading-relaxed ${
-                        item.kind === "cross"
-                          ? "text-zinc-500 line-through decoration-zinc-700"
-                          : "text-zinc-300"
-                      }`}
-                    >
-                      {item.text}
-                    </p>
-                    {item.note && (
-                      <p className="text-[11px] sm:text-xs text-zinc-400 leading-relaxed bg-card/80 border border-zinc-800/80 rounded-md px-2.5 py-1.5">
-                        <span className="font-poppins-semi text-zinc-200">
-                          Catatan:{" "}
-                        </span>
-                        {item.note}
-                      </p>
+            <div
+              key={sIdx}
+              className="border-t border-zinc-800/60 pt-3.5 space-y-3"
+            >
+              <p className="text-xs font-poppins-semi text-zinc-200 leading-snug">
+                {section.group.title}
+              </p>
+
+              <dl className="space-y-3.5 border-l-2 border-zinc-800 pl-3.5">
+                {section.group.items.map((item, idx) => (
+                  <div key={idx}>
+                    {item.label ? (
+                      <>
+                        <dt className="text-[13px] font-poppins-medium text-zinc-100 leading-snug">
+                          {item.label}
+                        </dt>
+                        <dd className="text-[13px] text-zinc-400 leading-relaxed mt-0.5">
+                          {item.detail}
+                        </dd>
+                      </>
+                    ) : (
+                      <dd className="text-[13px] text-zinc-300 leading-relaxed">
+                        {item.detail}
+                      </dd>
                     )}
                   </div>
-                </li>
-              ))}
-            </ul>
+                ))}
+              </dl>
+            </div>
           );
-        })}
-      </div>
+        }
+
+        const hasChecklist = section.items.some((it) => it.kind !== "info");
+
+        return (
+          <ul key={sIdx} className="space-y-2">
+            {section.items.map((item, bIdx) => (
+              <li
+                key={bIdx}
+                className={hasChecklist ? "flex items-start gap-2" : "space-y-1"}
+              >
+                {item.kind === "check" && (
+                  <Check
+                    className="w-4 h-4 text-emerald-500 dark:text-emerald-400 flex-shrink-0 mt-0.5"
+                    weight="bold"
+                  />
+                )}
+                {item.kind === "cross" && (
+                  <X
+                    className="w-4 h-4 text-zinc-500 flex-shrink-0 mt-0.5"
+                    weight="bold"
+                  />
+                )}
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <p
+                    className={`text-[13px] leading-relaxed ${
+                      item.kind === "cross"
+                        ? "text-zinc-500 line-through decoration-zinc-700"
+                        : "text-zinc-300"
+                    }`}
+                  >
+                    {item.text}
+                  </p>
+                  {item.note && (
+                    <p className="text-xs text-zinc-400 leading-relaxed">
+                      <span className="font-poppins-medium text-zinc-300">
+                        Catatan:{" "}
+                      </span>
+                      {item.note}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        );
+      })}
     </div>
   );
 };
