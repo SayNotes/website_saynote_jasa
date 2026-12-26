@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Check, X } from "@phosphor-icons/react/dist/ssr";
 
 type BulletKind = "info" | "check" | "cross";
@@ -114,6 +114,116 @@ function parseDetailInfo(raw: string): DetailBlock[] {
   return blocks;
 }
 
+interface DetailChecklistGroupProps {
+  group: DetailGroup;
+}
+
+const DetailChecklistGroup: React.FC<DetailChecklistGroupProps> = ({ group }) => {
+  const [checkedMap, setCheckedMap] = useState<Record<number, boolean>>({});
+
+  const total = group.items.length;
+  const doneCount = useMemo(
+    () => group.items.reduce((acc, _, idx) => acc + (checkedMap[idx] ? 1 : 0), 0),
+    [group.items, checkedMap]
+  );
+  const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+  const allDone = total > 0 && doneCount === total;
+
+  const toggleItem = (idx: number) => {
+    setCheckedMap((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  return (
+    <div className="border-t border-zinc-800/60 pt-3.5 space-y-2.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-poppins-semi text-zinc-100 leading-snug">
+            {group.title}
+          </p>
+          <p className="text-[11px] text-zinc-500 mt-0.5">
+            Centang yang sudah selesai di akunmu
+          </p>
+        </div>
+
+        <span
+          className={`font-price text-xs flex-shrink-0 mt-0.5 transition-colors ${
+            allDone
+              ? "text-emerald-500 dark:text-emerald-400"
+              : "text-zinc-400"
+          }`}
+        >
+          {percent}%
+        </span>
+      </div>
+
+      <ul className="space-y-1.5">
+        {group.items.map((item, idx) => {
+          const isChecked = Boolean(checkedMap[idx]);
+          return (
+            <li key={idx}>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={isChecked}
+                onClick={() => toggleItem(idx)}
+                className={`w-full text-left rounded-lg border px-3 py-2.5 flex items-start gap-3 transition-all duration-150 ${
+                  isChecked
+                    ? "bg-zinc-950/60 border-zinc-800/50 opacity-60"
+                    : "bg-zinc-900/85 border-zinc-800/90 hover:border-zinc-700 hover:bg-zinc-900"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-[18px] h-[18px] mt-0.5 rounded-[5px] border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
+                    isChecked
+                      ? "bg-zinc-100 border-zinc-100 text-zinc-950"
+                      : "bg-zinc-950/70 border-zinc-600 text-transparent"
+                  }`}
+                >
+                  <Check className="w-3 h-3" weight="bold" />
+                </span>
+
+                <div className="min-w-0 flex-1">
+                  {item.label ? (
+                    <>
+                      <p
+                        className={`text-[13px] font-poppins-medium leading-snug transition-colors ${
+                          isChecked
+                            ? "line-through text-zinc-400 decoration-zinc-500"
+                            : "text-zinc-100"
+                        }`}
+                      >
+                        {item.label}
+                      </p>
+                      <p
+                        className={`text-xs leading-relaxed mt-0.5 transition-colors ${
+                          isChecked ? "text-zinc-500" : "text-zinc-400"
+                        }`}
+                      >
+                        {item.detail}
+                      </p>
+                    </>
+                  ) : (
+                    <p
+                      className={`text-[13px] leading-relaxed transition-colors ${
+                        isChecked
+                          ? "line-through text-zinc-500 decoration-zinc-600"
+                          : "text-zinc-200"
+                      }`}
+                    >
+                      {item.detail}
+                    </p>
+                  )}
+                </div>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+};
+
 interface DetailInfoViewProps {
   text: string;
 }
@@ -146,35 +256,10 @@ const DetailInfoView: React.FC<DetailInfoViewProps> = ({ text }) => {
       {sections.map((section, sIdx) => {
         if (section.type === "group") {
           return (
-            <div
-              key={sIdx}
-              className="border-t border-zinc-800/60 pt-3.5 space-y-3"
-            >
-              <p className="text-xs font-poppins-semi text-zinc-200 leading-snug">
-                {section.group.title}
-              </p>
-
-              <dl className="space-y-3.5 border-l-2 border-zinc-800 pl-3.5">
-                {section.group.items.map((item, idx) => (
-                  <div key={idx}>
-                    {item.label ? (
-                      <>
-                        <dt className="text-[13px] font-poppins-medium text-zinc-100 leading-snug">
-                          {item.label}
-                        </dt>
-                        <dd className="text-[13px] text-zinc-400 leading-relaxed mt-0.5">
-                          {item.detail}
-                        </dd>
-                      </>
-                    ) : (
-                      <dd className="text-[13px] text-zinc-300 leading-relaxed">
-                        {item.detail}
-                      </dd>
-                    )}
-                  </div>
-                ))}
-              </dl>
-            </div>
+            <DetailChecklistGroup
+              key={`${text.length}-${sIdx}-${section.group.title}`}
+              group={section.group}
+            />
           );
         }
 
