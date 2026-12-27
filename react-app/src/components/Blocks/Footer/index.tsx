@@ -9,13 +9,11 @@ import {
   ArrowUpRight,
 } from "@phosphor-icons/react/dist/ssr";
 import { useAppSelector, useHydrated, defaultStoreConfig } from "@/store/ReduxProvider";
-import { useLang } from "@/lib/i18n";
 
 const Footer: React.FC = () => {
   const config = useAppSelector((s) => s.catalog.config);
   const userRole = useAppSelector((s) => s.auth.user?.role);
   const hydrated = useHydrated();
-  const { isEn } = useLang();
   const { facebookUrl, waNumber } = hydrated ? config : defaultStoreConfig;
   const [legalModal, setLegalModal] = useState<"terms" | "privacy" | null>(
     null
@@ -46,12 +44,10 @@ const Footer: React.FC = () => {
             <div className="relative">
               <p className="flex items-center gap-2 text-base sm:text-lg font-poppins-semi text-fg">
                 <span className="inline-block w-2.5 h-2.5 rotate-45 rounded-[2px] bg-spark" aria-hidden="true" />
-                {isEn ? "Have questions or need a custom quote?" : "Masih ragu atau mau tanya dulu?"}
+                Masih ragu atau mau tanya dulu?
               </p>
               <p className="mt-1 text-xs sm:text-sm text-zinc-400">
-                {isEn
-                  ? "Message Admin for package advice, play schedules, or custom requests."
-                  : "Chat Admin untuk konsultasi paket, jadwal main, atau request khusus."}
+                Chat Admin untuk konsultasi paket, jadwal main, atau request khusus.
               </p>
             </div>
             <a
@@ -61,7 +57,7 @@ const Footer: React.FC = () => {
               className="relative ui-btn-primary h-11 px-5 gap-2 self-start sm:self-auto"
             >
               <WhatsappLogo className="w-5 h-5" weight="fill" />
-              {isEn ? "Chat Admin on WhatsApp" : "Chat Admin WhatsApp"}
+              Chat Admin WhatsApp
             </a>
           </div>
 
@@ -79,15 +75,11 @@ const Footer: React.FC = () => {
                 />
               </Link>
               <p className="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">
-                {isEn
-                  ? "100% manual game pilot service with Express Checkout, Rp 0 admin fee QRIS, and transparent live progress tracking."
-                  : "Layanan joki game 100% pengerjaan manual dengan Express Checkout, QRIS resmi bebas biaya admin, dan pelacakan progres transparan."}
+                Layanan joki game 100% pengerjaan manual dengan Express Checkout,
+                QRIS resmi bebas biaya admin, dan pelacakan progres transparan.
               </p>
-              <ul className="flex flex-wrap gap-1.5" aria-label={isEn ? "Service guarantees" : "Jaminan layanan"}>
-                {(isEn
-                  ? ["100% Manual", "No password form", "QRIS Rp 0 fee"]
-                  : ["100% Manual", "Tanpa isi password", "QRIS Rp 0 admin"]
-                ).map((t) => (
+              <ul className="flex flex-wrap gap-1.5" aria-label="Jaminan layanan">
+                {["100% Manual", "Tanpa isi password", "QRIS Rp 0 admin"].map((t) => (
                   <li key={t} className="sticker-chip normal-case tracking-normal text-[11px] sm:text-xs px-2 py-1">
                     {t}
                   </li>
@@ -96,17 +88,17 @@ const Footer: React.FC = () => {
             </div>
 
             {/* Navigasi */}
-            <nav className="md:col-span-3 space-y-3" aria-label={isEn ? "Footer navigation" : "Navigasi footer"}>
+            <nav className="md:col-span-3 space-y-3" aria-label="Navigasi footer">
               <h3 className="text-[11px] uppercase tracking-[0.16em] text-zinc-500 font-poppins-semi">
-                {isEn ? "Navigation" : "Navigasi"}
+                Navigasi
               </h3>
               <ul className="space-y-2.5 text-[13px] sm:text-sm text-zinc-300">
                 {[
-                  { href: "/home", label: isEn ? "Service Catalog" : "Katalog Layanan" },
-                  { href: "/cart", label: isEn ? "Shopping Cart" : "Keranjang Belanja" },
-                  { href: "/cek-order", label: isEn ? "Track Invoice Status" : "Cek Status Invoice" },
-                  { href: "/riwayat", label: isEn ? "Live Orders" : "Live Pembelian" },
-                  { href: "/profil", label: isEn ? "Profile & History" : "Profil & Riwayat" },
+                  { href: "/home", label: "Katalog Layanan" },
+                  { href: "/cart", label: "Keranjang Belanja" },
+                  { href: "/cek-order", label: "Cek Status Invoice" },
+                  { href: "/riwayat", label: "Live Pembelian" },
+                  { href: "/profil", label: "Profil & Riwayat" },
                 ].map((l) => (
                   <li key={l.href}>
                     <Link
@@ -135,7 +127,7 @@ const Footer: React.FC = () => {
             {/* Bantuan & ketentuan */}
             <div className="md:col-span-4 space-y-3">
               <h3 className="text-[11px] uppercase tracking-[0.16em] text-zinc-500 font-poppins-semi">
-                {isEn ? "Help & Terms" : "Bantuan & Ketentuan"}
+                Bantuan &amp; Ketentuan
               </h3>
               <ul className="space-y-2.5 text-[13px] sm:text-sm text-zinc-300">
                 <li>
@@ -146,7 +138,7 @@ const Footer: React.FC = () => {
                     className="inline-flex items-center gap-1.5 hover:text-fg font-poppins-medium transition-colors"
                   >
                     <WhatsappLogo className="w-4 h-4 flex-shrink-0 text-emerald-400" />
-                    <span>{isEn ? "Contact Admin WhatsApp" : "Hubungi Admin WhatsApp"}</span>
+                    <span>Hubungi Admin WhatsApp</span>
                   </a>
                 </li>
                 {hasCustomFacebook && (
@@ -157,7 +149,7 @@ const Footer: React.FC = () => {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 hover:text-fg transition-colors"
                     >
-                      <span>{isEn ? "Facebook Testimonials" : "Testimoni Facebook"}</span>
+                      <span>Testimoni Facebook</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-zinc-500" />
                     </a>
                   </li>
@@ -168,7 +160,7 @@ const Footer: React.FC = () => {
                     onClick={() => setLegalModal("terms")}
                     className="text-left hover:text-fg underline decoration-zinc-700 underline-offset-4 hover:decoration-brand transition-colors"
                   >
-                    {isEn ? "Terms of Service" : "Syarat & Ketentuan Layanan"}
+                    Syarat &amp; Ketentuan Layanan
                   </button>
                 </li>
                 <li>
@@ -177,7 +169,7 @@ const Footer: React.FC = () => {
                     onClick={() => setLegalModal("privacy")}
                     className="text-left hover:text-fg underline decoration-zinc-700 underline-offset-4 hover:decoration-brand transition-colors"
                   >
-                    {isEn ? "Privacy & Security Policy" : "Kebijakan Privasi & Keamanan"}
+                    Kebijakan Privasi &amp; Keamanan
                   </button>
                 </li>
               </ul>
@@ -187,9 +179,8 @@ const Footer: React.FC = () => {
           {/* Baris bawah */}
           <div className="pt-6 border-t-2 border-dashed border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500">
             <p>
-              {isEn
-                ? "© 2026 SAYNOTE JOKI. All game trademarks belong to their respective publishers."
-                : "© 2026 SAYNOTE JOKI. Seluruh merek dagang game merupakan milik pengembang resminya."}
+              &copy; 2026 SAYNOTE JOKI. Seluruh merek dagang game merupakan milik
+              pengembang resminya.
             </p>
             <ul className="flex flex-wrap gap-1.5" aria-label="Game yang didukung">
               {["Wuthering Waves", "Genshin Impact", "Honkai: Star Rail", "Arknights: Endfield"].map((g) => (

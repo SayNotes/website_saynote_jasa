@@ -29,7 +29,6 @@ import {
 } from "@/store/ReduxProvider";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { mapOrderRow } from "@/lib/supabase/api";
-import { useLang } from "@/lib/i18n";
 
 const GAME_META: Record<
   string,
@@ -157,7 +156,6 @@ const RiwayatPage: React.FC = () => {
   const dispatch = useAppDispatch();
   const reduxOrders = useAppSelector((s) => s.catalog.orders);
   const hydrated = useHydrated();
-  const { isEn } = useLang();
 
   const [gameFilter, setGameFilter] = useState("Semua");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
@@ -248,11 +246,11 @@ const RiwayatPage: React.FC = () => {
               className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-fg font-poppins-medium transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{isEn ? "Catalog" : "Katalog"}</span>
+              <span>Katalog</span>
             </Link>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-poppins-semi tracking-tight text-zinc-100">
-                {isEn ? "Live Orders" : "Live Pembelian"}
+                Live Pembelian
               </h1>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-400 border-2 border-ink text-ink text-[11px] font-poppins-semi -rotate-2 shadow-[0_2px_0_0_#06222c]">
                 <span className="relative flex h-2 w-2">
@@ -264,9 +262,7 @@ const RiwayatPage: React.FC = () => {
             </div>
             <p className="mt-1.5 text-xs sm:text-sm text-zinc-400 inline-flex items-center gap-1.5">
               <LockSimple className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />
-              {isEn
-                ? "Latest orders in real time. Customer names & invoices are masked."
-                : "Pesanan terbaru secara real-time. Nama & invoice disamarkan."}
+              Pesanan terbaru secara real-time. Nama &amp; invoice disamarkan.
             </p>
           </div>
           <button
@@ -276,15 +272,7 @@ const RiwayatPage: React.FC = () => {
             className="ui-btn-secondary h-10 px-3.5 gap-2 text-xs disabled:opacity-60"
           >
             <ArrowsClockwise className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
-            <span>
-              {refreshing
-                ? isEn
-                  ? "Loading…"
-                  : "Memuat…"
-                : isEn
-                ? "Refresh"
-                : "Muat ulang"}
-            </span>
+            <span>{refreshing ? "Memuat…" : "Muat ulang"}</span>
           </button>
         </div>
 

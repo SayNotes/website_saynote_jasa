@@ -38,7 +38,6 @@ import {
   removeRecentLocalInvoice,
   SavedLocalInvoice,
 } from "@/lib/localInvoices";
-import { useLang } from "@/lib/i18n";
 
 const GAME_ICON: Record<string, string> = {
   "Wuthering Waves": "/images/wuwa-icon.jpg",
@@ -104,7 +103,6 @@ const CekOrderPage: React.FC = () => {
   const authUser = useAppSelector((s) => s.auth.user);
   const hydrated = useHydrated();
   const [keyword, setKeyword] = useState("");
-  const { isEn } = useLang();
   const [submittedKeyword, setSubmittedKeyword] = useState("");
   const [matchedOrders, setMatchedOrders] = useState<StoreOrder[]>([]);
   const [searching, setSearching] = useState(false);
@@ -210,12 +208,10 @@ const CekOrderPage: React.FC = () => {
         {/* Header */}
         <div>
           <div>
-            <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>{isEn ? "Catalog" : "Katalog"}</span></Link>
-            <Title>{isEn ? "Track Your Order Status" : "Cek Status Pesanan Joki"}</Title>
+            <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Katalog</span></Link>
+            <Title>Cek Status Pesanan Joki</Title>
             <p className="text-sm text-zinc-400 mt-1">
-              {isEn
-                ? "Track live progress, booster notes, and screenshot proofs without logging in."
-                : "Lacak tahap pengerjaan, catatan harian penjoki, dan bukti screenshot tanpa perlu login."}
+              Lacak tahap pengerjaan, catatan harian penjoki, dan bukti screenshot tanpa perlu login.
             </p>
           </div>
         </div>
@@ -232,7 +228,7 @@ const CekOrderPage: React.FC = () => {
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder={isEn ? "Example: JOK-A1B2C3" : "Contoh: JOK-A1B2C3"}
+                placeholder="Contoh: JOK-A1B2C3"
                 className="w-full h-11 pl-10 pr-9 text-sm rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500 transition-colors"
               />
               {keyword && (
@@ -255,7 +251,7 @@ const CekOrderPage: React.FC = () => {
               className="ui-btn-primary h-11 px-6 text-sm gap-2 flex-shrink-0"
             >
               <Search className="w-4 h-4" />
-              <span>{searching ? (isEn ? "Searching..." : "Mencari...") : (isEn ? "Track Order" : "Lacak Order")}</span>
+              <span>{searching ? "Mencari..." : "Lacak Order"}</span>
             </button>
           </form>
 
@@ -263,11 +259,7 @@ const CekOrderPage: React.FC = () => {
             <div className="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center gap-2">
               <span className="text-xs text-zinc-500">
                 {hydrated && authUser
-                  ? isEn
-                    ? "Saved on this device & Google Account:"
-                    : "Tersimpan di HP & Akun Google:"
-                  : isEn
-                  ? "Saved on this device:"
+                  ? "Tersimpan di HP & Akun Google:"
                   : "Tersimpan di perangkat ini:"}
               </span>
               {savedInvoiceChips.map((inv) => (
@@ -312,16 +304,10 @@ const CekOrderPage: React.FC = () => {
               <Receipt className="w-6 h-6" />
             </div>
             <h2 className="text-base font-poppins-semi text-zinc-100">
-              {isEn
-                ? "Track Orders with Your Official Invoice Code"
-                : "Lacak Pesanan dengan Kode Invoice Resmi"}
+              Lacak Pesanan dengan Kode Invoice Resmi
             </h2>
             <p className="text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-              {isEn ? (
-                <>Your Invoice Code (e.g. <span className="text-zinc-200 font-poppins-medium tabular-nums">JOK-A1B2C3</span>) is automatically created and saved on this device or your Google account after checkout.</>
-              ) : (
-                <>Kode Invoice (contoh <span className="text-zinc-200 font-poppins-medium tabular-nums">JOK-A1B2C3</span>) otomatis dibuat &amp; tersimpan di perangkat ini maupun akun Google Anda setelah checkout.</>
-              )}
+              Kode Invoice (contoh <span className="text-zinc-200 font-poppins-medium tabular-nums">JOK-A1B2C3</span>) otomatis dibuat &amp; tersimpan di perangkat ini maupun akun Google Anda setelah checkout.
             </p>
           </div>
         ) : searching ? (

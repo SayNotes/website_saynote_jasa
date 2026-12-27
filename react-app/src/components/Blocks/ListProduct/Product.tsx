@@ -7,18 +7,6 @@ import AppImage from "@/components/Elements/AppImage";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import ProductPrice from "./ProductPrice";
 import DetailInfoView from "./DetailInfoView";
-import LanguageToggle from "@/components/Elements/LanguageToggle";
-import {
-  useLang,
-  translateCategory,
-  translateProductName,
-  translateVariantLabel,
-  translateBadge,
-  translateEstimatedTime,
-  translateUnitLabel,
-  translateDetailText,
-  matchesBilingualQuery,
-} from "@/lib/i18n";
 import { useAppDispatch, addToCart, pushToast } from "@/store/ReduxProvider";
 import type { ProductPricingMode, ProductVariant } from "@/data/products";
 import {
@@ -67,7 +55,7 @@ const GAME_SHORT: Record<string, string> = {
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
 
-const renderChecklistOrText = (text: string, isEn: boolean) => {
+const renderChecklistOrText = (text: string) => {
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -119,8 +107,7 @@ const renderChecklistOrText = (text: string, isEn: boolean) => {
     </ul>
     {excluded.length > 0 && (
       <p className="mt-2 text-[11px] text-zinc-500 leading-relaxed">
-        {isEn ? "Not included: " : "Tidak termasuk: "}
-        {excluded.join(", ")}
+        Tidak termasuk: {excluded.join(", ")}
       </p>
     )}
     </div>
@@ -152,11 +139,6 @@ const Product: React.FC<ProductProps> = ({
   onClose,
 }) => {
   const dispatch = useAppDispatch();
-  const { lang, isEn } = useLang();
-  const displayName = translateProductName(children, lang);
-  const displayCategory = category ? translateCategory(category, lang) : undefined;
-  const displayEst = translateEstimatedTime(estimatedTime, lang);
-  const displayUnit = translateUnitLabel(unitLabel, lang);
   const [added, setAdded] = useState(false);
   const [internalShowModal, setInternalShowModal] = useState(false);
   // Mode modalOnly: tampil/tutup dikendalikan induk lewat open & onClose
@@ -282,9 +264,7 @@ const Product: React.FC<ProductProps> = ({
     );
     dispatch(
       pushToast({
-        message: isEn
-          ? `${displayName} added to cart`
-          : `${displayName} ditambahkan ke keranjang`,
+        message: `${children} ditambahkan ke keranjang`,
         type: "success",
       })
     );
@@ -323,9 +303,7 @@ const Product: React.FC<ProductProps> = ({
       );
       dispatch(
         pushToast({
-          message: isEn
-            ? `${safeQty} ${translateUnitLabel(uLabel, lang)} ${translateVariantLabel(activeSingleVariant.label, lang)} added to cart`
-            : `${safeQty} ${uLabel} ${translateVariantLabel(activeSingleVariant.label, lang)} ditambahkan ke keranjang`,
+          message: `${safeQty} ${uLabel} ${activeSingleVariant.label} ditambahkan ke keranjang`,
           type: "success",
         })
       );
@@ -337,12 +315,7 @@ const Product: React.FC<ProductProps> = ({
 
     if (selectedVariants.length === 0) {
       dispatch(
-        pushToast({
-          message: isEn
-            ? "Please select at least 1 package first"
-            : "Pilih minimal 1 paket terlebih dahulu",
-          type: "error",
-        })
+        pushToast({ message: "Pilih minimal 1 paket terlebih dahulu", type: "error" })
       );
       return;
     }
@@ -369,12 +342,8 @@ const Product: React.FC<ProductProps> = ({
       pushToast({
         message:
           selectedVariants.length > 1
-            ? isEn
-              ? `${selectedVariants.length} options of ${displayName} added to cart`
-              : `${selectedVariants.length} varian ${displayName} ditambahkan ke keranjang`
-            : isEn
-            ? `${displayName} (${translateVariantLabel(selectedVariants[0].label, lang)}) added to cart`
-            : `${displayName} (${translateVariantLabel(selectedVariants[0].label, lang)}) ditambahkan ke keranjang`,
+            ? `${selectedVariants.length} varian ${children} ditambahkan ke keranjang`
+            : `${children} (${selectedVariants[0].label}) ditambahkan ke keranjang`,
         type: "success",
       })
     );
@@ -415,24 +384,24 @@ const Product: React.FC<ProductProps> = ({
           <div className="space-y-1.5 text-left">
             <div className="flex items-center gap-1.5 min-w-0" title={game}>
               <span className="sticker-chip truncate">{GAME_SHORT[game] || game}</span>
-              {hasEstimatedTime && displayEst && displayEst.trim() && (
-                <span className="text-[10px] sm:text-[11px] text-zinc-500 truncate">{displayEst}</span>
+              {hasEstimatedTime && estimatedTime && estimatedTime.trim() && (
+                <span className="text-[10px] sm:text-[11px] text-zinc-500 truncate">{estimatedTime}</span>
               )}
             </div>
-            <h3 className="text-[13px] sm:text-sm font-poppins-semi text-zinc-100 leading-snug line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem]" title={displayName}>
-              {displayName}
+            <h3 className="text-[13px] sm:text-sm font-poppins-semi text-zinc-100 leading-snug line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem]" title={children}>
+              {children}
             </h3>
             <div className="pt-0.5 flex items-center justify-between gap-2">
               <div className="flex items-baseline gap-1 min-w-0 flex-wrap">
                 {hasVariants && (
                   <span className="text-[10px] text-zinc-400 font-poppins-regular flex-shrink-0">
-                    {isEn ? "From" : "Mulai"}
+                    Mulai
                   </span>
                 )}
                 <ProductPrice>{displayMinPrice}</ProductPrice>
                 {isPerUnit && (
                   <span className="text-[10px] text-zinc-400 flex-shrink-0">
-                    /{displayUnit}
+                    /{unitLabel}
                   </span>
                 )}
               </div>
@@ -452,13 +421,13 @@ const Product: React.FC<ProductProps> = ({
             }`}
           >
             {isUnavailable ? (
-              <span>{isEn ? "Closed" : "Sedang Tutup"}</span>
+              <span>Sedang Tutup</span>
             ) : isOutOfStock ? (
-              <span>{isEn ? "Slots Full" : "Slot Penuh"}</span>
+              <span>Slot Penuh</span>
             ) : added ? (
               <>
                 <Check className="w-4 h-4" weight="bold" />
-                <span>{isEn ? "Added" : "Ditambahkan"}</span>
+                <span>Ditambahkan</span>
               </>
             ) : hasVariants ? (
               <>
@@ -467,20 +436,12 @@ const Product: React.FC<ProductProps> = ({
                 ) : (
                   <ListChecks className="w-4 h-4" />
                 )}
-                <span>
-                  {isPerUnit
-                    ? isEn
-                      ? "Calculate"
-                      : "Hitung Harga"
-                    : isEn
-                    ? "Select Package"
-                    : "Pilih Paket"}
-                </span>
+                <span>{isPerUnit ? "Hitung Harga" : "Pilih Paket"}</span>
               </>
             ) : (
               <>
                 <ShoppingBag className="w-4 h-4" />
-                <span>{isEn ? "Order Now" : "Order Joki"}</span>
+                <span>Order Joki</span>
               </>
             )}
           </ButtonFit>
@@ -549,24 +510,18 @@ const Product: React.FC<ProductProps> = ({
                 <div className="min-w-0">
                   <p className="text-xs text-zinc-500 font-poppins-medium truncate">
                     {game}
-                    {displayCategory ? ` / ${displayCategory}` : ""}
+                    {category ? ` / ${category}` : ""}
                   </p>
                   <h3 className="text-[15px] sm:text-lg font-poppins-semi text-fg leading-snug mt-0.5 line-clamp-2">
-                    {displayName}
+                    {children}
                   </h3>
-                  {((hasEstimatedTime && displayEst && displayEst.trim()) || (hasSlot && typeof stock === "number")) && (
+                  {((hasEstimatedTime && estimatedTime && estimatedTime.trim()) || (hasSlot && typeof stock === "number")) && (
                     <p className="text-xs text-zinc-400 mt-1 tabular-nums">
-                      {hasEstimatedTime && displayEst && displayEst.trim() && <span>Est. {displayEst}</span>}
-                      {hasEstimatedTime && displayEst && displayEst.trim() && hasSlot && typeof stock === "number" && <span className="text-zinc-600"> · </span>}
+                      {hasEstimatedTime && estimatedTime && estimatedTime.trim() && <span>Est. {estimatedTime}</span>}
+                      {hasEstimatedTime && estimatedTime && estimatedTime.trim() && hasSlot && typeof stock === "number" && <span className="text-zinc-600"> · </span>}
                       {hasSlot && typeof stock === "number" && (
                         <span className={stock > 0 ? "text-emerald-400" : "text-rose-400"}>
-                          {stock > 0
-                            ? isEn
-                              ? `${stock} slots left`
-                              : `Sisa ${stock} slot`
-                            : isEn
-                            ? "Slots full"
-                            : "Slot penuh"}
+                          {stock > 0 ? `Sisa ${stock} slot` : "Slot penuh"}
                         </span>
                       )}
                     </p>
@@ -574,17 +529,14 @@ const Product: React.FC<ProductProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 flex-shrink-0">
-                <LanguageToggle compact />
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="w-8 h-8 -mr-1.5 rounded-md text-zinc-400 hover:text-fg hover:bg-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
-                  aria-label={isEn ? "Close modal" : "Tutup modal"}
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+                className="w-8 h-8 -mr-1.5 rounded-md text-zinc-400 hover:text-fg hover:bg-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
+                aria-label="Tutup modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             {/* Isi Scrollable */}
@@ -593,17 +545,9 @@ const Product: React.FC<ProductProps> = ({
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-poppins-semi text-zinc-100">
-                      {isPerUnit
-                        ? isEn
-                          ? "Select item"
-                          : "Pilih item"
-                        : isEn
-                        ? "Select package"
-                        : "Pilih paket"}
+                      {isPerUnit ? "Pilih item" : "Pilih paket"}
                       {allowMultiSelect && !isPerUnit && (
-                        <span className="ml-1.5 text-xs font-poppins-regular text-zinc-500">
-                          {isEn ? "multi-select" : "bisa lebih dari 1"}
-                        </span>
+                        <span className="ml-1.5 text-xs font-poppins-regular text-zinc-500">bisa lebih dari 1</span>
                       )}
                     </p>
                     {allowMultiSelect && !isPerUnit && variants.length >= 3 && (
@@ -631,8 +575,6 @@ const Product: React.FC<ProductProps> = ({
                         >
                           {selectedVariantIds.length === variants.length
                             ? "Reset"
-                            : isEn
-                            ? "Select All"
                             : "Pilih Semua"}
                         </button>
                       )
@@ -646,11 +588,7 @@ const Product: React.FC<ProductProps> = ({
                         type="text"
                         value={variantSearch}
                         onChange={(e) => setVariantSearch(e.target.value)}
-                        placeholder={
-                          isEn
-                            ? "Search character, quest, or area (ID/EN)..."
-                            : "Cari nama karakter, quest, atau area (ID/EN)..."
-                        }
+                        placeholder="Cari nama karakter atau quest..."
                         className="w-full h-9 pl-8 pr-8 text-xs rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
                       />
                       {variantSearch && (
@@ -658,7 +596,7 @@ const Product: React.FC<ProductProps> = ({
                           type="button"
                           onClick={() => setVariantSearch("")}
                           className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200"
-                          aria-label={isEn ? "Clear search" : "Hapus pencarian varian"}
+                          aria-label="Hapus pencarian varian"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -679,14 +617,13 @@ const Product: React.FC<ProductProps> = ({
                         (v) =>
                           isPerUnit ||
                           !variantSearch.trim() ||
-                          matchesBilingualQuery(v.label, variantSearch)
+                          v.label
+                            .toLowerCase()
+                            .includes(variantSearch.trim().toLowerCase())
                       )
                       .map((v) => {
                       const isSelected = selectedVariantIds.includes(v.id);
-                      const uLabel = translateUnitLabel(v.unitLabel || unitLabel, lang);
-                      const vLabel = translateVariantLabel(v.label, lang);
-                      const vBadge = translateBadge(v.badge, lang);
-                      const vDesc = v.description ? translateDetailText(v.description, lang) : undefined;
+                      const uLabel = v.unitLabel || unitLabel || "Item";
 
                       return (
                         <button
@@ -742,11 +679,11 @@ const Product: React.FC<ProductProps> = ({
                                   }`}
                                 >
                                   <span className="text-xs sm:text-sm font-poppins-medium leading-snug">
-                                    {vLabel}
+                                    {v.label}
                                   </span>
-                                  {vBadge && (
+                                  {v.badge && (
                                     <span className="text-[10px] px-1.5 py-px rounded bg-spark/10 text-spark-soft font-poppins-medium">
-                                      {vBadge}
+                                      {v.badge}
                                     </span>
                                   )}
                                 </div>
@@ -769,10 +706,10 @@ const Product: React.FC<ProductProps> = ({
 
                           {/* Deskripsi / Checklist Benefit khusus varian terpilih atau single-line */}
                           {!isPerUnit &&
-                            vDesc &&
-                            (isSelected || !vDesc.includes("\n")) && (
+                            v.description &&
+                            (isSelected || !v.description.includes("\n")) && (
                               <div className="mt-2.5 pt-2.5 border-t border-zinc-800/70 pl-6">
-                                {renderChecklistOrText(vDesc, isEn)}
+                                {renderChecklistOrText(v.description)}
                               </div>
                             )}
                         </button>
@@ -787,13 +724,11 @@ const Product: React.FC<ProductProps> = ({
                 <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <label className="text-sm font-poppins-semi text-zinc-100">
-                      {isEn ? "Quantity" : "Jumlah"}{" "}
-                      {translateUnitLabel(activeSingleVariant.unitLabel || unitLabel, lang)}
+                      Jumlah {activeSingleVariant.unitLabel || unitLabel}
                     </label>
                     {minQty > 1 && (
                       <span className="text-xs text-zinc-400 tabular-nums">
-                        Min. {minQty}{" "}
-                        {translateUnitLabel(activeSingleVariant.unitLabel || unitLabel, lang)}
+                        Min. {minQty} {activeSingleVariant.unitLabel || unitLabel}
                       </span>
                     )}
                   </div>
@@ -846,8 +781,7 @@ const Product: React.FC<ProductProps> = ({
                             : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-600"
                         }`}
                       >
-                        {preset}{" "}
-                        {translateUnitLabel(activeSingleVariant.unitLabel || unitLabel, lang)}
+                        {preset} {activeSingleVariant.unitLabel || unitLabel}
                       </button>
                     ))}
                   </div>
@@ -856,7 +790,7 @@ const Product: React.FC<ProductProps> = ({
 
               {/* Informasi Detail Layanan */}
               {detailInfo && detailInfo.trim() && (
-                <DetailInfoView text={translateDetailText(detailInfo, lang)} />
+                <DetailInfoView text={detailInfo} />
               )}
             </div>
 
@@ -865,13 +799,9 @@ const Product: React.FC<ProductProps> = ({
               <div className="min-w-0">
                 <p className="text-[11px] text-zinc-400">
                   {isPerUnit && activeSingleVariant
-                    ? `${Math.max(minQty, unitQty || minQty)} ${translateUnitLabel(activeSingleVariant.unitLabel || unitLabel, lang)} × ${formatIDR(activeSingleVariant.price)}`
+                    ? `${Math.max(minQty, unitQty || minQty)} ${activeSingleVariant.unitLabel || unitLabel} × ${formatIDR(activeSingleVariant.price)}`
                     : hasVariants
-                    ? isEn
-                      ? `${selectedVariants.length} selected`
-                      : `${selectedVariants.length} paket dipilih`
-                    : isEn
-                    ? "Total Price"
+                    ? `${selectedVariants.length} paket dipilih`
                     : "Total Harga"}
                 </p>
                 <p className="font-price text-xl text-brand">
@@ -888,15 +818,9 @@ const Product: React.FC<ProductProps> = ({
                 <ShoppingBag className="w-4 h-4" />
                 <span>
                   {isUnavailable
-                    ? isEn
-                      ? "Service Closed"
-                      : "Layanan Sedang Tutup"
+                    ? "Layanan Sedang Tutup"
                     : isOutOfStock
-                    ? isEn
-                      ? "Slots Full"
-                      : "Slot Penuh"
-                    : isEn
-                    ? <><span className="sm:hidden">Add</span><span className="hidden sm:inline">Add to Cart</span></>
+                    ? "Slot Penuh"
                     : <><span className="sm:hidden">Tambah</span><span className="hidden sm:inline">Tambah ke Keranjang</span></>}
                 </span>
               </button>

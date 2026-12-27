@@ -4,7 +4,6 @@ import React from "react";
 import { InstantLink as Link } from "@/context/InstantNav";
 import { ArrowRight, ShoppingBag } from "@phosphor-icons/react/dist/ssr";
 import { useAppSelector, useHydrated } from "@/store/ReduxProvider";
-import { useLang } from "@/lib/i18n";
 
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
@@ -12,7 +11,6 @@ const formatIDR = (num: number) =>
 const FloatingCartBar: React.FC = () => {
   const cartItems = useAppSelector((s) => s.cart.items);
   const hydrated = useHydrated();
-  const { isEn } = useLang();
 
   if (!hydrated || cartItems.length === 0) return null;
 
@@ -30,7 +28,7 @@ const FloatingCartBar: React.FC = () => {
         </span>
         <div className="min-w-0 text-left">
           <p className="text-xs text-zinc-400 truncate tabular-nums">
-            {cartItems.length} {isEn ? "services" : "layanan"} ({totalCount} item)
+            {cartItems.length} layanan ({totalCount} item)
           </p>
           <p className="text-sm font-poppins-semi text-fg tabular-nums truncate">
             {formatIDR(subTotal)}

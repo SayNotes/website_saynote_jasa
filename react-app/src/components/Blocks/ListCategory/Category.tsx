@@ -10,11 +10,9 @@ import {
   useHydrated,
   setSelectedCategory,
 } from "@/store/ReduxProvider";
-import { useLang, translateCategory } from "@/lib/i18n";
 
 const Category: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { lang } = useLang();
   const selectedGame = useAppSelector((s) => s.filter.selectedGame);
   const activeCategory = useAppSelector((s) => s.filter.selectedCategory);
   const reduxProducts = useAppSelector((s) => s.catalog.products);
@@ -56,7 +54,7 @@ const Category: React.FC = () => {
                 : "bg-card border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-fg"
             }`}
           >
-            {translateCategory(cat, lang)}
+            {cat}
           </ButtonFit>
         );
       })}

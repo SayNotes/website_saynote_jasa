@@ -14,7 +14,6 @@ import {
   defaultManagedProducts,
 } from "@/store/ReduxProvider";
 import { ArrowCounterClockwise as RotateCcw } from "@phosphor-icons/react/dist/ssr";
-import { useLang, translateCategory, matchesBilingualQuery } from "@/lib/i18n";
 
 const PREFERRED_CATEGORY_ORDER = (gameCategoriesMap["Semua"] || []).filter(
   (c) => c !== "Semua Layanan" && c !== "Semua Item"
@@ -31,7 +30,6 @@ const ListProduct: React.FC = () => {
   const searchQuery = useAppSelector((s) => s.filter.searchQuery);
   const deferredSearch = useDeferredValue(searchQuery);
   const hydrated = useHydrated();
-  const { lang, isEn } = useLang();
 
   const products = hydrated ? reduxProducts : defaultManagedProducts;
   const gameAvailability = hydrated
@@ -57,10 +55,10 @@ const ListProduct: React.FC = () => {
       }
       if (
         q &&
-        !matchesBilingualQuery(p.name, q) &&
+        !p.name.toLowerCase().includes(q) &&
         !p.game.toLowerCase().includes(q) &&
-        !matchesBilingualQuery(p.category, q) &&
-        !(p.variants || []).some((v) => matchesBilingualQuery(v.label, q))
+        !p.category.toLowerCase().includes(q) &&
+        !(p.variants || []).some((v) => v.label.toLowerCase().includes(q))
       ) {
         continue;
       }
@@ -102,9 +100,7 @@ const ListProduct: React.FC = () => {
       <section id="katalog-layanan" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 gap-section">
         <div className="bg-card border border-zinc-800 rounded-md p-8 text-center flex flex-col items-center gap-3">
           <p className="text-xs sm:text-sm text-zinc-400">
-            {isEn
-              ? "No services match your current filter or search."
-              : "Tidak ada produk yang cocok dengan filter atau pencarian Anda."}
+            Tidak ada produk yang cocok dengan filter atau pencarian Anda.
           </p>
           <button
             type="button"
@@ -112,7 +108,7 @@ const ListProduct: React.FC = () => {
             className="ui-btn-secondary h-9 px-4 text-xs gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>{isEn ? "Reset Filters" : "Reset Filter"}</span>
+            <span>Reset Filter</span>
           </button>
         </div>
       </section>
@@ -130,9 +126,9 @@ const ListProduct: React.FC = () => {
               categoryName={categoryName}
               count={categoryProducts.length}
               source={`/kategori?c=${encodeURIComponent(categoryName)}`}
-              actionLabel={isEn ? "See all" : "Lihat semua"}
+              actionLabel="Lihat semua"
             >
-              {translateCategory(categoryName, lang)}
+              {categoryName}
             </ProductLabel>
 
             <div className="-mx-4 sm:mx-0 min-w-0">
