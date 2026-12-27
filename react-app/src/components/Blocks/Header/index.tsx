@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { InstantLink as Link, useInstantNav } from "@/context/InstantNav";
 import ThemeToggle from "@/components/Elements/ThemeToggle";
+import LanguageToggle from "@/components/Elements/LanguageToggle";
+import { useLang } from "@/lib/i18n";
 import type { Icon } from "@phosphor-icons/react";
 import {
   MagnifyingGlass as Search,
@@ -46,6 +48,7 @@ export default function Header({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const hydrated = useHydrated();
+  const { isEn } = useLang();
 
   const displayUser = hydrated ? authUser : null;
   const totalCartCount = hydrated
@@ -141,7 +144,7 @@ export default function Header({
                   : "text-zinc-400 hover:text-fg border-transparent"
               }`}
             >
-              Katalog
+              {isEn ? "Catalog" : "Katalog"}
             </Link>
             <Link
               href="/cek-order"
@@ -151,7 +154,7 @@ export default function Header({
                   : "text-zinc-400 hover:text-fg border-transparent"
               }`}
             >
-              Cek Order
+              {isEn ? "Track Order" : "Cek Order"}
             </Link>
             <Link
               href="/riwayat"
@@ -161,7 +164,7 @@ export default function Header({
                   : "text-zinc-400 hover:text-fg border-transparent"
               }`}
             >
-              Live Pembelian
+              {isEn ? "Live Orders" : "Live Pembelian"}
             </Link>
           </div>
         </div>
@@ -172,7 +175,7 @@ export default function Header({
             <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
             <input
               type="text"
-              placeholder="Cari layanan atau game..."
+              placeholder={isEn ? "Search service, quest, or game..." : "Cari layanan, quest, atau game..."}
               value={searchQuery}
               onChange={handleSearchChange}
               onKeyDown={handleSearchKeyDown}
@@ -210,6 +213,7 @@ export default function Header({
             </Link>
           )}
 
+          <LanguageToggle />
           <ThemeToggle />
 
           <Link
@@ -217,7 +221,13 @@ export default function Header({
             className={`nav-icon-btn w-9 sm:w-auto sm:px-3 gap-1.5 text-xs sm:text-sm font-poppins-medium ${
               isProfileActive ? "!border-brand/70 !text-fg" : ""
             }`}
-            title={displayUser ? `Profil ${displayUser.username}` : "Masuk"}
+            title={
+              displayUser
+                ? `${isEn ? "Profile" : "Profil"} ${displayUser.username}`
+                : isEn
+                ? "Sign In"
+                : "Masuk"
+            }
           >
             {displayUser?.avatarUrl ? (
               <img
@@ -230,7 +240,7 @@ export default function Header({
               <UserCircle className="h-4 w-4 flex-shrink-0" />
             )}
             <span className="hidden sm:inline max-w-[96px] truncate">
-              {displayUser ? displayUser.username : "Masuk"}
+              {displayUser ? displayUser.username : isEn ? "Sign In" : "Masuk"}
             </span>
           </Link>
 
@@ -262,7 +272,7 @@ export default function Header({
                 : "border-transparent text-zinc-300 hover:bg-raised hover:text-fg"
             }`}
           >
-            Katalog Toko
+            {isEn ? "Store Catalog" : "Katalog Toko"}
           </Link>
           <Link
             href="/cek-order"
@@ -273,7 +283,7 @@ export default function Header({
                 : "border-transparent text-zinc-300 hover:bg-raised hover:text-fg"
             }`}
           >
-            Cek Order
+            {isEn ? "Track Order" : "Cek Order"}
           </Link>
           <Link
             href="/riwayat"
@@ -284,7 +294,7 @@ export default function Header({
                 : "border-transparent text-zinc-300 hover:bg-raised hover:text-fg"
             }`}
           >
-            Live Pembelian
+            {isEn ? "Live Orders" : "Live Pembelian"}
           </Link>
           <Link
             href="/cart"
@@ -295,7 +305,7 @@ export default function Header({
                 : "border-transparent text-zinc-300 hover:bg-raised hover:text-fg"
             }`}
           >
-            Keranjang Belanja {totalCartCount > 0 ? `(${totalCartCount})` : ""}
+            {isEn ? "Shopping Cart" : "Keranjang Belanja"} {totalCartCount > 0 ? `(${totalCartCount})` : ""}
           </Link>
           <Link
             href={displayUser ? "/profil" : "/login"}
@@ -307,7 +317,9 @@ export default function Header({
             }`}
           >
             {displayUser
-              ? `Profil (${displayUser.username})`
+              ? `${isEn ? "Profile" : "Profil"} (${displayUser.username})`
+              : isEn
+              ? "Sign in with Google"
               : "Masuk dengan Google"}
           </Link>
           {displayUser?.role === "Admin" && (
@@ -333,7 +345,7 @@ export default function Header({
           <Search className="h-4 w-4 text-zinc-500 absolute left-3 pointer-events-none" />
           <input
             type="text"
-            placeholder="Cari layanan atau game..."
+            placeholder={isEn ? "Search service, quest, or game..." : "Cari layanan, quest, atau game..."}
             value={searchQuery}
             onChange={handleSearchChange}
             onKeyDown={handleSearchKeyDown}

@@ -11,15 +11,23 @@ import {
   Plus,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
+import { useLang } from "@/lib/i18n";
 
-const steps: { title: string; desc: string; icon: Icon }[] = [
+const stepsId: { title: string; desc: string; icon: Icon }[] = [
   { title: "Pilih layanan", desc: "Masukkan paket ke keranjang.", icon: ShoppingCartSimple },
   { title: "Bayar via QRIS", desc: "Tanpa isi UID/password, tanpa biaya admin.", icon: QrCode },
   { title: "Chat Admin", desc: "Kirim detail akun & jam main lewat WhatsApp.", icon: WhatsappLogo },
   { title: "Pantau progres", desc: "Cek status & bukti dengan kode invoice.", icon: MagnifyingGlass },
 ];
 
-const faqs = [
+const stepsEn: { title: string; desc: string; icon: Icon }[] = [
+  { title: "Pick services", desc: "Add your packages to the cart.", icon: ShoppingCartSimple },
+  { title: "Pay via QRIS", desc: "No UID/password form, Rp 0 admin fee.", icon: QrCode },
+  { title: "Chat Admin", desc: "Share account details & play hours via WhatsApp.", icon: WhatsappLogo },
+  { title: "Track progress", desc: "Check live status & screenshots via invoice code.", icon: MagnifyingGlass },
+];
+
+const faqsId = [
   {
     q: "Dikerjakan manual tanpa cheat?",
     a: "Ya. Semua pesanan dikerjakan manual oleh penjoki terverifikasi, tanpa script, macro, bot, atau mod. Item langka tidak dipakai tanpa izin pemilik akun.",
@@ -42,6 +50,29 @@ const faqs = [
   },
 ];
 
+const faqsEn = [
+  {
+    q: "Is everything done 100% manually without cheats?",
+    a: "Yes. Every order is played manually by verified boosters — zero scripts, macros, bots, or mods. Rare items and pulls are never touched without your permission.",
+  },
+  {
+    q: "Why don't you ask for UID or password at checkout?",
+    a: "To keep checkout fast and protect your account privacy. Account login details and OTP are only coordinated directly via our official Admin WhatsApp.",
+  },
+  {
+    q: "Can I still play on my account while the order is running?",
+    a: "Yes. Just let Admin know your usual play hours — our booster will only log in outside your schedule.",
+  },
+  {
+    q: "Is there any extra admin fee for QRIS?",
+    a: "No, Rp 0 admin fee. QRIS works with DANA, GoPay, OVO, ShopeePay, and all Indonesian M-Banking apps.",
+  },
+  {
+    q: "How do I track my order progress?",
+    a: "Open Track Order and enter your invoice code (e.g. JOK-A1B2C3) — no login required. Signing in with Google also saves your order history & proof screenshots in Profile.",
+  },
+];
+
 /** Judul bagian, sama seperti judul baris katalog (garis cyan di kiri). */
 const SectionTitle: React.FC<{ children: React.ReactNode; aside?: React.ReactNode }> = ({
   children,
@@ -58,13 +89,16 @@ const SectionTitle: React.FC<{ children: React.ReactNode; aside?: React.ReactNod
 
 const FaqSection: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const { isEn } = useLang();
+  const steps = isEn ? stepsEn : stepsId;
+  const faqs = isEn ? faqsEn : faqsId;
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-12 sm:pb-16">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 text-left">
         {/* ===== Cara order ===== */}
         <div className="lg:col-span-5">
-          <SectionTitle>Cara order</SectionTitle>
+          <SectionTitle>{isEn ? "How to order" : "Cara order"}</SectionTitle>
 
           <ol className="grid grid-cols-2 gap-3">
             {steps.map((step, idx) => {
@@ -100,7 +134,7 @@ const FaqSection: React.FC = () => {
           >
             <span className="flex items-center gap-2">
               <MagnifyingGlass className="w-4 h-4" />
-              Sudah order? Lacak pesananmu
+              {isEn ? "Already ordered? Track your order" : "Sudah order? Lacak pesananmu"}
             </span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
@@ -108,7 +142,7 @@ const FaqSection: React.FC = () => {
 
         {/* ===== Pertanyaan umum ===== */}
         <div className="lg:col-span-7">
-          <SectionTitle>Pertanyaan umum</SectionTitle>
+          <SectionTitle>{isEn ? "FAQ" : "Pertanyaan umum"}</SectionTitle>
 
           <div className="flex flex-col gap-2.5">
             {faqs.map((item, idx) => {

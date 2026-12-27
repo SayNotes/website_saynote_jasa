@@ -33,6 +33,12 @@ import {
   pushToast,
   CartItemState,
 } from "@/store/ReduxProvider";
+import {
+  useLang,
+  translateProductName,
+  translateVariantLabel,
+  translateUnitLabel,
+} from "@/lib/i18n";
 
 const GAME_ICON: Record<string, string> = {
   "Wuthering Waves": "/images/wuwa-icon.jpg",
@@ -49,6 +55,14 @@ const ListItem: React.FC = () => {
   const reduxItems = useAppSelector((s) => s.cart.items);
   const storeConfig = useAppSelector((s) => s.catalog.config);
   const hydrated = useHydrated();
+  const { lang, isEn } = useLang();
+  const formatCartItemName = (raw: string) => {
+    const parts = raw.split(" — ");
+    if (parts.length >= 2) {
+      return `${translateProductName(parts[0], lang)} — ${translateVariantLabel(parts.slice(1).join(" — "), lang)}`;
+    }
+    return translateProductName(raw, lang);
+  };
   const [completedOrder, setCompletedOrder] =
     useState<CompletedOrderSummary | null>(null);
   const [copiedId, setCopiedId] = useState(false);
@@ -139,8 +153,8 @@ const ListItem: React.FC = () => {
       {/* Header Halaman Keranjang */}
       <div className="mb-5 sm:mb-6 flex items-end justify-between gap-3">
         <div>
-          <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Lanjut belanja</span></Link>
-          <Title>Keranjang Belanja</Title>
+          <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>{isEn ? "Continue shopping" : "Lanjut belanja"}</span></Link>
+          <Title>{isEn ? "Shopping Cart" : "Keranjang Belanja"}</Title>
         </div>
 
         <div className="flex items-center gap-2">
@@ -149,13 +163,18 @@ const ListItem: React.FC = () => {
               type="button"
               onClick={() =>
                 setCartConfirm({
-                  title: "Kosongkan Keranjang Belanja?",
-                  description: `Seluruh ${items.length} layanan di keranjang Anda akan dihapus.`,
-                  confirmLabel: "Ya, Kosongkan",
+                  title: isEn ? "Clear Shopping Cart?" : "Kosongkan Keranjang Belanja?",
+                  description: isEn
+                    ? `All ${items.length} services in your cart will be removed.`
+                    : `Seluruh ${items.length} layanan di keranjang Anda akan dihapus.`,
+                  confirmLabel: isEn ? "Yes, Clear" : "Ya, Kosongkan",
                   onConfirm: () => {
                     dispatch(clearCart());
                     dispatch(
-                      pushToast({ message: "Keranjang dikosongkan", type: "info" })
+                      pushToast({
+                        message: isEn ? "Cart cleared" : "Keranjang dikosongkan",
+                        type: "info",
+                      })
                     );
                   },
                 })
@@ -163,7 +182,7 @@ const ListItem: React.FC = () => {
               className="h-9 px-3 -mr-3 sm:mr-0 rounded-md text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 text-xs sm:text-sm font-poppins-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
               <Trash className="w-4 h-4" />
-              <span>Kosongkan</span>
+              <span>{isEn ? "Clear" : "Kosongkan"}</span>
             </button>
           )}
         </div>
@@ -175,10 +194,10 @@ const ListItem: React.FC = () => {
           <div className="flex flex-col items-center text-center gap-1.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 border-2 border-brand/35 px-3 py-1 text-xs font-poppins-semi text-brand-light">
               <CheckCircle className="w-4 h-4" weight="fill" />
-              Pesanan tercatat
+              {isEn ? "Order recorded" : "Pesanan tercatat"}
             </span>
             <h3 className="text-xl sm:text-2xl font-poppins-semi text-fg tracking-tight">
-              Tinggal bayar &amp; chat Admin
+              {isEn ? "Pay & message Admin" : "Tinggal bayar & chat Admin"}
             </h3>
           </div>
 
@@ -344,13 +363,13 @@ const ListItem: React.FC = () => {
             <ShoppingBag className="w-6 h-6" />
           </div>
           <h3 className="text-lg font-poppins-semi text-zinc-100 mb-1.5">
-            Keranjang Belanja Kosong
+            {isEn ? "Your Cart is Empty" : "Keranjang Belanja Kosong"}
           </h3>
           <p className="text-sm text-zinc-400 mb-6 max-w-sm leading-relaxed">
-            Belum ada layanan dipilih.
+            {isEn ? "No services selected yet." : "Belum ada layanan dipilih."}
           </p>
           <Link href="/home" className="ui-btn-primary px-6">
-            Lihat Katalog Joki
+            {isEn ? "Browse Catalog" : "Lihat Katalog Joki"}
           </Link>
         </div>
       ) : (
@@ -378,27 +397,33 @@ const ListItem: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col gap-2.5 sm:gap-3">
-                    {group.list.map((it) => (
+                    {group.list.map((it) => {
+                      const shownName = formatCartItemName(it.name);
+                      return (
                       <Item
                         key={it.id}
                         id={it.id}
-                        name={it.name}
+                        name={shownName}
                         price={it.price}
-                        unitLabel={it.unitLabel}
+                        unitLabel={it.unitLabel ? translateUnitLabel(it.unitLabel, lang) : undefined}
                         image={it.image}
                         initialQuantity={it.qty}
                         minQty={it.minQty}
                         maxQty={it.maxQty}
                         onDelete={(id) =>
                           setCartConfirm({
-                            title: "Hapus Layanan dari Keranjang?",
-                            description: `Layanan "${it.name}" akan dihapus dari keranjang belanja Anda.`,
-                            confirmLabel: "Ya, Hapus Item",
+                            title: isEn ? "Remove Service from Cart?" : "Hapus Layanan dari Keranjang?",
+                            description: isEn
+                              ? `"${shownName}" will be removed from your cart.`
+                              : `Layanan "${shownName}" akan dihapus dari keranjang belanja Anda.`,
+                            confirmLabel: isEn ? "Yes, Remove" : "Ya, Hapus Item",
                             onConfirm: () => {
                               dispatch(removeFromCart(id));
                               dispatch(
                                 pushToast({
-                                  message: `${it.name} dihapus dari keranjang`,
+                                  message: isEn
+                                    ? `${shownName} removed from cart`
+                                    : `${shownName} dihapus dari keranjang`,
                                   type: "info",
                                 })
                               );
@@ -409,7 +434,8 @@ const ListItem: React.FC = () => {
                           dispatch(updateCartQty({ id: it.id, qty: val }))
                         }
                       />
-                    ))}
+                      );
+                    })}
                   </div>
                 </section>
               );

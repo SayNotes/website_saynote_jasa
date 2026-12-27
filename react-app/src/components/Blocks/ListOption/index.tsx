@@ -17,6 +17,7 @@ import {
   defaultGameAvailability,
 } from "@/store/ReduxProvider";
 import type { GameTitle } from "@/data/products";
+import { useLang } from "@/lib/i18n";
 
 interface GameOption {
   name: GameTitle;
@@ -41,6 +42,7 @@ const ListOption: React.FC = () => {
     (s) => s.catalog.config.facebookUrl
   );
   const hydrated = useHydrated();
+  const { isEn } = useLang();
   const facebookUrl =
     (hydrated && reduxFacebookUrl?.trim()) || DEFAULT_FACEBOOK_URL;
 
@@ -124,7 +126,7 @@ const ListOption: React.FC = () => {
         <div className="flex items-center justify-between px-0.5">
           <span className="inline-flex items-center gap-1.5 text-sm font-poppins-semi text-zinc-100 tracking-tight">
             <Gamepad2 className="w-4 h-4 text-zinc-400" />
-            <span>Pilih Game</span>
+            <span>{isEn ? "Select Game" : "Pilih Game"}</span>
           </span>
           <button
             type="button"
@@ -135,7 +137,7 @@ const ListOption: React.FC = () => {
                 : "bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-fg hover:border-zinc-700 font-poppins-medium"
             }`}
           >
-            Semua
+            {isEn ? "All" : "Semua"}
           </button>
         </div>
 
@@ -189,7 +191,7 @@ const ListOption: React.FC = () => {
                         {game.name}
                       </h3>
                       <p className={`text-[11px] truncate leading-tight mt-0.5 sm:mt-1 ${isUnavailable ? "" : "hidden sm:block"} ${isActive ? "text-fg/75" : "text-zinc-400"}`}>
-                        {isUnavailable ? "Sedang tutup" : game.tag}
+                        {isUnavailable ? (isEn ? "Temporarily closed" : "Sedang tutup") : game.tag}
                       </p>
                     </div>
                     {isActive && (
@@ -210,13 +212,13 @@ const ListOption: React.FC = () => {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
             </span>
-            <span>Live Pembelian</span>
+            <span>{isEn ? "Live Orders" : "Live Pembelian"}</span>
           </span>
           <Link
             href="/riwayat"
             className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors group"
           >
-            <span>Semua</span>
+            <span>{isEn ? "All" : "Semua"}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
@@ -228,7 +230,9 @@ const ListOption: React.FC = () => {
           {liveOrders.length === 0 ? (
             <div className="h-full hidden lg:flex items-center justify-center text-center px-3 py-5">
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Transaksi terbaru pelanggan tampil otomatis secara real-time di sini.
+                {isEn
+                  ? "Latest customer orders appear automatically in real time here."
+                  : "Transaksi terbaru pelanggan tampil otomatis secara real-time di sini."}
               </p>
             </div>
           ) : (
@@ -305,7 +309,7 @@ const ListOption: React.FC = () => {
             >
               <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
             </svg>
-            <span className="truncate">Testimoni Facebook</span>
+            <span className="truncate">{isEn ? "Facebook Testimonials" : "Testimoni Facebook"}</span>
           </span>
           <ExternalLink className="w-3.5 h-3.5 text-zinc-500 group-hover:text-zinc-200 flex-shrink-0" />
         </a>

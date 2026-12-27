@@ -19,6 +19,7 @@ import {
   defaultGameAvailability,
   defaultManagedProducts,
 } from "@/store/ReduxProvider";
+import { useLang, translateCategory, matchesBilingualQuery } from "@/lib/i18n";
 
 type SortMode = "default" | "price_asc" | "price_desc" | "name_asc";
 
@@ -29,6 +30,7 @@ const CategoryPage: React.FC = () => {
     (s) => s.catalog.config.gameAvailability
   );
   const hydrated = useHydrated();
+  const { lang, isEn } = useLang();
   const [gameFilter, setGameFilter] = useState("Semua");
   const [localSearch, setLocalSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortMode>("default");
@@ -105,9 +107,9 @@ const CategoryPage: React.FC = () => {
       const q = localSearch.trim().toLowerCase();
       const matchSearch =
         !q ||
-        p.name.toLowerCase().includes(q) ||
+        matchesBilingualQuery(p.name, q) ||
         p.game.toLowerCase().includes(q) ||
-        (p.variants || []).some((v) => v.label.toLowerCase().includes(q));
+        (p.variants || []).some((v) => matchesBilingualQuery(v.label, q));
       return matchGame && matchSearch;
     })
     .sort((a, b) => {
@@ -127,15 +129,15 @@ const CategoryPage: React.FC = () => {
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6">
         {/* Header Khusus Kategori */}
         <div>
-          <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Beranda</span></Link>
+          <Link href="/home" className="inline-flex items-center gap-1 mb-2 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>{isEn ? "Home" : "Beranda"}</span></Link>
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="min-w-0">
               <h1 className="text-xl sm:text-2xl font-poppins-semi text-fg truncate tracking-tight">
-                {categoryName}
+                {translateCategory(categoryName, lang)}
               </h1>
             </div>
             <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 font-poppins-medium tabular-nums">
-              {categoryProducts.length} produk
+              {categoryProducts.length} {isEn ? "services" : "produk"}
             </span>
           </div>
 
@@ -160,7 +162,7 @@ const CategoryPage: React.FC = () => {
                         : "bg-card border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-fg"
                     }`}
                   >
-                    {cat}
+                    {translateCategory(cat, lang)}
                   </Link>
                 );
               })}
@@ -177,7 +179,11 @@ const CategoryPage: React.FC = () => {
                 type="text"
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
-                placeholder={`Cari di kategori ${categoryName}...`}
+                placeholder={
+                  isEn
+                    ? `Search in ${translateCategory(categoryName, lang)}...`
+                    : `Cari di kategori ${categoryName}...`
+                }
                 className="w-full h-10 pl-10 pr-8 text-sm rounded-md bg-card border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
               />
               {localSearch && (
@@ -200,10 +206,10 @@ const CategoryPage: React.FC = () => {
                 aria-label="Urutkan produk"
                 className="w-full sm:w-auto h-10 pl-9 pr-3.5 rounded-md bg-card border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
               >
-                <option value="default">Urutkan: Default</option>
-                <option value="price_asc">Harga Termurah</option>
-                <option value="price_desc">Harga Termahal</option>
-                <option value="name_asc">Nama A–Z</option>
+                <option value="default">{isEn ? "Sort: Default" : "Urutkan: Default"}</option>
+                <option value="price_asc">{isEn ? "Lowest Price" : "Harga Termurah"}</option>
+                <option value="price_desc">{isEn ? "Highest Price" : "Harga Termahal"}</option>
+                <option value="name_asc">{isEn ? "Name A–Z" : "Nama A–Z"}</option>
               </select>
             </div>
           </div>
@@ -225,7 +231,7 @@ const CategoryPage: React.FC = () => {
                         : "bg-card border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-fg"
                     }`}
                   >
-                    {g}
+                    {g === "Semua" ? (isEn ? "All" : "Semua") : g}
                   </button>
                 ))}
               </ScrollX>
@@ -237,14 +243,14 @@ const CategoryPage: React.FC = () => {
         {filtered.length === 0 ? (
           <div className="bg-card border border-zinc-800 rounded-md p-10 text-center space-y-3">
             <p className="text-xs sm:text-sm text-zinc-400">
-              Belum ada produk yang cocok di kategori{" "}
+              {isEn ? "No matching services in " : "Belum ada produk yang cocok di kategori "}
               <span className="text-fg font-poppins-medium">
-                {categoryName}
+                {translateCategory(categoryName, lang)}
               </span>
               .
             </p>
             <Link href="/home" className="ui-btn-primary h-9 px-4 text-xs">
-              Lihat Kategori Lain
+              {isEn ? "Browse Other Categories" : "Lihat Kategori Lain"}
             </Link>
           </div>
         ) : (

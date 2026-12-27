@@ -29,6 +29,7 @@ import {
 } from "@/lib/supabase/api";
 import { saveRecentLocalInvoice } from "@/lib/localInvoices";
 import { buildOrderWaUrl, NotaItem } from "@/lib/orderNota";
+import { useLang } from "@/lib/i18n";
 
 export interface CompletedOrderSummary {
   order: StoreOrder;
@@ -62,6 +63,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 }) => {
   const dispatch = useAppDispatch();
   const authUser = useAppSelector((s) => s.auth.user);
+  const { isEn } = useLang();
 
   const [mounted, setMounted] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -267,7 +269,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     <div className="sticker-panel w-full p-4 sm:p-6 flex flex-col gap-4 text-left">
       <h3 className="flex items-center gap-2 text-base font-poppins-semi text-fg tracking-tight">
         <span className="inline-block w-2.5 h-2.5 rotate-45 rounded-[2px] bg-spark" aria-hidden="true" />
-        Ringkasan Pesanan
+        {isEn ? "Order Summary" : "Ringkasan Pesanan"}
       </h3>
 
       {/* Catatan Lipat (Progressive Disclosure) */}
@@ -279,13 +281,13 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200 font-poppins-medium transition-colors pt-0.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Tambah catatan</span>
+            <span>{isEn ? "Add order note" : "Tambah catatan"}</span>
           </button>
         ) : (
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs text-zinc-200 font-poppins-medium">
-                Catatan Pesanan
+                {isEn ? "Order Notes" : "Catatan Pesanan"}
               </label>
               {!requestNotes && (
                 <button
@@ -293,7 +295,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                   onClick={() => setShowNoteInput(false)}
                   className="text-[11px] text-zinc-400 hover:text-zinc-300"
                 >
-                  Tutup
+                  {isEn ? "Close" : "Tutup"}
                 </button>
               )}
             </div>
@@ -301,7 +303,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
               rows={2}
               value={requestNotes}
               onChange={(e) => setRequestNotes(e.target.value)}
-              placeholder="Request singkat untuk penjoki..."
+              placeholder={isEn ? "Short request for booster..." : "Request singkat untuk penjoki..."}
               className="w-full px-3.5 py-2 text-sm rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
             />
           </div>
@@ -315,7 +317,9 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             <div className="w-8 h-8 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center flex-shrink-0">
               <QrCode className="w-4 h-4 text-emerald-400" />
             </div>
-            <p className="text-xs font-poppins-semi text-zinc-100 truncate">Bayar via QRIS</p>
+            <p className="text-xs font-poppins-semi text-zinc-100 truncate">
+              {isEn ? "Pay via QRIS (IDR)" : "Bayar via QRIS"}
+            </p>
           </div>
 
           <button
@@ -323,7 +327,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
             onClick={() => setShowQrisPreview((prev) => !prev)}
             className="h-7 px-2.5 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-[11px] text-zinc-200 font-poppins-medium flex-shrink-0 transition-colors"
           >
-            {showQrisPreview ? "Tutup" : "Lihat QR"}
+            {showQrisPreview ? (isEn ? "Hide" : "Tutup") : (isEn ? "View QR" : "Lihat QR")}
           </button>
         </div>
 
@@ -353,7 +357,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         </div>
         {promoDis > 0 && (
           <div className="flex justify-between items-center text-sm">
-            <span className="text-zinc-400">Diskon Promo</span>
+            <span className="text-zinc-400">{isEn ? "Promo Discount" : "Diskon Promo"}</span>
             <ItemPrice negative className="text-emerald-400">
               {promoDis}
             </ItemPrice>
@@ -362,7 +366,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         {appliedCoupon && couponDis > 0 && (
           <div className="flex justify-between items-center text-sm">
             <span className="text-zinc-200 font-poppins-medium">
-              Kupon ({appliedCoupon.code})
+              {isEn ? "Coupon" : "Kupon"} ({appliedCoupon.code})
             </span>
             <ItemPrice negative className="text-emerald-400">
               {couponDis}
@@ -370,13 +374,15 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
           </div>
         )}
         <div className="flex justify-between items-center text-sm">
-          <span className="text-zinc-400">Biaya Admin</span>
+          <span className="text-zinc-400">{isEn ? "Admin Fee" : "Biaya Admin"}</span>
           <span className="text-xs font-poppins-medium text-emerald-400 tabular-nums">
             Rp 0
           </span>
         </div>
         <div className="flex justify-between items-center mt-2 -mx-1 px-4 py-3 rounded-xl bg-ink border-2 border-brand/30 font-poppins-semi">
-          <span className="text-[#c8f3fc] text-xs uppercase tracking-[0.18em]">Total Bayar</span>
+          <span className="text-[#c8f3fc] text-xs uppercase tracking-[0.18em]">
+            {isEn ? "Total Pay" : "Total Bayar"}
+          </span>
           <ItemPrice className="text-[#7ddcf3] text-xl">{total}</ItemPrice>
         </div>
       </div>
@@ -393,7 +399,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         className="ui-btn-primary w-full h-12 text-[15px] gap-2"
       >
         <MessageCircle className="w-4 h-4" weight="fill" />
-        <span>Pesan via WhatsApp</span>
+        <span>{isEn ? "Order via WhatsApp" : "Pesan via WhatsApp"}</span>
       </button>
 
       {/* Modal Konfirmasi Ringkas & Jelas */}
@@ -411,7 +417,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
               onClick={(e) => e.stopPropagation()}
             >
               <h4 className="text-base sm:text-lg font-poppins-semi text-fg">
-                Konfirmasi Pesanan
+                {isEn ? "Confirm Order" : "Konfirmasi Pesanan"}
               </h4>
 
               {/* Ringkasan Item & Nominal */}
@@ -433,7 +439,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                   ))}
                 </div>
                 <div className="flex items-center justify-between pt-2.5 border-t border-zinc-800 text-sm font-poppins-semi text-fg">
-                  <span>Total Bayar</span>
+                  <span>{isEn ? "Total Pay" : "Total Bayar"}</span>
                   <span className="font-price text-brand">{formatIDR(total)}</span>
                 </div>
               </div>
@@ -444,7 +450,13 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                   className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5"
                   weight="fill"
                 />
-                <span>Detail akun dikirim <strong className="text-fg font-poppins-semi">hanya via WhatsApp Admin</strong>.</span>
+                <span>
+                  {isEn ? (
+                    <>Account details are sent <strong className="text-fg font-poppins-semi">only via Admin WhatsApp</strong>.</>
+                  ) : (
+                    <>Detail akun dikirim <strong className="text-fg font-poppins-semi">hanya via WhatsApp Admin</strong>.</>
+                  )}
+                </span>
               </div>
 
               <div className="flex gap-2.5 pt-1">
@@ -454,7 +466,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                   onClick={() => setShowModal(false)}
                   className="flex-1 ui-btn-secondary h-10 text-sm"
                 >
-                  Batal
+                  {isEn ? "Cancel" : "Batal"}
                 </button>
                 <button
                   type="button"
@@ -464,7 +476,13 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>
-                    {submittingOrder ? "Memproses..." : "Lanjut ke WhatsApp"}
+                    {submittingOrder
+                      ? isEn
+                        ? "Processing..."
+                        : "Memproses..."
+                      : isEn
+                      ? "Continue to WhatsApp"
+                      : "Lanjut ke WhatsApp"}
                   </span>
                 </button>
               </div>

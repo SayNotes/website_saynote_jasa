@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Check, X } from "@phosphor-icons/react/dist/ssr";
+import { useLang } from "@/lib/i18n";
 
 type BulletKind = "info" | "check" | "cross";
 
@@ -41,7 +42,7 @@ const stripBulletPrefix = (line: string): { kind: BulletKind; text: string } => 
 const isSubLine = (line: string) => /^[-–—]\s+/.test(line);
 
 const splitInlineNote = (text: string): { main: string; note?: string } => {
-  const match = text.match(/^(.*?)(?:\s+Catatan:\s*)(.+)$/i);
+  const match = text.match(/^(.*?)(?:\s+(?:Catatan|Note):\s*)(.+)$/i);
   if (!match) return { main: text };
   const main = match[1].trim();
   const note = match[2].trim();
@@ -119,6 +120,7 @@ interface DetailChecklistGroupProps {
 }
 
 const DetailChecklistGroup: React.FC<DetailChecklistGroupProps> = ({ group }) => {
+  const { isEn } = useLang();
   const [checkedMap, setCheckedMap] = useState<Record<number, boolean>>({});
 
   const total = group.items.length;
@@ -141,7 +143,9 @@ const DetailChecklistGroup: React.FC<DetailChecklistGroupProps> = ({ group }) =>
             {group.title}
           </p>
           <p className="text-[11px] text-zinc-500 mt-0.5">
-            Centang yang sudah selesai di akunmu
+            {isEn
+              ? "Check off quests already completed on your account"
+              : "Centang yang sudah selesai di akunmu"}
           </p>
         </div>
 
@@ -229,6 +233,7 @@ interface DetailInfoViewProps {
 }
 
 const DetailInfoView: React.FC<DetailInfoViewProps> = ({ text }) => {
+  const { isEn } = useLang();
   const blocks = useMemo(() => parseDetailInfo(text), [text]);
   if (blocks.length === 0) return null;
 
@@ -251,7 +256,9 @@ const DetailInfoView: React.FC<DetailInfoViewProps> = ({ text }) => {
 
   return (
     <div className="border-t border-zinc-800/70 pt-4 space-y-4">
-      <p className="text-sm font-poppins-semi text-zinc-100">Keterangan</p>
+      <p className="text-sm font-poppins-semi text-zinc-100">
+        {isEn ? "Details" : "Keterangan"}
+      </p>
 
       {sections.map((section, sIdx) => {
         if (section.type === "group") {
@@ -297,7 +304,7 @@ const DetailInfoView: React.FC<DetailInfoViewProps> = ({ text }) => {
                   {item.note && (
                     <p className="text-xs text-zinc-400 leading-relaxed">
                       <span className="font-poppins-medium text-zinc-300">
-                        Catatan:{" "}
+                        {isEn ? "Note: " : "Catatan: "}
                       </span>
                       {item.note}
                     </p>

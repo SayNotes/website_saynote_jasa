@@ -8,9 +8,11 @@ import {
   defaultStoreConfig,
 } from "@/store/ReduxProvider";
 import { useInstantNav } from "@/context/InstantNav";
+import { useLang } from "@/lib/i18n";
 
 const FloatingWhatsApp: React.FC = () => {
   const hydrated = useHydrated();
+  const { isEn } = useLang();
   const reduxWaNumber = useAppSelector((s) => s.catalog.config.waNumber);
   const cartLen = useAppSelector((s) => s.cart.items.length);
   const waNumber = hydrated ? reduxWaNumber : defaultStoreConfig.waNumber;
@@ -36,7 +38,7 @@ const FloatingWhatsApp: React.FC = () => {
         <MessageCircle className="w-6 h-6 sm:w-4 sm:h-4" weight="fill" />
       </span>
       <span className="hidden sm:inline text-xs font-poppins-semi pr-0.5">
-        Live Chat WA
+        {isEn ? "WhatsApp Chat" : "Live Chat WA"}
       </span>
     </a>
   );
