@@ -771,7 +771,7 @@ function SupabaseSync() {
                 Number.isFinite(it.qty) &&
                 it.qty >= 1
             )
-            .slice(0, 20)
+            .slice(0, 100)
             .map((it) => ({
               ...it,
               bannerId:
