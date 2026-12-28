@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Check,
   Plus,
-  ShoppingBag,
   X,
 } from "@phosphor-icons/react/dist/ssr";
 import {
@@ -392,23 +391,23 @@ const DetailPrerequisiteGroup: React.FC<DetailPrerequisiteGroupProps> = ({
             {group.title}
           </p>
           {hasInteractiveRows && (
-            <p className="text-[11px] text-zinc-500 mt-0.5">
-              Belum selesai? Tambah langsung ke keranjang atau buka produknya.
+            <p className="text-[11px] text-zinc-500 mt-0.5 leading-snug">
+              Klik nama quest untuk buka produk, tekan + untuk tambah ke keranjang.
             </p>
           )}
         </div>
 
         {uniqueGroupTargets.length >= 2 && (
           allGroupInCart ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-poppins-medium text-emerald-500 dark:text-emerald-400 flex-shrink-0 mt-0.5">
+            <span className="inline-flex items-center gap-1 text-xs font-poppins-semi text-emerald-500 dark:text-emerald-400 flex-shrink-0 mt-0.5">
               <Check className="w-3 h-3" weight="bold" />
-              <span>Semua di keranjang</span>
+              <span>Semua masuk</span>
             </span>
           ) : missingGroupTargets.length > 0 ? (
             <button
               type="button"
               onClick={handleAddAllMissing}
-              className="inline-flex items-center gap-1 text-[11px] font-poppins-medium text-brand hover:underline underline-offset-2 flex-shrink-0 mt-0.5"
+              className="inline-flex items-center gap-1 text-xs font-poppins-semi text-brand hover:text-brand-light hover:underline underline-offset-2 flex-shrink-0 mt-0.5 transition-colors"
             >
               <Plus className="w-3 h-3" weight="bold" />
               <span>Tambah semua</span>
@@ -417,7 +416,7 @@ const DetailPrerequisiteGroup: React.FC<DetailPrerequisiteGroupProps> = ({
         )}
       </div>
 
-      <ul className="space-y-2">
+      <div className="rounded-2xl border-2 border-line bg-sunken shadow-[0_3px_0_0_var(--shadow-hard)] overflow-hidden divide-y divide-line/80">
         {resolvedRows.map(({ item, link, targets, openProduct }, idx) => {
           const hasDirectTargets = targets.length > 0;
           const inCartCount = targets.filter((t) => Boolean(t.cartMatch)).length;
@@ -443,150 +442,185 @@ const DetailPrerequisiteGroup: React.FC<DetailPrerequisiteGroupProps> = ({
                 }
               : null;
 
-          return (
-            <li
-              key={idx}
-              className={`rounded-xl border px-3 py-2.5 transition-colors ${
-                allInCart
-                  ? "bg-brand/[0.06] border-brand/45"
-                  : "bg-zinc-900/85 border-zinc-800/90"
-              }`}
-            >
-              <div className="min-w-0">
-                {item.label ? (
-                  <>
-                    <p className="text-[13px] font-poppins-medium text-zinc-100 leading-snug">
-                      {item.label}
-                    </p>
-                    <p className="text-xs text-zinc-400 leading-relaxed mt-0.5">
-                      {item.detail}
-                    </p>
-                  </>
-                ) : (
-                  <p className="text-[13px] text-zinc-200 leading-relaxed">
-                    {item.detail}
-                  </p>
+          const canOpen = Boolean(openTargetPayload && onOpenProduct);
+
+          const infoContent = item.label ? (
+            <>
+              <div className="flex items-start gap-1 min-w-0">
+                <p
+                  className={`text-xs sm:text-[13px] font-poppins-medium leading-snug transition-colors ${
+                    canOpen
+                      ? "text-zinc-100 group-hover:text-brand"
+                      : "text-zinc-100"
+                  }`}
+                >
+                  {item.label}
+                </p>
+                {canOpen && (
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 mt-0.5 text-zinc-500 group-hover:text-brand flex-shrink-0 transition-colors"
+                    weight="bold"
+                  />
                 )}
               </div>
+              <p className="text-xs text-zinc-400 leading-snug mt-0.5">
+                {item.detail}
+              </p>
+            </>
+          ) : (
+            <div className="flex items-start gap-1 min-w-0">
+              <p
+                className={`text-xs sm:text-[13px] leading-snug transition-colors ${
+                  canOpen
+                    ? "text-zinc-200 group-hover:text-brand"
+                    : "text-zinc-200"
+                }`}
+              >
+                {item.detail}
+              </p>
+              {canOpen && (
+                <ArrowUpRight
+                  className="w-3.5 h-3.5 mt-0.5 text-zinc-500 group-hover:text-brand flex-shrink-0 transition-colors"
+                  weight="bold"
+                />
+              )}
+            </div>
+          );
 
-              {(hasDirectTargets || (openTargetPayload && onOpenProduct)) && (
-                <div className="mt-2.5 pt-2 border-t border-zinc-800/70 flex items-center justify-between gap-2 flex-wrap">
-                  {/* Harga / Status */}
-                  <div className="flex items-baseline gap-1.5 min-w-0">
+          return (
+            <div
+              key={idx}
+              className={`px-3 py-2.5 flex items-center justify-between gap-3 transition-colors ${
+                allInCart
+                  ? "bg-brand/[0.06]"
+                  : "hover:bg-raised/60"
+              }`}
+            >
+              {canOpen && openTargetPayload && onOpenProduct ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenProduct(openTargetPayload)}
+                  className="min-w-0 flex-1 text-left group"
+                  title={`Buka produk ${openProduct?.name || ""}`}
+                >
+                  {infoContent}
+                </button>
+              ) : (
+                <div className="min-w-0 flex-1">{infoContent}</div>
+              )}
+
+              {(hasDirectTargets || (canOpen && openProduct)) && (
+                <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+                  <div className="text-right">
                     {hasDirectTargets ? (
                       <>
-                        <span
-                          className={`font-price text-xs ${
+                        <p
+                          className={`font-price text-xs leading-tight ${
                             allInCart ? "text-brand" : "text-zinc-200"
                           }`}
                         >
                           {partialInCart
                             ? `+ ${formatIDR(remainingPrice)}`
                             : formatIDR(totalPrice)}
-                        </span>
+                        </p>
                         {partialInCart && (
-                          <span className="text-[10px] text-zinc-400">
-                            ({inCartCount}/{targets.length} di keranjang)
-                          </span>
+                          <p className="text-[10px] text-zinc-500 leading-tight mt-0.5 tabular-nums">
+                            {inCartCount}/{targets.length} masuk
+                          </p>
                         )}
                       </>
                     ) : openProduct ? (
-                      <span className="text-[11px] text-zinc-400">
-                        Mulai{" "}
-                        <span className="font-price text-xs text-zinc-200">
+                      <>
+                        <p className="text-[10px] text-zinc-500 leading-tight">
+                          Mulai
+                        </p>
+                        <p className="font-price text-xs text-zinc-200 leading-tight">
                           {formatIDR(getMinProductPrice(openProduct))}
-                        </span>
-                      </span>
+                        </p>
+                      </>
                     ) : null}
                   </div>
 
-                  {/* Aksi: Lihat produk / Tambah ke keranjang */}
-                  <div className="flex items-center gap-1.5 flex-shrink-0">
-                    {openTargetPayload && onOpenProduct && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenProduct(openTargetPayload)}
-                        className={
-                          hasDirectTargets
-                            ? "h-7 px-2.5 rounded-lg border border-zinc-800 bg-zinc-950/70 hover:border-zinc-600 text-zinc-300 hover:text-fg text-[11px] font-poppins-medium inline-flex items-center gap-1 transition-colors"
-                            : "h-7 px-2.5 rounded-lg border border-brand/40 bg-brand/10 hover:bg-brand hover:text-ink hover:border-ink text-brand-light text-[11px] font-poppins-semi inline-flex items-center gap-1 transition-colors"
-                        }
-                        title={`Buka produk ${openProduct?.name || ""}`}
-                      >
-                        <span>
-                          {hasDirectTargets
-                            ? "Lihat"
-                            : link?.openLabel || "Pilih Quest"}
-                        </span>
-                        <ArrowUpRight className="w-3 h-3" weight="bold" />
-                      </button>
-                    )}
-
-                    {hasDirectTargets && (
-                      <button
-                        type="button"
-                        disabled={!allInCart && !canAddMissing}
-                        onClick={() => handleRowCartAction(targets)}
-                        className={`h-7 px-2.5 rounded-lg text-[11px] font-poppins-semi inline-flex items-center gap-1 transition-colors ${
-                          allInCart
-                            ? "bg-emerald-500/15 border border-emerald-500/40 text-emerald-500 dark:text-emerald-400 hover:bg-emerald-500/20"
-                            : canAddMissing
-                            ? "bg-brand/15 border border-brand/45 text-brand-light hover:bg-brand hover:text-ink hover:border-ink"
-                            : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed"
-                        }`}
-                      >
-                        {allInCart ? (
-                          <>
-                            <Check className="w-3 h-3" weight="bold" />
-                            <span>Di Keranjang</span>
-                          </>
-                        ) : !canAddMissing ? (
-                          <span>Tutup</span>
-                        ) : (
-                          <>
-                            <ShoppingBag className="w-3 h-3" weight="bold" />
-                            <span>Keranjang</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
+                  {hasDirectTargets ? (
+                    <button
+                      type="button"
+                      disabled={!allInCart && !canAddMissing}
+                      onClick={() => handleRowCartAction(targets)}
+                      aria-label={
+                        allInCart
+                          ? `Hapus ${item.label || item.detail} dari keranjang`
+                          : `Tambah ${item.label || item.detail} ke keranjang`
+                      }
+                      title={
+                        allInCart
+                          ? "Di keranjang (klik untuk hapus)"
+                          : !canAddMissing
+                          ? "Layanan sedang tutup"
+                          : "Tambah ke keranjang"
+                      }
+                      className={`w-8 h-8 rounded-xl border-2 flex items-center justify-center flex-shrink-0 active:translate-y-[2px] transition-[transform,background-color,border-color,color,box-shadow] duration-100 ${
+                        allInCart
+                          ? "bg-brand border-ink text-ink shadow-[0_2px_0_0_#1b7f9b] active:shadow-none"
+                          : canAddMissing
+                          ? "bg-raised border-line-strong text-zinc-200 shadow-[0_2px_0_0_var(--shadow-hard)] hover:border-brand/60 hover:text-brand-light active:shadow-none"
+                          : "bg-zinc-900 border-line text-zinc-500 cursor-not-allowed shadow-none active:translate-y-0"
+                      }`}
+                    >
+                      {allInCart ? (
+                        <Check className="w-3.5 h-3.5" weight="bold" />
+                      ) : !canAddMissing ? (
+                        <X className="w-3.5 h-3.5" weight="bold" />
+                      ) : (
+                        <Plus className="w-3.5 h-3.5" weight="bold" />
+                      )}
+                    </button>
+                  ) : openTargetPayload && onOpenProduct ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenProduct(openTargetPayload)}
+                      aria-label={link?.openLabel || "Buka produk"}
+                      title={link?.openLabel || `Buka ${openProduct?.name || "produk"}`}
+                      className="w-8 h-8 rounded-xl border-2 border-line-strong bg-raised text-brand shadow-[0_2px_0_0_var(--shadow-hard)] hover:border-brand/60 hover:text-brand-light active:translate-y-[2px] active:shadow-none flex items-center justify-center flex-shrink-0 transition-[transform,border-color,color,box-shadow] duration-100"
+                    >
+                      <ArrowUpRight className="w-3.5 h-3.5" weight="bold" />
+                    </button>
+                  ) : null}
                 </div>
               )}
-            </li>
+            </div>
           );
         })}
-      </ul>
 
-      {bundleConfig && visibleBundleProduct && onOpenProduct && (
-        <button
-          type="button"
-          onClick={() =>
-            onOpenProduct({
-              productId: visibleBundleProduct.id,
-              variantIds: bundleConfig.variantIds,
-              search: bundleConfig.search,
-            })
-          }
-          className="w-full rounded-xl border border-dashed border-zinc-700/80 hover:border-brand/60 bg-zinc-950/60 hover:bg-brand/[0.05] px-3 py-2 flex items-center justify-between gap-2 text-left transition-colors group"
-        >
-          <div className="min-w-0 flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-poppins-medium text-zinc-300 group-hover:text-fg transition-colors">
-              Buka {bundleConfig.label}
-            </span>
-            {bundleInCart && (
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-poppins-medium text-emerald-500 dark:text-emerald-400">
-                <Check className="w-3 h-3" weight="bold" />
-                Di keranjang
+        {bundleConfig && visibleBundleProduct && onOpenProduct && (
+          <button
+            type="button"
+            onClick={() =>
+              onOpenProduct({
+                productId: visibleBundleProduct.id,
+                variantIds: bundleConfig.variantIds,
+                search: bundleConfig.search,
+              })
+            }
+            className="w-full px-3 py-2.5 bg-raised/60 hover:bg-raised flex items-center justify-between gap-2 text-left transition-colors group"
+          >
+            <div className="min-w-0 flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-poppins-medium text-zinc-400 group-hover:text-brand-light transition-colors">
+                Buka {bundleConfig.label}
               </span>
-            )}
-          </div>
-          <ArrowUpRight
-            className="w-3.5 h-3.5 text-zinc-400 group-hover:text-brand flex-shrink-0 transition-colors"
-            weight="bold"
-          />
-        </button>
-      )}
+              {bundleInCart && (
+                <span className="inline-flex items-center gap-0.5 text-[11px] font-poppins-medium text-emerald-500 dark:text-emerald-400">
+                  <Check className="w-3 h-3" weight="bold" />
+                  Di keranjang
+                </span>
+              )}
+            </div>
+            <ArrowUpRight
+              className="w-3.5 h-3.5 text-zinc-500 group-hover:text-brand flex-shrink-0 transition-colors"
+              weight="bold"
+            />
+          </button>
+        )}
+      </div>
     </div>
   );
 };
