@@ -7,9 +7,19 @@ import AppImage from "@/components/Elements/AppImage";
 import ButtonFit from "@/components/Elements/ButtonFit";
 import ProductPrice from "./ProductPrice";
 import DetailInfoView from "./DetailInfoView";
-import { useAppDispatch, addToCart, pushToast } from "@/store/ReduxProvider";
-import type { ProductPricingMode, ProductVariant } from "@/data/products";
 import {
+  useAppDispatch,
+  useAppSelector,
+  useHydrated,
+  addToCart,
+  pushToast,
+  defaultGameAvailability,
+  defaultManagedProducts,
+} from "@/store/ReduxProvider";
+import type { ProductPricingMode, ProductVariant } from "@/data/products";
+import type { PrerequisiteOpenTarget } from "@/data/prerequisiteLinks";
+import {
+  ArrowLeft,
   Check,
   Info,
   ShoppingBag,
@@ -43,6 +53,11 @@ interface ProductProps {
   modalOnly?: boolean;
   open?: boolean;
   onClose?: () => void;
+  /** Dipakai saat modal dibuka dari tautan prasyarat produk lain. */
+  initialVariantIds?: string[];
+  initialSearch?: string;
+  backLabel?: string;
+  onBack?: () => void;
 }
 
 const GAME_SHORT: Record<string, string> = {
@@ -137,13 +152,25 @@ const Product: React.FC<ProductProps> = ({
   modalOnly = false,
   open = false,
   onClose,
+  initialVariantIds,
+  initialSearch,
+  backLabel,
+  onBack,
 }) => {
   const dispatch = useAppDispatch();
+  const reduxProducts = useAppSelector((s) => s.catalog.products);
+  const reduxAvailability = useAppSelector(
+    (s) => s.catalog.config.gameAvailability
+  );
+  const hydrated = useHydrated();
   const [added, setAdded] = useState(false);
   const [internalShowModal, setInternalShowModal] = useState(false);
+  const [linkedTarget, setLinkedTarget] =
+    useState<PrerequisiteOpenTarget | null>(null);
   // Mode modalOnly: tampil/tutup dikendalikan induk lewat open & onClose
   const showModal = modalOnly ? open : internalShowModal;
   const setShowModal = (next: boolean) => {
+    if (!next) setLinkedTarget(null);
     if (modalOnly) {
       if (!next) onClose?.();
     } else {
@@ -151,19 +178,51 @@ const Product: React.FC<ProductProps> = ({
     }
   };
 
+  const catalogProducts = hydrated ? reduxProducts : defaultManagedProducts;
+  const gameAvailability = hydrated
+    ? reduxAvailability || defaultGameAvailability
+    : defaultGameAvailability;
+
+  const linkedProduct = useMemo(() => {
+    if (!linkedTarget) return null;
+    return catalogProducts.find((p) => p.id === linkedTarget.productId) || null;
+  }, [linkedTarget, catalogProducts]);
+
+  const linkedIsUnavailable = useMemo(() => {
+    if (!linkedProduct) return false;
+    return (
+      (gameAvailability[linkedProduct.game] || "active") === "unavailable" ||
+      linkedProduct.availabilityMode === "unavailable"
+    );
+  }, [linkedProduct, gameAvailability]);
+
+  // Kunci scroll body hanya pada modal akar (bukan modal anak bertumpuk)
   useEffect(() => {
-    if (!showModal) return;
+    if (!showModal || onBack) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [showModal, onBack]);
+
+  // Escape menutup modal paling atas (atau kembali ke produk sebelumnya jika modal anak)
+  useEffect(() => {
+    if (!showModal || linkedProduct) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowModal(false);
+      if (e.key === "Escape") {
+        if (onBack) {
+          onBack();
+        } else {
+          setShowModal(false);
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [showModal]);
+  }, [showModal, linkedProduct, onBack]);
 
   const hasVariants =
     (pricingMode === "variants" || pricingMode === "per_unit") &&
@@ -171,13 +230,19 @@ const Product: React.FC<ProductProps> = ({
   const isPerUnit = pricingMode === "per_unit";
 
   // State pilihan varian di modal
-  const [selectedVariantIds, setSelectedVariantIds] = useState<string[]>(() =>
-    variants.length > 0 ? [variants[0].id] : []
-  );
+  const [selectedVariantIds, setSelectedVariantIds] = useState<string[]>(() => {
+    if (initialVariantIds && initialVariantIds.length > 0) {
+      const valid = initialVariantIds.filter((vid) =>
+        variants.some((v) => v.id === vid)
+      );
+      if (valid.length > 0) return valid;
+    }
+    return variants.length > 0 ? [variants[0].id] : [];
+  });
   const [unitQty, setUnitQty] = useState<number>(
     isPerUnit ? Math.max(minQty, price >= 500 ? 5 : 100) : Math.max(1, minQty)
   );
-  const [variantSearch, setVariantSearch] = useState("");
+  const [variantSearch, setVariantSearch] = useState(initialSearch || "");
 
   const isOutOfStock = hasSlot && typeof stock === "number" && stock <= 0;
   const isDisabledForOrder = isUnavailable || isOutOfStock;
@@ -277,7 +342,11 @@ const Product: React.FC<ProductProps> = ({
 
     if (!hasVariants) {
       handleDirectAdd();
-      setShowModal(false);
+      if (onBack) {
+        onBack();
+      } else {
+        setShowModal(false);
+      }
       return;
     }
 
@@ -307,7 +376,11 @@ const Product: React.FC<ProductProps> = ({
           type: "success",
         })
       );
-      setShowModal(false);
+      if (onBack) {
+        onBack();
+      } else {
+        setShowModal(false);
+      }
       setAdded(true);
       setTimeout(() => setAdded(false), 1100);
       return;
@@ -347,7 +420,11 @@ const Product: React.FC<ProductProps> = ({
         type: "success",
       })
     );
-    setShowModal(false);
+    if (onBack) {
+      onBack();
+    } else {
+      setShowModal(false);
+    }
     setAdded(true);
     setTimeout(() => setAdded(false), 1100);
   };
@@ -463,6 +540,7 @@ const Product: React.FC<ProductProps> = ({
 
       {/* Modal Pemilih Varian / Kalkulator Per-Item / Detail Produk (Portal ke body agar bebas clipping) */}
       {showModal &&
+        !linkedProduct &&
         canOpenModal &&
         typeof document !== "undefined" &&
         createPortal(
@@ -480,6 +558,18 @@ const Product: React.FC<ProductProps> = ({
             <div className="sm:hidden flex justify-center pt-2.5 flex-none" aria-hidden="true">
               <span className="w-10 h-1 rounded-full bg-zinc-700" />
             </div>
+            {backLabel && onBack && (
+              <div className="px-4 pt-2.5 sm:px-5 sm:pt-3 flex-none">
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="inline-flex items-center gap-1.5 text-xs font-poppins-medium text-zinc-400 hover:text-brand transition-colors max-w-full"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 flex-shrink-0" weight="bold" />
+                  <span className="truncate">Kembali ke {backLabel}</span>
+                </button>
+              </div>
+            )}
             {/* Header Modal */}
             <div className="flex items-start justify-between gap-3 border-b border-zinc-800/70 px-4 pb-3.5 pt-2 sm:p-5 flex-none">
               <div className="flex items-center gap-3.5 min-w-0">
@@ -790,7 +880,11 @@ const Product: React.FC<ProductProps> = ({
 
               {/* Informasi Detail Layanan */}
               {detailInfo && detailInfo.trim() && (
-                <DetailInfoView text={detailInfo} />
+                <DetailInfoView
+                  text={detailInfo}
+                  productId={id}
+                  onOpenProduct={(target) => setLinkedTarget(target)}
+                />
               )}
             </div>
 
@@ -828,6 +922,42 @@ const Product: React.FC<ProductProps> = ({
           </div>
         </div>,
         document.body
+      )}
+
+      {/* Modal Produk Tujuan saat pelanggan klik tautan prasyarat */}
+      {showModal && linkedProduct && linkedTarget && (
+        <Product
+          key={`${linkedProduct.id}-${(linkedTarget.variantIds || []).join(",")}`}
+          id={linkedProduct.id}
+          game={linkedProduct.game}
+          category={linkedProduct.category}
+          image={linkedProduct.image}
+          price={linkedProduct.price}
+          pricingMode={linkedProduct.pricingMode}
+          allowMultiSelect={linkedProduct.allowMultiSelect}
+          unitLabel={linkedProduct.unitLabel}
+          minQty={linkedProduct.minQty}
+          variants={linkedProduct.variants}
+          hasEstimatedTime={linkedProduct.hasEstimatedTime}
+          estimatedTime={linkedProduct.estimatedTime}
+          hasSlot={linkedProduct.hasSlot}
+          stock={linkedProduct.stock}
+          hasDetail={linkedProduct.hasDetail}
+          detailInfo={linkedProduct.detailInfo}
+          isUnavailable={linkedIsUnavailable}
+          modalOnly
+          open={true}
+          initialVariantIds={linkedTarget.variantIds}
+          initialSearch={linkedTarget.search}
+          backLabel={children}
+          onBack={() => setLinkedTarget(null)}
+          onClose={() => {
+            setLinkedTarget(null);
+            setShowModal(false);
+          }}
+        >
+          {linkedProduct.name}
+        </Product>
       )}
     </>
   );
