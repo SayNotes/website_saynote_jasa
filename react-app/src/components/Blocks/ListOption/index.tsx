@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import AppImage from "@/components/Elements/AppImage";
+import LivePurchaseFeed from "./LivePurchaseFeed";
 import {
   ArrowSquareOut as ExternalLink,
   ArrowRight,
@@ -203,8 +204,8 @@ const ListOption: React.FC = () => {
       </div>
 
       {/* Kartu 2: Live Pembelian + Footer Testimoni Facebook */}
-      <div className={`w-full flex-1 ${liveOrders.length === 0 ? "" : "min-h-[188px]"} lg:min-h-0 bg-card/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-2 overflow-hidden`}>
-        <div className="flex items-center justify-between flex-none px-0.5">
+      <div className="w-full flex-1 lg:min-h-0 bg-card/95 border border-zinc-800/90 rounded-xl flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between flex-none px-3 py-2">
           <span className="inline-flex items-center gap-2 text-xs font-poppins-semi text-zinc-100 tracking-tight">
             <span className="relative flex h-2 w-2 flex-shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -223,7 +224,10 @@ const ListOption: React.FC = () => {
 
         <Link
           href="/riwayat"
-          className="relative flex-1 min-h-0 overflow-hidden block"
+          aria-label="Buka halaman Live Pembelian"
+          className={`block overflow-hidden lg:h-auto lg:flex-1 lg:min-h-0 ${
+            liveOrders.length === 0 ? "" : "h-28"
+          }`}
         >
           {liveOrders.length === 0 ? (
             <div className="h-full hidden lg:flex items-center justify-center text-center px-3 py-5">
@@ -232,61 +236,7 @@ const ListOption: React.FC = () => {
               </p>
             </div>
           ) : (
-            <>
-              <div className="h-full max-h-40 lg:max-h-none overflow-y-auto space-y-1.5 pr-0.5 pb-4 no-scrollbar">
-                {liveOrders.slice(0, 12).map((live) => {
-                  const matchedGame = games.find((g) => g.name === live.game);
-                  const iconSrc = matchedGame?.icon || `/images/${pic2}`;
-                  const shortTime = live.date.replace(/^Hari ini,\s*/i, "");
-                  const dotColor =
-                    live.status === "Completed"
-                      ? "bg-emerald-400"
-                      : live.status === "InProgress"
-                      ? "bg-sky-400"
-                      : live.status === "Cancelled"
-                      ? "bg-rose-400"
-                      : "bg-amber-400";
-
-                  return (
-                    <div
-                      key={live.id}
-                      className="flex items-center gap-2.5 bg-zinc-950/90 border border-zinc-800/80 hover:border-zinc-700/90 rounded-lg px-2.5 py-1.5 transition-colors"
-                    >
-                      <div className="relative flex-shrink-0">
-                        <AppImage
-                          src={iconSrc}
-                          alt={live.game}
-                          width={26}
-                          height={26}
-                          sizes="26px"
-                          className="w-[26px] h-[26px] rounded-md object-cover border border-zinc-800"
-                        />
-                        <span
-                          className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${dotColor} ring-2 ring-zinc-950`}
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1 text-left">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-poppins-semi text-zinc-100 truncate leading-snug">
-                            {live.customer}
-                          </span>
-                          <span className="text-[10px] text-zinc-400 flex-shrink-0 tabular-nums">
-                            {shortTime}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-zinc-400 truncate leading-snug">
-                          {live.item}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-card via-card/75 to-transparent"
-              />
-            </>
+            <LivePurchaseFeed orders={liveOrders} />
           )}
         </Link>
 
@@ -295,7 +245,7 @@ const ListOption: React.FC = () => {
           href={facebookUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-none pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs text-zinc-400 hover:text-zinc-100 transition-colors group px-0.5"
+          className="flex-none px-3 py-2 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs text-zinc-400 hover:text-zinc-100 transition-colors group"
         >
           <span className="inline-flex items-center gap-1.5 truncate font-poppins-medium">
             <svg
