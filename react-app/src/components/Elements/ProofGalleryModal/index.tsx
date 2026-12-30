@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import AppImage from "@/components/Elements/AppImage";
+import { parseOrderItems } from "@/components/Elements/OrderItemsView";
 import { StoreOrder } from "@/store/ReduxProvider";
 import {
   X,
@@ -80,7 +81,7 @@ const ProofGalleryModal: React.FC<ProofGalleryModalProps> = ({
                 Bukti Pengerjaan — {order.id}
               </h3>
               <p className="text-xs text-zinc-400 mt-0.5 truncate">
-                {order.item} ({order.game})
+                {parseOrderItems(order).shortLabel} ({order.game})
               </p>
             </div>
             <button

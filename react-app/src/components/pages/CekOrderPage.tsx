@@ -6,6 +6,7 @@ import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
 import AppImage from "@/components/Elements/AppImage";
 import ProofGalleryModal from "@/components/Elements/ProofGalleryModal";
+import OrderItemsList, { parseOrderItems } from "@/components/Elements/OrderItemsView";
 import {
   MagnifyingGlass as Search,
   ArrowLeft,
@@ -341,8 +342,9 @@ const CekOrderPage: React.FC = () => {
               const isPrivacyMasked = o.id.includes("*") || o.uid.includes("*");
               const iconSrc =
                 GAME_ICON[o.game] || "/images/e52da5a31de788599378924f0e639557.webp";
+              const parsed = parseOrderItems(o);
               const waHelpUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-                `Halo Admin SAYNOTE JOKI, saya ingin menanyakan update untuk Invoice ${o.id} (${o.item}).`
+                `Halo Admin SAYNOTE JOKI, saya ingin menanyakan update untuk Invoice ${o.id} (${parsed.shortLabel}).`
               )}`;
 
               return (
@@ -351,8 +353,8 @@ const CekOrderPage: React.FC = () => {
                   className="bg-card border border-zinc-800/90 rounded-xl p-5 sm:p-6 space-y-5"
                 >
                   {/* Atas: Identitas Order & Status */}
-                  <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-zinc-800/80">
-                    <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 pb-4 border-b border-zinc-800/80">
+                    <div className="flex items-start gap-3.5 min-w-0 flex-1">
                       <AppImage
                         src={iconSrc}
                         alt={o.game}
@@ -361,20 +363,29 @@ const CekOrderPage: React.FC = () => {
                         sizes="48px"
                         className="w-12 h-12 rounded-lg object-cover border border-zinc-800 flex-shrink-0"
                       />
-                      <div className="min-w-0 space-y-0.5">
+                      <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-poppins-semi text-orange-400 tabular-nums">
+                          <span className="font-price text-xs text-brand">
                             {o.id}
                           </span>
                           <span className="text-xs text-zinc-500">
                             {o.game} / {o.date}
                           </span>
                         </div>
-                        <h3 className="text-base sm:text-lg font-poppins-semi text-fg">
-                          {o.item}
+                        <h3 className="text-base sm:text-lg font-poppins-semi text-fg leading-snug">
+                          {parsed.title}
                         </h3>
                         <p className="text-xs text-zinc-400">
                           Pemesan: <span className="text-zinc-200">{o.customer}</span>
+                          {parsed.totalCount > 1 && (
+                            <>
+                              {" "}
+                              ·{" "}
+                              <span className="text-zinc-200 font-poppins-medium tabular-nums">
+                                {parsed.totalCount} layanan
+                              </span>
+                            </>
+                          )}
                           {o.uid &&
                           o.uid !== "-" &&
                           o.uid !== "Koordinasi WA" ? (
@@ -391,9 +402,9 @@ const CekOrderPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-1.5">
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1.5 flex-shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-zinc-800/60">
                       {renderStatusBadge(o.status)}
-                      <span className="text-base font-poppins-semi text-fg tabular-nums">
+                      <span className="font-price text-base text-fg">
                         {formatIDR(o.amount)}
                       </span>
                     </div>
@@ -427,6 +438,9 @@ const CekOrderPage: React.FC = () => {
                       </div>
                     </div>
                   )}
+
+                  {/* Rincian Layanan Dikelompokkan per Produk */}
+                  <OrderItemsList order={o} />
 
                   {/* Informasi Operasional Joki */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">

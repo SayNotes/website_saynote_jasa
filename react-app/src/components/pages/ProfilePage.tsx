@@ -5,6 +5,7 @@ import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Title from "@/components/Elements/Title";
 import ProofGalleryModal from "@/components/Elements/ProofGalleryModal";
+import OrderItemsList, { parseOrderItems } from "@/components/Elements/OrderItemsView";
 import ConfirmDialog from "@/components/Elements/ConfirmDialog";
 import {
   UserCircle,
@@ -344,13 +345,14 @@ const ProfilePage: React.FC = () => {
                       const currentIdx = stages.findIndex(
                         (s) => s.key === o.status
                       );
+                      const parsed = parseOrderItems(o);
 
                       return (
                         <div key={o.id} className="p-5 space-y-3.5">
-                          <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div className="space-y-0.5 min-w-0">
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
+                            <div className="space-y-0.5 min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-poppins-semi text-orange-400 tabular-nums">
+                                <span className="font-price text-xs text-brand">
                                   {o.id}
                                 </span>
                                 <span className="text-xs text-zinc-500">
@@ -362,20 +364,23 @@ const ProfilePage: React.FC = () => {
                                     : ` / ${o.date}`}
                                 </span>
                               </div>
-                              <h4 className="text-base font-poppins-semi text-fg">
-                                {o.item}
+                              <h4 className="text-base font-poppins-semi text-fg leading-snug">
+                                {parsed.title}
                               </h4>
                               <p className="text-xs text-zinc-400">
                                 {o.workerName
                                   ? `Penjoki: ${o.workerName}`
                                   : "Penjoki belum ditugaskan"}
+                                {parsed.totalCount > 1
+                                  ? ` · ${parsed.totalCount} layanan`
+                                  : ""}
                                 {o.deadline ? ` / ${o.deadline}` : ""}
                               </p>
                             </div>
 
-                            <div className="flex flex-col items-end gap-1.5">
+                            <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1.5 flex-shrink-0">
                               {renderStatusBadge(o.status)}
-                              <span className="text-sm font-poppins-semi text-fg tabular-nums">
+                              <span className="font-price text-sm text-fg">
                                 {formatIDR(o.amount)}
                               </span>
                             </div>
@@ -404,6 +409,8 @@ const ProfilePage: React.FC = () => {
                               })}
                             </div>
                           )}
+
+                          <OrderItemsList order={o} compact />
 
                           {o.progressNote && (
                             <p className="text-xs text-zinc-300 bg-zinc-950 border border-zinc-800/80 rounded-md px-3.5 py-2.5 leading-relaxed">
