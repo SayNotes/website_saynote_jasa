@@ -146,11 +146,17 @@ export function parseOrderItems(order: Pick<StoreOrder, "item" | "itemsDetail">)
 interface OrderItemsListProps {
   order: Pick<StoreOrder, "item" | "itemsDetail">;
   compact?: boolean;
+  /** Total pesanan. Bila diisi, baris Total tampil di bawah daftar (order 1 layanan ikut ditampilkan) */
+  total?: number;
+  /** Potongan kupon/promo, tampil di atas Total bila lebih dari 0 */
+  discount?: number;
 }
 
 const OrderItemsList: React.FC<OrderItemsListProps> = ({
   order,
   compact = false,
+  total,
+  discount = 0,
 }) => {
   const { groups, totalCount } = useMemo(
     () => parseOrderItems(order),
@@ -161,7 +167,8 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
   const defaultExpanded = totalCount <= 3;
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
-  if (totalCount <= 1) return null;
+  const showTotal = typeof total === "number";
+  if (totalCount === 0 || (totalCount === 1 && !showTotal)) return null;
 
   const isGroupOpen = (name: string) =>
     name in openGroups ? openGroups[name] : defaultExpanded;
@@ -169,6 +176,8 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
   const expandableGroups = groups.filter(
     (g) => g.items.length > 1 || Boolean(g.items[0]?.variantLabel)
   );
+  // Sisakan ruang selebar panah buka/tutup agar semua harga sejajar satu kolom
+  const priceInset = expandableGroups.length > 0 ? "mr-[22px]" : "";
   const allOpen =
     expandableGroups.length > 0 &&
     expandableGroups.every((g) => isGroupOpen(g.name));
@@ -259,7 +268,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                     {totalQty > 1 ? ` (×${totalQty})` : ""}
                   </span>
                   {group.hasPrice && group.totalPrice > 0 && (
-                    <span className="font-price text-xs text-zinc-300 flex-shrink-0">
+                    <span className={`font-price text-xs text-zinc-300 flex-shrink-0 ${priceInset}`}>
                       {formatIDR(group.totalPrice)}
                     </span>
                   )}
@@ -292,7 +301,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                         </span>
                       </span>
                       {typeof it.price === "number" && it.price > 0 && (
-                        <span className="font-price text-[11px] text-zinc-400 flex-shrink-0">
+                        <span className={`font-price text-[11px] text-zinc-400 flex-shrink-0 ${priceInset}`}>
                           {formatIDR(it.price * it.qty)}
                         </span>
                       )}
@@ -303,6 +312,24 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
             </div>
           );
         })}
+        {showTotal && (
+          <div className="px-3.5 py-3 bg-raised space-y-1">
+            {discount > 0 && (
+              <div className="flex items-center justify-between gap-3 text-xs text-zinc-400">
+                <span>Diskon</span>
+                <span className={`font-price flex-shrink-0 ${priceInset}`}>
+                  -{formatIDR(discount)}
+                </span>
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-poppins-semi text-fg">Total</span>
+              <span className={`font-price text-base text-fg flex-shrink-0 ${priceInset}`}>
+                {formatIDR(total)}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
