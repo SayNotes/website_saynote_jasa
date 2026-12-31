@@ -35,10 +35,12 @@ const maskCustomer = (name: string): string => {
   return `${clean.slice(0, clean.length <= 2 ? 1 : 3)}***`;
 };
 
-const orderTitle = (order: StoreOrder): string => {
+const orderTitle = (order: StoreOrder) => {
   const { groups } = parseOrderItems(order);
-  const first = groups[0]?.name || order.item || "Pesanan Joki";
-  return groups.length > 1 ? `${first} +${groups.length - 1} paket` : first;
+  return {
+    name: groups[0]?.name || order.item || "Pesanan Joki",
+    extra: Math.max(0, groups.length - 1),
+  };
 };
 
 /** "30 Des 2026, 17.27" -> "30 Des, 17.27" agar muat di kartu sempit */
@@ -115,6 +117,7 @@ const LivePurchaseFeed: React.FC<{ orders: StoreOrder[] }> = ({ orders }) => {
       {items.map((order, i) => {
         const slot = (i + tick) % count;
         const isVisible = slot < visible;
+        const title = orderTitle(order);
         const status = STATUS_PILL[order.status] || STATUS_PILL.WaitingPayment!;
 
         return (
@@ -137,8 +140,11 @@ const LivePurchaseFeed: React.FC<{ orders: StoreOrder[] }> = ({ orders }) => {
               className="w-8 h-8 rounded-lg object-cover flex-shrink-0"
             />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-poppins-semi text-zinc-100 truncate leading-[18px]">
-                {orderTitle(order)}
+              <p className="flex gap-1 text-xs font-poppins-semi text-zinc-100 leading-[18px]">
+                <span className="min-w-0 truncate">{title.name}</span>
+                {title.extra > 0 && (
+                  <span className="flex-shrink-0">+{title.extra} paket</span>
+                )}
               </p>
               <div className="flex items-center justify-between gap-2">
                 <p className="min-w-0 truncate text-[11px] text-zinc-400 leading-[18px]">

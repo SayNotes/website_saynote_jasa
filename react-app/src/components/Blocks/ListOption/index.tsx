@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import AppImage from "@/components/Elements/AppImage";
 import LivePurchaseFeed from "./LivePurchaseFeed";
 import {
@@ -35,6 +35,7 @@ const ListOption: React.FC = () => {
   const dispatch = useAppDispatch();
   const selected = useAppSelector((s) => s.filter.selectedGame);
   const reduxOrders = useAppSelector((s) => s.catalog.orders);
+  const reduxProducts = useAppSelector((s) => s.catalog.products);
   const reduxAvailability = useAppSelector(
     (s) => s.catalog.config.gameAvailability
   );
@@ -61,6 +62,16 @@ const ListOption: React.FC = () => {
 
   const liveOrders = hydrated ? reduxOrders : defaultOrders;
   const isAllActive = selected === "Semua";
+
+  // Jumlah layanan yang tampil di katalog, per game
+  const serviceCounts = useMemo(() => {
+    const counts: Partial<Record<GameTitle, number>> = {};
+    reduxProducts.forEach((p) => {
+      if (p.active === false || p.availabilityMode === "hidden") return;
+      counts[p.game] = (counts[p.game] || 0) + 1;
+    });
+    return counts;
+  }, [reduxProducts]);
 
   const pic1 = "54795ec619ebda94c86d00184861c96f.webp";
   const pic2 = "e52da5a31de788599378924f0e639557.webp";
@@ -190,7 +201,11 @@ const ListOption: React.FC = () => {
                         {game.name}
                       </h3>
                       <p className={`text-[11px] truncate leading-tight mt-0.5 sm:mt-1 ${isUnavailable ? "" : "hidden sm:block"} ${isActive ? "text-fg/75" : "text-zinc-400"}`}>
-                        {isUnavailable ? "Sedang tutup" : game.tag}
+                        {isUnavailable
+                          ? "Sedang tutup"
+                          : hydrated && serviceCounts[game.name]
+                          ? `${serviceCounts[game.name]} layanan`
+                          : game.tag}
                       </p>
                     </div>
                     {isActive && (
