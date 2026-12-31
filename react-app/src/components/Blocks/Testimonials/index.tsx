@@ -119,8 +119,7 @@ const Testimonials: React.FC = () => {
       </div>
 
       <div className="-mx-4 sm:mx-0 min-w-0">
-        {/* !touch-auto: geser atas-bawah di atas kartu tetap menggulir halaman di HP */}
-        <ScrollX classname="!touch-auto gap-2.5 sm:gap-4 flex items-stretch w-full font-poppins-regular pt-2 pb-3 -my-1.5 px-4 sm:px-0 scroll-px-4 snap-x snap-mandatory sm:snap-none">
+        <ScrollX classname="gap-2.5 sm:gap-4 flex items-stretch w-full font-poppins-regular pt-2 pb-3 -my-1.5 px-4 sm:px-0 scroll-px-4 snap-x snap-mandatory sm:snap-none">
           {testimonials.map((t, idx) => {
             const ChannelIcon = t.channel === "WhatsApp" ? WhatsappLogo : MessengerLogo;
             return (

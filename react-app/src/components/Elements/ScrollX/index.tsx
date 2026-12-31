@@ -228,7 +228,7 @@ const ScrollX: React.FC<ScrollXProps> = ({
         onClickCapture={handleClickCapture}
         onDragStart={(e) => e.preventDefault()}
         onScroll={checkScrollability}
-        className={`overflow-x-auto no-scrollbar touch-pan-x select-none ${
+        className={`overflow-x-auto no-scrollbar select-none ${
           isDragging ? "cursor-grabbing scroll-auto" : "cursor-grab"
         } ${classname}`}
       >
