@@ -9,7 +9,10 @@ import Footer from "@/components/Blocks/Footer";
 import GameBitmapBackground from "@/components/Elements/GameBitmapBackground";
 import AnnouncementBar from "@/components/Elements/AnnouncementBar";
 
-// Below-the-fold FAQ di-lazy-load agar hydration hero & katalog lebih cepat
+// Testimoni & FAQ di bawah katalog di-lazy-load agar hydration hero & katalog lebih cepat
+const Testimonials = dynamic(() => import("@/components/Blocks/Testimonials"), {
+  loading: () => <div className="h-[480px] w-full" aria-hidden="true" />,
+});
 const FaqSection = dynamic(() => import("@/components/Blocks/FaqSection"), {
   loading: () => <div className="h-64 w-full" aria-hidden="true" />,
 });
@@ -39,6 +42,7 @@ const HomeLayout: React.FC = () => {
         <ListCategory />
         <ListProduct />
       </div>
+      <Testimonials />
       <FaqSection />
       <Footer />
     </>
