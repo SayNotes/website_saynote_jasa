@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import ItemPrice from "./ItemPrice";
 import CouponTicketSection, {
@@ -12,23 +12,30 @@ import {
   QrCode,
   ShieldCheck,
   Plus,
+  WarningCircle,
 } from "@phosphor-icons/react/dist/ssr";
 import {
   CartItemState,
   StoreOrder,
   useAppDispatch,
   useAppSelector,
+  useHydrated,
   clearCart,
   createOrder,
   incrementCouponUsage,
   pushToast,
+  defaultManagedProducts,
 } from "@/store/ReduxProvider";
+
 import {
   placeValidatedOrderDb,
   readLocalUidPrefs,
 } from "@/lib/supabase/api";
 import { saveRecentLocalInvoice } from "@/lib/localInvoices";
 import { buildOrderWaUrl, NotaItem } from "@/lib/orderNota";
+
+const SLOT_FULL_MESSAGE =
+  "Maaf slot penuh, silakan kembali lagi, good luck kak!";
 
 export interface CompletedOrderSummary {
   order: StoreOrder;
@@ -62,6 +69,9 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
 }) => {
   const dispatch = useAppDispatch();
   const authUser = useAppSelector((s) => s.auth.user);
+  const reduxProducts = useAppSelector((s) => s.catalog.products);
+  const hydrated = useHydrated();
+  const catalogProducts = hydrated ? reduxProducts : defaultManagedProducts;
 
   const [mounted, setMounted] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -100,8 +110,44 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
     }
   }, [sub, appliedCoupon]);
 
+  const slotCheck = useMemo(() => {
+    const qtyByProduct = new Map<number, number>();
+    items.forEach((it) => {
+      if (it.bannerId) return;
+      const pid = it.productId ?? it.id;
+      qtyByProduct.set(pid, (qtyByProduct.get(pid) || 0) + (it.qty || 1));
+    });
+
+    const fullNames: string[] = [];
+    const exceeded: Array<{ name: string; stock: number }> = [];
+
+    qtyByProduct.forEach((requestedQty, pid) => {
+      const prod = catalogProducts.find((p) => p.id === pid);
+      if (!prod || !prod.hasSlot) return;
+      if (prod.stock <= 0) {
+        fullNames.push(prod.name);
+      } else if (requestedQty > prod.stock) {
+        exceeded.push({ name: prod.name, stock: prod.stock });
+      }
+    });
+
+    return { fullNames, exceeded };
+  }, [items, catalogProducts]);
+
   const handleOpenCheckout = () => {
     if (items.length === 0) return;
+    if (slotCheck.fullNames.length > 0) {
+      setErrorMsg("");
+      dispatch(pushToast({ message: SLOT_FULL_MESSAGE, type: "info" }));
+      return;
+    }
+    if (slotCheck.exceeded.length > 0) {
+      const first = slotCheck.exceeded[0];
+      const msg = `Sisa slot untuk ${first.name} hanya ${first.stock} slot. Kurangi jumlah di keranjang dulu ya kak.`;
+      setErrorMsg(msg);
+      dispatch(pushToast({ message: msg, type: "info" }));
+      return;
+    }
     setErrorMsg("");
     setShowModal(true);
   };
@@ -251,12 +297,16 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       if (waWindow && !waWindow.closed) {
         waWindow.close();
       }
-      const msg =
+      const rawMsg =
         err instanceof Error
           ? err.message
           : "Gagal memproses pesanan. Silakan coba lagi.";
+      const isZeroSlotError = /sisa slot .*hanya 0 slot/i.test(rawMsg);
+      const msg = isZeroSlotError ? SLOT_FULL_MESSAGE : rawMsg;
       setErrorMsg(msg);
-      dispatch(pushToast({ message: msg, type: "error" }));
+      dispatch(
+        pushToast({ message: msg, type: isZeroSlotError ? "info" : "error" })
+      );
       setShowModal(false);
     } finally {
       setSubmittingOrder(false);
@@ -381,9 +431,33 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         </div>
       </div>
 
+      {slotCheck.fullNames.length > 0 && (
+        <div className="rounded-xl bg-amber-500/10 border-2 border-amber-500/35 px-3.5 py-3 flex items-start gap-2.5 text-xs text-amber-300">
+          <WarningCircle
+            className="w-4 h-4 flex-shrink-0 mt-0.5"
+            weight="fill"
+          />
+          <div className="space-y-0.5 leading-snug">
+            <p className="font-poppins-semi">{SLOT_FULL_MESSAGE}</p>
+            <p className="text-[11px] text-zinc-400">
+              Slot habis: {slotCheck.fullNames.join(", ")}. Hapus item ini dulu jika ingin checkout layanan lainnya.
+            </p>
+          </div>
+        </div>
+      )}
+
       {errorMsg && (
-        <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-300 font-poppins-medium">
-          {errorMsg}
+        <div
+          className={`rounded-xl px-3.5 py-2.5 text-xs font-poppins-medium flex items-start gap-2 ${
+            errorMsg === SLOT_FULL_MESSAGE
+              ? "bg-amber-500/10 border-2 border-amber-500/35 text-amber-300"
+              : "bg-rose-500/10 border border-rose-500/30 text-rose-300"
+          }`}
+        >
+          {errorMsg === SLOT_FULL_MESSAGE && (
+            <WarningCircle className="w-4 h-4 flex-shrink-0 mt-0.5" weight="fill" />
+          )}
+          <span>{errorMsg}</span>
         </div>
       )}
 

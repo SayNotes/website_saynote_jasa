@@ -47,6 +47,7 @@ const formatIDR = (num: number) =>
 const ListItem: React.FC = () => {
   const dispatch = useAppDispatch();
   const reduxItems = useAppSelector((s) => s.cart.items);
+  const reduxProducts = useAppSelector((s) => s.catalog.products);
   const storeConfig = useAppSelector((s) => s.catalog.config);
   const hydrated = useHydrated();
   const [completedOrder, setCompletedOrder] =
@@ -378,7 +379,16 @@ const ListItem: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col gap-2.5 sm:gap-3">
-                    {group.list.map((it) => (
+                    {group.list.map((it) => {
+                      const prod = !it.bannerId
+                        ? reduxProducts.find(
+                            (p) => p.id === (it.productId ?? it.id)
+                          )
+                        : undefined;
+                      const isSlotFull = Boolean(
+                        prod && prod.hasSlot && prod.stock <= 0
+                      );
+                      return (
                       <Item
                         key={it.id}
                         id={it.id}
@@ -389,6 +399,7 @@ const ListItem: React.FC = () => {
                         initialQuantity={it.qty}
                         minQty={it.minQty}
                         maxQty={it.maxQty}
+                        slotFull={isSlotFull}
                         onDelete={(id) =>
                           setCartConfirm({
                             title: "Hapus Layanan dari Keranjang?",
@@ -409,7 +420,8 @@ const ListItem: React.FC = () => {
                           dispatch(updateCartQty({ id: it.id, qty: val }))
                         }
                       />
-                    ))}
+                      );
+                    })}
                   </div>
                 </section>
               );

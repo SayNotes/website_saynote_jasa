@@ -203,7 +203,17 @@ const ListBanner: React.FC = () => {
       (product.pricingMode === "variants" || product.pricingMode === "per_unit") &&
       (product.variants?.length || 0) > 0;
     if (product && product.hasSlot && product.stock <= 0) {
-      dispatch(pushToast({ message: `${product.name} sedang penuh`, type: "info" }));
+      if (needsChoice) {
+        setIsAutoPlaying(false);
+        setPickerProductId(product.id);
+      } else {
+        dispatch(
+          pushToast({
+            message: "Maaf slot penuh, silakan kembali lagi, good luck kak!",
+            type: "info",
+          })
+        );
+      }
       return;
     }
     if (product && needsChoice) {

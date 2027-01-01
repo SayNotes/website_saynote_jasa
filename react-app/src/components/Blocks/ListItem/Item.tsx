@@ -16,6 +16,7 @@ interface ItemProps {
   initialQuantity?: number;
   minQty?: number;
   maxQty?: number;
+  slotFull?: boolean;
   onDelete: (id: number) => void;
   onQuantityChange: (val: number) => void;
 }
@@ -30,6 +31,7 @@ const Item: React.FC<ItemProps> = ({
   initialQuantity = 1,
   minQty = 1,
   maxQty,
+  slotFull = false,
   onDelete,
   onQuantityChange,
 }) => {
@@ -45,11 +47,18 @@ const Item: React.FC<ItemProps> = ({
         </div>
         <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
           <div className="flex flex-col min-w-0 gap-0.5 text-left">
-            {game && (
-              <span className="sticker-chip self-start max-w-full truncate">
-                {game}
-              </span>
-            )}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {game && (
+                <span className="sticker-chip max-w-full truncate">
+                  {game}
+                </span>
+              )}
+              {slotFull && (
+                <span className="inline-flex items-center rounded-md bg-amber-500/15 border border-amber-500/35 px-1.5 py-0.5 text-[10px] font-poppins-semi text-amber-300">
+                  Slot Penuh
+                </span>
+              )}
+            </div>
             <h3 className="mt-1 text-[13px] sm:text-base font-poppins-semi text-zinc-100 leading-snug line-clamp-2 sm:line-clamp-1">
               {name}
             </h3>

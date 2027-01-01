@@ -23,11 +23,15 @@ import {
   Check,
   Info,
   ShoppingBag,
+  WarningCircle,
   X,
   ListChecks,
   Calculator,
   MagnifyingGlass,
 } from "@phosphor-icons/react/dist/ssr";
+
+const SLOT_FULL_MESSAGE =
+  "Maaf slot penuh, silakan kembali lagi, good luck kak!";
 
 interface ProductProps {
   id: number;
@@ -245,7 +249,6 @@ const Product: React.FC<ProductProps> = ({
   const [variantSearch, setVariantSearch] = useState(initialSearch || "");
 
   const isOutOfStock = hasSlot && typeof stock === "number" && stock <= 0;
-  const isDisabledForOrder = isUnavailable || isOutOfStock;
   const canOpenModal =
     hasVariants || Boolean(hasDetail && detailInfo && detailInfo.trim());
 
@@ -307,8 +310,16 @@ const Product: React.FC<ProductProps> = ({
   };
 
   const handleDirectAdd = () => {
-    if (isDisabledForOrder) {
-      if (isUnavailable && canOpenModal) openModal();
+    if (isUnavailable) {
+      if (canOpenModal) openModal();
+      return;
+    }
+    if (isOutOfStock) {
+      if (canOpenModal) {
+        openModal();
+      } else {
+        dispatch(pushToast({ message: SLOT_FULL_MESSAGE, type: "info" }));
+      }
       return;
     }
     if (hasVariants) {
@@ -338,7 +349,11 @@ const Product: React.FC<ProductProps> = ({
   };
 
   const handleConfirmModalAdd = () => {
-    if (isDisabledForOrder) return;
+    if (isUnavailable) return;
+    if (isOutOfStock) {
+      dispatch(pushToast({ message: SLOT_FULL_MESSAGE, type: "info" }));
+      return;
+    }
 
     if (!hasVariants) {
       handleDirectAdd();
@@ -449,12 +464,18 @@ const Product: React.FC<ProductProps> = ({
         >
           <div className={`relative rounded-xl overflow-hidden ${isUnavailable ? "grayscale" : ""}`}>
             <ImageCart images={image} />
-            {hasSlot && typeof stock === "number" && stock > 0 && (
-              <span className="absolute top-1.5 right-1.5 rounded-md bg-ink/85 px-1.5 py-0.5 font-price text-[10px] text-[#f3cf6a]">
-                {stock} slot
-              </span>
+            {hasSlot && typeof stock === "number" && (
+              stock > 0 ? (
+                <span className="absolute top-1.5 right-1.5 rounded-md bg-ink/85 px-1.5 py-0.5 font-price text-[10px] text-[#f3cf6a]">
+                  {stock} slot
+                </span>
+              ) : !isUnavailable ? (
+                <span className="absolute top-1.5 right-1.5 rounded-md bg-ink/90 border border-amber-400/50 px-1.5 py-0.5 font-price text-[10px] text-amber-300">
+                  Slot Penuh
+                </span>
+              ) : null
             )}
-            {(isUnavailable || isOutOfStock) && (
+            {isUnavailable && (
               <div className="absolute inset-0 bg-black/55 rounded-md" />
             )}
           </div>
@@ -490,8 +511,10 @@ const Product: React.FC<ProductProps> = ({
           <ButtonFit
             onClick={handleDirectAdd}
             classname={`flex-1 h-9 sm:h-10 text-[12px] sm:text-sm flex items-center justify-center gap-1.5 ${
-              isDisabledForOrder
+              isUnavailable
                 ? "rounded-xl border-2 border-dashed border-zinc-800 text-zinc-500 cursor-not-allowed font-poppins-medium"
+                : isOutOfStock
+                ? "rounded-xl border-2 border-amber-500/45 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 hover:border-amber-400/70 font-poppins-semi cursor-pointer transition-colors"
                 : added
                 ? "rounded-xl border-2 border-ink bg-spark text-ink font-poppins-semi"
                 : "ui-btn-tonal"
@@ -500,7 +523,10 @@ const Product: React.FC<ProductProps> = ({
             {isUnavailable ? (
               <span>Sedang Tutup</span>
             ) : isOutOfStock ? (
-              <span>Slot Penuh</span>
+              <>
+                <WarningCircle className="w-4 h-4 flex-shrink-0" weight="fill" />
+                <span>Slot Penuh</span>
+              </>
             ) : added ? (
               <>
                 <Check className="w-4 h-4" weight="bold" />
@@ -610,7 +636,7 @@ const Product: React.FC<ProductProps> = ({
                       {hasEstimatedTime && estimatedTime && estimatedTime.trim() && <span>Est. {estimatedTime}</span>}
                       {hasEstimatedTime && estimatedTime && estimatedTime.trim() && hasSlot && typeof stock === "number" && <span className="text-zinc-600"> · </span>}
                       {hasSlot && typeof stock === "number" && (
-                        <span className={stock > 0 ? "text-emerald-400" : "text-rose-400"}>
+                        <span className={stock > 0 ? "text-emerald-400" : "text-amber-400"}>
                           {stock > 0 ? `Sisa ${stock} slot` : "Slot penuh"}
                         </span>
                       )}
@@ -888,6 +914,19 @@ const Product: React.FC<ProductProps> = ({
               )}
             </div>
 
+            {/* Peringatan Ramah Saat Slot Penuh (0) */}
+            {isOutOfStock && !isUnavailable && (
+              <div className="px-4 py-2.5 sm:px-5 border-t border-amber-500/25 bg-amber-500/10 flex items-start gap-2 text-xs text-amber-300 flex-none">
+                <WarningCircle
+                  className="w-4 h-4 flex-shrink-0 mt-0.5"
+                  weight="fill"
+                />
+                <span className="font-poppins-medium leading-snug">
+                  {SLOT_FULL_MESSAGE}
+                </span>
+              </div>
+            )}
+
             {/* Footer Modal: Total Harga + Tombol Order */}
             <div className="px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5 border-t border-zinc-800/70 bg-sunken flex items-center justify-between gap-3 flex-none">
               <div className="min-w-0">
@@ -905,11 +944,19 @@ const Product: React.FC<ProductProps> = ({
 
               <button
                 type="button"
-                disabled={isDisabledForOrder || (hasVariants && selectedVariants.length === 0)}
+                disabled={isUnavailable || (!isOutOfStock && hasVariants && selectedVariants.length === 0)}
                 onClick={handleConfirmModalAdd}
-                className="ui-btn-primary h-11 sm:h-10 px-5 gap-2 flex-shrink-0"
+                className={
+                  isOutOfStock && !isUnavailable
+                    ? "h-11 sm:h-10 px-5 rounded-xl border-2 border-amber-500/45 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 font-poppins-semi text-sm flex items-center justify-center gap-2 flex-shrink-0 transition-colors"
+                    : "ui-btn-primary h-11 sm:h-10 px-5 gap-2 flex-shrink-0"
+                }
               >
-                <ShoppingBag className="w-4 h-4" />
+                {isOutOfStock && !isUnavailable ? (
+                  <WarningCircle className="w-4 h-4" weight="fill" />
+                ) : (
+                  <ShoppingBag className="w-4 h-4" />
+                )}
                 <span>
                   {isUnavailable
                     ? "Layanan Sedang Tutup"
