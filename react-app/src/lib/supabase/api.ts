@@ -15,6 +15,21 @@ import type { GameTitle, ProductPricingMode, ProductVariant } from "@/data/produ
 
 const LOCAL_UID_PREFS_KEY = "saynote_uid_prefs_v1";
 
+/**
+ * Minta server membuat ulang halaman toko sekarang juga setelah admin
+ * menyimpan layanan, banner, atau pengaturan, supaya pembeli tidak perlu
+ * menunggu cache 60 detik. Gagal pun tidak apa-apa: cache tetap kedaluwarsa
+ * sendiri dalam 60 detik.
+ */
+export function requestStorefrontRevalidate(): void {
+  if (typeof window === "undefined") return;
+  fetch("/api/revalidate-storefront", {
+    method: "POST",
+    credentials: "same-origin",
+    keepalive: true,
+  }).catch(() => {});
+}
+
 interface LocalUidPrefs {
   favoriteGame?: string;
   savedWhatsapp?: string;
@@ -561,6 +576,7 @@ export async function saveStoreSettingsDb(config: StoreConfigState) {
   if (error) throw new Error(error.message);
   if (!data || data.length === 0)
     throw new Error("Pengaturan tidak tersimpan (akses ditolak).");
+  requestStorefrontRevalidate();
 }
 
 export async function upsertServiceDb(
@@ -604,6 +620,7 @@ export async function upsertServiceDb(
       .select("*")
       .single();
     if (error) throw new Error(error.message);
+    requestStorefrontRevalidate();
     return mapServiceRow(data);
   }
 
@@ -613,6 +630,7 @@ export async function upsertServiceDb(
     .select("*")
     .single();
   if (error) throw new Error(error.message);
+  requestStorefrontRevalidate();
   return mapServiceRow(data);
 }
 
@@ -627,6 +645,7 @@ export async function deleteServiceDb(id: number) {
   if (error) throw new Error(error.message);
   if (!data || data.length === 0)
     throw new Error("Layanan tidak ditemukan atau tidak diizinkan.");
+  requestStorefrontRevalidate();
 }
 
 export async function syncMissingCatalogServicesDb(
@@ -665,6 +684,7 @@ export async function syncMissingCatalogServicesDb(
     .upsert(payloads, { onConflict: "id", ignoreDuplicates: true })
     .select("*");
   if (error) throw new Error(error.message);
+  requestStorefrontRevalidate();
   return (data || []).map(mapServiceRow);
 }
 
@@ -696,6 +716,7 @@ export async function upsertBannerDb(
       .select("*")
       .single();
     if (error) throw new Error(error.message);
+    requestStorefrontRevalidate();
     return mapBannerRow(data);
   }
 
@@ -705,6 +726,7 @@ export async function upsertBannerDb(
     .select("*")
     .single();
   if (error) throw new Error(error.message);
+  requestStorefrontRevalidate();
   return mapBannerRow(data);
 }
 
@@ -719,6 +741,7 @@ export async function deleteBannerDb(id: number) {
   if (error) throw new Error(error.message);
   if (!data || data.length === 0)
     throw new Error("Banner tidak ditemukan atau tidak diizinkan.");
+  requestStorefrontRevalidate();
 }
 
 export async function upsertCouponDb(coupon: CouponData, originalCode?: string) {
@@ -781,6 +804,7 @@ export async function patchServiceDb(
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw new Error("Layanan tidak ditemukan atau tidak diizinkan.");
+  requestStorefrontRevalidate();
   return mapServiceRow(data);
 }
 
@@ -805,7 +829,10 @@ export async function adjustServiceStockDb(id: number, delta: number): Promise<n
       .eq("slot_stock", current)
       .select("slot_stock");
     if (error) throw new Error(error.message);
-    if (data && data.length > 0) return Number(data[0].slot_stock) || 0;
+    if (data && data.length > 0) {
+      requestStorefrontRevalidate();
+      return Number(data[0].slot_stock) || 0;
+    }
   }
   throw new Error("Stok sedang berubah, coba lagi.");
 }

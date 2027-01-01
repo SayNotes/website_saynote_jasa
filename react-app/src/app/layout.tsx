@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "../index.css";
 import { ReduxProvider } from "@/store/ReduxProvider";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { fetchStorefrontSeed } from "@/lib/supabase/storefrontServer";
 
 const poppins = localFont({
   src: [
@@ -82,11 +83,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+// HTML toko diambil ulang dari database paling lama tiap 60 detik
+// (harus angka literal, samakan dengan STOREFRONT_REVALIDATE_SECONDS).
+export const revalidate = 60;
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const storefrontSeed = await fetchStorefrontSeed();
+
   return (
     <html lang="id" className={`${poppins.variable} dark`} suppressHydrationWarning>
       <head>
@@ -94,7 +101,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        <ReduxProvider>{children}</ReduxProvider>
+        <ReduxProvider storefrontSeed={storefrontSeed}>{children}</ReduxProvider>
       </body>
     </html>
   );
