@@ -9,8 +9,12 @@ import {
   fetchAdminBootstrap,
   fetchCurrentUserProfile,
   fetchStorefrontBootstrap,
+  mapBannerRow,
+  mapServiceRow,
+  mapSettingsRow,
   syncMissingCatalogServicesDb,
 } from "@/lib/supabase/api";
+import type { StorefrontSeed } from "@/lib/supabase/storefrontServer";
 
 export interface CartItemState {
   id: number;
@@ -924,10 +928,29 @@ function SupabaseSync() {
   return null;
 }
 
-export function ReduxProvider({ children }: { children: React.ReactNode }) {
+function mapStorefrontSeed(seed: StorefrontSeed) {
+  return {
+    config: seed.settings ? mapSettingsRow(seed.settings) : undefined,
+    products: seed.services.map(mapServiceRow),
+    banners: seed.banners.map(mapBannerRow),
+  };
+}
+
+export function ReduxProvider({
+  children,
+  storefrontSeed,
+}: {
+  children: React.ReactNode;
+  storefrontSeed?: StorefrontSeed | null;
+}) {
   const storeRef = React.useRef<AppStore | null>(null);
   if (!storeRef.current) {
     storeRef.current = makeStore();
+    // Isi katalog dari data server sebelum render pertama, supaya HTML awal
+    // (dan Google) sama dengan isi database, bukan katalog bawaan di kode.
+    if (storefrontSeed) {
+      storeRef.current.dispatch(hydrateCatalog(mapStorefrontSeed(storefrontSeed)));
+    }
   }
 
   return (
