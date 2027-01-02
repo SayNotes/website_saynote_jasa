@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import ItemPrice from "./ItemPrice";
 import CouponTicketSection, {
@@ -30,6 +30,7 @@ import {
 import {
   placeValidatedOrderDb,
   readLocalUidPrefs,
+  saveLocalUidPrefs,
 } from "@/lib/supabase/api";
 import { saveRecentLocalInvoice } from "@/lib/localInvoices";
 import { buildOrderWaUrl, NotaItem } from "@/lib/orderNota";
@@ -50,11 +51,27 @@ interface ItemCheckoutProps {
   onOrderSuccess?: (summary: CompletedOrderSummary) => void;
 }
 
+/** Samakan ke format internasional tanpa "+": 0812…, 812…, dan +62 0812… menjadi 62812… */
 const normalizeWhatsappNumber = (raw: string): string => {
-  const digits = raw.replace(/\D/g, "");
+  const isInternational = /^\s*(\+|00)/.test(raw);
+  const digits = raw.replace(/\D/g, "").replace(/^00/, "");
   if (!digits) return "";
   if (digits.startsWith("0")) return `62${digits.slice(1)}`;
+  if (digits.startsWith("620")) return `62${digits.slice(3)}`;
+  if (!isInternational && digits.startsWith("8")) return `62${digits}`;
   return digits;
+};
+
+/** Pesan kesalahan untuk nomor WA; kosong = nomor bisa dipakai */
+const getWhatsappError = (raw: string): string => {
+  if (!raw.trim()) return "Isi nomor WhatsApp dulu ya kak.";
+  const number = normalizeWhatsappNumber(raw);
+  const isValid = number.startsWith("62")
+    ? /^628\d{7,11}$/.test(number)
+    : /^[1-9]\d{8,14}$/.test(number);
+  return isValid
+    ? ""
+    : "Nomornya belum benar. Contoh: 081234567890. Nomor luar negeri diawali +kode negara.";
 };
 
 const formatIDR = (num: number) =>
@@ -76,6 +93,8 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
   const [mounted, setMounted] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [customerWhatsapp, setCustomerWhatsapp] = useState("");
+  const [whatsappError, setWhatsappError] = useState("");
+  const whatsappInputRef = useRef<HTMLInputElement>(null);
   const [requestNotes, setRequestNotes] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponData | null>(null);
@@ -148,6 +167,17 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       dispatch(pushToast({ message: msg, type: "info" }));
       return;
     }
+    const waError = getWhatsappError(customerWhatsapp);
+    if (waError) {
+      setErrorMsg("");
+      setWhatsappError(waError);
+      whatsappInputRef.current?.focus({ preventScroll: true });
+      whatsappInputRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      return;
+    }
     setErrorMsg("");
     setShowModal(true);
   };
@@ -189,17 +219,15 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       typeof window !== "undefined" ? window.open("about:blank", "_blank") : null;
 
     try {
-      const waDigits = normalizeWhatsappNumber(customerWhatsapp);
-      const cleanBuyerWa = waDigits.length >= 9 && waDigits.length <= 15 ? waDigits : "";
+      const buyerWa = normalizeWhatsappNumber(customerWhatsapp);
 
       const customerLabel =
-        authUser?.username ||
-        (cleanBuyerWa ? `Guest_${cleanBuyerWa.slice(-4)}` : "Tamu");
+        authUser?.username || `Guest_${buyerWa.slice(-4)}`;
 
       const created = await placeValidatedOrderDb({
         customerName: customerLabel,
         userEmail: authUser?.email,
-        customerWhatsapp: cleanBuyerWa || undefined,
+        customerWhatsapp: buyerWa,
         gameUid: "Koordinasi WA",
         gameServer: "Via WA",
         loginMethod: "Koordinasi WA",
@@ -253,7 +281,7 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         status: "WaitingPayment",
         date: `Hari ini, ${hh}:${mm}`,
         userEmail: authUser?.email,
-        customerWhatsapp: cleanBuyerWa || undefined,
+        customerWhatsapp: buyerWa,
         loginMethod: "Koordinasi WA",
         safePlayHours: "Sesuai Chat WA",
         requestNotes: requestNotes.trim() || undefined,
@@ -271,6 +299,8 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
       };
 
       dispatch(createOrder(newOrder));
+      // Pembeli yang login cukup mengisi nomor sekali (tersimpan seperti dari halaman Profil)
+      if (authUser) saveLocalUidPrefs({ savedWhatsapp: `+${buyerWa}` });
       saveRecentLocalInvoice({
         invoice: invoiceId,
         game: newOrder.game,
@@ -319,6 +349,52 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
         <span className="inline-block w-2.5 h-2.5 rotate-45 rounded-[2px] bg-spark" aria-hidden="true" />
         Ringkasan Pesanan
       </h3>
+
+      {/* Nomor WA pembeli (wajib) agar admin bisa mengabari progres */}
+      <div>
+        <label
+          htmlFor="checkout-whatsapp"
+          className="block text-xs text-zinc-200 font-poppins-medium mb-1.5"
+        >
+          Nomor WhatsApp <span className="text-zinc-400">(wajib)</span>
+        </label>
+        <input
+          ref={whatsappInputRef}
+          id="checkout-whatsapp"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={24}
+          value={customerWhatsapp}
+          onChange={(e) => {
+            setCustomerWhatsapp(e.target.value);
+            if (whatsappError) setWhatsappError("");
+          }}
+          onBlur={() => {
+            if (customerWhatsapp.trim()) {
+              setWhatsappError(getWhatsappError(customerWhatsapp));
+            }
+          }}
+          placeholder="Contoh: 081234567890"
+          aria-required="true"
+          aria-invalid={Boolean(whatsappError)}
+          aria-describedby="checkout-whatsapp-info"
+          className={`w-full h-11 px-3.5 text-base sm:text-sm rounded-xl bg-zinc-950 border-2 text-zinc-100 placeholder:text-zinc-500 tabular-nums focus:outline-none transition-colors ${
+            whatsappError
+              ? "border-rose-500/70 focus:border-rose-400"
+              : "border-line focus:border-brand"
+          }`}
+        />
+        <p
+          id="checkout-whatsapp-info"
+          role={whatsappError ? "alert" : undefined}
+          className={`mt-1.5 text-[11px] leading-snug ${
+            whatsappError ? "text-rose-300" : "text-zinc-400"
+          }`}
+        >
+          {whatsappError || "Untuk kabar progres. Tidak ditampilkan ke publik."}
+        </p>
+      </div>
 
       {/* Catatan Lipat (Progressive Disclosure) */}
       <div>
@@ -510,6 +586,13 @@ const ItemCheckout: React.FC<ItemCheckoutProps> = ({
                   <span>Total Bayar</span>
                   <span className="font-price text-brand">{formatIDR(total)}</span>
                 </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="text-zinc-400">Kabar progres dikirim ke</span>
+                <span className="font-poppins-semi text-zinc-100 tabular-nums">
+                  +{normalizeWhatsappNumber(customerWhatsapp)}
+                </span>
               </div>
 
               {/* Pengingat Keamanan Singkat */}

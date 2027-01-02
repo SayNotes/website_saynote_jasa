@@ -157,7 +157,10 @@ function ActiveView() {
     <>
       {renderPage()}
       {(view === "home" || view === "kategori") && <FloatingCartBar />}
-      {view !== "dashboard" && view !== "login" && <FloatingWhatsApp />}
+      {/* Di keranjang sudah ada tombol "Pesan via WhatsApp", jadi tombol melayang disembunyikan */}
+      {view !== "dashboard" && view !== "login" && view !== "cart" && (
+        <FloatingWhatsApp />
+      )}
       <ToastContainer />
     </>
   );
