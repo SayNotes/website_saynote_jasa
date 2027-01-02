@@ -12,6 +12,7 @@ import type {
 } from "@/store/ReduxProvider";
 import { defaultGameAvailability } from "@/store/ReduxProvider";
 import type { GameTitle, ProductPricingMode, ProductVariant } from "@/data/products";
+import { resolveOrderNote } from "@/lib/orderNotes";
 
 const LOCAL_UID_PREFS_KEY = "saynote_uid_prefs_v1";
 
@@ -230,7 +231,10 @@ export function mapOrderRow(row: any): StoreOrder {
       row.worker_commission !== null && row.worker_commission !== undefined
         ? Number(row.worker_commission)
         : undefined,
-    progressNote: row.progress_note || undefined,
+    progressNote: resolveOrderNote(
+      (row.status || "WaitingPayment") as OrderStatus,
+      row.progress_note
+    ),
     deadline: row.deadline || undefined,
     proofImages: rawProofs.map(String),
   };
@@ -923,6 +927,7 @@ export async function updateOrderDb(
     progressNote?: string | null;
     deadline?: string | null;
     proofImages?: string[];
+    customerWhatsapp?: string | null;
   }
 ) {
   const supabase = getSupabaseBrowserClient();
@@ -939,6 +944,8 @@ export async function updateOrderDb(
   if (patch.progressNote !== undefined) dbPatch.progress_note = patch.progressNote;
   if (patch.deadline !== undefined) dbPatch.deadline = patch.deadline;
   if (patch.proofImages !== undefined) dbPatch.proof_images = patch.proofImages;
+  if (patch.customerWhatsapp !== undefined)
+    dbPatch.customer_whatsapp = patch.customerWhatsapp;
 
   const { data, error } = await supabase
     .from("orders")

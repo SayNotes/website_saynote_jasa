@@ -421,7 +421,6 @@ interface OrderNotesSidePanelProps {
   workerName: string;
   deadline: string;
   progressNote: string;
-  onChangeNote: (val: string) => void;
 }
 
 const ORDER_STAGES: Array<{ key: OrderStatus; label: string }> = [
@@ -431,10 +430,10 @@ const ORDER_STAGES: Array<{ key: OrderStatus; label: string }> = [
   { key: "Completed", label: "Selesai" },
 ];
 
-const QUICK_ORDER_NOTES = [
+export const QUICK_ORDER_NOTES = [
   "Daily hari ini selesai lancar & stamina habis sesuai request.",
   "Masuk antrian, mulai login sesuai jam aman malam ini.",
-  "Pengerjaan selesai 100% bersih, bukti screenshot sudah diunggah.",
+  "Pengerjaan selesai 100% bersih, bukti screenshot sudah dikirim lewat WhatsApp.",
 ];
 
 export const OrderNotesSidePanel: React.FC<OrderNotesSidePanelProps> = ({
@@ -443,63 +442,32 @@ export const OrderNotesSidePanel: React.FC<OrderNotesSidePanelProps> = ({
   workerName,
   deadline,
   progressNote,
-  onChangeNote,
 }) => {
   const stageIdx = ORDER_STAGES.findIndex((s) => s.key === status);
 
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="bg-[#10151a] border border-zinc-800 rounded-xl w-full lg:w-[410px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden flex-shrink-0"
+      className="bg-[#10151a] border border-zinc-800 rounded-xl w-full lg:w-[380px] lg:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden flex-shrink-0"
     >
       <div className="px-5 py-4 border-b border-zinc-800 bg-zinc-950/60 flex-none">
         <p className="text-[11px] uppercase tracking-wider text-emerald-400 font-poppins-semi">
-          Editor Catatan & Live Preview
+          Pratinjau
         </p>
         <h4 className="text-sm font-poppins-semi text-white mt-0.5">
-          Tampilan Pelanggan di /cek-order
+          Yang dilihat pembeli di Cek Order
         </h4>
       </div>
 
       <div className="p-5 overflow-y-auto space-y-4 flex-1">
-        <div className="space-y-2">
-          <label className="block text-xs text-zinc-300 font-poppins-medium">
-            Catatan Update Harian (Lega)
-          </label>
-          <textarea
-            rows={5}
-            value={progressNote}
-            onChange={(e) => onChangeNote(e.target.value)}
-            placeholder="Tulis update pengerjaan harian yang jelas untuk pelanggan..."
-            className="w-full p-3 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 leading-relaxed placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 resize-y"
-          />
-          <div className="flex flex-wrap gap-1.5">
-            {QUICK_ORDER_NOTES.map((tpl, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => onChangeNote(tpl)}
-                className="text-[11px] px-2 py-1 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-300 hover:text-white text-left transition-colors"
-              >
-                + {tpl.slice(0, 34)}...
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* Live Preview Kartu Tracking */}
-        <div className="pt-3 border-t border-zinc-800 space-y-2.5">
-          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-zinc-400 font-poppins-medium">
-            <Eye className="w-3.5 h-3.5 text-zinc-300" />
-            <span>Preview Kartu Tracking</span>
-          </div>
-
+        <div>
           <div className="rounded-lg bg-zinc-950 border border-zinc-800 p-3.5 space-y-3">
             <div>
               <p className="text-[11px] text-orange-400 font-poppins-semi tabular-nums">
                 {order.id} / {order.game}
               </p>
-              <p className="text-xs font-poppins-semi text-white mt-0.5">
+              <p className="text-xs font-poppins-semi text-white mt-0.5 line-clamp-2">
                 {order.item}
               </p>
             </div>

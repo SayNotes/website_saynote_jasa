@@ -10,6 +10,7 @@ import ConfirmDialog from "@/components/Elements/ConfirmDialog";
 import {
   ProductNotesSidePanel,
   OrderNotesSidePanel,
+  QUICK_ORDER_NOTES,
   BannerPreviewSidePanel,
 } from "@/components/Blocks/DashboardSidePanels";
 
@@ -69,7 +70,6 @@ import {
   addWorker,
   updateWorker,
   deleteWorker,
-  updateOrderStatus,
   updateOrderDetails,
   deleteOrder,
   hydrateCatalog,
@@ -110,6 +110,12 @@ import {
   setWorkerStatusDb,
 } from "@/lib/supabase/api";
 import { InstantLink as Link } from "@/context/InstantNav";
+import { resolveOrderNote } from "@/lib/orderNotes";
+import {
+  isValidWhatsappNumber,
+  normalizeWhatsappNumber,
+  WHATSAPP_FORMAT_ERROR,
+} from "@/lib/whatsappNumber";
 
 const ALL_GAMES: Array<GameTitle> = [
   "Wuthering Waves",
@@ -194,6 +200,10 @@ const hasGameUid = (o: StoreOrder) =>
 
 const accessText = (o: StoreOrder) =>
   hasGameUid(o) ? `UID ${o.uid} (${o.server})` : "Koordinasi via WA";
+
+/** Order yang masih berjalan tapi pembelinya belum bisa dihubungi */
+const isMissingWhatsapp = (o: StoreOrder) =>
+  !o.customerWhatsapp && o.status !== "Completed" && o.status !== "Cancelled";
 
 const buildWaUpdateUrl = (
   o: StoreOrder,
@@ -331,13 +341,17 @@ const DashboardLayout: React.FC = () => {
     progressNote: string;
     deadline: string;
     proofImages: string[];
+    customerWhatsapp: string;
   }>({
     status: "Queued",
     workerId: "",
     progressNote: "",
     deadline: "",
     proofImages: [],
+    customerWhatsapp: "",
   });
+  const [orderWaError, setOrderWaError] = useState("");
+  const [showFullOrderTitle, setShowFullOrderTitle] = useState(false);
 
   // Modal Tambah / Edit Penjoki (Worker)
   const [showWorkerModal, setShowWorkerModal] = useState(false);
@@ -529,6 +543,8 @@ const DashboardLayout: React.FC = () => {
   // --- Handlers Order Joki ---
   const openManageOrderModal = (order: StoreOrder) => {
     setManagingOrder(order);
+    setOrderWaError("");
+    setShowFullOrderTitle(false);
     const defaultWorkerId =
       order.workerId
         ? String(order.workerId)
@@ -541,6 +557,7 @@ const DashboardLayout: React.FC = () => {
       progressNote: order.progressNote || "",
       deadline: order.deadline || "",
       proofImages: order.proofImages ? [...order.proofImages] : [],
+      customerWhatsapp: order.customerWhatsapp ? `+${order.customerWhatsapp}` : "",
     });
   };
 
@@ -575,6 +592,16 @@ const DashboardLayout: React.FC = () => {
     e.preventDefault();
     if (!managingOrder) return;
 
+    const waInput = orderEditForm.customerWhatsapp.trim();
+    if (waInput && !isValidWhatsappNumber(waInput)) {
+      setOrderWaError(WHATSAPP_FORMAT_ERROR);
+      document.getElementById("order-whatsapp")?.focus();
+      return;
+    }
+    const customerWhatsapp = waInput
+      ? normalizeWhatsappNumber(waInput)
+      : undefined;
+
     const assignedWorker = workers.find(
       (w) => String(w.id) === orderEditForm.workerId
     );
@@ -600,6 +627,7 @@ const DashboardLayout: React.FC = () => {
       progressNote: orderEditForm.progressNote.trim() || undefined,
       deadline: orderEditForm.deadline.trim() || undefined,
       proofImages: orderEditForm.proofImages,
+      customerWhatsapp,
     };
 
     if (savingForm) return;
@@ -613,6 +641,10 @@ const DashboardLayout: React.FC = () => {
         progressNote: updates.progressNote ?? null,
         deadline: updates.deadline ?? null,
         proofImages: updates.proofImages,
+        // Hanya dikirim kalau diubah, supaya nomor di database tidak ikut tertimpa
+        ...(customerWhatsapp !== managingOrder.customerWhatsapp
+          ? { customerWhatsapp: customerWhatsapp ?? null }
+          : {}),
       });
       dispatch(
         updateOrderDetails({
@@ -660,10 +692,15 @@ const DashboardLayout: React.FC = () => {
           )
         : undefined;
 
+    // Catatan otomatis ikut berganti; catatan yang ditulis sendiri tetap
+    const nextNote = resolveOrderNote(nextStatus, targetOrd?.progressNote);
+    const notePatch = nextNote ? { progressNote: nextNote } : {};
+
     const applyChange = async () => {
       try {
         await updateOrderDb(orderId, {
           status: nextStatus,
+          ...notePatch,
           ...(soloWorker
             ? {
                 workerId: soloWorker.id,
@@ -672,21 +709,22 @@ const DashboardLayout: React.FC = () => {
               }
             : {}),
         });
-        if (soloWorker) {
-          dispatch(
-            updateOrderDetails({
-              id: orderId,
-              updates: {
-                status: nextStatus,
-                workerId: soloWorker.id,
-                workerName: soloWorker.name,
-                workerCommission: soloCommission ?? 0,
-              },
-            })
-          );
-        } else {
-          dispatch(updateOrderStatus({ id: orderId, status: nextStatus }));
-        }
+        dispatch(
+          updateOrderDetails({
+            id: orderId,
+            updates: {
+              status: nextStatus,
+              ...notePatch,
+              ...(soloWorker
+                ? {
+                    workerId: soloWorker.id,
+                    workerName: soloWorker.name,
+                    workerCommission: soloCommission ?? 0,
+                  }
+                : {}),
+            },
+          })
+        );
         dispatch(
           pushToast({
             message: `Order ${orderId} diubah ke ${STATUS_LABEL[nextStatus]}`,
@@ -1918,6 +1956,9 @@ const DashboardLayout: React.FC = () => {
             {ord.workerName ? `Penjoki: ${ord.workerName}` : "Belum ditugaskan"}
             {ord.proofImages?.length ? ` · ${ord.proofImages.length} bukti` : ""}
           </p>
+          {isMissingWhatsapp(ord) && (
+            <p className="text-amber-300">Belum ada nomor WA</p>
+          )}
         </div>
         <div className="flex items-center gap-1.5 flex-shrink-0">
           {ord.customerWhatsapp && (
@@ -1980,6 +2021,9 @@ const DashboardLayout: React.FC = () => {
                       : ""}
                   </p>
                 )}
+                {isMissingWhatsapp(ord) && (
+                  <p className="text-[11px] text-amber-300">Belum ada nomor WA</p>
+                )}
               </td>
               <td className="py-3 px-3 text-xs whitespace-nowrap">
                 {ord.workerName ? (
@@ -1999,9 +2043,11 @@ const DashboardLayout: React.FC = () => {
                 <p className="font-poppins-semi text-zinc-100 tabular-nums text-sm">
                   {formatIDR(ord.amount)}
                 </p>
-                <p className="text-[11px] text-zinc-500">
-                  {ord.proofImages?.length ? `${ord.proofImages.length} bukti` : "Belum ada bukti"}
-                </p>
+                {!!ord.proofImages?.length && (
+                  <p className="text-[11px] text-zinc-500">
+                    {ord.proofImages.length} bukti
+                  </p>
+                )}
               </td>
               <td className="py-3 px-3 whitespace-nowrap">
                 <StatusSelect
@@ -3304,15 +3350,29 @@ const DashboardLayout: React.FC = () => {
             className="flex flex-col lg:flex-row items-stretch justify-center gap-4 w-full max-w-5xl my-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#10151a] border border-zinc-800 rounded-xl p-6 flex-1 min-w-0 max-h-[90vh] overflow-y-auto shadow-2xl space-y-5">
+            <div className="bg-[#10151a] border border-zinc-800 rounded-xl p-4 sm:p-6 flex-1 min-w-0 lg:max-h-[90vh] lg:overflow-y-auto shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3 border-b border-zinc-800 pb-4">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-poppins-semi text-brand tabular-nums">
                   {managingOrder.id} — {managingOrder.game}
                 </p>
-                <h3 className="text-lg font-poppins-semi text-white mt-0.5">
+                <h3
+                  className={`text-base font-poppins-semi text-white mt-0.5 leading-snug ${
+                    showFullOrderTitle ? "" : "line-clamp-2"
+                  }`}
+                >
                   {managingOrder.item}
                 </h3>
+                {managingOrder.item.length > 80 && (
+                  <button
+                    type="button"
+                    aria-expanded={showFullOrderTitle}
+                    onClick={() => setShowFullOrderTitle((prev) => !prev)}
+                    className="mt-1 text-xs text-brand hover:text-brand-light font-poppins-medium"
+                  >
+                    {showFullOrderTitle ? "Ringkas" : "Lihat semua layanan"}
+                  </button>
+                )}
                 <p className="text-xs text-zinc-400 mt-0.5">
                   Pelanggan: {managingOrder.customer}
                   {managingOrder.uid &&
@@ -3324,8 +3384,9 @@ const DashboardLayout: React.FC = () => {
               </div>
               <button
                 type="button"
+                aria-label="Tutup"
                 onClick={() => setManagingOrder(null)}
-                className="p-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                className="p-1.5 flex-shrink-0 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3342,14 +3403,6 @@ const DashboardLayout: React.FC = () => {
                     : `${managingOrder.loginMethod} (${managingOrder.safePlayHours || "Bebas"})`}
                 </span>
               </div>
-              {managingOrder.customerWhatsapp && (
-                <div className="flex justify-between gap-2">
-                  <span className="text-zinc-500">WhatsApp Pembeli</span>
-                  <span className="text-emerald-400 font-poppins-medium tabular-nums">
-                    +{managingOrder.customerWhatsapp}
-                  </span>
-                </div>
-              )}
               <div className="pt-1.5 border-t border-zinc-800/80">
                 <span className="text-zinc-500 block mb-0.5">
                   Catatan Pesanan Pelanggan:
@@ -3376,6 +3429,9 @@ const DashboardLayout: React.FC = () => {
                       setOrderEditForm((prev) => ({
                         ...prev,
                         status: next,
+                        // Catatan otomatis ikut status; catatan sendiri tidak diubah
+                        progressNote:
+                          resolveOrderNote(next, prev.progressNote) ?? "",
                       }));
                     }}
                     className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-zinc-500"
@@ -3410,6 +3466,47 @@ const DashboardLayout: React.FC = () => {
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="order-whatsapp"
+                  className="block text-xs text-zinc-300 font-poppins-medium mb-1.5"
+                >
+                  Nomor WhatsApp Pembeli
+                </label>
+                <input
+                  id="order-whatsapp"
+                  type="tel"
+                  maxLength={24}
+                  placeholder="Contoh: 081234567890"
+                  value={orderEditForm.customerWhatsapp}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setOrderEditForm((prev) => ({
+                      ...prev,
+                      customerWhatsapp: value,
+                    }));
+                    setOrderWaError("");
+                  }}
+                  aria-invalid={Boolean(orderWaError)}
+                  aria-describedby="order-whatsapp-info"
+                  className={`w-full h-10 px-3 rounded-md bg-zinc-950 border text-zinc-100 placeholder:text-zinc-600 tabular-nums focus:outline-none ${
+                    orderWaError
+                      ? "border-rose-500/70"
+                      : "border-zinc-800 focus:border-zinc-500"
+                  }`}
+                />
+                <p
+                  id="order-whatsapp-info"
+                  role={orderWaError ? "alert" : undefined}
+                  className={`mt-1 text-[11px] ${
+                    orderWaError ? "text-rose-300" : "text-zinc-500"
+                  }`}
+                >
+                  {orderWaError ||
+                    "Boleh dikosongkan. Diperlukan untuk mengirim kabar lewat WA."}
+                </p>
               </div>
 
               {/* Kalkulator Komisi Otomatis */}
@@ -3516,11 +3613,15 @@ const DashboardLayout: React.FC = () => {
               )}
 
               <div>
-                <label className="block text-xs text-zinc-300 font-poppins-medium mb-1.5">
-                  Catatan Progres Harian (Tampil di Profil Pelanggan)
+                <label
+                  htmlFor="order-progress-note"
+                  className="block text-xs text-zinc-300 font-poppins-medium mb-1.5"
+                >
+                  Catatan Progres (dilihat pembeli)
                 </label>
                 <textarea
-                  rows={2}
+                  id="order-progress-note"
+                  rows={3}
                   placeholder="Contoh: Abyss Floor 9–11 clear, sedang lanjut Floor 12..."
                   value={orderEditForm.progressNote}
                   onChange={(e) =>
@@ -3531,15 +3632,39 @@ const DashboardLayout: React.FC = () => {
                   }
                   className="w-full px-3.5 py-2 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
                 />
+                <div className="mt-2 flex flex-col items-start gap-1.5">
+                  {QUICK_ORDER_NOTES.map((tpl) => (
+                    <button
+                      key={tpl}
+                      type="button"
+                      onClick={() =>
+                        setOrderEditForm((prev) => ({
+                          ...prev,
+                          progressNote: tpl,
+                        }))
+                      }
+                      className="text-[11px] leading-snug px-2 py-1.5 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-300 hover:text-white text-left transition-colors"
+                    >
+                      + {tpl}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Aksi Cepat Komunikasi WA & Link Tracking */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                {managingOrder.customerWhatsapp && (
+                {isValidWhatsappNumber(orderEditForm.customerWhatsapp) && (
                   <a
-                    href={`https://wa.me/${managingOrder.customerWhatsapp}?text=${encodeURIComponent(
-                      `Halo ${managingOrder.customer}, update order *${managingOrder.id}* (${managingOrder.item}):\nStatus: *${STATUS_LABEL[orderEditForm.status]}*\n${orderEditForm.progressNote ? `Catatan: ${orderEditForm.progressNote}\n` : ""}Cek progres & bukti di sini: ${typeof window !== "undefined" ? window.location.origin : ""}/cek-order?id=${encodeURIComponent(managingOrder.id)}`
-                    )}`}
+                    href={buildWaUpdateUrl(
+                      {
+                        ...managingOrder,
+                        customerWhatsapp: normalizeWhatsappNumber(
+                          orderEditForm.customerWhatsapp
+                        ),
+                      },
+                      orderEditForm.status,
+                      orderEditForm.progressNote
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="h-9 px-3 rounded-md bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-300 text-xs font-poppins-medium inline-flex items-center gap-1.5 transition-colors"
@@ -3589,9 +3714,6 @@ const DashboardLayout: React.FC = () => {
             workerName={selectedModalWorker?.name || managingOrder.workerName || ""}
             deadline={orderEditForm.deadline}
             progressNote={orderEditForm.progressNote}
-            onChangeNote={(val) =>
-              setOrderEditForm((prev) => ({ ...prev, progressNote: val }))
-            }
           />
           </div>
         </div>
