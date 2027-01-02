@@ -27,13 +27,14 @@ const CANVAS_H = ROWS * CELL;
 // Cache hasil dithering per URL gambar agar pindah game tidak hitung ulang 8.704+ piksel
 const ditherCache = new Map<string, ImageData>();
 
-const GameBitmapBackground: React.FC = () => {
+const GameBitmapBackground: React.FC<{ game?: string }> = ({ game }) => {
   const selectedGame = useAppSelector((s) => s.filter.selectedGame);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [ready, setReady] = useState(false);
 
+  const activeGame = game || selectedGame;
   const imageSrc =
-    GAME_CHARACTER_IMAGES[selectedGame] ||
+    GAME_CHARACTER_IMAGES[activeGame] ||
     GAME_CHARACTER_IMAGES["Genshin Impact"];
 
   useEffect(() => {
