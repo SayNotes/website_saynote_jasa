@@ -5,13 +5,14 @@ import Link from "next/link";
 import Header from "@/components/Blocks/Header";
 import Footer from "@/components/Blocks/Footer";
 import Product from "@/components/Blocks/ListProduct/Product";
-import ScrollX from "@/components/Elements/ScrollX";
 import AppImage from "@/components/Elements/AppImage";
+import ButtonFit from "@/components/Elements/ButtonFit";
+import ScrollX from "@/components/Elements/ScrollX";
 import GameBitmapBackground from "@/components/Elements/GameBitmapBackground";
 import FloatingCartBar from "@/components/Elements/FloatingCartBar";
 import FloatingWhatsApp from "@/components/Elements/FloatingWhatsApp";
 import ToastContainer from "@/components/Elements/ToastContainer";
-import { gameCategoriesMap } from "@/data/products";
+import { gameCategoriesMap, type GameTitle } from "@/data/products";
 import {
   GAME_LANDING_BY_SLUG,
   GAME_LANDING_LIST,
@@ -29,19 +30,76 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowsDownUp,
   Check,
-  MagnifyingGlass as Search,
+  GameController as Gamepad2,
+  MagnifyingGlass,
   Plus,
-  WarningCircle,
   WhatsappLogo,
   X,
 } from "@phosphor-icons/react/dist/ssr";
 
-type SortMode = "default" | "price_asc" | "price_desc" | "name_asc";
-
 const formatIDR = (num: number) =>
   "Rp " + new Intl.NumberFormat("id-ID").format(Number(num) || 0);
+
+const GAME_THEME: Record<
+  GameTitle,
+  {
+    tag: string;
+    activeClass: string;
+    baseGradient: string;
+    glowGradient: string;
+  }
+> = {
+  "Wuthering Waves": {
+    tag: "Action RPG",
+    activeClass:
+      "border-sky-400/55 text-white shadow-[0_6px_20px_rgba(56,189,248,0.22)]",
+    baseGradient:
+      "linear-gradient(115deg, #0b0e14 0%, #151e30 38%, #1f3564 60%, #2f559e 78%, #7aa7e8 91%, #e2ecfb 100%)",
+    glowGradient:
+      "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(226, 236, 251, 0.88) 0%, rgba(122, 167, 232, 0.50) 38%, transparent 72%), radial-gradient(ellipse 46% 90% at 74% 0%, rgba(56, 189, 248, 0.32) 0%, transparent 62%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(30, 58, 138, 0.36) 0%, transparent 65%)",
+  },
+  "Genshin Impact": {
+    tag: "RPG",
+    activeClass:
+      "border-indigo-400/55 text-white shadow-[0_6px_20px_rgba(79,107,219,0.24)]",
+    baseGradient:
+      "linear-gradient(115deg, #0b0d17 0%, #131830 38%, #22306b 60%, #3b55b8 78%, #6488ea 91%, #dbeafe 100%)",
+    glowGradient:
+      "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(219, 234, 254, 0.85) 0%, rgba(99, 134, 240, 0.55) 38%, transparent 72%), radial-gradient(ellipse 46% 90% at 74% 0%, rgba(250, 204, 21, 0.28) 0%, transparent 62%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(67, 94, 196, 0.36) 0%, transparent 65%)",
+  },
+  "Honkai Star Rail": {
+    tag: "Turn-Based",
+    activeClass:
+      "border-pink-400/55 text-white shadow-[0_6px_20px_rgba(236,72,153,0.24)]",
+    baseGradient:
+      "linear-gradient(115deg, #120c14 0%, #231326 38%, #5b1d4e 60%, #b82d7a 78%, #f472b6 91%, #fce7f3 100%)",
+    glowGradient:
+      "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(252, 231, 243, 0.85) 0%, rgba(244, 114, 182, 0.55) 38%, transparent 72%), radial-gradient(ellipse 50% 95% at 72% 4%, rgba(56, 189, 248, 0.48) 0%, transparent 66%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(219, 39, 119, 0.34) 0%, transparent 65%)",
+  },
+  "Arknights: Endfield": {
+    tag: "3D Action",
+    activeClass:
+      "border-yellow-400/55 text-white shadow-[0_6px_20px_rgba(234,179,8,0.22)]",
+    baseGradient:
+      "linear-gradient(115deg, #11110d 0%, #222010 38%, #4d430d 60%, #9a840c 78%, #e2c914 91%, #fef08a 100%)",
+    glowGradient:
+      "radial-gradient(ellipse 55% 120% at 96% 18%, rgba(254, 249, 195, 0.88) 0%, rgba(234, 208, 22, 0.55) 38%, transparent 72%), radial-gradient(ellipse 46% 90% at 72% 0%, rgba(202, 178, 12, 0.50) 0%, transparent 64%), radial-gradient(ellipse 40% 80% at 10% 105%, rgba(161, 138, 0, 0.32) 0%, transparent 65%)",
+  },
+};
+
+const SectionTitle: React.FC<{
+  children: React.ReactNode;
+  aside?: React.ReactNode;
+}> = ({ children, aside }) => (
+  <div className="flex items-center justify-between gap-3 mb-4">
+    <h2 className="flex items-center gap-2.5 text-lg sm:text-xl font-poppins-semi text-zinc-100 tracking-tight">
+      <span className="w-1 h-5 rounded-full bg-brand" aria-hidden="true" />
+      {children}
+    </h2>
+    {aside}
+  </div>
+);
 
 interface GameLandingPageProps {
   slug: GameSlug;
@@ -59,7 +117,6 @@ const GameLandingPage: React.FC<GameLandingPageProps> = ({ slug }) => {
   const hydrated = useHydrated();
 
   const [selectedCategory, setSelectedCategory] = useState("Semua Layanan");
-  const [sortBy, setSortBy] = useState<SortMode>("default");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   const products = hydrated ? reduxProducts : defaultManagedProducts;
@@ -71,6 +128,15 @@ const GameLandingPage: React.FC<GameLandingPageProps> = ({ slug }) => {
 
   const gameMode = gameAvailability[config.game] || "active";
   const isGameUnavailable = gameMode === "unavailable";
+
+  const serviceCounts = useMemo(() => {
+    const counts: Partial<Record<GameTitle, number>> = {};
+    products.forEach((p) => {
+      if (p.active === false || p.availabilityMode === "hidden") return;
+      counts[p.game] = (counts[p.game] || 0) + 1;
+    });
+    return counts;
+  }, [products]);
 
   const gameProducts = useMemo(() => {
     return products.filter(
@@ -145,16 +211,11 @@ const GameLandingPage: React.FC<GameLandingPageProps> = ({ slug }) => {
     }
 
     for (const bucket of map.values()) {
-      bucket.sort((a, b) => {
-        const availDiff =
+      bucket.sort(
+        (a, b) =>
           Number(a.availabilityMode === "unavailable") -
-          Number(b.availabilityMode === "unavailable");
-        if (availDiff !== 0) return availDiff;
-        if (sortBy === "price_asc") return a.price - b.price;
-        if (sortBy === "price_desc") return b.price - a.price;
-        if (sortBy === "name_asc") return a.name.localeCompare(b.name);
-        return 0;
-      });
+          Number(b.availabilityMode === "unavailable")
+      );
     }
 
     const present = Array.from(map.keys());
@@ -168,237 +229,342 @@ const GameLandingPage: React.FC<GameLandingPageProps> = ({ slug }) => {
       orderedCategories: ordered,
       totalFiltered: count,
     };
-  }, [gameProducts, selectedCategory, deferredSearch, preferredOrder, sortBy]);
+  }, [gameProducts, selectedCategory, deferredSearch, preferredOrder]);
 
   const cleanWa =
     (storeConfig.waNumber || "628986025862").replace(/\D/g, "") ||
     "628986025862";
   const waAskUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
-    `Halo Admin SAYNOTE JOKI, saya ingin tanya jadwal/layanan joki ${config.displayName}.`
+    `Halo Admin SAYNOTE JOKI, saya ingin tanya layanan joki ${config.displayName}.`
   )}`;
 
+  const switcherGames = useMemo(
+    () =>
+      [...GAME_LANDING_LIST]
+        .filter((g) => (gameAvailability[g.game] || "active") !== "hidden")
+        .sort(
+          (a, b) =>
+            Number((gameAvailability[a.game] || "active") === "unavailable") -
+            Number((gameAvailability[b.game] || "active") === "unavailable")
+        ),
+    [gameAvailability]
+  );
+
   return (
-    <div className="min-h-screen bg-page text-zinc-100 flex flex-col justify-between">
+    <div className="min-h-screen flex flex-col justify-between bg-page text-zinc-100">
       <Header linked="/cart" iconName="cart" />
 
-      {/* Header Ringkas dengan Siluet Bitmap Karakter — selaras dengan Beranda & Kategori */}
-      <div className="relative overflow-hidden">
-        <GameBitmapBackground game={config.game} />
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-5 space-y-5 text-left">
-          {/* Baris Atas: Breadcrumb + Judul Ringkas + Switcher Game */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="space-y-2 min-w-0">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-100 font-poppins-medium transition-colors"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Beranda</span>
-              </Link>
-
-              <div className="flex items-center gap-3 min-w-0">
-                <AppImage
-                  src={config.icon}
-                  alt={`Ikon ${config.displayName}`}
-                  width={44}
-                  height={44}
-                  priority
-                  sizes="44px"
-                  className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border-2 border-line-strong flex-shrink-0 ${
-                    isGameUnavailable ? "grayscale opacity-75" : ""
-                  }`}
-                />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="text-xl sm:text-2xl font-poppins-semi text-fg tracking-tight leading-snug">
-                      {config.h1}
-                    </h1>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-card border border-zinc-800 text-xs text-zinc-300 font-poppins-medium tabular-nums">
-                      {gameProducts.length} layanan
+      <main className="flex-1 text-left">
+        {/* Hero Section: Selaras dengan Beranda (Bitmap Background + Pilih Game + Banner Widescreen) */}
+        <div className="relative overflow-hidden">
+          <GameBitmapBackground game={config.game} />
+          <section className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[72px] sm:pt-[84px] pb-6 sm:pb-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+              {/* Kiri (3/12): Kartu Pilih Game identik dengan ListOption di beranda */}
+              <div className="lg:col-span-3 order-2 lg:order-1">
+                <div className="bg-card/95 border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-3 h-full justify-between">
+                  <div className="flex items-center justify-between px-0.5">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-poppins-semi text-zinc-100 tracking-tight">
+                      <Gamepad2 className="w-4 h-4 text-zinc-400" />
+                      <span>Pilih Game</span>
                     </span>
-                    {minPrice > 0 && (
-                      <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-brand/10 border border-brand/30 text-xs font-price text-brand-light">
-                        Mulai {formatIDR(minPrice)}
-                      </span>
-                    )}
+                    <Link
+                      href="/"
+                      className="px-2.5 py-0.5 rounded-md text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-fg hover:border-zinc-700 font-poppins-medium transition-colors"
+                    >
+                      Semua
+                    </Link>
                   </div>
-                  <p className="text-xs sm:text-sm text-zinc-400 mt-0.5 truncate">
-                    {config.tagline} · 100% manual tanpa cheat · QRIS Rp 0 admin
-                  </p>
+
+                  <ul className="grid grid-cols-2 lg:grid-cols-1 gap-1.5 font-poppins-regular">
+                    {switcherGames.map((g) => {
+                      const mode = gameAvailability[g.game] || "active";
+                      const isUnavail = mode === "unavailable";
+                      const isActive = g.slug === slug;
+                      const theme = GAME_THEME[g.game];
+                      return (
+                        <li key={g.slug} className="w-full">
+                          <Link
+                            href={`/joki/${g.slug}`}
+                            aria-current={isActive ? "page" : undefined}
+                            className={`relative overflow-hidden w-full h-full px-2 py-2 sm:px-3 sm:py-2 rounded-lg border flex items-center gap-2 sm:gap-2.5 transition-colors duration-200 text-left ${
+                              isActive
+                                ? theme.activeClass
+                                : isUnavail
+                                ? "bg-transparent border-zinc-800/50 opacity-60 hover:opacity-85 hover:border-zinc-700"
+                                : "bg-zinc-950/50 border-zinc-800/60 hover:bg-zinc-900/60 hover:border-zinc-700"
+                            }`}
+                          >
+                            {isActive && (
+                              <>
+                                <span
+                                  aria-hidden="true"
+                                  className="block absolute inset-0 pointer-events-none opacity-75"
+                                  style={{ background: theme.baseGradient }}
+                                />
+                                <span
+                                  aria-hidden="true"
+                                  className="block absolute inset-0 pointer-events-none opacity-40"
+                                  style={{ background: theme.glowGradient }}
+                                />
+                              </>
+                            )}
+                            <AppImage
+                              src={g.icon}
+                              alt={g.displayName}
+                              width={32}
+                              height={32}
+                              sizes="32px"
+                              className={`relative z-10 h-8 w-8 rounded-md object-cover flex-shrink-0 ${
+                                isUnavail && !isActive
+                                  ? "grayscale"
+                                  : isActive
+                                  ? "ring-1 ring-white/30"
+                                  : ""
+                              }`}
+                            />
+                            <div className="relative z-10 min-w-0 flex-1">
+                              <span
+                                className={`block text-[12px] sm:text-[13px] font-poppins-semi truncate leading-tight ${
+                                  isActive
+                                    ? "text-white"
+                                    : isUnavail
+                                    ? "text-zinc-400"
+                                    : "text-zinc-200"
+                                }`}
+                              >
+                                {g.game}
+                              </span>
+                              <span
+                                className={`text-[11px] truncate leading-tight mt-0.5 ${
+                                  isUnavail ? "block" : "hidden sm:block"
+                                } ${isActive ? "text-white/75" : "text-zinc-400"}`}
+                              >
+                                {isUnavail
+                                  ? "Sedang tutup"
+                                  : hydrated && serviceCounts[g.game]
+                                  ? `${serviceCounts[g.game]} layanan`
+                                  : theme.tag}
+                              </span>
+                            </div>
+                            {isActive && (
+                              <span
+                                className="relative z-10 h-1.5 w-1.5 rounded-full bg-white flex-shrink-0"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+
+              {/* Kanan (9/12): Banner Widescreen Game (Selaras dengan ListBanner di beranda) */}
+              <div className="lg:col-span-9 order-1 lg:order-2">
+                <div className="relative w-full h-full min-h-[215px] sm:min-h-[255px] lg:min-h-[272px] rounded-2xl overflow-hidden border-2 border-line bg-sunken shadow-[0_5px_0_0_var(--shadow-hard)] flex flex-col justify-between">
+                  <AppImage
+                    src={config.bannerImage}
+                    alt={`Banner ${config.h1}`}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 900px"
+                    quality={82}
+                    className={`object-cover object-center ${
+                      isGameUnavailable ? "grayscale-[45%] brightness-75" : ""
+                    }`}
+                  />
+                  {/* Scrim gelap agar teks tetap kontras di mode terang maupun gelap */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#060a0d]/95 via-[#060a0d]/55 to-[#060a0d]/30"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-r from-[#060a0d]/75 via-[#060a0d]/20 to-transparent"
+                  />
+
+                  {/* Baris Atas Banner: Breadcrumb + Status */}
+                  <div className="relative z-10 flex items-center justify-between gap-2 p-4 sm:p-5">
+                    <Link
+                      href="/"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/50 border border-white/15 text-[11px] sm:text-xs text-white/85 hover:text-white hover:bg-black/65 backdrop-blur-sm font-poppins-medium transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Beranda</span>
+                    </Link>
+
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] sm:text-xs font-poppins-semi backdrop-blur-sm ${
+                        isGameUnavailable
+                          ? "bg-amber-950/75 border-amber-400/40 text-amber-300"
+                          : "bg-black/55 border-white/15 text-emerald-300"
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          isGameUnavailable ? "bg-amber-400" : "bg-emerald-400"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      {isGameUnavailable ? "Slot Tutup Sementara" : "100% Manual · Buka"}
+                    </span>
+                  </div>
+
+                  {/* Baris Bawah Banner: Ikon + H1 + Ringkasan Singkat + CTA */}
+                  <div className="relative z-10 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden border-2 border-white/25 bg-black/40 flex-shrink-0 shadow-lg">
+                        <AppImage
+                          src={config.icon}
+                          alt={`Ikon ${config.displayName}`}
+                          width={56}
+                          height={56}
+                          priority
+                          sizes="56px"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <h1 className="text-lg sm:text-2xl lg:text-[26px] font-poppins-semi text-white tracking-tight leading-snug">
+                          {config.h1}
+                        </h1>
+                        <p className="text-xs sm:text-[13px] text-white/75 mt-1 leading-snug">
+                          {isGameUnavailable ? (
+                            <>
+                              Slot sedang tutup sementara · Daftar paket tetap bisa dicek sebagai referensi harga
+                            </>
+                          ) : (
+                            <>
+                              <span className="font-price text-white">{gameProducts.length}</span> layanan
+                              {minPrice > 0 && (
+                                <>
+                                  {" · "}Mulai{" "}
+                                  <span className="font-price text-[#7ddcf3]">
+                                    {formatIDR(minPrice)}
+                                  </span>
+                                </>
+                              )}
+                              {" · "}QRIS Rp 0 admin
+                            </>
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      {isGameUnavailable ? (
+                        <>
+                          <Link
+                            href="/"
+                            className="ui-btn-primary h-9 sm:h-10 px-4 text-xs sm:text-sm"
+                          >
+                            Lihat Katalog Aktif
+                          </Link>
+                          <a
+                            href={waAskUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="h-9 sm:h-10 px-3.5 rounded-xl border border-white/20 bg-black/55 hover:bg-black/75 text-white text-xs sm:text-sm font-poppins-medium inline-flex items-center gap-1.5 backdrop-blur-sm transition-colors"
+                          >
+                            <WhatsappLogo className="w-4 h-4 text-emerald-400" weight="fill" />
+                            <span>Tanya WA</span>
+                          </a>
+                        </>
+                      ) : (
+                        <a
+                          href={waAskUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="h-9 sm:h-10 px-3.5 rounded-xl border border-white/20 bg-black/55 hover:bg-black/75 text-white text-xs sm:text-sm font-poppins-medium inline-flex items-center gap-1.5 backdrop-blur-sm transition-colors"
+                        >
+                          <WhatsappLogo className="w-4 h-4 text-emerald-400" weight="fill" />
+                          <span>Konsultasi WA</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-
-            {/* Strip Switcher Antar Game (rapi & konsisten dengan strip Kategori) */}
-            <div className="min-w-0">
-              <ScrollX
-                wheelToHorizontal
-                classname="flex items-center gap-2 pt-0.5 pb-1"
-              >
-                {GAME_LANDING_LIST.map((g) => {
-                  const isCurrent = g.slug === slug;
-                  const gUnavailable =
-                    (gameAvailability[g.game] || "active") === "unavailable";
-                  return (
-                    <Link
-                      key={g.slug}
-                      href={`/joki/${g.slug}`}
-                      className={`flex-shrink-0 select-none h-9 px-3 rounded-lg text-xs sm:text-[13px] border font-poppins-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-                        isCurrent
-                          ? "ui-chip-active"
-                          : "bg-card/90 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-fg"
-                      }`}
-                    >
-                      <AppImage
-                        src={g.icon}
-                        alt={g.displayName}
-                        width={18}
-                        height={18}
-                        sizes="18px"
-                        className={`w-4 h-4 rounded object-cover flex-shrink-0 ${
-                          gUnavailable && !isCurrent ? "grayscale opacity-70" : ""
-                        }`}
-                      />
-                      <span>{g.shortName}</span>
-                    </Link>
-                  );
-                })}
-              </ScrollX>
-            </div>
-          </div>
-
-          {/* Notifikasi Tipis 1 Baris jika Game Sedang Tutup Sementara (mis. HSR) */}
-          {isGameUnavailable && (
-            <div className="rounded-xl bg-amber-500/10 border border-amber-500/35 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-              <div className="flex items-center gap-2 text-amber-300 min-w-0">
-                <WarningCircle
-                  className="w-4 h-4 flex-shrink-0"
-                  weight="fill"
-                />
-                <span className="leading-snug">
-                  <strong className="font-poppins-semi">
-                    Slot {config.displayName} sedang tutup sementara.
-                  </strong>{" "}
-                  <span className="text-zinc-300">
-                    Daftar harga tetap bisa dicek, atau chat Admin untuk info buka slot.
-                  </span>
-                </span>
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <a
-                  href={waAskUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-card border border-zinc-700 hover:border-brand/60 text-zinc-100 font-poppins-medium transition-colors"
-                >
-                  <WhatsappLogo className="w-3.5 h-3.5 text-emerald-400" weight="fill" />
-                  <span>Tanya WA</span>
-                </a>
-                <Link
-                  href="/"
-                  className="inline-flex items-center gap-1 px-3 h-8 rounded-lg bg-brand text-ink font-poppins-semi hover:bg-brand-light transition-colors"
-                >
-                  <span>Katalog Aktif</span>
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* Strip Kategori + Pencarian & Sortir (identik dengan CategoryPage) */}
-          <div className="space-y-3">
-            {availableCategories.length > 2 && (
-              <div className="min-w-0">
-                <ScrollX
-                  wheelToHorizontal
-                  classname="flex items-center gap-2 pt-0.5 pb-1"
-                >
-                  {availableCategories.map((cat) => {
-                    const isActive = selectedCategory === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setSelectedCategory(cat)}
-                        className={`flex-shrink-0 select-none h-9 px-3.5 rounded-lg text-xs sm:text-sm border font-poppins-medium inline-flex items-center whitespace-nowrap transition-colors ${
-                          isActive
-                            ? "ui-chip-active"
-                            : "bg-card/90 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-fg"
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
-                </ScrollX>
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row gap-2.5">
-              <div className="relative flex-1 max-w-sm">
-                <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={globalSearch}
-                  onChange={(e) => dispatch(setSearchQuery(e.target.value))}
-                  placeholder={`Cari layanan ${config.shortName}...`}
-                  className="w-full h-10 pl-10 pr-8 text-sm rounded-md bg-card border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
-                />
-                {globalSearch && (
-                  <button
-                    type="button"
-                    onClick={() => dispatch(setSearchQuery(""))}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-fg"
-                    aria-label="Hapus pencarian"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-
-              <div className="relative flex sm:inline-flex items-center">
-                <ArrowsDownUp className="w-4 h-4 text-zinc-500 absolute left-3 pointer-events-none" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortMode)}
-                  aria-label="Urutkan produk"
-                  className="w-full sm:w-auto h-10 pl-9 pr-3.5 rounded-md bg-card border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-zinc-600"
-                >
-                  <option value="default">Urutkan: Default</option>
-                  <option value="price_asc">Harga Termurah</option>
-                  <option value="price_desc">Harga Termahal</option>
-                  <option value="name_asc">Nama A–Z</option>
-                </select>
-              </div>
-            </div>
-          </div>
+          </section>
         </div>
-      </div>
 
-      {/* Katalog Produk Langsung Tampil di Bagian Utama */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-12 space-y-8 sm:space-y-10 text-left">
-        {totalFiltered === 0 ? (
-          <div className="bg-card border border-zinc-800 rounded-md p-10 text-center space-y-3">
-            <p className="text-xs sm:text-sm text-zinc-400">
-              Tidak ada layanan {config.displayName} yang cocok dengan filter
-              atau pencarian Anda.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory("Semua Layanan");
-                dispatch(setSearchQuery(""));
-              }}
-              className="ui-btn-secondary h-9 px-4 text-xs mx-auto"
+        {/* Strip Kategori: Identik dengan ListCategory di Beranda */}
+        <section
+          id="katalog-layanan"
+          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 sm:pb-8 scroll-mt-20"
+        >
+          <div className="flex flex-col gap-3 sm:gap-3.5 min-w-0">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h2 className="text-base sm:text-lg font-poppins-semi text-zinc-100 tracking-tight flex items-baseline gap-2.5">
+                <span>Kategori</span>
+                <span className="text-sm font-poppins-regular text-zinc-400">
+                  {config.displayName}
+                </span>
+              </h2>
+
+              {globalSearch.trim() && (
+                <button
+                  type="button"
+                  onClick={() => dispatch(setSearchQuery(""))}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-card border border-zinc-800 text-xs text-zinc-300 hover:text-fg hover:border-zinc-700 transition-colors"
+                >
+                  <span>Cari: &ldquo;{globalSearch.trim()}&rdquo;</span>
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <ScrollX
+              wheelToHorizontal
+              classname="gap-2 flex items-center w-full font-poppins-regular py-0.5"
             >
-              Reset Filter
-            </button>
+              {availableCategories.map((cat) => {
+                const isActive = selectedCategory === cat;
+                return (
+                  <ButtonFit
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    classname={`flex-shrink-0 select-none px-3.5 sm:px-4 h-9 sm:h-10 text-[13px] sm:text-sm whitespace-nowrap rounded-lg border font-poppins-medium transition-colors duration-150 flex items-center justify-center ${
+                      isActive
+                        ? "ui-chip-active"
+                        : "bg-card border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-fg"
+                    }`}
+                  >
+                    {cat}
+                  </ButtonFit>
+                );
+              })}
+            </ScrollX>
           </div>
-        ) : (
-          <div className="space-y-8 sm:space-y-10">
-            {orderedCategories.map((categoryName) => {
+        </section>
+
+        {/* Grid Katalog Produk Per Kategori */}
+        <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12 space-y-7 sm:space-y-10">
+          {totalFiltered === 0 ? (
+            <div className="bg-card border border-zinc-800 rounded-md p-8 text-center flex flex-col items-center gap-3">
+              <p className="text-xs sm:text-sm text-zinc-400">
+                Tidak ada layanan {config.displayName} yang cocok dengan filter
+                atau pencarian Anda.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("Semua Layanan");
+                  dispatch(setSearchQuery(""));
+                }}
+                className="ui-btn-secondary h-9 px-4 text-xs"
+              >
+                Reset Filter
+              </button>
+            </div>
+          ) : (
+            orderedCategories.map((categoryName) => {
               const items = groupedByCategory.get(categoryName) || [];
               return (
-                <section key={categoryName} className="space-y-3.5">
+                <div key={categoryName} className="space-y-3 sm:space-y-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="flex items-center gap-2.5 text-lg sm:text-xl font-poppins-semi text-zinc-100 tracking-tight">
                       <span
@@ -407,7 +573,7 @@ const GameLandingPage: React.FC<GameLandingPageProps> = ({ slug }) => {
                       />
                       <span>{categoryName}</span>
                       <span className="text-xs font-price text-zinc-500 font-normal">
-                        ({items.length})
+                        {items.length}
                       </span>
                     </h2>
                   </div>
@@ -457,73 +623,58 @@ const GameLandingPage: React.FC<GameLandingPageProps> = ({ slug }) => {
                       </Product>
                     ))}
                   </div>
-                </section>
+                </div>
               );
-            })}
-          </div>
-        )}
+            })
+          )}
+        </section>
 
-        {/* Informasi Layanan & FAQ Khusus Game di Bawah Katalog — 100% selaras gaya FaqSection */}
-        <section className="pt-8 sm:pt-10 border-t-2 border-dashed border-line">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-            {/* Kiri (5/12): Ringkasan Layanan */}
-            <div className="lg:col-span-5 space-y-4">
-              <h2 className="flex items-center gap-2.5 text-lg sm:text-xl font-poppins-semi text-zinc-100 tracking-tight">
-                <span
-                  className="w-1 h-5 rounded-full bg-brand"
-                  aria-hidden="true"
-                />
-                <span>Tentang joki {config.shortName}</span>
-              </h2>
+        {/* Tentang Layanan & FAQ Khusus Game: Identik dengan FaqSection di Beranda */}
+        <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12 sm:pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 text-left">
+            <div className="lg:col-span-5">
+              <SectionTitle>Tentang joki {config.shortName}</SectionTitle>
 
-              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                {config.intro}
-              </p>
+              <div className="sticker-card p-4 sm:p-5 space-y-4">
+                <p className="text-xs sm:text-[13px] text-zinc-400 leading-relaxed">
+                  {config.intro}
+                </p>
+                <ul className="space-y-2 pt-3 border-t border-line">
+                  {config.highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2 text-xs sm:text-[13px] text-zinc-200 leading-snug"
+                    >
+                      <Check
+                        className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0 mt-0.5"
+                        weight="bold"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-              <ul className="space-y-2 pt-1">
-                {config.highlights.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2 text-xs sm:text-[13px] text-zinc-300 leading-snug"
-                  >
-                    <Check
-                      className="w-4 h-4 text-brand flex-shrink-0 mt-0.5"
-                      weight="bold"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <a
-                href={waAskUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ui-btn-secondary mt-2 w-full h-11 justify-between gap-2 group"
+              <Link
+                href="/cek-order"
+                className="ui-btn-secondary mt-4 w-full h-11 justify-between gap-2 group"
               >
                 <span className="flex items-center gap-2">
-                  <WhatsappLogo className="w-4 h-4 text-emerald-400" weight="fill" />
-                  Konsultasi paket {config.shortName} via WA
+                  <MagnifyingGlass className="w-4 h-4" />
+                  Sudah order? Lacak pesananmu
                 </span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-              </a>
+              </Link>
             </div>
 
-            {/* Kanan (7/12): Pertanyaan Umum (identik dengan FaqSection di Beranda) */}
-            <div className="lg:col-span-7 space-y-4">
-              <h2 className="flex items-center gap-2.5 text-lg sm:text-xl font-poppins-semi text-zinc-100 tracking-tight">
-                <span
-                  className="w-1 h-5 rounded-full bg-brand"
-                  aria-hidden="true"
-                />
-                <span>Pertanyaan umum</span>
-              </h2>
+            <div className="lg:col-span-7">
+              <SectionTitle>Pertanyaan umum</SectionTitle>
 
               <div className="flex flex-col gap-2.5">
                 {config.faqs.map((item, idx) => {
                   const isOpen = openFaqIdx === idx;
                   const panelId = `game-faq-panel-${idx}`;
-                  const buttonId = `game-faq-btn-${idx}`;
+                  const buttonId = `game-faq-button-${idx}`;
                   return (
                     <div
                       key={item.q}
