@@ -21,16 +21,41 @@ export type AppView =
 interface NavContextType {
   view: AppView;
   query: string;
+  hasProvider: boolean;
   navigate: (to: string) => void;
 }
 
 const NavContext = createContext<NavContextType>({
   view: "home",
   query: "",
-  navigate: () => {},
+  hasProvider: false,
+  navigate: (to: string) => {
+    if (typeof window !== "undefined") {
+      window.location.assign(to);
+    }
+  },
 });
 
 export const useInstantNav = () => useContext(NavContext);
+
+const SPA_PATHS = new Set([
+  "/",
+  "/home",
+  "/cart",
+  "/login",
+  "/register",
+  "/reset-password",
+  "/dashboard",
+  "/riwayat",
+  "/cek-order",
+  "/profil",
+  "/kategori",
+]);
+
+function isSpaHref(href: string): boolean {
+  const clean = href.split("?")[0].split("#")[0].replace(/\/+$/, "") || "/";
+  return SPA_PATHS.has(clean);
+}
 
 function pathToView(pathname: string): AppView {
   const clean = pathname.split("?")[0].replace(/\/+$/, "") || "/";
@@ -70,6 +95,12 @@ export function InstantRouterProvider({
   }, []);
 
   const navigate = useCallback((to: string) => {
+    if (!isSpaHref(to)) {
+      if (typeof window !== "undefined") {
+        window.location.assign(to);
+      }
+      return;
+    }
     const targetView = pathToView(to);
     const searchIndex = to.indexOf("?");
     const search = searchIndex !== -1 ? to.slice(searchIndex) : "";
@@ -87,7 +118,7 @@ export function InstantRouterProvider({
   }, []);
 
   return (
-    <NavContext.Provider value={{ view, query, navigate }}>
+    <NavContext.Provider value={{ view, query, hasProvider: true, navigate }}>
       {children}
     </NavContext.Provider>
   );
@@ -108,7 +139,7 @@ export const InstantLink: React.FC<InstantLinkProps> = ({
   prefetch: _prefetch,
   ...rest
 }) => {
-  const { navigate } = useInstantNav();
+  const { hasProvider, navigate } = useInstantNav();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
@@ -122,7 +153,7 @@ export const InstantLink: React.FC<InstantLinkProps> = ({
     ) {
       return;
     }
-    if (href.startsWith("/")) {
+    if (hasProvider && href.startsWith("/") && isSpaHref(href)) {
       e.preventDefault();
       navigate(href);
     }

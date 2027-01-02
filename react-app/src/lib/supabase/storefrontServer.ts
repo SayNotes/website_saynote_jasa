@@ -12,8 +12,9 @@ export interface StorefrontSeed {
   banners: Record<string, unknown>[];
 }
 
-/** Berapa detik HTML toko boleh di-cache sebelum diambil ulang dari database. */
-export const STOREFRONT_REVALIDATE_SECONDS = 60;
+/** Berapa detik HTML toko boleh di-cache sebelum diambil ulang dari database.
+ *  Perubahan dari Dashboard Admin tetap langsung segar via /api/revalidate-storefront. */
+export const STOREFRONT_REVALIDATE_SECONDS = 3600;
 
 export async function fetchStorefrontSeed(): Promise<StorefrontSeed | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

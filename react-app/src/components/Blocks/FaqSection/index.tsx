@@ -11,35 +11,13 @@ import {
   Plus,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
+import { HOME_FAQS as faqs } from "@/data/seo";
 
 const steps: { title: string; desc: string; icon: Icon }[] = [
   { title: "Pilih layanan", desc: "Masukkan paket ke keranjang.", icon: ShoppingCartSimple },
   { title: "Bayar via QRIS", desc: "Tanpa isi UID/password, tanpa biaya admin.", icon: QrCode },
   { title: "Chat Admin", desc: "Kirim detail akun & jam main lewat WhatsApp.", icon: WhatsappLogo },
   { title: "Pantau progres", desc: "Cek status & bukti dengan kode invoice.", icon: MagnifyingGlass },
-];
-
-const faqs = [
-  {
-    q: "Dikerjakan manual tanpa cheat?",
-    a: "Ya. Semua pesanan dikerjakan manual oleh penjoki terverifikasi, tanpa script, macro, bot, atau mod. Item langka tidak dipakai tanpa izin pemilik akun.",
-  },
-  {
-    q: "Kenapa tidak diminta UID atau password?",
-    a: "Supaya checkout cepat dan privasi akun terjaga. Detail akun dan OTP cukup dikirim lewat WhatsApp resmi Admin.",
-  },
-  {
-    q: "Akun masih bisa saya mainkan sendiri?",
-    a: "Bisa. Infokan jam main Anda ke Admin, penjoki hanya login di luar jam tersebut.",
-  },
-  {
-    q: "Ada biaya tambahan untuk QRIS?",
-    a: "Tidak, biaya admin Rp 0. QRIS bisa dibayar dari DANA, GoPay, OVO, ShopeePay, dan semua M-Banking.",
-  },
-  {
-    q: "Bagaimana cara melacak pesanan?",
-    a: "Buka Cek Order dan masukkan kode invoice (contoh: JOK-A1B2C3), tanpa login. Jika masuk dengan Google, riwayat & bukti tersimpan di Profil.",
-  },
 ];
 
 /** Judul bagian, sama seperti judul baris katalog (garis cyan di kiri). */

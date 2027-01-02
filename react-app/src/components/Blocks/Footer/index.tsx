@@ -183,9 +183,19 @@ const Footer: React.FC = () => {
               pengembang resminya.
             </p>
             <ul className="flex flex-wrap gap-1.5" aria-label="Game yang didukung">
-              {["Wuthering Waves", "Genshin Impact", "Honkai: Star Rail", "Arknights: Endfield"].map((g) => (
-                <li key={g} className="px-2 py-0.5 rounded-md border border-line bg-card text-[11px] text-zinc-400">
-                  {g}
+              {[
+                { label: "Wuthering Waves", href: "/joki/wuthering-waves" },
+                { label: "Genshin Impact", href: "/joki/genshin-impact" },
+                { label: "Honkai: Star Rail", href: "/joki/honkai-star-rail" },
+                { label: "Arknights: Endfield", href: "/joki/arknights-endfield" },
+              ].map((g) => (
+                <li key={g.href}>
+                  <a
+                    href={g.href}
+                    className="inline-block px-2 py-0.5 rounded-md border border-line bg-card text-[11px] text-zinc-400 hover:border-brand/60 hover:text-fg transition-colors"
+                  >
+                    {g.label}
+                  </a>
                 </li>
               ))}
             </ul>

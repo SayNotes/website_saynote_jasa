@@ -1,11 +1,11 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
  * Dipanggil dashboard setelah admin menyimpan layanan, banner, atau
- * pengaturan toko. Membuang cache halaman toko (tag "storefront") supaya
- * perubahan langsung terlihat tanpa menunggu 60 detik.
+ * pengaturan toko. Membuang cache halaman toko (tag "storefront" & layout)
+ * supaya perubahan langsung terlihat tanpa menunggu jadwal revalidate.
  * Hanya admin yang boleh memakainya.
  */
 export async function POST() {
@@ -20,5 +20,6 @@ export async function POST() {
   }
 
   revalidateTag("storefront");
+  revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

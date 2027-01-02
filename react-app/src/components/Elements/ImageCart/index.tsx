@@ -5,9 +5,10 @@ import AppImage from "@/components/Elements/AppImage";
 
 interface ImageCartProps {
   images?: string;
+  alt?: string;
 }
 
-const ImageCart: React.FC<ImageCartProps> = ({ images }) => {
+const ImageCart: React.FC<ImageCartProps> = ({ images, alt = "Layanan Joki" }) => {
   const imgSrc = images || "/images/sn-mark.png";
   const isMaterialIcon =
     imgSrc.includes("/images/materials/") ||
@@ -24,7 +25,7 @@ const ImageCart: React.FC<ImageCartProps> = ({ images }) => {
     >
       <AppImage
         src={imgSrc}
-        alt="Layanan Joki"
+        alt={alt}
         fill
         sizes="(max-width: 640px) 41vw, (max-width: 1024px) 224px, 224px"
         quality={75}

@@ -43,7 +43,7 @@ const Item: React.FC<ItemProps> = ({
     <div className="sticker-card p-3 sm:p-4">
       <div className="flex items-start sm:items-center gap-3 sm:gap-4">
         <div className="w-[72px] h-[72px] sm:w-[76px] sm:h-[76px] flex-shrink-0 rounded-xl overflow-hidden">
-          <ImageCart images={image} />
+          <ImageCart images={image} alt={name} />
         </div>
         <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
           <div className="flex flex-col min-w-0 gap-0.5 text-left">

@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description:
     "Kebijakan Privasi & Keamanan Data Pengguna layanan SAYNOTE JOKI (saynotejasa.my.id).",
+  alternates: {
+    canonical: "/privacy",
+  },
 };
 
 export default function PrivacyPolicyPage() {

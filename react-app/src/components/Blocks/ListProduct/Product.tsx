@@ -463,7 +463,7 @@ const Product: React.FC<ProductProps> = ({
           }}
         >
           <div className={`relative rounded-xl overflow-hidden ${isUnavailable ? "grayscale" : ""}`}>
-            <ImageCart images={image} />
+            <ImageCart images={image} alt={`${children} — ${game}`} />
             {hasSlot && typeof stock === "number" && (
               stock > 0 ? (
                 <span className="absolute top-1.5 right-1.5 rounded-md bg-ink/85 px-1.5 py-0.5 font-price text-[10px] text-[#f3cf6a]">

@@ -1,16 +1,14 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/data/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://saynotejasa.my.id";
-
   return {
     rules: [
       {
         userAgent: "*",
         allow: [
           "/",
-          "/home",
+          "/joki/",
           "/kategori",
           "/cek-order",
           "/riwayat",
@@ -28,6 +26,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

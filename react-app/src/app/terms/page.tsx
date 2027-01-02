@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Syarat & Ketentuan Layanan",
   description:
     "Syarat dan Ketentuan pemesanan jasa joki game di SAYNOTE JOKI (saynotejasa.my.id).",
+  alternates: {
+    canonical: "/terms",
+  },
 };
 
 export default function TermsOfServicePage() {

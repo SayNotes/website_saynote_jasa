@@ -4,6 +4,14 @@ import "../index.css";
 import { ReduxProvider } from "@/store/ReduxProvider";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { fetchStorefrontSeed } from "@/lib/supabase/storefrontServer";
+import {
+  SITE_URL,
+  SITE_NAME,
+  DEFAULT_TITLE,
+  DEFAULT_DESCRIPTION,
+  buildOrganizationJsonLd,
+  buildWebsiteJsonLd,
+} from "@/data/seo";
 
 const poppins = localFont({
   src: [
@@ -27,22 +35,27 @@ const poppins = localFont({
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://saynotejasa.my.id";
+const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "SayNote Jasa",
-    template: "%s · SayNote Jasa",
+    default: DEFAULT_TITLE,
+    template: `%s · ${SITE_NAME}`,
   },
-  description:
-    "Jasa Joki Game 100% Manual, Aman, & Transparan untuk Wuthering Waves, Genshin Impact, Honkai Star Rail, dan Arknights: Endfield. Rawat akun, quest, eksplorasi map, & farming material.",
+  description: DEFAULT_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
   keywords: [
-    "jasa joki wuthering waves",
     "jasa joki genshin impact",
-    "jasa joki honkai star rail",
+    "jasa joki wuthering waves",
+    "jasa joki wuwa",
     "jasa joki arknights endfield",
+    "jasa joki honkai star rail",
+    "joki eksplorasi map genshin",
+    "joki eksplorasi endfield",
+    "joki oculi genshin",
     "rawat akun genshin",
     "rawat akun wuwa",
     "saynote jasa",
@@ -52,24 +65,22 @@ export const metadata: Metadata = {
     type: "website",
     locale: "id_ID",
     url: siteUrl,
-    siteName: "SayNote Jasa",
-    title: "SayNote Jasa — Jasa Joki Game 100% Manual & Aman",
-    description:
-      "Rawat akun harian/bulanan, Archon & Main Quest, Endgame Clear, dan Farming Material dengan pelacakan status real-time.",
+    siteName: SITE_NAME,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
     images: [
       {
         url: "/images/banner-wuwa.jpg",
         width: 1920,
         height: 1080,
-        alt: "SayNote Jasa — Layanan Joki Game",
+        alt: "SayNote Jasa — Jasa Joki Game 100% Manual & Aman",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SayNote Jasa — Jasa Joki Game 100% Manual",
-    description:
-      "Layanan joki Wuthering Waves, Genshin Impact, Honkai Star Rail, & Arknights: Endfield dengan lacak order real-time.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
     images: ["/images/banner-wuwa.jpg"],
   },
   robots: {
@@ -83,9 +94,10 @@ export const metadata: Metadata = {
   },
 };
 
-// HTML toko diambil ulang dari database paling lama tiap 60 detik
+// HTML toko diambil ulang dari database paling lama tiap 1 jam;
+// perubahan dari Dashboard Admin langsung segar otomatis via /api/revalidate-storefront.
 // (harus angka literal, samakan dengan STOREFRONT_REVALIDATE_SECONDS).
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function RootLayout({
   children,
@@ -93,12 +105,17 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const storefrontSeed = await fetchStorefrontSeed();
+  const structuredData = [buildOrganizationJsonLd(), buildWebsiteJsonLd()];
 
   return (
     <html lang="id" className={`${poppins.variable} dark`} suppressHydrationWarning>
       <head>
         {/* Pasang tema (terang/gelap) sebelum halaman tampil agar tidak berkedip */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
       </head>
       <body>
         <ReduxProvider storefrontSeed={storefrontSeed}>{children}</ReduxProvider>
